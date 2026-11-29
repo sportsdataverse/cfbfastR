@@ -16,7 +16,7 @@ deciding-score moment), ``correction`` (the play after the home side's second sc
 success rate cannot be priced) and ``null_offense`` (20 plays without ``pos_team_id``). One parquet per frame,
 ``game_story_<frame>_oracle.parquet``, each the polars frame of ``cfb_game_story`` with ``case`` in front.
 
-Run: ``SDV_PY_ROOT=<sdv-py checkout> uv run --project "$SDV_PY_ROOT" python data-raw/parity_game_story_oracle.py``
+Run: ``export SDV_PY_ROOT=<sdv-py checkout>; uv run --project "$SDV_PY_ROOT" python data-raw/parity_game_story_oracle.py``
 """
 
 import os
