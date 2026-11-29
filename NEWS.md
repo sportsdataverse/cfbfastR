@@ -6,6 +6,18 @@ bundle, the same files `sportsdataverse-py` scores with. EPA and WPA therefore
 differ from 3.0.0 for the same play. See the model notes below before mixing
 outputs from the two releases.
 
+## New: game story
+
+* `cfb_game_story()` explains how the winner won one or many games, from the
+  plays of `load_espn_cfb_pbp()`. It returns six tibbles: the summary, the
+  winner's edges in expected points (passing, rushing, special teams and other,
+  which split the game's EPA between them, plus turnovers, explosive plays,
+  success rate, red zone and late downs), the play that swung the win
+  probability most, the score by quarter, each side's longest unanswered run
+  and each side's top performer by EPA. The frames match sportsdataverse-py's
+  `cfb_game_story()` column for column, which a parity test checks on real
+  games. Play ids are character, as in `load_espn_cfb_pbp()`.
+
 ## New: clearing the model cache
 
 * `cfb_clear_model_cache()` deletes the downloaded models, which are cached in
