@@ -473,6 +473,16 @@ Probability model outputs.
   **Get college football play-by-play data – modular EPA/WPA pipeline
   (v2)**
 
+### Game Story
+
+How the winner won it, from the ESPN play-by-play, in expected points.
+
+- [`cfb_game_story()`](https://cfbfastR.sportsdataverse.org/reference/cfb_game_story.md)
+  :
+
+  **How the winner won it: a college football game story in expected
+  points**
+
 ## College Football Data API
 
 ### API Key Helpers
