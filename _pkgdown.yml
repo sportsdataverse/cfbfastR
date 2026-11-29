@@ -390,6 +390,10 @@ reference:
     contents:
       - '`cfbd_pbp_data`'
       - '`cfbd_pbp_data_v2`'
+  - subtitle: Game Story
+    desc: How the winner won it, from the ESPN play-by-play, in expected points.
+    contents:
+      - '`cfb_game_story`'
   - title: College Football Data API
   - subtitle: API Key Helpers
     desc: Functions for registering and inspecting your CollegeFootballData.com API key.

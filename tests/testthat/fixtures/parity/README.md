@@ -245,3 +245,16 @@ Known sdv-py divergences copied on purpose (no oracle file): the 2018 fair-catch
 comment limits to a fair catch between the goal line and the receiver's 25 but which reads no catch
 spot, so the 152 fair catches made beyond the 25 in the 2018-2025 raw corpus are placed at the 25 as
 well. Fix it in sdv-py first, then here.
+
+`game_story_cfb_pbp.parquet`, `game_story_tie_pbp.parquet` and `game_story_{summary,edges,moment,periods,runs,performers}_oracle.parquet`
+— captured 2026-11-29 from sportsdataverse-py `c6db86673bc` (`cfb_game_story()`,
+`sportsdataverse/cfb/cfb_game_story.py` over the core in `sportsdataverse/_common/game_story.py`).
+The inputs are sdv-py's own fixtures in `tests/fixtures/game_story/`, real released plays projected
+to the columns the football adapter reads: `game_story_cfb_pbp.parquet` is `espn_cfb_pbp_games.parquet`
+(2024: 401628319, a 63-0 blowout; 401628333, 34-27 in overtime; 401628337, whose plays end 20-21
+while the release's final says 14-21, so `periods_agree` is false), and `game_story_tie_pbp.parquet`
+is 401772921 (GB 40, DAL 40, 2025) cut from `espn_nfl_pbp_games.parquet`: the football adapter is
+shared with the NFL and college games cannot end tied. Each oracle holds one frame for three cases
+(`case`): `cfb`, `cfb_no_wpa` (401628333 with `wpa` nulled, so the moment falls back to the
+deciding score) and `tie`. `test-parity_game_story.R`. Re-capture: `python
+data-raw/parity_game_story_oracle.py` (env `SDV_PY_ROOT`); do not hand-edit the parquet.
