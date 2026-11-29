@@ -246,15 +246,21 @@ comment limits to a fair catch between the goal line and the receiver's 25 but w
 spot, so the 152 fair catches made beyond the 25 in the 2018-2025 raw corpus are placed at the 25 as
 well. Fix it in sdv-py first, then here.
 
-`game_story_cfb_pbp.parquet`, `game_story_tie_pbp.parquet` and `game_story_{summary,edges,moment,periods,runs,performers}_oracle.parquet`
-— captured 2026-11-29 from sportsdataverse-py `c6db86673bc` (`cfb_game_story()`,
-`sportsdataverse/cfb/cfb_game_story.py` over the core in `sportsdataverse/_common/game_story.py`).
-The inputs are sdv-py's own fixtures in `tests/fixtures/game_story/`, real released plays projected
-to the columns the football adapter reads: `game_story_cfb_pbp.parquet` is `espn_cfb_pbp_games.parquet`
-(2024: 401628319, a 63-0 blowout; 401628333, 34-27 in overtime; 401628337, whose plays end 20-21
-while the release's final says 14-21, so `periods_agree` is false), and `game_story_tie_pbp.parquet`
-is 401772921 (GB 40, DAL 40, 2025) cut from `espn_nfl_pbp_games.parquet`: the football adapter is
-shared with the NFL and college games cannot end tied. Each oracle holds one frame for three cases
-(`case`): `cfb`, `cfb_no_wpa` (401628333 with `wpa` nulled, so the moment falls back to the
-deciding score) and `tie`. `test-parity_game_story.R`. Re-capture: `python
-data-raw/parity_game_story_oracle.py` (env `SDV_PY_ROOT`); do not hand-edit the parquet.
+`game_story_cfb_pbp.parquet`, `game_story_tie_pbp.parquet`, `game_story_edited_pbp.parquet` and
+`game_story_{summary,edges,moment,periods,runs,performers}_oracle.parquet` — captured 2026-11-29 from
+sportsdataverse-py `c6db86673bc` (`cfb_game_story()`, `sportsdataverse/cfb/cfb_game_story.py` over the core in
+`sportsdataverse/_common/game_story.py`). The inputs are sdv-py's own fixtures in `tests/fixtures/game_story/`,
+real released plays projected to the columns the football adapter reads: `game_story_cfb_pbp.parquet` is
+`espn_cfb_pbp_games.parquet` (2024: 401628319, a 63-0 blowout; 401628333, 34-27 in overtime; 401628337,
+whose plays end 20-21 while the release's final says 14-21, so `periods_agree` is false), and
+`game_story_tie_pbp.parquet` is 401772921 (GB 40, DAL 40, 2025) cut from `espn_nfl_pbp_games.parquet`: the
+football adapter is shared with the NFL and college games cannot end tied. Clean released plays never reach
+the null, NaN and score-correction branches, so `game_story_edited_pbp.parquet` holds 401628333 edited one way
+per `case`: `no_wpa` (the deciding-score moment), `correction` (a score taken back), `both_score` (both
+sides score on one play), `null_order` (plays without `game_play_number`), `nan_epa`, `no_success` (the
+success rate cannot be priced) and `null_offense` (plays without `pos_team_id`); the generator's docstring
+gives each edit. Each oracle holds one frame for every case (`case`: `cfb`, `tie` and the seven edits).
+`test-parity_game_story.R`. Re-capture: `SDV_PY_ROOT=<sdv-py checkout> uv run --project "$SDV_PY_ROOT" python
+data-raw/parity_game_story_oracle.py`; do not hand-edit the parquet. The R port also matched sdv-py on every
+column of all 946 games of the 2024 `espn_cfb_pbp` release when it was written (not a committed test: it reads
+the whole season file).

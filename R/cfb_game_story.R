@@ -4,9 +4,10 @@
 #' Turns the ESPN-processed plays of one or many games into six tidy frames
 #' that explain the result: the winner's edges in expected points, the play
 #' that swung the game, the score by quarter, each side's longest unanswered
-#' run and each side's top performer. It is the same frame, column for
-#' column, as sportsdataverse-py's `cfb_game_story()`, and a parity test
-#' replays that function's output on real games.
+#' run and each side's top performer. It returns the same frames, column for
+#' column, as sportsdataverse-py's `cfb_game_story()` (the play id is
+#' character here), and a parity test replays that function's output on real
+#' games.
 #'
 #' Each side's value for an edge is the sum of its offense's `EPA` over the
 #' edge's plays, so a defense's work shows as the other offense's lower EPA.
@@ -53,7 +54,8 @@
 #'
 #' @return A named list of six tibbles, each sorted by `game_id`. A game whose
 #'   final is missing is dropped; a game without plays has no `periods`,
-#'   `runs` or `moment` rows. Integer ids are R integers except the play id,
+#'   `runs` or `moment` rows, and one without an `EPA` has no `edges` or
+#'   `performers` rows. Integer ids are R integers except the play id,
 #'   which is character (ESPN play ids pass 2^53), as in [load_espn_cfb_pbp()].
 #'
 #'   `summary`: one row per game.
@@ -157,9 +159,11 @@ cfb_game_story <- function(pbp) {
   if (!"pos_team_id" %in% names(pbp) && "pos_team" %in% names(pbp)) {
     names(pbp)[names(pbp) == "pos_team"] <- "pos_team_id"
   }
-  missing <- setdiff(.GS_REQUIRED, names(pbp))
-  if (length(missing)) {
-    cli::cli_abort("{.arg pbp} is missing {length(missing)} column{?s}: {.field {missing}}.")
+  absent <- setdiff(.GS_REQUIRED, names(pbp))
+  if (length(absent)) {
+    cli::cli_abort(
+      "{.arg pbp} is missing {length(absent)} column{?s}: {.field {absent}}."
+    )
   }
   p <- .gs_plays(pbp)
   .gs_core(.gs_games(p), .gs_edges(p), p[, .GS_PLAY_COLS], .gs_players(p))
@@ -192,10 +196,16 @@ cfb_game_story <- function(pbp) {
   scrim <- .gs_true(pbp$scrimmage_play)
   is_pass <- .gs_true(pbp[["pass"]])
   is_rush <- .gs_true(pbp[["rush"]])
-  special <- grepl("kickoff|punt|field goal", as.character(pbp[["type.text"]]), ignore.case = TRUE)
+  special <- grepl(
+    "kickoff|punt|field goal", as.character(pbp[["type.text"]]),
+    ignore.case = TRUE
+  )
   phase <- ifelse(
     scrim & is_pass, "passing",
-    ifelse(scrim & is_rush & !is_pass, "rushing", ifelse(!scrim & special, "special_teams", "other"))
+    ifelse(
+      scrim & is_rush & !is_pass, "rushing",
+      ifelse(!scrim & special, "special_teams", "other")
+    )
   )
   home_id <- .gs_int(pbp$homeTeamId)
   team_id <- .gs_int(pbp$pos_team_id)
@@ -211,7 +221,7 @@ cfb_game_story <- function(pbp) {
     home_score = .gs_int(pbp$homeScore),
     away_score = .gs_int(pbp$awayScore),
     # the offense's win-probability change, turned to the home side
-    wpa = ifelse(is.na(team_id), NA_real_, ifelse(!is.na(home_id) & team_id == home_id, wpa, -wpa)),
+    wpa = ifelse(is.na(team_id), NA_real_, ifelse(.gs_same(team_id, home_id), wpa, -wpa)),
     home_id = home_id,
     away_id = .gs_int(pbp$awayTeamId),
     epa = as.double(pbp$EPA),
@@ -220,7 +230,8 @@ cfb_game_story <- function(pbp) {
     turnover = .gs_true(pbp$is_pos_team_turnover),
     explosive = .gs_true(pbp$EPA_explosive),
     success = .gs_true(pbp$EPA_success),
-    red_zone = scrim & (.gs_int(pbp[["start.yardsToEndzone"]]) <= 20L) %in% TRUE,
+    # a yard line, not an id: compared as it comes, never truncated
+    red_zone = scrim & (as.double(pbp[["start.yardsToEndzone"]]) <= 20) %in% TRUE,
     late_down = scrim & .gs_true(pbp$late_down),
     stringsAsFactors = FALSE
   )
@@ -228,14 +239,17 @@ cfb_game_story <- function(pbp) {
     id_col <- paste0(role, "_player_id")
     if (!id_col %in% names(pbp)) next
     name_col <- paste0(role, "_player_name")
-    if (!name_col %in% names(pbp)) cli::cli_abort("{.arg pbp} has {.field {id_col}} but not {.field {name_col}}.")
+    if (!name_col %in% names(pbp)) {
+      cli::cli_abort("{.arg pbp} has {.field {id_col}} but not {.field {name_col}}.")
+    }
     td_col <- if (role == "rusher") "rush_td" else "pass_td"
+    td <- if (td_col %in% names(pbp)) .gs_true(pbp[[td_col]]) else rep(FALSE, nrow(p))
     p[[id_col]] <- .gs_int(pbp[[id_col]])
     p[[name_col]] <- as.character(pbp[[name_col]])
-    p[[paste0(role, "_td")]] <- if (td_col %in% names(pbp)) as.double(.gs_true(pbp[[td_col]])) else 0
+    p[[paste0(role, "_td")]] <- as.double(td)
   }
   for (col in c("homeFinalScore", "awayFinalScore")) {
-    p[[col]] <- if (col %in% names(pbp)) .gs_int(pbp[[col]]) else NA_integer_
+    p[[col]] <- if (col %in% names(pbp)) .gs_int(pbp[[col]]) else rep(NA_integer_, nrow(p))
   }
   p <- p[!is.na(p$game_id), , drop = FALSE]
   p <- p[order(p$game_id, p$order, na.last = FALSE), , drop = FALSE]
@@ -301,10 +315,10 @@ cfb_game_story <- function(pbp) {
   e_gap <- .gs_agg(seq_along(g), g, function(i) {
     na_nan(mean(scrim$epa[i][scrim$success[i]]) - mean(scrim$epa[i][!scrim$success[i]]))
   }, NA_real_)
-  t <- .gs_gid(paste(scrim$game_id, scrim$team_id))
-  first <- !duplicated(t)
-  rate <- .gs_agg(scrim$success, t, mean, NA_real_)
-  n <- .gs_agg(scrim$success, t, length, NA_integer_)
+  side <- .gs_gid(paste(scrim$game_id, scrim$team_id))
+  first <- !duplicated(side)
+  rate <- .gs_agg(scrim$success, side, mean, NA_real_)
+  n <- .gs_agg(scrim$success, side, length, NA_integer_)
   gpos <- g[first]
   sr <- data.frame(
     game_id = scrim$game_id[first],
@@ -418,10 +432,12 @@ cfb_game_story <- function(pbp) {
   periods <- .gs_periods(sides, sc)
   gp <- .gs_gid(periods$game_id)
   ix <- match(sides$game_id, unique(periods$game_id))
-  hs <- .gs_agg(periods$home_pts, gp, sum, NA_integer_)[ix]
-  as_ <- .gs_agg(periods$away_pts, gp, sum, NA_integer_)[ix]
-  agree <- hs == sides$home_score & as_ == sides$away_score
-  overtime <- .gs_agg(periods$is_overtime, gp, function(v) any(v, na.rm = TRUE), NA)[ix]
+  home_sum <- .gs_agg(periods$home_pts, gp, sum, NA_integer_)[ix]
+  away_sum <- .gs_agg(periods$away_pts, gp, sum, NA_integer_)[ix]
+  agree <- home_sum == sides$home_score & away_sum == sides$away_score
+  any_ot <- function(v) any(v, na.rm = TRUE)
+  overtime <- .gs_agg(periods$is_overtime, gp, any_ot, NA)[ix]
+  in_games <- players$game_id %in% games$game_id
   summary <- data.frame(
     sides[, c("game_id", "home_team_id", "away_team_id", "home_score", "away_score")],
     winner_team_id = ifelse(sides$decided, sides$w, NA_integer_),
@@ -438,7 +454,7 @@ cfb_game_story <- function(pbp) {
     moment = .gs_frame(.gs_moment(sides, sc), "moment"),
     periods = .gs_frame(periods, "periods"),
     runs = .gs_frame(.gs_runs(sides, sc), "runs"),
-    performers = .gs_frame(.gs_performers(players[players$game_id %in% games$game_id, , drop = FALSE]), "performers")
+    performers = .gs_frame(.gs_performers(players[in_games, , drop = FALSE]), "performers")
   )
 }
 
@@ -564,7 +580,7 @@ cfb_game_story <- function(pbp) {
   hit <- lead[m > 0 & pm <= 0 & final_m > 0 & own > 0, , drop = FALSE]
   deciding <- hit[!duplicated(hit$game_id, fromLast = TRUE), , drop = FALSE]
   deciding$rule <- rep("deciding_score", nrow(deciding))
-  cols <- c("game_id", "play_id", "order", "period", "clock", "team_id", "text", "wpa", "home_score", "away_score", "rule")
+  cols <- c(.GS_PLAY_COLS, "rule")
   both <- rbind(wp[, cols, drop = FALSE], deciding[, cols, drop = FALSE])
   bi <- match(both$game_id, sides$game_id)
   both$winner_wpa <- ifelse(
@@ -584,7 +600,10 @@ cfb_game_story <- function(pbp) {
   if (!nrow(ch)) return(data.frame())
   dh <- ch$dh
   da <- ch$da
-  s <- ifelse(dh > 0 & da <= 0, "home", ifelse(da > 0 & dh <= 0, "away", ifelse(dh > 0 | da > 0, "both", NA_character_)))
+  s <- ifelse(
+    dh > 0 & da <= 0, "home",
+    ifelse(da > 0 & dh <= 0, "away", ifelse(dh > 0 | da > 0, "both", NA_character_))
+  )
   g <- ch$game_id
   prev <- .gs_lag(.gs_ffill(s, g), g)
   new <- !is.na(s) & (is.na(prev) | s != prev)
@@ -609,7 +628,8 @@ cfb_game_story <- function(pbp) {
     away_score_after = ch$away_score[last],
     stringsAsFactors = FALSE
   )
-  runs <- runs[order(runs$game_id, runs$side, -runs$points, runs$start_order, na.last = FALSE), , drop = FALSE]
+  o <- order(runs$game_id, runs$side, -runs$points, runs$start_order, na.last = FALSE)
+  runs <- runs[o, , drop = FALSE]
   runs <- runs[!duplicated(paste(runs$game_id, runs$side)), , drop = FALSE]
   si <- match(runs$game_id, sides$game_id)
   runs$team_id <- ifelse(runs$side == "home", sides$home_team_id[si], sides$away_team_id[si])
@@ -652,7 +672,12 @@ cfb_game_story <- function(pbp) {
     rlang::check_installed("bit64")
     return(bit64::as.character.integer64(x))
   }
-  if (is.double(x)) return(ifelse(is.na(x), NA_character_, sprintf("%.0f", x)))
+  if (is.double(x)) {
+    if (any(abs(x) > 2^53, na.rm = TRUE)) {
+      cli::cli_warn("{.field id} arrived as a double; ids above 2^53 may already be rounded.")
+    }
+    return(ifelse(is.na(x), NA_character_, sprintf("%.0f", x)))
+  }
   as.character(x)
 }
 
@@ -681,8 +706,7 @@ cfb_game_story <- function(pbp) {
 .gs_sum_by <- function(x, game_id, team_id, edge) {
   if (!length(x)) return(double())
   k <- paste(game_id, team_id, edge, sep = "\r")
-  s <- vapply(split(x, factor(k, levels = unique(k))), sum, double(1))
-  s
+  vapply(split(x, factor(k, levels = unique(k))), sum, double(1))
 }
 
 #' 1, 2, ... within each run of equal `g`
@@ -730,7 +754,10 @@ cfb_game_story <- function(pbp) {
 #' @noRd
 .gs_frame <- function(df, name) {
   schema <- .GS_SCHEMAS[[name]]
-  cast <- list(integer = as.integer, double = as.double, character = as.character, logical = as.logical)
+  cast <- list(
+    integer = as.integer, double = as.double,
+    character = as.character, logical = as.logical
+  )
   cols <- lapply(names(schema), function(col) cast[[schema[[col]]]](df[[col]]))
   names(cols) <- names(schema)
   tibble::as_tibble(cols)

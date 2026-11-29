@@ -22,7 +22,8 @@ without a \code{game_id} are dropped.}
 \value{
 A named list of six tibbles, each sorted by \code{game_id}. A game whose
 final is missing is dropped; a game without plays has no \code{periods},
-\code{runs} or \code{moment} rows. Integer ids are R integers except the play id,
+\code{runs} or \code{moment} rows, and one without an \code{EPA} has no \code{edges} or
+\code{performers} rows. Integer ids are R integers except the play id,
 which is character (ESPN play ids pass 2^53), as in \code{\link[=load_espn_cfb_pbp]{load_espn_cfb_pbp()}}.
 
 \code{summary}: one row per game.\tabular{lll}{
@@ -115,9 +116,10 @@ which is character (ESPN play ids pass 2^53), as in \code{\link[=load_espn_cfb_p
 Turns the ESPN-processed plays of one or many games into six tidy frames
 that explain the result: the winner's edges in expected points, the play
 that swung the game, the score by quarter, each side's longest unanswered
-run and each side's top performer. It is the same frame, column for
-column, as sportsdataverse-py's \code{cfb_game_story()}, and a parity test
-replays that function's output on real games.
+run and each side's top performer. It returns the same frames, column for
+column, as sportsdataverse-py's \code{cfb_game_story()} (the play id is
+character here), and a parity test replays that function's output on real
+games.
 
 Each side's value for an edge is the sum of its offense's \code{EPA} over the
 edge's plays, so a defense's work shows as the other offense's lower EPA.
