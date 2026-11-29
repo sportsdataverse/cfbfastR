@@ -261,6 +261,6 @@ sides score on one play), `null_order` (plays without `game_play_number`), `nan_
 success rate cannot be priced) and `null_offense` (plays without `pos_team_id`); the generator's docstring
 gives each edit. Each oracle holds one frame for every case (`case`: `cfb`, `tie` and the seven edits).
 `test-parity_game_story.R`. Re-capture: `export SDV_PY_ROOT=<sdv-py checkout>; uv run --project "$SDV_PY_ROOT" python
-data-raw/parity_game_story_oracle.py`; do not hand-edit the parquet. The R port also matched sdv-py on every
+data-raw/parity_game_story_oracle.py`, then replace the sdv-py revision above with the one it prints; do not hand-edit the parquet. The R port also matched sdv-py on every
 column of all 946 games of the 2024 `espn_cfb_pbp` release when it was written (not a committed test: it reads
 the whole season file).

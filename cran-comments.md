@@ -46,8 +46,9 @@ This is a minor release (3.0.0 -> 3.1.0). It:
 * Adds `cfb_clear_model_cache()` and documents where the downloaded models are
   cached.
 * Adds `cfb_game_story()`, which explains how the winner won a game from the
-  ESPN play-by-play: its edges in expected points, the deciding play, the
-  score by quarter, the longest runs and the top performers.
+  ESPN play-by-play: its edges in expected points, the play with the
+  largest win-probability swing, the score by quarter, the longest runs and
+  the top performers.
 * Shrinks the installed help: the 67 ESPN functions link to one family index
   page instead of listing each other under "See also", and closely related
   functions share a help page.
