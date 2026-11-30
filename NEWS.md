@@ -16,7 +16,10 @@ outputs from the two releases.
   probability most, the score by quarter, each side's longest unanswered run
   and each side's top performer by EPA. The frames match sportsdataverse-py's
   `cfb_game_story()` column for column, which a parity test checks on real
-  games. Play ids are character, as in `load_espn_cfb_pbp()`.
+  games. Play ids are character, as in `load_espn_cfb_pbp()`. Without win
+  probability the moment is the winner's first score after it was last level
+  or behind, so it leads on every play from there. Plays without a `game_id`
+  are dropped with a warning.
 
 ## New: clearing the model cache
 

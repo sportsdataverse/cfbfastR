@@ -110,6 +110,10 @@ test_that("the oracle covers the cases it is there for", {
   expect_false(cfb$periods_agree[cfb$game_id == 401628337])
   expect_false(s$decided[s$case == "tie"])
   expect_identical(m$rule[m$case == "no_wpa"], "deciding_score")
+  # stale rows hold the loser's score back until the winner's next score: that score is the lead it keeps
+  stale <- m[m$case == "stale_row", ]
+  expect_identical(stale$rule, "deciding_score")
+  expect_identical(stale$order, 167L) # the overtime touchdown, not the first-quarter field goal at 3-0
   expect_true(all(m$rule[m$case == "cfb"] == "max_abs_wpa"))
   # no successful play: the success rate cannot be priced and ranks last
   sr <- e[e$case == "no_success" & e$edge == "success_rate", ]
@@ -131,13 +135,14 @@ test_that("cfb_game_story reads integer64 ids, pos_team and a data.table", {
   expect_identical(cfb_game_story(data.table::as.data.table(cfb)), a)
 })
 
-test_that("cfb_game_story drops plays without a game_id", {
+test_that("cfb_game_story drops plays without a game_id, with a warning", {
   skip_if_not_installed("arrow")
   skip_if_not_installed("bit64")
   cfb <- gs_cases()$cfb
   orphan <- cfb[cfb$game_id == 401628319, ][1:3, ]
   orphan$game_id <- NA_integer_
-  expect_identical(cfb_game_story(rbind(cfb, orphan)), cfb_game_story(cfb))
+  expect_warning(got <- cfb_game_story(rbind(cfb, orphan)), "dropped rows without a.*3 pbp")
+  expect_identical(got, cfb_game_story(cfb))
 })
 
 test_that("cfb_game_story returns the documented empty frames", {

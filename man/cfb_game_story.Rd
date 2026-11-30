@@ -17,13 +17,15 @@ team id), \code{homeTeamId}, \code{awayTeamId}, \code{homeScore}, \code{awayScor
 \code{start.yardsToEndzone} and \code{late_down}. The \verb{passer_*}, \verb{rusher_*} and
 \verb{receiver_*} \verb{_player_id} / \verb{_player_name} pairs, \code{pass_td}, \code{rush_td},
 \code{homeFinalScore} and \code{awayFinalScore} are used where present. Plays
-without a \code{game_id} are dropped.}
+without a \code{game_id} are dropped with a warning.}
 }
 \value{
 A named list of six tibbles, each sorted by \code{game_id}. A game whose
 final is missing is dropped; a game without plays has no \code{periods},
 \code{runs} or \code{moment} rows, and one without an \code{EPA} has no \code{edges} or
-\code{performers} rows. Integer ids are R integers except the play id,
+\code{performers} rows. Without \code{wpa}, a tie has no \code{moment} row, nor does a
+game whose plays end with the winner level or behind or whose winner
+never scores again after it was last level or behind. Integer ids are R integers except the play id,
 which is character (ESPN play ids pass 2^53), as in \code{\link[=load_espn_cfb_pbp]{load_espn_cfb_pbp()}}.
 
 \code{summary}: one row per game.\tabular{lll}{
@@ -71,7 +73,7 @@ which is character (ESPN play ids pass 2^53), as in \code{\link[=load_espn_cfb_p
    winner_wpa \tab double \tab The same change from the winner's side (\code{NA} on a tie). \cr
    home_score \tab integer \tab Home score after the play. \cr
    away_score \tab integer \tab Away score after the play. \cr
-   rule \tab character \tab \code{max_abs_wpa}: the play with the largest absolute win-probability change (earliest on ties); \code{deciding_score} where no play has one: the winner's score that put it ahead for good. \cr
+   rule \tab character \tab \code{max_abs_wpa}: the play with the largest absolute win-probability change (earliest on ties); \code{deciding_score} where no play has one: the winner's first score after it was last level or behind, so it leads from there to the end. \cr
 }
 
 
@@ -143,7 +145,8 @@ play less an unsuccessful one.
 
 The moment is the play with the largest absolute \code{wpa}, turned to the home
 side (earliest on ties). A game with no \code{wpa} falls back to the winner's
-score that put it ahead for good. The top performer is the player with the
+first score after the last play it was level or behind after, so the
+winner leads on every play from there to the end. The top performer is the player with the
 most EPA as passer, rusher or receiver combined (a target credits both the
 passer and the receiver; ties go to touchdowns, then the smaller id).
 
