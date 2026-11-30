@@ -263,33 +263,33 @@ Unique variables when there are completed games
 # \donttest{
   try(espn_cfb_scoreboard())
 #> ── Live Scoreboard Data from ESPN ──────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-11-30 02:55:11 UTC
-#> # A tibble: 69 × 60
+#> ℹ Data updated: 2026-11-30 08:36:38 UTC
+#> # A tibble: 10 × 59
 #>    matchup          matchup_short season type  slug  game_id game_uid game_date 
 #>    <chr>            <chr>          <int> <chr> <chr> <chr>   <chr>    <date>    
-#>  1 Kent State Gold… KENT @ EMU      2026 regu… regu… 401866… s:20~l:… 2026-11-24
-#>  2 Miami (OH) RedH… M-OH @ WMU      2026 regu… regu… 401866… s:20~l:… 2026-11-24
-#>  3 TCU Horned Frog… TCU @ TTU       2026 regu… regu… 401856… s:20~l:… 2026-11-26
-#>  4 West Virginia M… WVU @ UTAH      2026 regu… regu… 401856… s:20~l:… 2026-11-27
-#>  5 Texas Longhorns… TEX @ TA&M      2026 regu… regu… 401856… s:20~l:… 2026-11-27
-#>  6 Nebraska Cornhu… NEB @ IOWA      2026 regu… regu… 401858… s:20~l:… 2026-11-27
-#>  7 Florida Gators … FLA @ FSU       2026 regu… regu… 401856… s:20~l:… 2026-11-27
-#>  8 Mississippi Sta… MSST @ MISS     2026 regu… regu… 401856… s:20~l:… 2026-11-27
-#>  9 Tulsa Golden Hu… TLSA @ UTSA     2026 regu… regu… 401862… s:20~l:… 2026-11-27
-#> 10 Buffalo Bulls a… BUFF @ AKR      2026 regu… regu… 401866… s:20~l:… 2026-11-27
-#> # ℹ 59 more rows
-#> # ℹ 52 more variables: attendance <int>, date_valid <lgl>,
+#>  1 Jacksonville St… JXST @ LIB      2026 regu… regu… 401869… s:20~l:… 2026-12-04
+#>  2 Louisiana Tech … LT @ GASO       2026 regu… regu… 401869… s:20~l:… 2026-12-04
+#>  3 Texas Tech Red … TTU VS UTAH     2026 regu… regu… 401869… s:20~l:… 2026-12-04
+#>  4 San Diego State… SDSU @ BOIS     2026 regu… regu… 401869… s:20~l:… 2026-12-04
+#>  5 North Dakota St… NDSU @ UNM      2026 regu… regu… 401874… s:20~l:… 2026-12-04
+#>  6 Wake Forest Dem… WAKE VS MIA     2026 regu… regu… 401858… s:20~l:… 2026-12-05
+#>  7 Toledo Rockets … TOL VS BUFF     2026 regu… regu… 401869… s:20~l:… 2026-12-05
+#>  8 Texas Longhorns… TEX VS UGA      2026 regu… regu… 401869… s:20~l:… 2026-12-05
+#>  9 Indiana Hoosier… IU VS UCLA      2026 regu… regu… 401869… s:20~l:… 2026-12-05
+#> 10 North Texas Mea… UNT @ UTSA      2026 regu… regu… 401869… s:20~l:… 2026-12-05
+#> # ℹ 51 more variables: attendance <int>, date_valid <lgl>,
 #> #   play_by_play_available <lgl>, home_team_name <chr>, home_team_logo <chr>,
 #> #   home_team_abb <chr>, home_team_id <chr>, home_team_location <chr>,
 #> #   home_team_full <chr>, home_team_color <chr>, home_score <int>,
 #> #   home_win <int>, home_record <chr>, away_team_name <chr>,
-#> #   away_team_logo <chr>, away_team_abb <chr>, away_team_id <chr>, …
+#> #   away_team_logo <chr>, away_team_abb <chr>, away_team_id <chr>,
+#> #   away_team_location <chr>, away_team_full <chr>, away_team_color <chr>, …
 # }
 
 # \donttest{
   try(espn_cfb_schedule(2021, week = 8))
 #> ── Schedule Data from ESPN ─────────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-11-30 02:55:11 UTC
+#> ℹ Data updated: 2026-11-30 08:36:38 UTC
 #> # A tibble: 54 × 62
 #>    season_type week    matchup matchup_short season type  slug  game_id game_uid
 #>    <chr>       <chr>   <chr>   <chr>          <int> <chr> <chr> <chr>   <chr>   

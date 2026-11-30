@@ -68,7 +68,7 @@ Other Yahoo CFB Functions:
 # \donttest{
   try(yahoo_cfb_player_season_stats(season = 2024, count = 10))
 #> ── Player season stats from Yahoo Sports (shangrila) ───────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-11-30 03:01:11 UTC
+#> ℹ Data updated: 2026-11-30 08:43:09 UTC
 #> # A tibble: 10 × 89
 #>    player_id      display_name     team          team_abbreviation passing_yards
 #>    <chr>          <chr>            <chr>         <chr>             <chr>        
@@ -82,12 +82,12 @@ Other Yahoo CFB Functions:
 #>  8 ncaaf.p.270875 Keenan Pili      Tennessee     TENN              NA           
 #>  9 ncaaf.p.276361 Spencer Curtis   Hawaii        HAW               NA           
 #> 10 ncaaf.p.276368 Logan Lutui      BYU           BYU               NA           
-#> # ℹ 84 more variables: punt_yards_per_punt <chr>, passing_completions <chr>,
-#> #   rushing_attempts <chr>, passing_interceptions <chr>, sacks_yards <chr>,
-#> #   games_receiving <chr>, forced_fumbles <chr>, games_kicking <chr>,
-#> #   completion_percentage <chr>, passing_touchdowns <chr>,
-#> #   tackle_assists <chr>, points_scored_kicking <chr>, longest_reception <chr>,
-#> #   interception_return_yards <chr>, longest_punt <chr>,
-#> #   receiving_yards_per_game <chr>, games_offense <chr>, games_defense <chr>, …
+#> # ℹ 84 more variables: rushing_yards_per_game <chr>, rushing_attempts <chr>,
+#> #   tackles_for_loss <chr>, interception_return_yards <chr>,
+#> #   return_yards_per_punt <chr>, solo_tackles <chr>, games_punting <chr>,
+#> #   receiving_touchdowns <chr>, field_goals_50_plus <chr>,
+#> #   passing_attempts <chr>, longest_kickoff_return <chr>,
+#> #   field_goal_attempts_30_39 <chr>, rushing_yards <chr>, total_tackles <chr>,
+#> #   safeties <chr>, games_defense <chr>, extra_point_percentage <chr>, …
 # }
 ```
