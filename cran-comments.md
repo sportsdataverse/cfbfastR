@@ -61,25 +61,26 @@ This is a minor release (3.0.0 -> 3.1.0). It:
 
 ## Test environments
 
-* GitHub Actions R-CMD-check on main at the current head, commit 4db60b4a
-  (run 46320392177, 2026-11-29): ubuntu-latest (release) and macos-latest
-  (release), `--as-cran`, both Status: OK. Push runs use only these two jobs.
+* GitHub Actions R-CMD-check on main at commit 4db60b4a (run 46320392177,
+  2026-11-29): ubuntu-latest (release) and macos-latest (release),
+  `--as-cran --no-manual`, both Status: OK. Push runs use only these two jobs.
 * GitHub Actions weekly R-CMD-check (run 46070826530, 2026-11-27, at commit
-  ba8aa97b, one commit before head): windows-latest (release), macos-latest
+  ba8aa97b, one commit before 4db60b4a): windows-latest (release), macos-latest
   (release) and ubuntu-latest (release) passed. ubuntu-latest (devel), which
   fails on any NOTE, raised no NOTE; it failed on one live ESPN test that is
-  skipped on CRAN. No R-devel or Windows run exists yet at head.
+  skipped on CRAN. No R-devel or Windows run exists yet at 4db60b4a.
 * R-hub v2 (run 42186884798, 2026-11-06, at commit f8c0212): linux, macos,
   macos-arm64 and windows, all R-devel, all passed. That run is 24 commits
-  behind head, including two code changes (the warning and error handling
-  above, and `cfb_game_story()`).
+  before 4db60b4a and predates every later code change, among them the
+  help-size changes, the `cfbd_ratings_sp()` key check, the faster parsers,
+  the warning and error handling and `cfb_game_story()`.
 * local Windows 10 x64 (build 19045), R 4.6.0 ucrt, 2026-11-09:
   `R CMD check --as-cran --run-donttest --timings` with the PDF manual,
   `_R_CHECK_CRAN_INCOMING_REMOTE_=true`, and no CollegeFootballData API key set
   (`R_ENVIRON_USER` pointing at an empty file); also `R CMD check
   --run-donttest --no-tests --no-manual` with the network blocked (dead proxy)
-  and no API key. These predate the warning and error handling and
-  `cfb_game_story()`.
+  and no API key. These predate the `espn_cfb_player_splits()` error message,
+  the warning and error handling and `cfb_game_story()`.
 * The local `R CMD check --as-cran` (R 4.6.0) and R-hub will be re-run on the
   final commit at submission.
 * win-builder was not used (unreachable since 2026-11-24).
@@ -97,7 +98,7 @@ with no API key, where the CollegeFootballData examples stop with an
 informative error before sending a request. These timings are from the
 2026-11-09 local check. The package now has 248 help pages with examples; the
 new one, `cfb_game_story()`, runs only in an interactive session. On GitHub
-Actions at head (ubuntu-latest, release) the examples step took 31 s and the
+Actions at 4db60b4a (ubuntu-latest, release) the examples step took 31 s and the
 `--run-donttest` step 85 s CPU (196 s elapsed).
 
 An earlier check of this release listed three examples over 5 s. Two now
@@ -160,7 +161,7 @@ skipped on CRAN and 13 skipped because no CollegeFootballData key was set.
 Since then, offline tests for the warning and error handling and for
 `cfb_game_story()` (against committed parquet fixtures, when `arrow` and
 `bit64` are installed) were added; the CRAN-mode count will be re-taken in the
-final local check. On GitHub Actions at head, with the network and a key
+final local check. On GitHub Actions at 4db60b4a, with the network and a key
 (`NOT_CRAN=true`): `[ FAIL 0 | WARN 0 | SKIP 20 | PASS 3607 ]`.
 
 ## Internet resources
@@ -181,5 +182,6 @@ request.
 cfbseedR 0.2.0 (Suggests cfbfastR) is the only reverse dependency on CRAN
 (`tools::package_dependencies("cfbfastR", reverse = TRUE, which = "most")`,
 2026-11-29). Its `R CMD check` against cfbfastR 3.1.0 on 2026-11-06: Status:
-OK. That check predates the warning and error handling and `cfb_game_story()`;
-it will be re-run against the final commit at submission.
+OK. Like the R-hub run, that check predates the later code changes listed
+under Test environments; it will be re-run against the final commit at
+submission.
