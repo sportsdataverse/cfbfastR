@@ -68,12 +68,12 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   ba8aa97b, one commit before 4db60b4a): windows-latest (release), macos-latest
   (release) and ubuntu-latest (release) passed. ubuntu-latest (devel), which
   fails on any NOTE, raised no NOTE; it failed on one live ESPN test that is
-  skipped on CRAN. No R-devel or Windows run exists yet at 4db60b4a.
-* R-hub v2 (run 42186884798, 2026-11-06, at commit f8c0212): linux, macos,
-  macos-arm64 and windows, all R-devel, all passed. That run is 24 commits
-  before 4db60b4a and predates every later code change, among them the
-  help-size changes, the `cfbd_ratings_sp()` key check, the faster parsers,
-  the warning and error handling and `cfb_game_story()`.
+  skipped on CRAN. R-devel and Windows were checked later, on R-hub (next
+  item).
+* R-hub v2 (run 46355814912, 2026-11-30, at commit 9fc74cd3, which differs
+  from the submitted commit only in this file): linux, macos and windows, all
+  R-devel, all `Status: OK`, with testthat
+  `[ FAIL 0 | WARN 0 | SKIP 420 | PASS 1813 ]` on each.
 * local Windows 10 x64 (build 19045), R 4.6.0 ucrt, 2026-11-09:
   `R CMD check --as-cran --run-donttest --timings` with the PDF manual,
   `_R_CHECK_CRAN_INCOMING_REMOTE_=true`, and no CollegeFootballData API key set
@@ -81,8 +81,8 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   --run-donttest --no-tests --no-manual` with the network blocked (dead proxy)
   and no API key. These predate the `espn_cfb_player_splits()` error message,
   the warning and error handling and `cfb_game_story()`.
-* The local `R CMD check --as-cran` (R 4.6.0) and R-hub will be re-run on the
-  final commit at submission.
+* The local `R CMD check --as-cran` (R 4.6.0) will be re-run on the final
+  commit at submission.
 * win-builder was not used (unreachable since 2026-11-24).
 
 ## R CMD check results
@@ -182,6 +182,5 @@ request.
 cfbseedR 0.2.0 (Suggests cfbfastR) is the only reverse dependency on CRAN
 (`tools::package_dependencies("cfbfastR", reverse = TRUE, which = "most")`,
 2026-11-29). Its `R CMD check` against cfbfastR 3.1.0 on 2026-11-06: Status:
-OK. Like the R-hub run, that check predates the later code changes listed
-under Test environments; it will be re-run against the final commit at
-submission.
+OK. That check predates the later code changes listed under Test
+environments; it will be re-run against the final commit at submission.
