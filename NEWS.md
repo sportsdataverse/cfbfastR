@@ -17,6 +17,11 @@ outputs from the two releases.
   and each side's top performer by EPA. The frames match sportsdataverse-py's
   `cfb_game_story()` column for column, which a parity test checks on real
   games. Play ids are character, as in `load_espn_cfb_pbp()`.
+* Without win probability, `cfb_game_story()`'s moment is the winner's first
+  score after it was last level or behind, so it leads on every play from
+  there; stale rows that hold the loser's score back no longer send it to an
+  early lead the loser overturned. Plays without a `game_id` are dropped with a
+  warning. Both follow sportsdataverse-py.
 
 ## New: clearing the model cache
 

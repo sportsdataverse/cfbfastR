@@ -30,7 +30,8 @@
 #'
 #' The moment is the play with the largest absolute `wpa`, turned to the home
 #' side (earliest on ties). A game with no `wpa` falls back to the winner's
-#' score that put it ahead for good. The top performer is the player with the
+#' first score after the last play it was level or behind after, so the
+#' winner leads on every play from there to the end. The top performer is the player with the
 #' most EPA as passer, rusher or receiver combined (a target credits both the
 #' passer and the receiver; ties go to touchdowns, then the smaller id).
 #'
@@ -50,7 +51,7 @@
 #'   `start.yardsToEndzone` and `late_down`. The `passer_*`, `rusher_*` and
 #'   `receiver_*` `_player_id` / `_player_name` pairs, `pass_td`, `rush_td`,
 #'   `homeFinalScore` and `awayFinalScore` are used where present. Plays
-#'   without a `game_id` are dropped.
+#'   without a `game_id` are dropped with a warning.
 #'
 #' @return A named list of six tibbles, each sorted by `game_id`. A game whose
 #'   final is missing is dropped; a game without plays has no `periods`,
@@ -105,7 +106,7 @@
 #'    |winner_wpa |double    |The same change from the winner's side (`NA` on a tie). |
 #'    |home_score |integer   |Home score after the play. |
 #'    |away_score |integer   |Away score after the play. |
-#'    |rule       |character |`max_abs_wpa`: the play with the largest absolute win-probability change (earliest on ties); `deciding_score` where no play has one: the winner's score that put it ahead for good. |
+#'    |rule       |character |`max_abs_wpa`: the play with the largest absolute win-probability change (earliest on ties); `deciding_score` where no play has one: the winner's first score after it was last level or behind, so it leads from there to the end. |
 #'
 #'   `periods`: one row per game and quarter.
 #'
@@ -251,6 +252,8 @@ cfb_game_story <- function(pbp) {
   for (col in c("homeFinalScore", "awayFinalScore")) {
     p[[col]] <- if (col %in% names(pbp)) .gs_int(pbp[[col]]) else rep(NA_integer_, nrow(p))
   }
+  n_na <- sum(is.na(p$game_id))
+  if (n_na) cli::cli_warn("game story: dropped rows without a {.field game_id} ({n_na} pbp).")
   p <- p[!is.na(p$game_id), , drop = FALSE]
   p <- p[order(p$game_id, p$order, na.last = FALSE), , drop = FALSE]
   rownames(p) <- NULL
@@ -558,7 +561,7 @@ cfb_game_story <- function(pbp) {
 }
 
 #' The play with the largest `|wpa|` (earliest on ties); with no `wpa`, the
-#' winner's score that put it ahead for good
+#' winner's first score after the last play it was level or behind after
 #' @keywords internal
 #' @noRd
 .gs_moment <- function(sides, sc) {
@@ -572,13 +575,16 @@ cfb_game_story <- function(pbp) {
   w_home <- .gs_same(sides$w[si], sides$home_team_id[si])
   g <- lead$game_id
   m <- ifelse(w_home, lead$home_score - lead$away_score, lead$away_score - lead$home_score)
-  pm <- .gs_lag(m, g)
-  pm[is.na(pm)] <- 0L
-  final_m <- m[.gs_last_idx(g)]
-  # only where the plays end with the winner ahead, and only on the winner's own score
+  i <- .gs_seq(g)
+  # the last play the winner was level or behind after (0: 0-0 before the first play)
+  # ponytail: a stale row that reads level or behind late in a game moves the moment to the winner's
+  # next score; skipping rows whose running score goes back would keep it, at the cost of real corrections
+  k <- if (length(g)) stats::ave(ifelse(m <= 0, i, 0L), g, FUN = max) else integer()
+  # the winner's first own score after it: the winner leads on every play from there to the end,
+  # and a correction to the other side's score is not a score; plays that end level or behind give none
   own <- ifelse(w_home, lead$dh, lead$da)
-  hit <- lead[m > 0 & pm <= 0 & final_m > 0 & own > 0, , drop = FALSE]
-  deciding <- hit[!duplicated(hit$game_id, fromLast = TRUE), , drop = FALSE]
+  hit <- lead[i > k & own > 0, , drop = FALSE]
+  deciding <- hit[!duplicated(hit$game_id), , drop = FALSE]
   deciding$rule <- rep("deciding_score", nrow(deciding))
   cols <- c(.GS_PLAY_COLS, "rule")
   both <- rbind(wp[, cols, drop = FALSE], deciding[, cols, drop = FALSE])
@@ -642,7 +648,7 @@ cfb_game_story <- function(pbp) {
 .gs_performers <- function(players) {
   x <- players[!is.na(players$value) & !is.na(players$team_id), , drop = FALSE]
   tb <- ifelse(is.na(x$tiebreak), -Inf, x$tiebreak)
-  x <- x[order(x$game_id, x$team_id, -x$value, -tb, x$player_id), , drop = FALSE]
+  x <- x[order(x$game_id, x$team_id, -x$value, -tb, x$player_id, na.last = FALSE), , drop = FALSE]
   x[!duplicated(paste(x$game_id, x$team_id)), , drop = FALSE]
 }
 
