@@ -104,7 +104,7 @@ lists every function in this family.
 # \donttest{
   try(espn_cfb_recruits(year = 2024, max_results = 5))
 #> ── Recruiting class data from ESPN ─────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-11-29 23:06:05 UTC
+#> ℹ Data updated: 2026-11-30 02:20:16 UTC
 #> # A tibble: 5 × 31
 #>   season recruit_id recruiting_class athlete_id alternate_athlete_id first_name
 #>    <dbl> <chr>                 <int> <chr>      <chr>                <chr>     

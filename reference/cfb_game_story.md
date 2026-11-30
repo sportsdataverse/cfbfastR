@@ -30,10 +30,11 @@ EPA. `points_worth` is the winner's points less the loser's.
 
 The moment is the play with the largest absolute `wpa`, turned to the
 home side (earliest on ties). A game with no `wpa` falls back to the
-winner's score that put it ahead for good. The top performer is the
-player with the most EPA as passer, rusher or receiver combined (a
-target credits both the passer and the receiver; ties go to touchdowns,
-then the smaller id).
+winner's first score after the last play it was level or behind after,
+so the winner leads on every play from there to the end. The top
+performer is the player with the most EPA as passer, rusher or receiver
+combined (a target credits both the passer and the receiver; ties go to
+touchdowns, then the smaller id).
 
 The final score is the release's `homeFinalScore` / `awayFinalScore`
 where present, else the last running score. The quarters are rebuilt
@@ -63,15 +64,18 @@ cfb_game_story(pbp)
   `late_down`. The `passer_*`, `rusher_*` and `receiver_*` `_player_id`
   / `_player_name` pairs, `pass_td`, `rush_td`, `homeFinalScore` and
   `awayFinalScore` are used where present. Plays without a `game_id` are
-  dropped.
+  dropped with a warning.
 
 ## Value
 
 A named list of six tibbles, each sorted by `game_id`. A game whose
 final is missing is dropped; a game without plays has no `periods`,
 `runs` or `moment` rows, and one without an `EPA` has no `edges` or
-`performers` rows. Integer ids are R integers except the play id, which
-is character (ESPN play ids pass 2^53), as in
+`performers` rows. Without `wpa`, a tie has no `moment` row, nor does a
+game whose plays end with the winner level or behind or whose winner
+never scores again after it was last level or behind. Integer ids are R
+integers except the play id, which is character (ESPN play ids pass
+2^53), as in
 [`load_espn_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.md).
 
 `summary`: one row per game.
@@ -124,7 +128,7 @@ is character (ESPN play ids pass 2^53), as in
 | winner_wpa | double | The same change from the winner's side (`NA` on a tie). |
 | home_score | integer | Home score after the play. |
 | away_score | integer | Away score after the play. |
-| rule | character | `max_abs_wpa`: the play with the largest absolute win-probability change (earliest on ties); `deciding_score` where no play has one: the winner's score that put it ahead for good. |
+| rule | character | `max_abs_wpa`: the play with the largest absolute win-probability change (earliest on ties); `deciding_score` where no play has one: the winner's first score after it was last level or behind, so it leads from there to the end. |
 
 `periods`: one row per game and quarter.
 

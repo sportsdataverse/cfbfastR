@@ -24,6 +24,9 @@ model notes below before mixing outputs from the two releases.
   column for column, which a parity test checks on real games. Play ids
   are character, as in
   [`load_espn_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.md).
+  Without win probability the moment is the winner’s first score after
+  it was last level or behind, so it leads on every play from there.
+  Plays without a `game_id` are dropped with a warning.
 
 ### New: clearing the model cache
 

@@ -32,13 +32,12 @@ pak::pak(c("dplyr", "tidyr", "gt"))
 
     ## Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
 
+    ## Hit:2 http://azure.archive.ubuntu.com/ubuntu jammy InRelease
     ## Hit:6 https://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease
 
-    ## Hit:2 http://azure.archive.ubuntu.com/ubuntu jammy InRelease
-
     ## Hit:3 http://azure.archive.ubuntu.com/ubuntu jammy-updates InRelease
-    ## Hit:4 http://azure.archive.ubuntu.com/ubuntu jammy-backports InRelease
 
+    ## Hit:4 http://azure.archive.ubuntu.com/ubuntu jammy-backports InRelease
     ## Hit:5 http://azure.archive.ubuntu.com/ubuntu jammy-security InRelease
 
     ## Reading package lists...
@@ -60,9 +59,9 @@ pak::pak(c("dplyr", "tidyr", "gt"))
     ## libuv1-dev is already the newest version (1.43.0-1ubuntu0.1).
     ## libxml2-dev is already the newest version (2.9.13+dfsg-1ubuntu0.14).
     ## libnode-dev is already the newest version (12.22.9~dfsg-1ubuntu3.6).
-    ## 0 upgraded, 0 newly installed, 0 to remove and 40 not upgraded.
+    ## 0 upgraded, 0 newly installed, 0 to remove and 41 not upgraded.
 
-    ## ✔ 3 pkgs + 56 deps: kept 59 [15.1s]
+    ## ✔ 3 pkgs + 56 deps: kept 59 [9.9s]
 
 ``` r
 
@@ -104,7 +103,7 @@ cfbd_recruiting_player(2018, team = "Texas")
 
     ## ── Player recruiting info from CollegeFootballData.com ─────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-11-29 23:14:01 UTC
+    ## ℹ Data updated: 2026-11-30 02:27:54 UTC
 
     ## # A tibble: 28 × 19
     ##    id     athlete_id recruit_type  year ranking name         school committed_to
@@ -132,7 +131,7 @@ cfbd_recruiting_player(2016, recruit_type = "JUCO")
 
     ## ── Player recruiting info from CollegeFootballData.com ─────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-11-29 23:14:02 UTC
+    ## ℹ Data updated: 2026-11-30 02:27:56 UTC
 
     ## # A tibble: 553 × 19
     ##    id     athlete_id recruit_type  year ranking name         school committed_to
@@ -159,8 +158,7 @@ cfbd_recruiting_player(2020, recruit_type = "HighSchool", position = "OT", state
 ```
 
     ## ── Player recruiting info from CollegeFootballData.com ─────── cfbfastR 3.1.0 ──
-
-    ## ℹ Data updated: 2026-11-29 23:14:03 UTC
+    ## ℹ Data updated: 2026-11-30 02:27:56 UTC
 
     ## # A tibble: 29 × 19
     ##    id     athlete_id recruit_type  year ranking name         school committed_to
@@ -190,7 +188,7 @@ cfbd_recruiting_position(2018, team = "Texas")
 
     ## ── Recruiting position group info from CollegeFootballData.com ─────────────────
 
-    ## ℹ Data updated: 2026-11-29 23:14:04 UTC
+    ## ℹ Data updated: 2026-11-30 02:27:56 UTC
 
     ## # A tibble: 16 × 7
     ##    team  conference position_group avg_rating total_rating commits avg_stars    
@@ -218,7 +216,8 @@ cfbd_recruiting_position(2016, 2020, team = "Virginia")
 ```
 
     ## ── Recruiting position group info from CollegeFootballData.com ─────────────────
-    ## ℹ Data updated: 2026-11-29 23:14:04 UTC
+
+    ## ℹ Data updated: 2026-11-30 02:27:57 UTC
 
     ## # A tibble: 16 × 7
     ##    team     conference position_group avg_rating total_rating commits avg_stars 
@@ -246,8 +245,7 @@ cfbd_recruiting_position(2015, 2020, conference = "SEC")
 ```
 
     ## ── Recruiting position group info from CollegeFootballData.com ─────────────────
-
-    ## ℹ Data updated: 2026-11-29 23:14:05 UTC
+    ## ℹ Data updated: 2026-11-30 02:27:57 UTC
 
     ## # A tibble: 224 × 7
     ##    team     conference position_group avg_rating total_rating commits avg_stars 
@@ -273,7 +271,7 @@ cfbd_recruiting_team(2018, team = "Texas")
 
     ## ── Recruiting team rankings from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-11-29 23:14:05 UTC
+    ## ℹ Data updated: 2026-11-30 02:27:57 UTC
 
     ## # A tibble: 1 × 4
     ##    year team   rank points
@@ -286,8 +284,7 @@ cfbd_recruiting_team(2016, team = "Virginia")
 ```
 
     ## ── Recruiting team rankings from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
-
-    ## ℹ Data updated: 2026-11-29 23:14:06 UTC
+    ## ℹ Data updated: 2026-11-30 02:27:57 UTC
 
     ## # A tibble: 1 × 4
     ##    year team      rank points
@@ -300,7 +297,7 @@ cfbd_recruiting_team(2016, team = "Texas A&M")
 ```
 
     ## ── Recruiting team rankings from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
-    ## ℹ Data updated: 2026-11-29 23:14:06 UTC
+    ## ℹ Data updated: 2026-11-30 02:27:57 UTC
 
     ## # A tibble: 1 × 4
     ##    year team       rank points
@@ -313,7 +310,7 @@ cfbd_recruiting_team(2011)
 ```
 
     ## ── Recruiting team rankings from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
-    ## ℹ Data updated: 2026-11-29 23:14:06 UTC
+    ## ℹ Data updated: 2026-11-30 02:27:57 UTC
 
     ## # A tibble: 137 × 4
     ##     year team           rank points

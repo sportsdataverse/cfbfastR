@@ -47,26 +47,26 @@ Other Yahoo CFB Functions:
 # \donttest{
   try(yahoo_cfb_team_season_stats(season = 2024, count = 10))
 #> ── Team season stats from Yahoo Sports (shangrila) ─────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-11-29 23:12:20 UTC
+#> ℹ Data updated: 2026-11-30 02:26:30 UTC
 #> # A tibble: 10 × 101
-#>    team         team_abbreviation passing_first_downs_a…¹ rushing_yards_allowe…²
-#>    <chr>        <chr>             <chr>                   <chr>                 
-#>  1 Clemson      CLEM              133                     4.7                   
-#>  2 Duke         DUKE              123                     3.7                   
-#>  3 Florida St.  FSU               110                     4.6                   
-#>  4 Georgia Tech GT                125                     4.1                   
-#>  5 Maryland     UMD               126                     3.8                   
-#>  6 N. Carolina  UNC               112                     3.9                   
-#>  7 NC State     NCST              133                     4.8                   
-#>  8 Virginia     UVA               123                     4.1                   
-#>  9 Wake Forest  WAKE              170                     4.6                   
-#> 10 Boston Coll. BC                153                     3.6                   
-#> # ℹ abbreviated names: ¹​passing_first_downs_allowed,
-#> #   ²​rushing_yards_allowed_per_attempt
-#> # ℹ 97 more variables: fourth_down_conversion_percentage <chr>,
-#> #   receiving_yards_per_game <chr>, games_receiving <chr>,
-#> #   rushing_touchdowns_allowed_per_game <chr>, passing_touchdowns <chr>,
-#> #   rushing_attempts_per_game <chr>, passing_interceptions <chr>,
-#> #   passing_completions <chr>, rushing_touchdowns <chr>, sacks_taken <chr>, …
+#>    team   team_abbreviation points_per_game games_passing fourth_down_conversi…¹
+#>    <chr>  <chr>             <chr>           <chr>         <chr>                 
+#>  1 Clems… CLEM              34.7            14            57.1                  
+#>  2 Duke   DUKE              26.3            13            38.9                  
+#>  3 Flori… FSU               15.4            12            62.5                  
+#>  4 Georg… GT                28.9            13            55.2                  
+#>  5 Maryl… UMD               23.7            12            45.2                  
+#>  6 N. Ca… UNC               30.9            13            48.1                  
+#>  7 NC St… NCST              28.5            13            55.0                  
+#>  8 Virgi… UVA               22.7            12            51.7                  
+#>  9 Wake … WAKE              25.7            12            64.0                  
+#> 10 Bosto… BC                28.2            13            45.9                  
+#> # ℹ abbreviated name: ¹​fourth_down_conversion_percentage
+#> # ℹ 96 more variables: passing_completions <chr>, first_downs_per_game <chr>,
+#> #   passing_touchdowns_allowed <chr>, receiving_first_downs <chr>,
+#> #   longest_pass <chr>, passing_yards_per_game_rank <chr>,
+#> #   interceptions_forced <chr>, passing_first_downs_allowed <chr>,
+#> #   offensive_penalties <chr>, fourth_down_conversions <chr>,
+#> #   points_rank <chr>, receptions_allowed_per_game <chr>, …
 # }
 ```
