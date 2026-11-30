@@ -71,7 +71,8 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   skipped on CRAN. R-devel and Windows were checked later, on R-hub (next
   item).
 * R-hub v2 (run 46355814912, 2026-11-30, at commit 9fc74cd3, which differs
-  from the submitted commit only in this file): linux, macos and windows, all
+  from the submitted commit only in this file and in the `skip_on_cran()`
+  added to the `cfb_game_story()` tests): linux, macos and windows, all
   R-devel, all `Status: OK`, with testthat
   `[ FAIL 0 | WARN 0 | SKIP 420 | PASS 1813 ]` on each.
 * local Windows 10 x64 (build 19045), R 4.6.0 ucrt, 2026-11-09:
@@ -158,10 +159,10 @@ key; ESPN; the GitHub release assets) or the downloaded model bundle call
 HTTP responses and small committed fixtures. In the 2026-11-09 local check,
 with no key: `[ FAIL 0 | WARN 0 | SKIP 432 | PASS 989 ]`, with 419 tests
 skipped on CRAN and 13 skipped because no CollegeFootballData key was set.
-Since then, offline tests for the warning and error handling and for
-`cfb_game_story()` (against committed parquet fixtures, when `arrow` and
-`bit64` are installed) were added; the CRAN-mode count will be re-taken in the
-final local check. On GitHub Actions at 4db60b4a, with the network and a key
+Since then, offline tests for the warning and error handling were added, and
+tests for `cfb_game_story()` (against committed parquet fixtures), which call
+`skip_on_cran()`; the CRAN-mode count will be re-taken in the final local
+check. On GitHub Actions at 4db60b4a, with the network and a key
 (`NOT_CRAN=true`): `[ FAIL 0 | WARN 0 | SKIP 20 | PASS 3607 ]`.
 
 ## Internet resources
