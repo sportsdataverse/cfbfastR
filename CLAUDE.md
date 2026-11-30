@@ -66,6 +66,14 @@ Three traps the surface encodes, all found the hard way:
   (`.EP_LEV`) is NOT Python's, and the bundle ships a permutation `.ep_predict()`
   applies; reimplementing the reshape mis-assigns every value.
 
+**Game story (`R/cfb_game_story.R`):** `cfb_game_story()` turns an ESPN pbp
+frame into six tibbles (`summary`, `edges`, `moment`, `periods`, `runs`,
+`performers`) that explain how the winner won in expected points. It is pure
+computation: no network call and no model load. `bit64` (Suggests) sits behind
+`rlang::check_installed()`. Parity with sdv-py is tested offline in
+`test-parity_game_story.R` against `tests/testthat/fixtures/parity/game_story_*`
+(oracle script `data-raw/parity_game_story_oracle.py`).
+
 **CFBD endpoint coverage:** **93 of the 93** paths in the CFBD spec (v5.33.2) are
 wrapped (the five `/punting/*` paths landed for api-sync issues #192/#195). To
 re-audit, the spec is NOT at `/swagger/v1/swagger.json` (that serves the Swagger UI
