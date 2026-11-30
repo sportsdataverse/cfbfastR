@@ -49,7 +49,7 @@ Other CFBD Games:
 # \donttest{
   try(cfbd_calendar(2019))
 #> ── Calendar data from CollegeFootballData.com ──────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-11-30 02:16:16 UTC
+#> ℹ Data updated: 2026-11-30 02:51:19 UTC
 #> # A tibble: 17 × 5
 #>    season  week season_type first_game_start         last_game_start         
 #>     <int> <int> <chr>       <chr>                    <chr>                   

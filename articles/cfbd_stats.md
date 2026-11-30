@@ -62,7 +62,7 @@ pak::pak(c("dplyr", "tidyr", "gt"))
     ## libnode-dev is already the newest version (12.22.9~dfsg-1ubuntu3.6).
     ## 0 upgraded, 0 newly installed, 0 to remove and 41 not upgraded.
 
-    ## ✔ 3 pkgs + 56 deps: kept 59 [9.3s]
+    ## ✔ 3 pkgs + 56 deps: kept 59 [9.9s]
 
 ``` r
 
@@ -246,7 +246,7 @@ tex_pass |>
 
     ## ── Player season passing data from CollegeFootballData.com ─── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-11-30 02:28:19 UTC
+    ## ℹ Data updated: 2026-11-30 03:03:24 UTC
 
     ## # A tibble: 1 × 5
     ##   player       attempts completion_rate average_depth_of_target   ppa
@@ -313,7 +313,7 @@ tex_pass |>
 
     ## ── Player season passing data from CollegeFootballData.com ─── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-11-30 02:28:19 UTC
+    ## ℹ Data updated: 2026-11-30 03:03:24 UTC
 
     ## # A tibble: 1 × 5
     ##   player       attempts air_yards_parsed adot_correct adot_naive
@@ -334,7 +334,7 @@ cfbd_passing_plays(year = 2025, week = 5, outcome = "completion") |>
 
     ## ── Passing plays data from CollegeFootballData.com ─────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-11-30 02:28:20 UTC
+    ## ℹ Data updated: 2026-11-30 03:03:26 UTC
 
     ## # A tibble: 10 × 7
     ##    offense    defense    passer       target         total_yards   ppa success
@@ -384,7 +384,7 @@ cfbd_punting_teams_season(year = 2025, conference = "SEC") |>
 
     ## ── Team season punting data from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-11-30 02:28:22 UTC
+    ## ℹ Data updated: 2026-11-30 03:03:28 UTC
 
     ## # A tibble: 16 × 6
     ##    team              punting_punts punting_yards_per_punt punting_net_yards_pe…¹
@@ -421,7 +421,7 @@ cfbd_stats_categories()
 
     ## ── Stat categories for CollegeFootballData.com ─────────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-11-30 02:28:22 UTC
+    ## ℹ Data updated: 2026-11-30 03:03:28 UTC
 
     ## # A tibble: 38 × 1
     ##    category          

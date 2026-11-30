@@ -304,7 +304,13 @@
 <span><span class="fu"><a href="reference/espn_cfb_scoreboard.html">espn_cfb_scoreboard</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># week 1 game info from the CollegeFootballData API</span></span>
-<span><span class="fu"><a href="reference/cfbd_game_info.html">cfbd_game_info</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, week <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/cfbd_game_info.html">cfbd_game_info</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, week <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># how the winner won one game, in expected points, from ESPN play-by-play</span></span>
+<span><span class="co"># (load_espn_cfb_pbp() reads parquet, so it needs arrow: install.packages("arrow"))</span></span>
+<span><span class="va">espn_pbp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/load_espn_cfb_pbp.html">load_espn_cfb_pbp</a></span><span class="op">(</span>seasons <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
+<span><span class="va">story</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cfb_game_story.html">cfb_game_story</a></span><span class="op">(</span><span class="va">espn_pbp</span><span class="op">[</span><span class="va">espn_pbp</span><span class="op">$</span><span class="va">game_id</span> <span class="op">==</span> <span class="fl">401628333</span>, <span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">story</span><span class="op">$</span><span class="va">summary</span></span></code></pre></div>
 <p>Every loader family is listed under <a href="#full-season-data-loaders">Full Season Data Loaders</a>, and the <a href="https://cfbfastR.sportsdataverse.org/articles/intro.html">intro vignette</a> walks through a first analysis.</p>
 </div>
 <div class="section level2">
