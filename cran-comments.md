@@ -70,10 +70,12 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   fails on any NOTE, raised no NOTE; it failed on one live ESPN test that is
   skipped on CRAN. R-devel and Windows were checked later, on R-hub (next
   item).
-* R-hub v2 (run 46355814912, 2026-11-30, at commit 9fc74cd3, which differs
-  from the submitted commit only in this file): linux, macos and windows, all
-  R-devel, all `Status: OK`, with testthat
-  `[ FAIL 0 | WARN 0 | SKIP 420 | PASS 1813 ]` on each.
+* R-hub v2 (run 46355814912, 2026-11-30, at commit 9fc74cd3; later commits
+  change only this file): linux, macos and windows, all R-devel, all
+  `Status: OK`, with testthat `[ FAIL 0 | WARN 0 | SKIP 420 | PASS 1813 ]` on
+  each. macos-arm64 (R-devel) did not reach the check: that R-hub image has no
+  package binaries, so `arrow` (Suggests) was built from source and failed
+  (`'arrow/api.h' file not found`) while installing dependencies.
 * local Windows 10 x64 (build 19045), R 4.6.0 ucrt, 2026-11-09:
   `R CMD check --as-cran --run-donttest --timings` with the PDF manual,
   `_R_CHECK_CRAN_INCOMING_REMOTE_=true`, and no CollegeFootballData API key set
