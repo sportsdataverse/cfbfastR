@@ -56,7 +56,9 @@
 #' @return A named list of six tibbles, each sorted by `game_id`. A game whose
 #'   final is missing is dropped; a game without plays has no `periods`,
 #'   `runs` or `moment` rows, and one without an `EPA` has no `edges` or
-#'   `performers` rows. Integer ids are R integers except the play id,
+#'   `performers` rows. Without `wpa`, a tie has no `moment` row, nor does a
+#'   game whose plays end with the winner level or behind or whose winner
+#'   never scores again after it was last level or behind. Integer ids are R integers except the play id,
 #'   which is character (ESPN play ids pass 2^53), as in [load_espn_cfb_pbp()].
 #'
 #'   `summary`: one row per game.
@@ -253,7 +255,7 @@ cfb_game_story <- function(pbp) {
     p[[col]] <- if (col %in% names(pbp)) .gs_int(pbp[[col]]) else rep(NA_integer_, nrow(p))
   }
   n_na <- sum(is.na(p$game_id))
-  if (n_na) cli::cli_warn("game story: dropped rows without a {.field game_id} ({n_na} pbp).")
+  if (n_na) cli::cli_warn("game_story: dropped rows without a {.field game_id} ({n_na} pbp)")
   p <- p[!is.na(p$game_id), , drop = FALSE]
   p <- p[order(p$game_id, p$order, na.last = FALSE), , drop = FALSE]
   rownames(p) <- NULL

@@ -23,7 +23,9 @@ without a \code{game_id} are dropped with a warning.}
 A named list of six tibbles, each sorted by \code{game_id}. A game whose
 final is missing is dropped; a game without plays has no \code{periods},
 \code{runs} or \code{moment} rows, and one without an \code{EPA} has no \code{edges} or
-\code{performers} rows. Integer ids are R integers except the play id,
+\code{performers} rows. Without \code{wpa}, a tie has no \code{moment} row, nor does a
+game whose plays end with the winner level or behind or whose winner
+never scores again after it was last level or behind. Integer ids are R integers except the play id,
 which is character (ESPN play ids pass 2^53), as in \code{\link[=load_espn_cfb_pbp]{load_espn_cfb_pbp()}}.
 
 \code{summary}: one row per game.\tabular{lll}{

@@ -70,7 +70,6 @@ def stale_row(g: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-
 def edit(rows: list[int], col: str, value: object, dtype: pl.DataType) -> pl.DataFrame:
     return g.with_columns(
         pl.when(r.is_in(rows))
