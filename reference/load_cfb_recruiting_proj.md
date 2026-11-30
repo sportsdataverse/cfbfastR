@@ -60,7 +60,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_recruiting_proj(2016))
 #> ── college football recruiting projections from the SportsDataverse data repo ──
-#> ℹ Data updated: 2026-11-30 08:37:43 UTC
+#> ℹ Data updated: 2026-11-30 10:56:14 UTC
 #> # A tibble: 201 × 5
 #>    season team_id pred_wins pred_margin pred_net_epa
 #>     <int> <chr>       <dbl>       <dbl>        <dbl>
