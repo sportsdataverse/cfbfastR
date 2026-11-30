@@ -85,6 +85,12 @@ espn_cfb_scoreboard()
 
 # week 1 game info from the CollegeFootballData API
 cfbd_game_info(year = 2024, week = 1)
+
+# how the winner won one game, in expected points, from ESPN play-by-play
+# (load_espn_cfb_pbp() reads parquet, so it needs arrow: install.packages("arrow"))
+espn_pbp <- load_espn_cfb_pbp(seasons = 2024)
+story <- cfb_game_story(espn_pbp[espn_pbp$game_id == 401628333, ])
+story$summary
 ```
 
 Every loader family is listed under [Full Season Data Loaders](#full-season-data-loaders), and the
