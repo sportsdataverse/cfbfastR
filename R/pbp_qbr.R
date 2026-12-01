@@ -112,8 +112,11 @@ NULL
 #' @description Aggregates a modeled play-by-play frame into the per-quarterback,
 #' per-game weighted EPA components the bundled `qbr_model` takes, and scores it.
 #'
-#' The five EPA components are leverage-weighted means over the plays a
-#' quarterback was involved in: every play (`qbr_epa`), non-fumble sacks
+#' The five EPA components are leverage-weighted means over the scrimmage plays
+#' a quarterback was involved in, as sportsdataverse-py defines them: no
+#' kickoff, punt or field-goal attempt, no kneel-down, and no timeout, extra
+#' point, two-point try or play typed "Penalty". Over those: every play
+#' (`qbr_epa`), non-fumble sacks
 #' (`sack_epa`), passes (`pass_epa`), rushes (`rush_epa`) and penalties
 #' (`pen_epa`). The weight discounts garbage time: a play taken with the game
 #' already decided (`home_wp_before` below 0.1 or above 0.9) counts 0.6, one
@@ -128,7 +131,10 @@ NULL
 #' @param play_df A modeled play-by-play data frame, as returned by
 #'   [cfbd_pbp_data()] or [espn_cfb_pbp()]. Must carry `EPA`, `home_wp_before`,
 #'   the `pass` / `rush` / `sack_vec` / `fumble_vec` / `penalty_flag` play flags,
-#'   `passer_player_name` / `rusher_player_name` and `pos_team`. `spread` and
+#'   `passer_player_name` / `rusher_player_name` and `pos_team`. Unless it
+#'   carries a `scrimmage_play` flag, `play_type`, `play_text`,
+#'   `kickoff_play`, `punt` and `adj_TimeSecsRem` pick out the scrimmage plays;
+#'   a frame with none of them counts every play. `spread` and
 #'   `home` are additionally needed for the `spread` feature, which only models
 #'   trained before the 2026-09 xQBR retrain take.
 #' @param qbr_model Optional pre-loaded `xgb.Booster`. Defaults to the bundled
@@ -205,15 +211,20 @@ create_qbr <- function(play_df, qbr_model = NULL, season = NULL) {
   # attempt in it, and merges two same-named players on different teams.
   gkey <- .qbr_game_key(play_df)
   pos <- as.character(play_df$pos_team)
+  scrimmage <- .qbr_scrimmage_play(play_df)
+  # A quarterback is someone who threw a pass on a scrimmage play: a passer seen
+  # only on a two-point try is not one, as in sdv-py's passer box.
   eligible <- unique(
-    paste(gkey, pos, passer, sep = "\r")[is_pass & !is.na(passer)]
+    paste(gkey, pos, passer, sep = "\r")[is_pass & scrimmage & !is.na(passer)]
   )
   if (!length(eligible)) return(empty)
 
   athlete <- ifelse(!is.na(passer), passer, rusher)
-  # cfbfastR carries no `scrimmage_play` column, so it is taken as pass-or-rush
-  # -- the same substitution the CP surface makes.
-  keep <- !is.na(athlete) & (is_pass | is_rush) &
+  # The plays averaged over are sdv-py's scrimmage plays, not pass-or-rush: a
+  # kneel, a two-point try or a play ESPN types "Penalty" is out even when it is
+  # flagged a rush or a pass, and a snap that is neither (a scramble typed as a
+  # fumble recovery, say) is in.
+  keep <- !is.na(athlete) & scrimmage &
     paste(gkey, pos, athlete, sep = "\r") %in% eligible
   if (!any(keep)) return(empty)
 
@@ -308,6 +319,87 @@ create_qbr <- function(play_df, qbr_model = NULL, season = NULL) {
   if (!"game_id" %in% names(df)) return(rep("<single-game>", nrow(df)))
   g <- as.character(df$game_id)
   ifelse(is.na(g), "<single-game>", g)
+}
+
+#' Play types that are never scrimmage plays
+#'
+#' sdv-py's list, plus the CFBD spellings of its two-point types: cfbfastR's
+#' own play-by-play files a two-point try as "Two Point Pass" / "Two Point Rush"
+#' (and "2pt Conversion" before it relabels one), not ESPN's hyphenated form.
+#'
+#' @keywords internal
+#' @noRd
+.QBR_NON_SCRIMMAGE_TYPES <- c(
+  "Timeout", "Extra Point Good", "Extra Point Missed",
+  "Two-Point Pass", "Two-Point Rush", "Penalty",
+  "Two Point Pass", "Two Point Rush", "2pt Conversion"
+)
+
+#' Scrimmage plays, as sportsdataverse-py defines them
+#'
+#' A play is a scrimmage play when it is not special teams (a kickoff, punt or
+#' field-goal attempt), not a kneel-down, and not a timeout, extra point,
+#' two-point try or a play typed "Penalty". This is sdv-py's `scrimmage_play`
+#' (`CFBPlayProcess`), which its QBR averages over. A frame that already carries
+#' `scrimmage_play` (or `sp` / `kneel_down`) is read as is; otherwise each is
+#' derived from the play type and text the way sdv-py derives it.
+#'
+#' @keywords internal
+#' @noRd
+.qbr_scrimmage_play <- function(df) {
+  if ("scrimmage_play" %in% names(df)) return(.qbr_flag(df, "scrimmage_play"))
+  n <- nrow(df)
+  col <- function(...) {
+    for (nm in c(...)) if (nm %in% names(df)) return(as.character(df[[nm]]))
+    rep(NA_character_, n)
+  }
+  ptype <- col("play_type", "type.text")
+  text <- col("play_text", "text")
+  in_types <- function(v) !is.na(ptype) & ptype %in% v
+  tt <- .pbp_play_types()
+
+  sp <- if ("sp" %in% names(df)) {
+    .qbr_flag(df, "sp")
+  } else {
+    kick <- if ("kickoff_play" %in% names(df)) .qbr_flag(df, "kickoff_play") else in_types(tt$kickoff)
+    punt <- if ("punt" %in% names(df)) .qbr_flag(df, "punt") else in_types(tt$punt)
+    fg <- if ("fg_attempt" %in% names(df)) {
+      .qbr_flag(df, "fg_attempt")
+    } else {
+      fg_rx <- stringr::regex("Field Goal", ignore_case = TRUE)
+      (!is.na(ptype) & stringr::str_detect(ptype, fg_rx)) |
+        (!is.na(text) & stringr::str_detect(text, fg_rx))
+    }
+    kick | punt | fg
+  }
+  admin <- in_types(.QBR_NON_SCRIMMAGE_TYPES)
+
+  kneel <- if ("kneel_down" %in% names(df)) {
+    .qbr_flag(df, "kneel_down")
+  } else {
+    adj <- suppressWarnings(as.numeric(col("adj_TimeSecsRem", "start.adj_TimeSecsRem")))
+    # sdv-py reads its formation-stripped text: the leading clock, the
+    # No-Huddle / Shotgun tags and the depth / direction words go first.
+    clean <- text |>
+      stringr::str_remove("^\\(\\d{1,2}:\\d{2}\\)\\s*") |>
+      stringr::str_replace_all(stringr::regex("\\s*No Huddle-Shotgun\\s+", ignore_case = TRUE), " ") |>
+      stringr::str_replace_all(stringr::regex("No Huddle-", ignore_case = TRUE), "") |>
+      stringr::str_replace_all(stringr::regex("\\s*Shotgun\\s+", ignore_case = TRUE), " ") |>
+      stringr::str_replace_all(stringr::regex(" (short|deep) ", ignore_case = TRUE), " ") |>
+      stringr::str_replace_all(stringr::regex(" (left|middle|right) ", ignore_case = TRUE), " ") |>
+      stringr::str_squish()
+    said <- !is.na(text) & stringr::str_detect(
+      text, stringr::regex("kneel|takes a knee", ignore_case = TRUE)
+    )
+    # An anonymous TEAM loss of one or two yards in the last minute of either
+    # half: the kneel ESPN files without the word.
+    late <- !is.na(adj) & ((adj >= 1800 & adj <= 1860) | (adj >= 0 & adj <= 60))
+    team_loss <- !is.na(clean) & stringr::str_detect(
+      clean, stringr::regex("^team run for a loss of (1 yard|2 yards)", ignore_case = TRUE)
+    )
+    !sp & !admin & !.qbr_flag(df, "pass") & (said | (late & team_loss))
+  }
+  !sp & !kneel & !admin
 }
 
 #' Score the bundled QBR model on an aggregate frame

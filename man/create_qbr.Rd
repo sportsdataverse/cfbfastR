@@ -10,7 +10,10 @@ create_qbr(play_df, qbr_model = NULL, season = NULL)
 \item{play_df}{A modeled play-by-play data frame, as returned by
 \code{\link[=cfbd_pbp_data]{cfbd_pbp_data()}} or \code{\link[=espn_cfb_pbp]{espn_cfb_pbp()}}. Must carry \code{EPA}, \code{home_wp_before},
 the \code{pass} / \code{rush} / \code{sack_vec} / \code{fumble_vec} / \code{penalty_flag} play flags,
-\code{passer_player_name} / \code{rusher_player_name} and \code{pos_team}. \code{spread} and
+\code{passer_player_name} / \code{rusher_player_name} and \code{pos_team}. Unless it
+carries a \code{scrimmage_play} flag, \code{play_type}, \code{play_text},
+\code{kickoff_play}, \code{punt} and \code{adj_TimeSecsRem} pick out the scrimmage plays;
+a frame with none of them counts every play. \code{spread} and
 \code{home} are additionally needed for the \code{spread} feature, which only models
 trained before the 2026-09 xQBR retrain take.}
 
@@ -51,8 +54,11 @@ zero-row frame carrying this schema.
 Aggregates a modeled play-by-play frame into the per-quarterback,
 per-game weighted EPA components the bundled \code{qbr_model} takes, and scores it.
 
-The five EPA components are leverage-weighted means over the plays a
-quarterback was involved in: every play (\code{qbr_epa}), non-fumble sacks
+The five EPA components are leverage-weighted means over the scrimmage plays
+a quarterback was involved in, as sportsdataverse-py defines them: no
+kickoff, punt or field-goal attempt, no kneel-down, and no timeout, extra
+point, two-point try or play typed "Penalty". Over those: every play
+(\code{qbr_epa}), non-fumble sacks
 (\code{sack_epa}), passes (\code{pass_epa}), rushes (\code{rush_epa}) and penalties
 (\code{pen_epa}). The weight discounts garbage time: a play taken with the game
 already decided (\code{home_wp_before} below 0.1 or above 0.9) counts 0.6, one

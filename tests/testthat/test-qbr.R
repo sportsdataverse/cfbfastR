@@ -1,10 +1,10 @@
 ### Gates for QBR (#140).
 ###
-### Like the fourth-down surfaces this has no cross-language oracle -- sdv-py's
-### QBR lives inside CFBPlayProcess's box-score builder, which cfbfastR has no
-### equivalent of. The gates below pin the arithmetic that defines the feature
-### set: the leverage bands, the EPA clip, the weighted means, and the fact that
-### an absent play category is missing rather than zero.
+### The gates below pin the arithmetic that defines the feature set: the
+### leverage bands, the EPA clip, the weighted means, the scrimmage plays they
+### are taken over, and the fact that an absent play category is missing rather
+### than zero. test-parity_qbr.R compares the components with sdv-py's on real
+### games.
 
 mk_pbp <- function() {
   data.frame(
@@ -195,4 +195,54 @@ test_that("create_qbr returns a finalized cfbfastR_data frame on every path", {
   expect_s3_class(create_qbr(mk_pbp()[0, , drop = FALSE]), "cfbfastR_data")
   no_qb <- mk_pbp(); no_qb$passer_player_name <- NA_character_
   expect_s3_class(create_qbr(no_qb), "cfbfastR_data")
+})
+
+test_that("only scrimmage plays count, as sdv-py defines them", {
+  # A cfbfastR frame: it names the kneeler ("J. Sayin takes a knee" is a rush
+  # with a rusher), files a two-point try as "Two Point Pass" and an accepted
+  # penalty on a pass as "Penalty". Pass-or-rush averaged all three in.
+  pbp <- data.frame(
+    game_id = "1", season = 2025, pos_team = "Ohio State",
+    home_wp_before = 0.5, adj_TimeSecsRem = c(1500, 1400, 1300, 1200, 30),
+    play_type = c("Pass Reception", "Rush", "Two Point Pass", "Penalty", "Rush"),
+    play_text = c("J. Sayin pass complete to C. Smith for 12 yds",
+                  "J. Sayin run for 4 yds", "J. Sayin pass incomplete",
+                  "J. Sayin pass complete, PENALTY OSU Holding",
+                  "J. Sayin takes a knee"),
+    EPA = c(1.0, 0.5, -0.8, -1.2, -0.3),
+    pass = c(1, 0, 1, 1, 0), rush = c(0, 1, 0, 0, 1),
+    sack_vec = 0, fumble_vec = 0, penalty_flag = c(0, 0, 0, 1, 0),
+    kickoff_play = 0, punt = 0,
+    passer_player_name = c("J. Sayin", NA, "J. Sayin", "J. Sayin", NA),
+    rusher_player_name = c(NA, "J. Sayin", NA, NA, "J. Sayin"),
+    stringsAsFactors = FALSE
+  )
+  expect_identical(.qbr_scrimmage_play(pbp), c(TRUE, TRUE, FALSE, FALSE, FALSE))
+  out <- create_qbr(pbp, qbr_model = NA)
+  expect_equal(out$plays, 2L)
+  expect_equal(out$qbr_epa, 0.75)
+  expect_equal(out$rush_epa, 0.5)      # not the kneel's -0.3
+  expect_true(is.na(out$pen_epa))      # the "Penalty" row is not a snap here
+
+  # A frame that already carries sdv-py's flag is read as is.
+  pbp$scrimmage_play <- c(1, 1, 1, 1, 1)
+  expect_equal(create_qbr(pbp, qbr_model = NA)$plays, 5L)
+})
+
+test_that("special teams and anonymous late kneels are not scrimmage plays", {
+  df <- data.frame(
+    play_type = c("Field Goal Good", "Punt", "Kickoff", "Rush", "Rush", "Rush"),
+    play_text = c("A. Kicker 40 yd FG GOOD", "B. Punter punt for 40 yds",
+                  "C. Kicker kickoff for 65 yds",
+                  "TEAM run for a loss of 2 yards to the Ark 44",
+                  "TEAM run for a loss of 2 yards to the Ark 44",
+                  "(0:45) Shotgun TEAM run middle for a loss of 1 yard"),
+    adj_TimeSecsRem = c(900, 900, 900, 1830, 1000, 45),
+    pass = 0, rush = c(0, 0, 0, 1, 1, 1),
+    stringsAsFactors = FALSE
+  )
+  # Without kickoff_play / punt columns the play types decide; the TEAM loss
+  # is a kneel only in the last minute of a half.
+  expect_identical(.qbr_scrimmage_play(df),
+                   c(FALSE, FALSE, FALSE, FALSE, TRUE, FALSE))
 })
