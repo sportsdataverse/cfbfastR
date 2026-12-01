@@ -246,3 +246,15 @@ test_that("special teams and anonymous late kneels are not scrimmage plays", {
   expect_identical(.qbr_scrimmage_play(df),
                    c(FALSE, FALSE, FALSE, FALSE, TRUE, FALSE))
 })
+
+test_that("a kneel the replay reversed does not make the rush that stood one", {
+  df <- data.frame(
+    play_type = "Rush",
+    play_text = c("J. Sayin run for 4 yds (Original Play: J. Sayin takes a knee)",
+                  "J. Sayin run for 4 yds, originally ruled J. Sayin kneels",
+                  "J. Sayin takes a knee"),
+    adj_TimeSecsRem = 30, pass = 0, rush = 1, kickoff_play = 0, punt = 0,
+    stringsAsFactors = FALSE
+  )
+  expect_identical(.qbr_scrimmage_play(df), c(TRUE, TRUE, FALSE))
+})

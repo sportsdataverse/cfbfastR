@@ -335,6 +335,25 @@ create_qbr <- function(play_df, qbr_model = NULL, season = NULL) {
   "Two Point Pass", "Two Point Rush", "2pt Conversion"
 )
 
+#' A replay review's account of the call it reversed
+#'
+#' sdv-py's `_REVIEW_TAIL_RE` / `_REVIEW_NOTE_RE`: the "(Original Play: ...)"
+#' or "The previous play is under review ..." tail, and the "originally ruled"
+#' note. Kneel detection reads the text without them, so a rush that stood is
+#' not a kneel because the reversed call was one.
+#'
+#' @keywords internal
+#' @noRd
+.QBR_REVIEW_TAIL_RE <- stringr::regex(
+  "\\s*(?:The previous play is under|\\(\\s*(?:original|overturned) play\\s*:).*$",
+  ignore_case = TRUE
+)
+.QBR_REVIEW_NOTE_RE <- stringr::regex(
+  paste0("\\s*\\(?\\s*(?:originally ruled|initially ruled|",
+         "ruled [a-z0-9 ]{1,25} on (?:the )?field|ruling on (?:the )?field of).*$"),
+  ignore_case = TRUE
+)
+
 #' Scrimmage plays, as sportsdataverse-py defines them
 #'
 #' A play is a scrimmage play when it is not special teams (a kickoff, punt or
@@ -378,9 +397,13 @@ create_qbr <- function(play_df, qbr_model = NULL, season = NULL) {
     .qbr_flag(df, "kneel_down")
   } else {
     adj <- suppressWarnings(as.numeric(col("adj_TimeSecsRem", "start.adj_TimeSecsRem")))
-    # sdv-py reads its formation-stripped text: the leading clock, the
-    # No-Huddle / Shotgun tags and the depth / direction words go first.
+    # sdv-py reads the ruling that stood, formation-stripped: a replay
+    # review's account of the call it reversed ("(Original Play: J. Sayin
+    # takes a knee)", "originally ruled ...") goes first, then the leading
+    # clock, the No-Huddle / Shotgun tags and the depth / direction words.
     clean <- text |>
+      stringr::str_remove(.QBR_REVIEW_TAIL_RE) |>
+      stringr::str_remove(.QBR_REVIEW_NOTE_RE) |>
       stringr::str_remove("^\\(\\d{1,2}:\\d{2}\\)\\s*") |>
       stringr::str_replace_all(stringr::regex("\\s*No Huddle-Shotgun\\s+", ignore_case = TRUE), " ") |>
       stringr::str_replace_all(stringr::regex("No Huddle-", ignore_case = TRUE), "") |>
@@ -388,8 +411,8 @@ create_qbr <- function(play_df, qbr_model = NULL, season = NULL) {
       stringr::str_replace_all(stringr::regex(" (short|deep) ", ignore_case = TRUE), " ") |>
       stringr::str_replace_all(stringr::regex(" (left|middle|right) ", ignore_case = TRUE), " ") |>
       stringr::str_squish()
-    said <- !is.na(text) & stringr::str_detect(
-      text, stringr::regex("kneel|takes a knee", ignore_case = TRUE)
+    said <- !is.na(clean) & stringr::str_detect(
+      clean, stringr::regex("kneel|takes a knee", ignore_case = TRUE)
     )
     # An anonymous TEAM loss of one or two yards in the last minute of either
     # half: the kneel ESPN files without the word.
