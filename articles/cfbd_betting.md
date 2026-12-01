@@ -50,18 +50,18 @@ pak::pak(c("dplyr", "tidyr", "gt"))
 
     ## Reading state information...
 
-    ## libicu-dev is already the newest version (70.1-2).
     ## make is already the newest version (4.3-4.1build1).
     ## pandoc is already the newest version (2.9.2.1-3ubuntu2).
     ## cmake is already the newest version (3.22.1-1ubuntu1.22.04.2).
     ## libcurl4-openssl-dev is already the newest version (7.81.0-1ubuntu1.30).
+    ## libicu-dev is already the newest version (70.1-2ubuntu1.1).
     ## libssl-dev is already the newest version (3.0.2-0ubuntu1.30).
     ## libuv1-dev is already the newest version (1.43.0-1ubuntu0.1).
     ## libxml2-dev is already the newest version (2.9.13+dfsg-1ubuntu0.14).
     ## libnode-dev is already the newest version (12.22.9~dfsg-1ubuntu3.6).
-    ## 0 upgraded, 0 newly installed, 0 to remove and 41 not upgraded.
+    ## 0 upgraded, 0 newly installed, 0 to remove and 52 not upgraded.
 
-    ## ✔ 3 pkgs + 56 deps: kept 58 [10.4s]
+    ## ✔ 3 pkgs + 56 deps: kept 58 [8.7s]
 
 ``` r
 
@@ -100,7 +100,7 @@ cfbd_betting_lines(year = 2018, week = 12, team = "Florida State")
 
     ## ── Betting lines data from CollegeFootballData.com ─────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-11-30 11:03:50 UTC
+    ## ℹ Data updated: 2026-12-01 18:21:29 UTC
 
     ## # A tibble: 4 × 23
     ##     game_id season season_type  week start_date           home_team_id home_team
@@ -123,7 +123,8 @@ cfbd_betting_lines(year = 2018, week = 13, team = "Texas A&M", conference = "SEC
 ```
 
     ## ── Betting lines data from CollegeFootballData.com ─────────── cfbfastR 3.1.0 ──
-    ## ℹ Data updated: 2026-11-30 11:03:50 UTC
+
+    ## ℹ Data updated: 2026-12-01 18:21:30 UTC
 
     ## # A tibble: 4 × 23
     ##     game_id season season_type  week start_date           home_team_id home_team

@@ -36,6 +36,7 @@ pak::pak(c("dplyr", "tidyr", "gt"))
     ## Hit:6 https://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease
 
     ## Hit:3 http://azure.archive.ubuntu.com/ubuntu jammy-updates InRelease
+
     ## Hit:4 http://azure.archive.ubuntu.com/ubuntu jammy-backports InRelease
 
     ## Hit:5 http://azure.archive.ubuntu.com/ubuntu jammy-security InRelease
@@ -50,18 +51,18 @@ pak::pak(c("dplyr", "tidyr", "gt"))
 
     ## Reading state information...
 
-    ## libicu-dev is already the newest version (70.1-2).
     ## make is already the newest version (4.3-4.1build1).
     ## pandoc is already the newest version (2.9.2.1-3ubuntu2).
     ## cmake is already the newest version (3.22.1-1ubuntu1.22.04.2).
     ## libcurl4-openssl-dev is already the newest version (7.81.0-1ubuntu1.30).
+    ## libicu-dev is already the newest version (70.1-2ubuntu1.1).
     ## libssl-dev is already the newest version (3.0.2-0ubuntu1.30).
     ## libuv1-dev is already the newest version (1.43.0-1ubuntu0.1).
     ## libxml2-dev is already the newest version (2.9.13+dfsg-1ubuntu0.14).
     ## libnode-dev is already the newest version (12.22.9~dfsg-1ubuntu3.6).
-    ## 0 upgraded, 0 newly installed, 0 to remove and 41 not upgraded.
+    ## 0 upgraded, 0 newly installed, 0 to remove and 52 not upgraded.
 
-    ## ✔ 3 pkgs + 56 deps: kept 58 [10.4s]
+    ## ✔ 3 pkgs + 56 deps: kept 58 [8.7s]
 
 ``` r
 
@@ -132,24 +133,24 @@ cfbfastR::cfbd_game_team_stats(2019, team = "LSU")
 
     ## ── Team stats data from CollegeFootballData.com ────────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-11-30 11:04:09 UTC
+    ## ℹ Data updated: 2026-12-01 18:21:43 UTC
 
     ## # A tibble: 13 × 78
     ##      game_id school conference home_away opponent     opponent_conference points
     ##        <int> <chr>  <chr>      <chr>     <chr>        <chr>                <int>
-    ##  1 401110778 LSU    SEC        away      Texas        Big 12                  45
-    ##  2 401110828 LSU    SEC        away      Mississippi… SEC                     36
-    ##  3 401110842 LSU    SEC        away      Alabama      SEC                     46
-    ##  4 401110819 LSU    SEC        home      Florida      SEC                     42
+    ##  1 401110828 LSU    SEC        away      Mississippi… SEC                     36
+    ##  2 401110790 LSU    SEC        home      Northwester… Southland               65
+    ##  3 401110725 LSU    SEC        home      Georgia Sou… Sun Belt                55
+    ##  4 401110842 LSU    SEC        away      Alabama      SEC                     46
     ##  5 401110859 LSU    SEC        home      Arkansas     SEC                     56
-    ##  6 401110850 LSU    SEC        away      Ole Miss     SEC                     58
-    ##  7 401110869 LSU    SEC        home      Texas A&M    SEC                     50
-    ##  8 401110790 LSU    SEC        home      Northwester… Southland               65
-    ##  9 401110805 LSU    SEC        away      Vanderbilt   SEC                     66
-    ## 10 401110725 LSU    SEC        home      Georgia Sou… Sun Belt                55
+    ##  6 401110778 LSU    SEC        away      Texas        Big 12                  45
+    ##  7 401110819 LSU    SEC        home      Florida      SEC                     42
+    ##  8 401110850 LSU    SEC        away      Ole Miss     SEC                     58
+    ##  9 401110869 LSU    SEC        home      Texas A&M    SEC                     50
+    ## 10 401110805 LSU    SEC        away      Vanderbilt   SEC                     66
     ## 11 401110813 LSU    SEC        home      Utah State   Mountain West           42
-    ## 12 401110833 LSU    SEC        home      Auburn       SEC                     23
-    ## 13 401132981 LSU    SEC        home      Georgia      SEC                     37
+    ## 12 401132981 LSU    SEC        home      Georgia      SEC                     37
+    ## 13 401110833 LSU    SEC        home      Auburn       SEC                     23
     ## # ℹ 71 more variables: total_yards <chr>, net_passing_yards <chr>,
     ## #   completion_attempts <chr>, passing_tds <chr>, yards_per_pass <chr>,
     ## #   passes_intercepted <chr>, interception_yards <chr>, interception_tds <chr>,
@@ -164,8 +165,7 @@ cfbfastR::cfbd_game_team_stats(2013, team = "Florida State")
 ```
 
     ## ── Team stats data from CollegeFootballData.com ────────────── cfbfastR 3.1.0 ──
-
-    ## ℹ Data updated: 2026-11-30 11:04:13 UTC
+    ## ℹ Data updated: 2026-12-01 18:21:43 UTC
 
     ## # A tibble: 13 × 78
     ##      game_id school     conference home_away opponent opponent_conference points
@@ -173,16 +173,16 @@ cfbfastR::cfbd_game_team_stats(2013, team = "Florida State")
     ##  1 332640052 Florida S… ACC        home      Bethune… MEAC                    54
     ##  2 332450221 Florida S… ACC        away      Pittsbu… ACC                     41
     ##  3 332570052 Florida S… ACC        home      Nevada   Mountain West           62
-    ##  4 332710103 Florida S… ACC        away      Boston … ACC                     48
-    ##  5 332780052 Florida S… ACC        home      Maryland ACC                     63
-    ##  6 332990052 Florida S… ACC        home      NC State ACC                     49
-    ##  7 333060052 Florida S… ACC        home      Miami    ACC                     41
-    ##  8 333200052 Florida S… ACC        home      Syracuse ACC                     59
-    ##  9 333340057 Florida S… ACC        away      Florida  SEC                     37
-    ## 10 333410052 Florida S… ACC        home      Duke     ACC                     45
-    ## 11 333130154 Florida S… ACC        away      Wake Fo… ACC                     59
-    ## 12 332920228 Florida S… ACC        away      Clemson  ACC                     51
-    ## 13 333270052 Florida S… ACC        home      Idaho    FBS Independents        80
+    ##  4 333060052 Florida S… ACC        home      Miami    ACC                     41
+    ##  5 333200052 Florida S… ACC        home      Syracuse ACC                     59
+    ##  6 333340057 Florida S… ACC        away      Florida  SEC                     37
+    ##  7 333410052 Florida S… ACC        home      Duke     ACC                     45
+    ##  8 332710103 Florida S… ACC        away      Boston … ACC                     48
+    ##  9 333130154 Florida S… ACC        away      Wake Fo… ACC                     59
+    ## 10 332920228 Florida S… ACC        away      Clemson  ACC                     51
+    ## 11 332990052 Florida S… ACC        home      NC State ACC                     49
+    ## 12 333270052 Florida S… ACC        home      Idaho    FBS Independents        80
+    ## 13 332780052 Florida S… ACC        home      Maryland ACC                     63
     ## # ℹ 71 more variables: total_yards <chr>, net_passing_yards <chr>,
     ## #   completion_attempts <chr>, passing_tds <chr>, yards_per_pass <chr>,
     ## #   passes_intercepted <chr>, interception_yards <chr>, interception_tds <chr>,

@@ -68,26 +68,26 @@ Other Yahoo CFB Functions:
 # \donttest{
   try(yahoo_cfb_player_season_stats(season = 2024, count = 10))
 #> ── Player season stats from Yahoo Sports (shangrila) ───────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-11-30 11:01:18 UTC
+#> ℹ Data updated: 2026-12-01 18:20:39 UTC
 #> # A tibble: 10 × 89
-#>    player_id      display_name     team  team_abbreviation completion_percentage
-#>    <chr>          <chr>            <chr> <chr>             <chr>                
-#>  1 ncaaf.p.64742  Trey Sanders     TCU   TCU               NA                   
-#>  2 ncaaf.p.176026 Alexander Diggs  Kenn… KENN              NA                   
-#>  3 ncaaf.p.177536 Carson Kent      Pitt… PITT              NA                   
-#>  4 ncaaf.p.218709 Eric Goins       Notr… ND                NA                   
-#>  5 ncaaf.p.220824 Rico Watson III  Sout… S FLA             NA                   
-#>  6 ncaaf.p.263248 Cam McCormick    Miam… MIA               NA                   
-#>  7 ncaaf.p.264043 Danarius Johnson Kenn… KENN              NA                   
-#>  8 ncaaf.p.270875 Keenan Pili      Tenn… TENN              NA                   
-#>  9 ncaaf.p.276361 Spencer Curtis   Hawa… HAW               NA                   
-#> 10 ncaaf.p.276368 Logan Lutui      BYU   BYU               NA                   
-#> # ℹ 84 more variables: sacks_yards_lost <chr>,
-#> #   receiving_yards_per_reception <chr>, receptions <chr>,
-#> #   passes_defended <chr>, games_offense <chr>, tackles_for_loss <chr>,
-#> #   interception_return_touchdowns <chr>, rushing_yards_per_game <chr>,
-#> #   punt_return_yards <chr>, points_scored_kicking <chr>, games_defense <chr>,
-#> #   field_goals_50_plus <chr>, targets <chr>, longest_field_goal <chr>,
-#> #   field_goal_attempts <chr>, passing_yards <chr>, …
+#>    player_id display_name team  team_abbreviation games_offense passing_attempts
+#>    <chr>     <chr>        <chr> <chr>             <chr>         <chr>           
+#>  1 ncaaf.p.… Trey Sanders TCU   TCU               5             NA              
+#>  2 ncaaf.p.… Alexander D… Kenn… KENN              2             NA              
+#>  3 ncaaf.p.… Carson Kent  Pitt… PITT              10            NA              
+#>  4 ncaaf.p.… Eric Goins   Notr… ND                NA            NA              
+#>  5 ncaaf.p.… Rico Watson… Sout… S FLA             1             NA              
+#>  6 ncaaf.p.… Cam McCormi… Miam… MIA               5             NA              
+#>  7 ncaaf.p.… Danarius Jo… Kenn… KENN              NA            NA              
+#>  8 ncaaf.p.… Keenan Pili  Tenn… TENN              NA            NA              
+#>  9 ncaaf.p.… Spencer Cur… Hawa… HAW               10            NA              
+#> 10 ncaaf.p.… Logan Lutui  BYU   BYU               1             NA              
+#> # ℹ 83 more variables: longest_kickoff_return <chr>,
+#> #   extra_point_attempts <chr>, field_goals_made_30_39 <chr>,
+#> #   games_passing <chr>, rushing_attempts <chr>, games_defense <chr>,
+#> #   extra_points_made <chr>, rushing_touchdowns <chr>, qb_rating <chr>,
+#> #   receiving_touchdowns <chr>, longest_punt_return <chr>,
+#> #   punt_return_yards <chr>, field_goal_attempts_40_49 <chr>,
+#> #   interceptions_forced <chr>, field_goals_40_to_49 <chr>, …
 # }
 ```

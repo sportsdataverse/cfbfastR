@@ -44,7 +44,7 @@ Other Yahoo CFB Functions:
 ``` r
 # \donttest{
   try(yahoo_cfb_scoreboard(season = 2024, week = 1))
-#> 2026-11-30 11:01:20.067692: invalid arguments or no Yahoo scoreboard available! HTTP 404 Not Found.
+#> 2026-12-01 18:20:41.009359: invalid arguments or no Yahoo scoreboard available! HTTP 404 Not Found.
 #> [1] season week  
 #> <0 rows> (or 0-length row.names)
 # }
