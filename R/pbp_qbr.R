@@ -392,6 +392,15 @@ create_qbr <- function(play_df, qbr_model = NULL, season = NULL) {
     kick | punt | fg
   }
   admin <- in_types(.QBR_NON_SCRIMMAGE_TYPES)
+  # sdv-py's `type.text.is_in([...]) == False` is null on an untyped play, and
+  # a null condition falls to `otherwise(False)`: an untyped play is not a
+  # scrimmage play. Only its kneel guard (`when(is_in)`) lets it through, which
+  # `admin` above keeps. A frame with no type column at all has nothing to read.
+  untyped <- if (any(c("play_type", "type.text") %in% names(df))) {
+    is.na(ptype)
+  } else {
+    rep(FALSE, n)
+  }
 
   kneel <- if ("kneel_down" %in% names(df)) {
     .qbr_flag(df, "kneel_down")
@@ -422,7 +431,7 @@ create_qbr <- function(play_df, qbr_model = NULL, season = NULL) {
     )
     !sp & !admin & !.qbr_flag(df, "pass") & (said | (late & team_loss))
   }
-  !sp & !kneel & !admin
+  !sp & !kneel & !admin & !untyped
 }
 
 #' Score the bundled QBR model on an aggregate frame

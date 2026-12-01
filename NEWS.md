@@ -465,7 +465,7 @@ try or a "Penalty" row counted as a snap. `create_qbr()` now uses the frame's
 `scrimmage_play` flag when it has one, and otherwise derives it from the play
 type, text and clock the same way sportsdataverse-py does; only a quarterback
 who threw a pass on a scrimmage play gets a row. A parity test checks the five
-components against sportsdataverse-py's on three real games.
+components against sportsdataverse-py's on five real games.
 
 ## Fixed: kickoff rules before 2012
 

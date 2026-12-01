@@ -258,3 +258,39 @@ test_that("a kneel the replay reversed does not make the rush that stood one", {
   )
   expect_identical(.qbr_scrimmage_play(df), c(TRUE, TRUE, FALSE))
 })
+
+test_that("an untyped play is not a scrimmage play, as in sdv-py", {
+  # sdv-py's `type.text.is_in([...]) == False` is null on a null type, and the
+  # null condition falls to otherwise(False). A frame with no type column at
+  # all is a different case: there is nothing to read, so every play counts.
+  typed <- data.frame(
+    play_type = c(NA, "Rush"), play_text = "A. B run for 3 yds",
+    adj_TimeSecsRem = 900, pass = 0, rush = 1, kickoff_play = 0, punt = 0,
+    stringsAsFactors = FALSE
+  )
+  expect_identical(.qbr_scrimmage_play(typed), c(FALSE, TRUE))
+  untyped <- typed[, setdiff(names(typed), "play_type")]
+  expect_identical(.qbr_scrimmage_play(untyped), c(TRUE, TRUE))
+})
+
+test_that("a player who passes only on a two-point try is not a quarterback", {
+  # sdv-py's passer box takes passers from scrimmage plays only, so a receiver
+  # who throws the two-point pass gets no QBR row -- not even for his carries.
+  pbp <- data.frame(
+    game_id = "1", season = 2025, pos_team = "Ohio State",
+    home_wp_before = 0.5, adj_TimeSecsRem = c(1500, 1400, 1300),
+    play_type = c("Pass Reception", "Two Point Pass", "Rush"),
+    play_text = c("J. Sayin pass complete to C. Smith for 12 yds",
+                  "C. Smith pass complete to J. Sayin",
+                  "C. Smith run for 6 yds"),
+    EPA = c(1.0, 0.8, 0.4),
+    pass = c(1, 1, 0), rush = c(0, 0, 1),
+    sack_vec = 0, fumble_vec = 0, penalty_flag = 0,
+    kickoff_play = 0, punt = 0,
+    passer_player_name = c("J. Sayin", "C. Smith", NA),
+    rusher_player_name = c(NA, NA, "C. Smith"),
+    stringsAsFactors = FALSE
+  )
+  out <- create_qbr(pbp, qbr_model = NA)
+  expect_identical(out$athlete_name, "J. Sayin")
+})

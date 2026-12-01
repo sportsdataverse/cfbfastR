@@ -32,7 +32,10 @@ FIX = (
     / "fixtures"
     / "parity"
 )
-GAMES = [401110831, 401282116, 401752667]
+GAMES = [401110831, 401282116, 401752667, 401752740, 401520256]
+# Games captured with ESPN's participants joined: only then does sdv-py name the rusher
+# on a "takes a knee", so a quarterback's victory-formation kneel reaches his QBR row.
+JOIN_PARTICIPANTS = {401752740, 401520256}
 
 # published column -> cfbfastR column
 PBP_COLS = {
@@ -76,7 +79,7 @@ COMPONENTS = ["qbr_epa", "sack_epa", "pass_epa", "rush_epa", "pen_epa"]
 
 def game_frames(gid):
     p = CFBPlayProcess(gameId=gid, path_to_json=RAW)
-    p.join_participants = False
+    p.join_participants = gid in JOIN_PARTICIPANTS
     p.cfb_pbp_disk()
     out = p.run_processing_pipeline()
     plays = out["plays"]
@@ -126,7 +129,8 @@ def main():
     print("games", GAMES, "plays", pbp.height, "qbs", oracle.height, "sdv-py", sha)
     section = f"""`qbr_pbp.csv.gz` + `qbr_oracle.csv` — captured {datetime.date.today()} from sportsdataverse-py `{sha}`
 (`CFBPlayProcess.run_processing_pipeline()` run offline on the ESPN summary payloads banked in
-cfbfastR-cfb-raw `cfb/json/raw/`, `join_participants = False`) for games {", ".join(map(str, GAMES))}.
+cfbfastR-cfb-raw `cfb/json/raw/`) for games {", ".join(map(str, GAMES))}; `join_participants = True`
+for {", ".join(map(str, sorted(JOIN_PARTICIPANTS)))}, `False` for the rest.
 `qbr_pbp.csv.gz` is every play sdv-py published, under cfbfastR's names (`play_type`, `play_text`,
 `adj_TimeSecsRem`, `pos_team` as the ESPN team id, flags as 0/1), with sdv-py's own `sp`,
 `kneel_down` and `scrimmage_play`. `qbr_oracle.csv` is sdv-py's QBR components per quarterback per
@@ -135,7 +139,13 @@ the `"pass"` table of its box score, which averages over its scrimmage plays. Ga
 401282116 each end a half on an anonymous "TEAM run for a loss of 2 yards" that sdv-py reads as a
 kneel-down, by a passer row (`TEAM`, who also threw) that pass-or-rush would average it into;
 401752667 has a named "J. Arnold takes a knee" (sdv-py leaves its rusher name empty, so it moves no
-QBR row there, but it decides the text arm of the kneel detection). `test-parity_qbr.R`.
+QBR row there, but it decides the text arm of the kneel detection). With participants joined, 401752740
+has two quarterbacks' victory-formation kneels ("B. Pribula takes a knee", "J. Arnold takes a knee")
+and 401520256 has one ("D. Irons takes a knee") plus an overtime "Two Point Pass" row. sdv-py marks
+that row `scrimmage_play` true: its exclusion list spells the types "Two-Point Pass" / "Two-Point
+Rush", which ESPN never files a play as, so the exclusion never fires. cfbfastR excludes the row on
+purpose; it carries no passer name, so no QBR component moves, and `test-parity_qbr.R` checks the
+derived flag play for play everywhere else. `test-parity_qbr.R`.
 Re-capture: `python data-raw/parity_qbr_oracle.py`
 (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit the files."""
     readme = FIX / "README.md"

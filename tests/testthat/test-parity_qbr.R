@@ -1,6 +1,6 @@
 ### Parity oracle: sdv-py's xQBR components on real games -> create_qbr()
 ###
-### fixtures/parity/qbr_pbp.csv.gz holds every play of three real games as
+### fixtures/parity/qbr_pbp.csv.gz holds every play of five real games as
 ### sdv-py's CFBPlayProcess published them, under cfbfastR's column names;
 ### fixtures/parity/qbr_oracle.csv holds sdv-py's per-quarterback per-game QBR
 ### components from its own box score (provenance in fixtures/parity/README.md).
@@ -65,8 +65,16 @@ test_that("create_qbr derives sdv-py's scrimmage plays when the frame has no fla
   pbp <- read_qbr_fixture(pbp_path)
   bare <- pbp[, setdiff(names(pbp),
                         c("scrimmage_play", "sp", "kneel_down", "fg_attempt"))]
-  # Play for play, on every play of the three games -- the two anonymous
-  # end-of-half TEAM kneels and the named "takes a knee" included.
-  expect_identical(.qbr_scrimmage_play(bare), pbp$scrimmage_play == 1)
+  derived <- .qbr_scrimmage_play(bare)
+  # Allow-list, by design: sdv-py's exclusion list spells the try types
+  # "Two-Point Pass" / "Two-Point Rush", which ESPN never files a play as, so
+  # it keeps the "Two Point Pass" row of 401520256 as a scrimmage play.
+  # cfbfastR excludes it (the row names no passer, so no component moves).
+  try_row <- pbp$play_type %in% c("Two Point Pass", "Two Point Rush")
+  expect_equal(sum(try_row), 1L)
+  expect_false(any(derived[try_row]))
+  # Play for play everywhere else -- the anonymous end-of-half TEAM kneels and
+  # the named "takes a knee" rows (three of them quarterbacks') included.
+  expect_identical(derived[!try_row], pbp$scrimmage_play[!try_row] == 1)
   compare_to_oracle(bare)
 })
