@@ -265,3 +265,25 @@ gives each edit. Each oracle holds one frame for every case (`case`: `cfb`, `tie
 data-raw/parity_game_story_oracle.py`, then replace the sdv-py revision above with the one it prints; do not hand-edit the parquet. The R port also matched sdv-py on every
 column of all 946 games of the 2024 `espn_cfb_pbp` release when it was written (not a committed test: it reads
 the whole season file).
+
+`qbr_pbp.csv.gz` + `qbr_oracle.csv` — captured 2026-12-01 from sportsdataverse-py `v0.1.4-1289-g064a3c5d75`
+(`CFBPlayProcess.run_processing_pipeline()` run offline on the ESPN summary payloads banked in
+cfbfastR-cfb-raw `cfb/json/raw/`) for games 401110831, 401282116, 401752667, 401752740, 401520256; `join_participants = True`
+for 401520256, 401752740, `False` for the rest.
+`qbr_pbp.csv.gz` is every play sdv-py published, under cfbfastR's names (`play_type`, `play_text`,
+`adj_TimeSecsRem`, `pos_team` as the ESPN team id, flags as 0/1), with sdv-py's own `sp`,
+`kneel_down` and `scrimmage_play`. `qbr_oracle.csv` is sdv-py's QBR components per quarterback per
+game (`qbr_epa`, `sack_epa`, `pass_epa`, `rush_epa`, `pen_epa`; empty = no qualifying play) from
+the `"pass"` table of its box score, which averages over its scrimmage plays. Games: 401110831 and
+401282116 each end a half on an anonymous "TEAM run for a loss of 2 yards" that sdv-py reads as a
+kneel-down, by a passer row (`TEAM`, who also threw) that pass-or-rush would average it into;
+401752667 has a named "J. Arnold takes a knee" (sdv-py leaves its rusher name empty, so it moves no
+QBR row there, but it decides the text arm of the kneel detection). With participants joined, 401752740
+has two quarterbacks' victory-formation kneels ("B. Pribula takes a knee", "J. Arnold takes a knee")
+and 401520256 has one ("D. Irons takes a knee") plus an overtime "Two Point Pass" row. sdv-py marks
+that row `scrimmage_play` true: its exclusion list spells the types "Two-Point Pass" / "Two-Point
+Rush", which ESPN never files a play as, so the exclusion never fires. cfbfastR excludes the row on
+purpose; it carries no passer name, so no QBR component moves, and `test-parity_qbr.R` checks the
+derived flag play for play everywhere else. `test-parity_qbr.R`.
+Re-capture: `python data-raw/parity_qbr_oracle.py`
+(env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit the files.

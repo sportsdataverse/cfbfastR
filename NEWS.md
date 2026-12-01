@@ -454,6 +454,19 @@ itself declares. It used a fixed 10-column list that included `spread`, so the
 and every `exp_qbr` come back `NA` without an error once the shared
 `cfb_model_artifacts` release carries it. Both contracts now score.
 
+## Fixed: QBR averages over scrimmage plays
+
+`create_qbr()` took its EPA components over every pass or rush. The QBR model
+was trained on components taken over scrimmage plays, as sportsdataverse-py
+defines them: no kickoff, punt or field-goal attempt, no kneel-down, and no
+timeout, extra point, two-point try or play typed "Penalty". A quarterback's
+kneel-downs therefore pulled his `qbr_epa` and `rush_epa` down, and a two-point
+try or a "Penalty" row counted as a snap. `create_qbr()` now uses the frame's
+`scrimmage_play` flag when it has one, and otherwise derives it from the play
+type, text and clock the same way sportsdataverse-py does; only a quarterback
+who threw a pass on a scrimmage play gets a row. A parity test checks the five
+components against sportsdataverse-py's on five real games.
+
 ## Fixed: kickoff rules before 2012
 
 * Kickoffs were scored under the 2012 rules in every season. The NCAA moved
