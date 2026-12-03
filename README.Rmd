@@ -251,6 +251,14 @@ install.packages(
 )
 ```
 
+## **Built with `cfbfastR`**
+
+Projects that run on `cfbfastR` data:
+
+* [**cfbquant**](https://cfbquant.com/) — FBS player grades, opponent-adjusted team ratings and a weekly line against the market. Its play-by-play rates come from CollegeFootballData through `cfbfastR`, with the package's expected-points and win-probability models.
+
+Built something on `cfbfastR`? Open an issue or a pull request to be listed here.
+
 ## **The SportsDataverse**
 
 [**`cfbfastR`**](https://cfbfastR.sportsdataverse.org/) is part of the [SportsDataverse](https://sportsdataverse.org/), a set of
