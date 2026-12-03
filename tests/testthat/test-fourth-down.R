@@ -1,12 +1,9 @@
 ### Gates for the fourth-down GO branch (#140).
 ###
-### NOTE ON VALIDATION: this branch has no cross-language oracle. sdv-py's
-### get_go_wp() -- the implementation that owns the model -- raises
-### AttributeError unconditionally on pandas 3 ("'float' object has no
-### attribute 'to_numpy'"), so it cannot be scored against. These gates are
-### therefore behavioural and anchored to known football reality: conversion
+### These gates are behavioural, anchored to known football reality: conversion
 ### rates by distance, and the structural relationships any probability-weighted
-### average must satisfy.
+### average must satisfy. The cross-language oracle against sdv-py's
+### get_4th_down_probs() on real plays is test-parity_fourth_down.R.
 
 mk_fd <- function(distance, yards_to_goal = 50, diff = 0, period = 2,
                   tsr = 900, def_to = 3, spread = 0) {
@@ -365,4 +362,37 @@ test_that(".fd_punt_wp itself routes return touchdowns to the winning clamp", {
   behind <- .fd_punt_wp(mk_late(distance = 10, yards_to_goal = 50, diff = 3,
                                 pos_to = 3, def_to = 0))
   expect_lt(behind, 1)
+})
+
+test_that("a failed go or a touchdown toggles the 2H-kickoff flag ONCE, first half only", {
+  # Two sequential ifelse() calls (0 -> 1, then 1 -> 0) undo each other, so the
+  # new offence got 0 after every first-half possession change
+  # (sportsdataverse-py #1449). Scored states are captured instead of scored.
+  seen <- NULL
+  local_mocked_bindings(
+    # all mass on a 0-yard gain (class 10): short of the line to gain, a turnover
+    .fd_gain_distribution = function(st) {
+      p <- matrix(0, nrow(st), .FD_NUM_CLASS)
+      p[, 11] <- 1
+      p
+    },
+    .state_wp = function(st, ep = NULL) {
+      seen <<- st
+      rep(0.5, nrow(st))
+    }
+  )
+  # ytg 50: the 0-yard gain, a turnover on downs with the ball still at the 50.
+  # ytg 75: the 50-yard gain, a touchdown and the kickoff touchback.
+  flag_after <- function(period, recv, ytg = 50) {
+    st <- mk_fd(5, period = period)
+    st$pos_team_receives_2H_kickoff <- recv
+    .fd_go_wp(st)
+    seen$pos_team_receives_2H_kickoff[seen$yards_to_goal == ytg & seen$down == 1 &
+                                        seen$is_home == 0]
+  }
+  for (ytg in c(50, 75)) {
+    expect_equal(flag_after(2, 0, ytg), 1)
+    expect_equal(flag_after(1, 1, ytg), 0)
+    expect_equal(flag_after(3, 0, ytg), 0)
+  }
 })

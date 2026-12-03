@@ -163,9 +163,11 @@ NULL
   new_pos_to <- ifelse(to_mask, def_to, pos_to)
   new_def_to <- ifelse(to_mask, pos_to, def_to)
   first_half <- !is.na(s$period) & s$period <= 2
+  # ONE toggle per possession change, as cfb4th's case_when. Two sequential
+  # ifelse() calls (0 -> 1, then 1 -> 0) undo each other and hand the new
+  # offence 0 every time (sportsdataverse-py #1449).
   recv <- s$pos_team_receives_2H_kickoff
-  recv <- ifelse(first_half & recv %in% 0 & to_mask, 1, recv)
-  recv <- ifelse(first_half & recv %in% 1 & to_mask, 0, recv)
+  recv <- ifelse(first_half & to_mask, 1 - recv, recv)
   is_home <- ifelse(to_mask, 1 - s$is_home, s$is_home)
   spread <- ifelse(to_mask, -s$pos_team_spread, s$pos_team_spread)
   pos_diff <- ifelse(to_mask, -s$pos_score_diff_start, s$pos_score_diff_start)
@@ -179,8 +181,7 @@ NULL
   td_def_to <- ifelse(td_mask, new_pos_to, new_def_to)
   new_pos_to <- td_pos_to
   new_def_to <- td_def_to
-  recv <- ifelse(first_half & recv %in% 0 & td_mask, 1, recv)
-  recv <- ifelse(first_half & recv %in% 1 & td_mask, 0, recv)
+  recv <- ifelse(first_half & td_mask, 1 - recv, recv)
   is_home <- ifelse(td_mask, 1 - is_home, is_home)
   spread <- ifelse(td_mask, -spread, spread)
 
@@ -538,11 +539,10 @@ NULL
 #' line, or an installation without `arrow` each leave the affected columns
 #' `NA` rather than aborting the play-by-play pipeline.
 #'
-#' **Not a cross-validated port.** sdv-py's `get_go_wp()` raises unconditionally
-#' on pandas 3, so there is no Python oracle for these three branches; they were
-#' ported from cfb4th's R source directly and validated behaviorally against
-#' known college conversion and field-goal rates. Two sign conventions were
-#' found inverted in sdv-py along the way and are pinned by test here.
+#' Matches sdv-py's `cfb_fourth_down.get_4th_down_probs()` on real plays
+#' (`test-parity_fourth_down.R`); the branches were first ported from cfb4th's R
+#' source and validated behaviorally against known college conversion and
+#' field-goal rates.
 #'
 #' @keywords internal
 #' @noRd

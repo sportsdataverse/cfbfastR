@@ -2,7 +2,7 @@
 
 Runs ``CFBPlayProcess.run_processing_pipeline()`` on banked ESPN summaries of two 2025 overtime
 games and writes one row per play: the start state sdv-py scored its WP boosters on, the two
-boosters' raw output (``_as_trained_2h_flag`` then the booster, as ``parity_epa_wp_oracle.py``),
+boosters' raw output (the booster on that state, as ``parity_epa_wp_oracle.py``),
 the same passed through ``cfb_wp_overtime.adjust_wp`` exactly as ``_wp_predict`` does
 (``second`` from ``_ot_second``, ``forced`` from ``_ot_forced``), and the CP inputs and sdv-py's
 published ``cp`` / ``cp_model`` / ``cp_game_state``. ``test-parity_wp_overtime.R`` replays
@@ -75,7 +75,6 @@ COLS = {
 def booster(df, model, src_cols, names):
     x = df.select(src_cols)
     x.columns = names
-    x = cp._as_trained_2h_flag(x)
     return x, model.predict(DMatrix(x)).astype(np.float64)
 
 
@@ -97,7 +96,11 @@ def game_frame(gid):
         pl.lit(str(gid)).alias("game_id"),
         pl.Series("play_order", np.arange(full.height)),
         *[pl.col(c).cast(pl.Utf8) for c in ("id_play", "home_id", "pos_team_id")],
-        pl.Series("ot_second", [None if v is None else bool(v) for v in second], dtype=pl.Boolean),
+        pl.Series(
+            "ot_second",
+            [None if v is None else bool(v) for v in second],
+            dtype=pl.Boolean,
+        ),
         pl.Series("ot_forced", forced, dtype=pl.Boolean),
         pl.Series("wp_naive_raw", naive),
         pl.Series("wp_spread_raw", spread),

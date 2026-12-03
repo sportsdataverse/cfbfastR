@@ -3,8 +3,8 @@
 Runs ``CFBPlayProcess.run_processing_pipeline()`` on banked ESPN summaries and writes one row per
 play: the model-input state sdv-py scored (start and end), sdv-py's published EP_start / EP_end /
 EPA / wp_before_naive / wp_before, and the two WP boosters' raw output on that start state scored
-through sdv-py's own path (``_as_trained_2h_flag`` then the booster) without the overtime stage
-(``cfb_wp_overtime.adjust_wp``), which cfbfastR has not ported. ``test-parity_epa_wp.R`` replays
+through sdv-py's own path (the booster on the published flag) without the overtime stage
+(``cfb_wp_overtime.adjust_wp``). ``test-parity_epa_wp.R`` replays
 cfbfastR's scoring stage on the inputs.
 
     python data-raw/parity_epa_wp_oracle.py            # the committed games
@@ -78,7 +78,7 @@ def booster_raw(df, model, src_cols, names):
     """sdv-py's _wp_predict on the published start state, minus the overtime stage."""
     x = df.select(src_cols)
     x.columns = names
-    return model.predict(DMatrix(cp._as_trained_2h_flag(x))).astype(np.float64)
+    return model.predict(DMatrix(x)).astype(np.float64)
 
 
 def ep_raw(p, df, src_cols):
@@ -89,7 +89,9 @@ def ep_raw(p, df, src_cols):
     """
     x = df.select(src_cols)
     x.columns = cp.ep_final_names
-    return p._CFBPlayProcess__calculate_ep_exp_val(cp.ep_model.predict(DMatrix(x))).astype(np.float64)
+    return p._CFBPlayProcess__calculate_ep_exp_val(
+        cp.ep_model.predict(DMatrix(x))
+    ).astype(np.float64)
 
 
 def game_frame(gid):
@@ -111,7 +113,10 @@ def game_frame(gid):
         full, cp.wp_naive_model, cp.wp_naive_start_columns, cp.wp_naive_final_names
     )
     spread = booster_raw(full, cp.wp_model, cp.wp_start_columns, cp.wp_final_names)
-    ep_start, ep_end = ep_raw(p, full, cp.ep_start_columns), ep_raw(p, full, cp.ep_end_columns)
+    ep_start, ep_end = (
+        ep_raw(p, full, cp.ep_start_columns),
+        ep_raw(p, full, cp.ep_end_columns),
+    )
     last = full.tail(1)
     home_won = int(last["end.homeScore"][0]) > int(last["end.awayScore"][0])
     out = (
@@ -201,11 +206,11 @@ flag; `ep_down` / `ep_end_down` are the downs EP was scored on, from sdv-py's on
 state. Outputs: sdv-py's published `EP_start`, `EP_end`, `EPA`, `wp_before_naive` (cfbfastR's
 `wp_before`) and `wp_before` (spread model, cfbfastR's `vegas_wp`), and `wp_naive_raw` /
 `wp_spread_raw`, the boosters' output on that start state through sdv-py's own scoring path
-(`_as_trained_2h_flag`, then the booster) without the overtime stage (`cfb_wp_overtime.adjust_wp`),
-which cfbfastR has not ported; `ep_start_raw` / `ep_end_raw`, sdv-py's EP model on the start / end
+(the booster on the published flag) without the overtime stage (`cfb_wp_overtime.adjust_wp`);
+`ep_start_raw` / `ep_end_raw`, sdv-py's EP model on the start / end
 state (the published `EP_start` / `EP_end` are that value after the pipeline's possession-flip and
 scoring rules). `pos_team_won` is for calibration metrics. Re-capture: `python
-data-raw/parity_epa_wp_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit the file. `test-parity_epa_wp.R` pins the SHA-256 of the three boosters the oracle was scored with (`oracle_booster_sha256`: `ep_model.ubj`, `wp_naive.ubj`, `wp_spread.ubj`). The generator does not update them: after a re-capture against new boosters, set them by hand to each asset's `digest` on the `cfb_model_artifacts` release, without its `sha256:` prefix (the test compares the bare hex) (`gh api repos/sportsdataverse/sportsdataverse-data/releases/tags/cfb_model_artifacts`). The `wp_*_raw` columns are the generator's own booster calls on sdv-py's states with sdv-py's `_as_trained_2h_flag`, not values read from sdv-py's pipeline, so the WP check confirms R scores those states the same way; it does not test the trained-on-`1 - is_home` premise itself. Decision-surface WP is not in the oracle; `test-decision-state.R` pins it to sdv-py's exact values. Both libraries toggle the flag only in first-half flipped states while `is_home` always toggles, so second-half flipped states reach the booster as `flag == is_home`; that is to be fixed in sdv-py first and mirrored here."""
+data-raw/parity_epa_wp_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit the file. `test-parity_epa_wp.R` pins the SHA-256 of the three boosters the oracle was scored with (`oracle_booster_sha256`: `ep_model.ubj`, `wp_naive.ubj`, `wp_spread.ubj`). The generator does not update them: after a re-capture against new boosters, set them by hand to each asset's `digest` on the `cfb_model_artifacts` release, without its `sha256:` prefix (the test compares the bare hex) (`gh api repos/sportsdataverse/sportsdataverse-data/releases/tags/cfb_model_artifacts`). The `wp_*_raw` columns are the generator's own booster calls on sdv-py's states, not values read from sdv-py's pipeline, so the WP check confirms R scores those states the same way. Decision-surface WP is compared against `sdvpy_fourth_down_2023_slice.csv` in `test-parity_fourth_down.R`."""
     readme = FIX / "README.md"
     text = readme.read_text(encoding="utf-8")
     pat = re.compile(

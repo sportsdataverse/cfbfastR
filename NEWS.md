@@ -192,12 +192,12 @@ pre-game line is missing.
   components scored through the bundled QBR model. It emits its own table
   rather than columns on the play-by-play frame, so it is an entry point you
   call on a modeled frame, not a pipeline stage.
-* These three surfaces have **no cross-language oracle** for the fourth-down
-  branches — `sportsdataverse-py`'s `get_go_wp()` raises on pandas 3 — so they
-  were ported from the `cfb4th` R source and gated behaviorally against known
-  college conversion and field-goal rates. Three sign conventions were found
-  inverted in the Python port while doing so; each produced a confident wrong
-  recommendation rather than an error, and each is pinned by test here.
+* The fourth-down branches were first ported from the `cfb4th` R source and
+  gated behaviorally against known college conversion and field-goal rates.
+  Three sign conventions were found inverted in the Python port while doing
+  so; each produced a confident wrong recommendation rather than an error, and
+  each is pinned by test here. They now also match `sportsdataverse-py` on
+  real plays (see the fix below).
 * Every decision column is `NA` on the ESPN engine, which carries no pre-game
   spread.
 
@@ -408,6 +408,33 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   spread WP score sportsdataverse-py's recorded game states the same way, on six
   real games, to 1e-5. It replays the scoring step; the EPA possession and
   scoring rules are not compared.
+
+## Fixed: win probability and the fourth-down decision match the retrained models
+
+* The `cfb_model_artifacts` WP boosters were retrained on 2026-12-01 on the
+  true `pos_team_receives_2H_kickoff` (sportsdataverse-py #1448), so the
+  `1 - is_home` shim above is retired (#199). The boosters now get the flag as
+  sportsdataverse-py publishes it: 1 while the second-half kickoff is still
+  ahead and the team with the ball receives it, 0 for both teams after
+  halftime. cfbfastR's own `pos_team_receives_2H_kickoff` column is unchanged
+  (it stays 1 after halftime); the period cut is applied at the model input,
+  in the play-by-play engine, `calculate_win_probability()` /
+  `calculate_wpa()` and the decision surfaces. **`wp_before`, `wp_after`,
+  `wpa`, `vegas_wp` and the decision-surface WP columns change.**
+* The fourth-down go branch toggled the 2H-kickoff flag twice on a failed
+  conversion or a touchdown, so the new offence always got 0 in the first
+  half. It now toggles once (sportsdataverse-py #1449).
+* Decision-surface WP now goes through the same overtime correction as
+  `wp_before`, and a state with no regulation time left is scored as decided
+  (win, loss, or overtime if level), as sportsdataverse-py does. The two-point
+  surface now passes the season to that state, so the overtime forced
+  two-point rule applies there too.
+* `go_wp`, `fg_wp`, `punt_wp`, `go_boost`, `first_down_prob` and
+  `fourth_down_recommendation` now match sportsdataverse-py on 293 real 2023
+  fourth downs, to 1e-6 (`tests/testthat/test-parity_fourth_down.R`); before,
+  `go_boost` differed by 0.85 points on average and the recommendation agreed
+  on 242 of 293. A frame without `pos_team_receives_2H_kickoff` now leaves the
+  decision columns `NA` instead of scoring a flag derived from `is_home`.
 
 ## Fixed: CFBD passing CPOE columns, play stat types and gateway retries
 

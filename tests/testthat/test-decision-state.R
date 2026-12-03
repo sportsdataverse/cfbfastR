@@ -99,11 +99,14 @@ test_that("the decision chain matches sportsdataverse-py exactly", {
     pos_team_timeouts_rem_before = 3, def_pos_team_timeouts_rem_before = 2,
     pos_score_diff_start = -2, pos_team_spread = 3, is_home = 1,
     down = 1, distance = 10, yards_to_goal = 75,
-    TimeSecsRem = 900, adj_TimeSecsRem = 900
+    TimeSecsRem = 900, adj_TimeSecsRem = 900,
+    # sdv-py places the touchback by season (80 through 2011, 75 from 2012)
+    season = 2021
   )
-  expect_equal(.wp_after_pts(st, 0), 0.41458899, tolerance = 1e-7)
-  expect_equal(.wp_after_pts(st, 1), 0.43897551, tolerance = 1e-7)
-  expect_equal(.wp_after_pts(st, 2), 0.48901886, tolerance = 1e-7)
+  # sdv-py cfb_two_point._wp_after_pts, v0.1.4-1303-g3dcf687b6e (2026-12-01 boosters)
+  expect_equal(.wp_after_pts(st, 0), 0.4095020264, tolerance = 1e-7)
+  expect_equal(.wp_after_pts(st, 1), 0.4354394132, tolerance = 1e-7)
+  expect_equal(.wp_after_pts(st, 2), 0.5043977083, tolerance = 1e-7)
   expect_equal(.XP_MAKE_PROB, 0.9851)
 })
 
@@ -115,4 +118,33 @@ test_that("the two-point surface degrades rather than raising", {
                     "two_pt_recommendation") %in% names(out)))
   expect_true(is.na(out$two_pt_wp))
   expect_true(is.na(out$two_pt_recommendation))
+})
+
+test_that("the WP boosters get the first-half 2H-kickoff flag, not 1 - is_home", {
+  # The 2026-12-01 boosters learned sdv-py's published flag (periods 1-2 only);
+  # cfbfastR's play-by-play column stays 1 after halftime.
+  expect_equal(.wp_2h_flag(c(1, 1, 1, 0, NA), c(1, 2, 3, 2, 1)), c(1, 1, 0, 0, 0))
+  df <- data.frame(
+    pos_team = c("A", "A", "B"), home = "A", period = c(1, 3, 2),
+    pos_team_receives_2H_kickoff = c(1, 1, 0), TimeSecsRem = 600,
+    adj_TimeSecsRem = c(2400, 600, 2400), ExpScoreDiff_Time_Ratio = 0,
+    pos_score_diff_start = 0, down = 1, distance = 10, yards_to_goal = 75,
+    pos_team_timeouts_rem_before = 3, def_pos_team_timeouts_rem_before = 3
+  )
+  x <- .wp_feature_matrix(df)
+  expect_equal(unname(x[, "pos_team_receives_2H_kickoff"]), c(1, 0, 0))
+  expect_equal(unname(x[, "is_home"]), c(1, 1, 0))
+})
+
+test_that("the decision state reads the frame's 2H-kickoff flag and needs it", {
+  df <- data.frame(
+    pos_team = "A", home = "A", spread = -3, over_under = 50, period = c(2, 3),
+    TimeSecsRem = 600, adj_TimeSecsRem = c(2400, 600), down = 4, distance = 2,
+    yards_to_goal = 40, pos_score_diff_start = 0,
+    pos_team_timeouts_rem_before = 3, def_pos_team_timeouts_rem_before = 3,
+    pos_team_receives_2H_kickoff = c(1, 1)
+  )
+  expect_equal(.cfb_state_from_pbp(df)$pos_team_receives_2H_kickoff, c(1, 0))
+  df$pos_team_receives_2H_kickoff <- NULL
+  expect_null(.cfb_state_from_pbp(df))
 })
