@@ -65,7 +65,7 @@ for f in (
 out = out.rename(EP_NAMES).select(COLS)
 out.write_csv(FIX / "python_outputs.csv")
 rev = subprocess.run(
-    ["git", "-C", SDV_PY, "describe", "--always", "--long"],
+    ["git", "-C", SDV_PY, "describe", "--always", "--long", "--dirty"],
     capture_output=True,
     text=True,
 ).stdout.strip()

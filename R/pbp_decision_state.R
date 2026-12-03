@@ -262,7 +262,8 @@ NULL
 
   rows <- .two_pt_decision_rows(df) & !is.na(df$prob_2pt)
   if (!any(rows)) return(df)
-  st <- .cfb_state_from_pbp(df)
+  # the season decides the overtime forced two-point try in .state_wp()
+  st <- .cfb_state_from_pbp(df, season = season)
   if (is.null(st)) return(df)
 
   st <- st[rows, , drop = FALSE]

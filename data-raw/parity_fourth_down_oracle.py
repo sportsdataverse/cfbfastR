@@ -85,7 +85,7 @@ for c in OUTS:
 out.to_csv(DEST / "sdvpy_fourth_down_2023_slice.csv", index=False, float_format="%.17g")
 
 rev = subprocess.run(
-    ["git", "-C", SDV_PY, "describe", "--always", "--long"],
+    ["git", "-C", SDV_PY, "describe", "--always", "--long", "--dirty"],
     capture_output=True,
     text=True,
 ).stdout.strip()

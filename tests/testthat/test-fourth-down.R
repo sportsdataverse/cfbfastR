@@ -381,15 +381,18 @@ test_that("a failed go or a touchdown toggles the 2H-kickoff flag ONCE, first ha
       rep(0.5, nrow(st))
     }
   )
-  flag_after <- function(period, recv) {
+  # ytg 50: the 0-yard gain, a turnover on downs with the ball still at the 50.
+  # ytg 75: the 50-yard gain, a touchdown and the kickoff touchback.
+  flag_after <- function(period, recv, ytg = 50) {
     st <- mk_fd(5, period = period)
     st$pos_team_receives_2H_kickoff <- recv
     .fd_go_wp(st)
-    # the 0-yard gain: a turnover on downs, the ball still at the 50
-    seen$pos_team_receives_2H_kickoff[seen$yards_to_goal == 50 & seen$down == 1 &
+    seen$pos_team_receives_2H_kickoff[seen$yards_to_goal == ytg & seen$down == 1 &
                                         seen$is_home == 0]
   }
-  expect_equal(flag_after(2, 0), 1)
-  expect_equal(flag_after(1, 1), 0)
-  expect_equal(flag_after(3, 0), 0)
+  for (ytg in c(50, 75)) {
+    expect_equal(flag_after(2, 0, ytg), 1)
+    expect_equal(flag_after(1, 1, ytg), 0)
+    expect_equal(flag_after(3, 0, ytg), 0)
+  }
 })
