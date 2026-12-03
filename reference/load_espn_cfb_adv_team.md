@@ -137,19 +137,19 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_team(2004))
 #> ── college football advanced team from the SportsDataverse data repo ───────────
-#> ℹ Data updated: 2026-12-01 18:16:39 UTC
+#> ℹ Data updated: 2026-12-03 11:01:56 UTC
 #> # A tibble: 926 × 84
 #>    pos_team_id pos_team       rushing_highlight_ya…¹ total_pen_yards EPA_penalty
 #>          <int> <chr>                           <dbl>           <int>       <dbl>
-#>  1         259 Virginia Tech…                   5.2                5        2.04
-#>  2          30 USC Trojans                      3.36              -5       -0.58
-#>  3         254 Utah Utes                        4.45             -45       -4.36
-#>  4         245 Texas A&M Agg…                   6.7              -50       -6.25
-#>  5        2050 Ball State Ca…                   2.59              -8       -0.87
-#>  6         103 Boston Colleg…                   4.2              -26       -1.35
-#>  7        2628 TCU Horned Fr…                   3.35             -13       -1.81
-#>  8          77 Northwestern …                   4.5               45        6.51
-#>  9           9 Arizona State…                   2.37              -6        0.6 
+#>  1         259 Virginia Tech…                   5.2                5        2.49
+#>  2          30 USC Trojans                      3.36              -5       -0.59
+#>  3         254 Utah Utes                        4.45             -45       -4.43
+#>  4         245 Texas A&M Agg…                   6.7              -50       -6.26
+#>  5        2050 Ball State Ca…                   2.59              -8       -0.72
+#>  6         103 Boston Colleg…                   4.2              -26       -1.26
+#>  7        2628 TCU Horned Fr…                   3.35             -13       -1.8 
+#>  8          77 Northwestern …                   4.5               45        6.58
+#>  9           9 Arizona State…                   2.37              -6        0.88
 #> 10        2638 UTEP Miners                      3.23              10        1.46
 #> # ℹ 916 more rows
 #> # ℹ abbreviated name: ¹​rushing_highlight_yards_per_opp

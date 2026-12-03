@@ -57,7 +57,7 @@ lists every function in this family.
 # \donttest{
   try(espn_cfb_game_situation(game_id = 401628339))
 #> ── Game situation data from ESPN ───────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-01 18:14:58 UTC
+#> ℹ Data updated: 2026-12-03 10:59:26 UTC
 #> # A tibble: 1 × 10
 #>   game_id    down distance yard_line is_red_zone home_timeouts away_timeouts
 #>   <chr>     <int>    <int>     <int> <lgl>               <int>         <int>

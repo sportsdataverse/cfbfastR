@@ -199,7 +199,7 @@ head(story$edges, 3)
 #> # ℹ 3 more variables: loser_value <dbl>, points_worth <dbl>, rank <int>
 story$moment[, c("text", "winner_wpa")]
 #> # A tibble: 1 × 2
-#>   text                                                                winner_wpa
-#>   <chr>                                                                    <dbl>
-#> 1 Kyron Drones pass complete to Ali Jennings for 62 yds for a TD (Jo…     -0.288
+#>   text                         winner_wpa
+#>   <chr>                             <dbl>
+#> 1 Brock Taylor 43 yd FG MISSED     -0.287
 ```

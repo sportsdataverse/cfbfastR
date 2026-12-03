@@ -204,11 +204,11 @@ try(calculate_xpass(data.frame(season = 2024, down = 3, distance = 8,
 #>   season down distance yards_to_goal pos_score_diff TimeSecsRem period era
 #> 1   2024    3        8            55             -4         900      3   3
 #>       xpass
-#> 1 0.8236039
+#> 1 0.8027162
 # Downloads the model from GitHub on first use.
 try(calculate_field_goal_probability(data.frame(season = 2024, yards_to_goal = 25)))
 #>   season yards_to_goal era0 era1 era2 era3 fg_make_prob
-#> 1   2024            25    0    0    0    1    0.6751403
+#> 1   2024            25    0    0    0    1    0.6683097
 # Downloads the model from GitHub on first use.
 try(calculate_completion_probability(data.frame(season = 2024, down = 3,
   distance = 8, yards_to_goal = 55, score_diff = -4,
@@ -216,26 +216,26 @@ try(calculate_completion_probability(data.frame(season = 2024, down = 3,
 #>   season down distance yards_to_goal score_diff seconds_remaining is_home
 #> 1   2024    3        8            55         -4               900       1
 #>   period passing_down        cp
-#> 1      3            1 0.4777572
+#> 1      3            1 0.4810724
 # Downloads the model from GitHub on first use.
 try(calculate_two_point_probability(data.frame(season = 2024,
   posteam_spread = -3, posteam_total = 28, pos_score_diff = -2)))
 #>   season posteam_spread posteam_total pos_score_diff era two_pt_prob
-#> 1   2024             -3            28             -2   3   0.5070384
+#> 1   2024             -3            28             -2   3   0.5371549
 # Downloads the model from GitHub on first use.
 try(calculate_fourth_down(data.frame(season = 2024, down = 4, distance = 2,
   yards_to_goal = 45, posteam_total = 52, posteam_spread = -3)))
 #>   season down distance yards_to_goal posteam_total posteam_spread era0 era1
 #> 1   2024    4        2            45            52             -3    0    0
 #>   era2 era3 fd_expected_yards fd_conversion_prob
-#> 1    0    1           8.22391          0.6602082
+#> 1    0    1          7.843444          0.6616123
 # Downloads the model from GitHub on first use.
 try(calculate_qbr(data.frame(season = 2024, qbr_epa = 0.1, sack_epa = -0.2,
   pass_epa = 0.3, rush_epa = 0.05, pen_epa = 0, spread = -3)))
 #>   season qbr_epa sack_epa pass_epa rush_epa pen_epa spread era0 era1 era2 era3
 #> 1   2024     0.1     -0.2      0.3     0.05       0     -3    0    0    0    1
 #>        qbr
-#> 1 53.04573
+#> 1 55.02954
 # Downloads the model from GitHub on first use.
 try(calculate_expected_points(data.frame(TimeSecsRem = 1800,
   yards_to_goal = 75, distance = 10, down_1 = 1, down_2 = 0, down_3 = 0,
@@ -243,9 +243,9 @@ try(calculate_expected_points(data.frame(TimeSecsRem = 1800,
 #>   TimeSecsRem yards_to_goal distance down_1 down_2 down_3 down_4
 #> 1        1800            75       10      1      0      0      0
 #>   pos_score_diff_start down    No_Score        FG    Opp_FG  Opp_Safety
-#> 1                    0    1 0.004676826 0.1563549 0.1184921 0.002391808
+#> 1                    0    1 0.003825902 0.1567836 0.1176831 0.002328074
 #>      Opp_TD      Safety        TD        ep
-#> 1 0.3181985 0.003416252 0.3964695 0.6635342
+#> 1 0.3192523 0.003263218 0.3968638 0.6624527
 # Downloads the model from GitHub on first use.
 # Start of the second half, tied, home team receiving.
 try(calculate_win_probability(data.frame(season = 2024, period = 3,
@@ -261,7 +261,7 @@ try(calculate_win_probability(data.frame(season = 2024, period = 3,
 #>   is_home pos_team_timeouts_rem_before def_pos_team_timeouts_rem_before
 #> 1       1                            3                                3
 #>         wp
-#> 1 0.568352
+#> 1 0.559383
 # Offline: with `ep` present, EPA is the difference.
 calculate_epa(data.frame(ep = 2, ep_end = 5))
 #>   ep ep_end epa

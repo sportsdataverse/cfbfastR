@@ -87,20 +87,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_receiving(2004))
 #> ── college football receiving EPA splits from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-01 18:16:54 UTC
+#> ℹ Data updated: 2026-12-03 11:02:13 UTC
 #> # A tibble: 1,418 × 77
 #>    team_id pos_team    division conference season player_id receiver_player_name
-#>    <chr>   <chr>       <chr>    <chr>       <int>     <int> <chr>               
-#>  1 8       Arkansas    fbs      SEC          2004    134126 David Thompson      
-#>  2 166     New Mexico… fbs      Sun Belt     2004    136433 David Romaka        
-#>  3 2439    UNLV        fbs      Mountain …   2004    147032 Alvin Marshall      
-#>  4 145     Ole Miss    fbs      SEC          2004    133971 Lawrence Lilly      
-#>  5 2653    Troy        fbs      Sun Belt     2004    155215 Eugene Hampton      
-#>  6 68      Boise State fbs      Western A…   2004    150199 Mark Onibokun       
-#>  7 2005    Air Force   fbs      Mountain …   2004    134711 J.P. Waller         
-#>  8 2572    Southern M… fbs      Conferenc…   2004    129247 Chris Johnson       
-#>  9 2641    Texas Tech  fbs      Big 12       2004    108570 Clay McGuire        
-#> 10 193     Miami (OH)  fbs      Mid-Ameri…   2004    116403 Mike Smith          
+#>      <int> <chr>       <chr>    <chr>       <int>     <int> <chr>               
+#>  1     356 Illinois    fbs      Big Ten      2004    145947 Kelvin Hayden       
+#>  2      68 Boise State fbs      Western A…   2004    120856 Lee Marks           
+#>  3     221 Pittsburgh  fbs      Big East     2004    120112 Tim Murphy          
+#>  4       2 Auburn      fbs      SEC          2004    134979 Lee Guess           
+#>  5     275 Wisconsin   fbs      Big Ten      2004    113770 Darrin Charles      
+#>  6     259 Virginia T… fbs      ACC          2004    116175 Chris Clifton       
+#>  7      99 LSU         fbs      SEC          2004    161135 Xavier Carter       
+#>  8      21 San Diego … fbs      Mountain …   2004    135346 Robert Ortiz        
+#>  9    2628 TCU         fbs      Conferenc…   2004    150077 Marcus Draper       
+#> 10     276 Marshall    fbs      Mid-Ameri…   2004    127822 Wilbur Hargrove     
 #> # ℹ 1,408 more rows
 #> # ℹ 70 more variables: plays <int>, games <int>, team_games <int>, TEPA <dbl>,
 #> #   EPAplay <dbl>, yards <int>, success <dbl>, comp <int>, targets <int>,

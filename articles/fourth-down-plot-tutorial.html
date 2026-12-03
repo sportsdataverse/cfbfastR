@@ -261,7 +261,7 @@ between 45-90 seconds to run.</p>
 <span>  <span class="va">pbp</span> <span class="op">&lt;-</span> <span class="fu">cfbfastR</span><span class="fu">::</span><span class="fu"><a href="../reference/load_cfb_pbp.html">load_cfb_pbp</a></span><span class="op">(</span><span class="va">seasons</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="fu">tictoc</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tictoc/man/tic.html" class="external-link">toc</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## 35.99 sec elapsed</span></span></code></pre>
+<pre><code><span><span class="co">## 40.925 sec elapsed</span></span></code></pre>
 <p>Next, we’ll need to get the coaching information, so we’ll use the
 <code>cfbd_coaches</code> function:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -364,15 +364,15 @@ convert, how often did each coach keep the offense on the field?</p>
 <span><span class="co">##    coach           plays go_rate mean_conversion_prob</span></span>
 <span><span class="co">##    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;"> 1</span> Dave Aranda        16   0.5                  0.655</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> Steve Sarkisian    37   0.486                0.659</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> Lincoln Riley     114   0.421                0.624</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> Chris Klieman      40   0.4                  0.637</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> Matt Campbell     215   0.4                  0.628</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> Neal Brown        175   0.394                0.625</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> Steve Sarkisian    36   0.5                  0.660</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> Lincoln Riley     112   0.429                0.624</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> Matt Campbell     211   0.408                0.629</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> Neal Brown        170   0.394                0.626</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> Chris Klieman      41   0.390                0.631</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;"> 7</span> Les Miles          96   0.375                0.633</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> Matt Wells        239   0.351                0.626</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> Gary Patterson    222   0.320                0.647</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">10</span> Mike Gundy        230   0.317                0.640</span></span></code></pre>
+<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> Matt Wells        234   0.355                0.629</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> Gary Patterson    221   0.321                0.646</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">10</span> Mike Gundy        226   0.319                0.640</span></span></code></pre>
 <p>Conversion probability is only half the decision: going for it should
 also be weighed against what a field goal or a punt is worth. <a href="https://cfb4th.sportsdataverse.org/" class="external-link">cfb4th</a> does that
 comparison in win probability, and is installed from the SportsDataverse

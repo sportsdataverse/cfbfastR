@@ -41,7 +41,7 @@ progressr::with_progress({
 tictoc::toc()
 ```
 
-    ## 35.99 sec elapsed
+    ## 40.925 sec elapsed
 
 Next, we’ll need to get the coaching information, so we’ll use the
 `cfbd_coaches` function:
@@ -177,15 +177,15 @@ big_12_down4 |>
     ##    coach           plays go_rate mean_conversion_prob
     ##    <chr>           <int>   <dbl>                <dbl>
     ##  1 Dave Aranda        16   0.5                  0.655
-    ##  2 Steve Sarkisian    37   0.486                0.659
-    ##  3 Lincoln Riley     114   0.421                0.624
-    ##  4 Chris Klieman      40   0.4                  0.637
-    ##  5 Matt Campbell     215   0.4                  0.628
-    ##  6 Neal Brown        175   0.394                0.625
+    ##  2 Steve Sarkisian    36   0.5                  0.660
+    ##  3 Lincoln Riley     112   0.429                0.624
+    ##  4 Matt Campbell     211   0.408                0.629
+    ##  5 Neal Brown        170   0.394                0.626
+    ##  6 Chris Klieman      41   0.390                0.631
     ##  7 Les Miles          96   0.375                0.633
-    ##  8 Matt Wells        239   0.351                0.626
-    ##  9 Gary Patterson    222   0.320                0.647
-    ## 10 Mike Gundy        230   0.317                0.640
+    ##  8 Matt Wells        234   0.355                0.629
+    ##  9 Gary Patterson    221   0.321                0.646
+    ## 10 Mike Gundy        226   0.319                0.640
 
 Conversion probability is only half the decision: going for it should
 also be weighed against what a field goal or a punt is worth.

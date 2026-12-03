@@ -84,20 +84,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_rushing(2004))
 #> ── college football rushing EPA splits from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-01 18:16:55 UTC
+#> ℹ Data updated: 2026-12-03 11:02:14 UTC
 #> # A tibble: 1,122 × 78
 #>    team_id pos_team      division conference season player_id rusher_player_name
-#>    <chr>   <chr>         <chr>    <chr>       <int>     <int> <chr>             
-#>  1 2294    Iowa          fbs      Big Ten      2004    123343 Kevin Sherlock    
-#>  2 2309    Kent State    fbs      Mid-Ameri…   2004    129604 Darrell Dowery Jr.
-#>  3 328     Utah State    fbs      Sun Belt     2004    149336 Matt Crivello     
-#>  4 309     Louisiana     fbs      Sun Belt     2004    136559 Chester Johnson   
-#>  5 57      Florida       fbs      SEC          2004    134516 Ciatrick Fason    
-#>  6 228     Clemson       fbs      ACC          2004    102438 Yusef Kelly       
-#>  7 23      San Jose Sta… fbs      Western A…   2004    147041 Dale Rogers       
-#>  8 2306    Kansas State  fbs      Big 12       2004    136886 Donnie Anders     
-#>  9 2       Auburn        fbs      SEC          2004    146370 Kody Bliss        
-#> 10 130     Michigan      fbs      Big Ten      2004    102615 Tim Bracken       
+#>      <int> <chr>         <chr>    <chr>       <int>     <int> <chr>             
+#>  1    2294 Iowa          fbs      Big Ten      2004    156782 Taylor Strube     
+#>  2     151 East Carolina fbs      Conferenc…   2004    134514 Patrick Dosh      
+#>  3     251 Texas         fbs      Big 12       2004    108250 Will Matthews     
+#>  4      87 Notre Dame    fbs      FBS Indep…   2004    150336 Travis Thomas     
+#>  5       5 UAB           fbs      Conferenc…   2004    147964 Marculus Elliott  
+#>  6      41 Connecticut   fbs      Big East     2004    161682 Brandon McLean    
+#>  7      87 Notre Dame    fbs      FBS Indep…   2004    161739 Darius Walker     
+#>  8    2638 UTEP          fbs      Western A…   2004    136751 Josh Chamois      
+#>  9      26 UCLA          fbs      Pac-10       2004    105279 Chris Kluwe       
+#> 10     254 Utah          fbs      Mountain …   2004    100982 Bo Nagahi         
 #> # ℹ 1,112 more rows
 #> # ℹ 71 more variables: plays <int>, games <int>, team_games <int>, TEPA <dbl>,
 #> #   EPAplay <dbl>, yards <int>, success <dbl>, rushing_td <dbl>, fumbles <dbl>,

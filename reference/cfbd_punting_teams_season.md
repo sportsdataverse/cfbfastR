@@ -78,7 +78,7 @@ Other CFBD Punting:
 # \donttest{
   try(cfbd_punting_teams_season(year = 2025, team = "Texas"))
 #> ── Team season punting data from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-01 18:13:24 UTC
+#> ℹ Data updated: 2026-12-03 10:57:54 UTC
 #> # A tibble: 1 × 51
 #>   season team  conference punting_punts punting_punt_yards_available
 #>    <int> <chr> <chr>              <int>                        <int>

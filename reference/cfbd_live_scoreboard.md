@@ -101,11 +101,11 @@ Other CFBD Games:
 # \donttest{
   try(cfbd_live_scoreboard(division='fbs', conference = "B12"))
 #> ── Live Scoreboard information from CollegeFootballData.com ── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-01 18:12:22 UTC
+#> ℹ Data updated: 2026-12-03 10:56:54 UTC
 #> # A tibble: 1 × 37
 #>     game_id start_date  start_time_tbd tv    neutral_site conference_game status
 #>       <int> <chr>       <lgl>          <chr> <lgl>        <lgl>           <chr> 
-#> 1 401869533 2026-12-05… FALSE          ABC   TRUE         FALSE           sched…
+#> 1 401869533 2026-12-05… FALSE          ABC … TRUE         FALSE           sched…
 #> # ℹ 30 more variables: period <lgl>, clock <lgl>, situation <lgl>,
 #> #   possession <lgl>, last_play <lgl>, venue_name <chr>, venue_city <chr>,
 #> #   venue_state <chr>, home_team_id <int>, home_team_name <chr>,

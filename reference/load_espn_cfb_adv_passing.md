@@ -87,20 +87,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_passing(2004))
 #> ── college football advanced passing from the SportsDataverse data repo ────────
-#> ℹ Data updated: 2026-12-01 18:16:34 UTC
+#> ℹ Data updated: 2026-12-03 11:01:50 UTC
 #> # A tibble: 1,517 × 37
 #>    pos_team_id pos_team passer_player_name  Comp   Att xComp   Yds Pass_TD   Int
 #>          <int> <chr>    <chr>              <int> <int> <dbl> <dbl>   <int> <int>
-#>  1          30 USC Tro… Matt Leinart          19    29 16.6    272       3     0
+#>  1          30 USC Tro… Matt Leinart          19    29 16.7    272       3     0
 #>  2         259 Virgini… Bryan Randall         14    29 16.5    153       1     1
 #>  3         245 Texas A… Reggie McNeal         13    34 18.0    212       0     0
 #>  4         254 Utah Ut… Alex Smith            21    29 17.9    359       3     0
 #>  5         245 Texas A… Ty Branyon             6     8  4.01    60       0     0
-#>  6         254 Utah Ut… Brian Johnson          1     2  1.24    11       0     0
+#>  6         254 Utah Ut… Brian Johnson          1     2  1.25    11       0     0
 #>  7        2050 Ball St… Joey Lynch            19    33 18.3    146       0     0
 #>  8         103 Boston … Paul Peterson         13    24 13.6    140       1     1
-#>  9          77 Northwe… Brett Basanez         37    59 31.2    495       4     1
-#> 10        2628 TCU Hor… Tye Gunn              20    38 22.3    375       4     1
+#>  9          77 Northwe… Brett Basanez         37    59 31.3    495       4     1
+#> 10        2628 TCU Hor… Tye Gunn              20    38 22.5    375       4     1
 #> # ℹ 1,507 more rows
 #> # ℹ 28 more variables: YPA <dbl>, EPA <dbl>, EPA_per_Play <dbl>, WPA <dbl>,
 #> #   SR <dbl>, Sck <int>, CompPct <dbl>, xCompPct <dbl>, CPOE <dbl>,

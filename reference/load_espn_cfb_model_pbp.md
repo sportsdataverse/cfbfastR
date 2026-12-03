@@ -101,22 +101,22 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_model_pbp(2004))
 #> ── college football model-enriched play-by-play from the SportsDataverse data re
-#> ℹ Data updated: 2026-12-01 18:16:46 UTC
-#> # A tibble: 83,182 × 43
+#> ℹ Data updated: 2026-12-03 11:02:04 UTC
+#> # A tibble: 87,214 × 48
 #>      game_id id     sequenceNumber game_play_number drive.id season  week period
-#>        <int> <chr>  <chr>                     <int> <chr>     <int> <int>  <int>
-#>  1 242410259 24241… 1                             1 2424102…   2004     1      1
-#>  2 242410259 24241… 2                             2 2424102…   2004     1      1
-#>  3 242410259 24241… 3                             3 2424102…   2004     1      1
-#>  4 242410259 24241… 4                             4 2424102…   2004     1      1
-#>  5 242410259 24241… 5                             5 2424102…   2004     1      1
-#>  6 242410259 24241… 6                             6 2424102…   2004     1      1
-#>  7 242410259 24241… 7                             7 2424102…   2004     1      1
-#>  8 242410259 24241… 8                             8 2424102…   2004     1      1
-#>  9 242410259 24241… 9                             9 2424102…   2004     1      1
-#> 10 242410259 24241… 1                            10 2424102…   2004     1      1
-#> # ℹ 83,172 more rows
-#> # ℹ 35 more variables: pos_team <int>, def_pos_team <int>,
+#>        <int> <chr>           <int>            <int> <chr>     <int> <int>  <int>
+#>  1 242410259 24241…              1                1 2424102…   2004     1      1
+#>  2 242410259 24241…              2                2 2424102…   2004     1      1
+#>  3 242410259 24241…              3                3 2424102…   2004     1      1
+#>  4 242410259 24241…              4                4 2424102…   2004     1      1
+#>  5 242410259 24241…              5                5 2424102…   2004     1      1
+#>  6 242410259 24241…              6                6 2424102…   2004     1      1
+#>  7 242410259 24241…              7                7 2424102…   2004     1      1
+#>  8 242410259 24241…              8                8 2424102…   2004     1      1
+#>  9 242410259 24241…              9                9 2424102…   2004     1      1
+#> 10 242410259 24241…              1               10 2424102…   2004     1      1
+#> # ℹ 87,204 more rows
+#> # ℹ 40 more variables: pos_team <int>, def_pos_team <int>,
 #> #   start.pos_team.name <chr>, homeTeamId <int>, awayTeamId <int>,
 #> #   homeTeamName <chr>, awayTeamName <chr>, type.text <chr>, text <chr>,
 #> #   start.down <int>, start.distance <int>, start.yardsToEndzone <int>,

@@ -91,13 +91,13 @@ returns a zero-row frame carrying this schema.
     create_qbr(pbp)
   })
 #> ── QBR data ────────────────────────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-01 18:14:25 UTC
+#> ℹ Data updated: 2026-12-03 10:58:49 UTC
 #> # A tibble: 3 × 15
 #>   game_id pos_team athlete_name plays qbr_epa sack_epa pass_epa rush_epa pen_epa
 #>   <chr>   <chr>    <chr>        <int>   <dbl>    <dbl>    <dbl>    <dbl>   <dbl>
-#> 1 401287… Oklahoma Caleb Willi…    29   0.664       NA    0.410     2.45   NA   
-#> 2 401287… Oklahoma Spencer Rat…    20  -0.477       NA   -0.289    -1.34   NA   
-#> 3 401287… Texas    Casey Thomp…    39   0.204       NA    0.305    -1.28   -1.08
+#> 1 401287… Oklahoma Caleb Willi…    29   0.647       NA    0.394     2.45   NA   
+#> 2 401287… Oklahoma Spencer Rat…    20  -0.491       NA   -0.321    -1.34   NA   
+#> 3 401287… Texas    Casey Thomp…    39   0.211       NA    0.308    -1.21   -1.14
 #> # ℹ 6 more variables: spread <dbl>, era0 <dbl>, era1 <dbl>, era2 <dbl>,
 #> #   era3 <dbl>, exp_qbr <dbl>
 # }

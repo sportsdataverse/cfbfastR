@@ -101,20 +101,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_passing(2004))
 #> ── college football passing EPA splits from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-01 18:16:47 UTC
+#> ℹ Data updated: 2026-12-03 11:02:05 UTC
 #> # A tibble: 373 × 98
 #>    team_id pos_team      division conference season player_id passer_player_name
-#>    <chr>   <chr>         <chr>    <chr>       <int>     <int> <chr>             
-#>  1 152     NC State      fbs      ACC          2004    145900 Marcus Stone      
-#>  2 277     West Virginia fbs      Big East     2004    134809 Charles Hales     
-#>  3 130     Michigan      fbs      Big Ten      2004    116362 Spencer Brinton   
-#>  4 333     Alabama       fbs      SEC          2004    133282 Marc Guillon      
-#>  5 2116    UCF           fbs      Mid-Ameri…   2004    150032 Steven Moffett    
-#>  6 309     Louisiana     fbs      Sun Belt     2004    136229 Jerry Babb        
-#>  7 277     West Virginia fbs      Big East     2004    154084 Bryan Wright      
-#>  8 38      Colorado      fbs      Big 12       2004    135504 James Cox         
-#>  9 164     Rutgers       fbs      Big East     2004    135377 Ryan Hart         
-#> 10 2440    Nevada        fbs      Western A…   2004    133570 Jeff Rowe         
+#>      <int> <chr>         <chr>    <chr>       <int>     <int> <chr>             
+#>  1      57 Florida       fbs      SEC          2004    146526 Chris Leak        
+#>  2    2649 Toledo        fbs      Mid-Ameri…   2004    147440 Marques Council   
+#>  3     183 Syracuse      fbs      Big East     2004    156911 Joe Fields        
+#>  4     204 Oregon State  fbs      Pac-10       2004    145056 Ryan Gunderson    
+#>  5     130 Michigan      fbs      Big Ten      2004    116362 Spencer Brinton   
+#>  6     252 BYU           fbs      Mountain …   2004    148066 John Beck         
+#>  7      36 Colorado Sta… fbs      Mountain …   2004    160036 Caleb Hanie       
+#>  8    2006 Akron         fbs      Mid-Ameri…   2004    102203 Charlie Frye      
+#>  9    2305 Kansas        fbs      Big 12       2004    117131 Clark Green       
+#> 10      38 Colorado      fbs      Big 12       2004    113990 John Torp         
 #> # ℹ 363 more rows
 #> # ℹ 91 more variables: plays <int>, games <int>, team_games <int>, TEPA <dbl>,
 #> #   EPAplay <dbl>, yards <dbl>, success <dbl>, comp <dbl>, att <dbl>,
