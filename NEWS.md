@@ -426,8 +426,10 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   half. It now toggles once (sportsdataverse-py #1449).
 * Decision-surface WP now goes through the same overtime correction as
   `wp_before`, and a state with no regulation time left is scored as decided
-  (win, loss, or overtime if level), as sportsdataverse-py does.
-* `go_wp`, `fg_wp`, `punt_wp`, `first_down_prob` and
+  (win, loss, or overtime if level), as sportsdataverse-py does. The two-point
+  surface now passes the season to that state, so the overtime forced
+  two-point rule applies there too.
+* `go_wp`, `fg_wp`, `punt_wp`, `go_boost`, `first_down_prob` and
   `fourth_down_recommendation` now match sportsdataverse-py on 293 real 2023
   fourth downs, to 1e-6 (`tests/testthat/test-parity_fourth_down.R`); before,
   `go_boost` differed by 0.85 points on average and the recommendation agreed
