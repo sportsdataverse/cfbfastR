@@ -305,10 +305,10 @@ install.packages(
 Projects that use `cfbfastR`:
 
   - [**cfbquant**](https://cfbquant.com/) — FBS player grades,
-    opponent-adjusted team ratings and a weekly line against the market.
-    Its play-by-play rates come from CollegeFootballData through
-    `cfbfastR`, with the package’s expected-points and win-probability
-    models.
+    opponent-adjusted team ratings and a weekly game line shown beside
+    the market’s. Its play-by-play rates come from CollegeFootballData
+    through `cfbfastR`, with the package’s expected-points and
+    win-probability models.
 
 Built something on `cfbfastR`? Open an issue or a pull request to be
 listed here.
