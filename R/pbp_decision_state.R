@@ -46,14 +46,16 @@ NULL
     if (!nm %in% names(df)) return(rep(NA_real_, nrow(df)))
     suppressWarnings(as.numeric(as.character(df[[nm]])))
   }
+  # The WP boosters read the second-half kickoff flag; without it the state
+  # cannot be scored, and nothing here can derive it.
+  if (!"pos_team_receives_2H_kickoff" %in% names(df)) return(NULL)
   is_home <- .wp_is_home(df)
   st <- data.frame(
     period = num("period"),
-    # 2H-kickoff shim, until a WP retrain on the corrected flag: the WP booster was
-    # trained on 1 - is_home here (.wp_as_trained_2h_flag(), sdv-py's
-    # cfb_fourth_down state builder), not on the corrected published flag; the
-    # flips below keep toggling it.
-    pos_team_receives_2H_kickoff = .wp_as_trained_2h_flag(is_home),
+    # First half only (.wp_2h_flag()); the flips below toggle it in the first
+    # half and leave the second half's 0 alone.
+    pos_team_receives_2H_kickoff = .wp_2h_flag(df$pos_team_receives_2H_kickoff,
+                                               num("period")),
     pos_team_timeouts_rem_before = num("pos_team_timeouts_rem_before"),
     def_pos_team_timeouts_rem_before = num("def_pos_team_timeouts_rem_before"),
     pos_score_diff_start = num("pos_score_diff_start"),
@@ -91,9 +93,7 @@ NULL
   out <- st
   # The 2H-kickoff indicator only means anything while the second half is still
   # ahead; toggling it in the second half would invent a kickoff that already
-  # happened. Known gap, shared with sdv-py: while the WP boosters still take
-  # 1 - is_home, a second-half flip toggles is_home but not this column, so the
-  # booster sees flag == is_home. Fix in sdv-py first, then mirror here.
+  # happened.
   first_half <- !is.na(st$period) & st$period <= 2
   recv <- st$pos_team_receives_2H_kickoff
   out$pos_team_receives_2H_kickoff <- ifelse(
@@ -174,7 +174,16 @@ NULL
   if (inherits(p, "try-error") || length(p) != nrow(st)) {
     return(rep(NA_real_, nrow(st)))
   }
-  p
+  # As sdv-py's cfb_fourth_down._predict_wp: the overtime correction, then a
+  # state with no regulation time left is decided outright -- a win, a loss,
+  # or overtime (worth tie_value) if level.
+  p <- .cfb_adjust_wp(p, x, spread_time = spread_time,
+                      forced = .ot_forced_two_point(st$season, st$period))
+  m <- .cfb_wp_ot_model()
+  tie <- if (is.null(m)) 0.5 else .ot_tie_value(m, st$pos_team_spread)
+  diff <- st$pos_score_diff_start
+  final <- !is.na(st$period) & st$period == 4 & !is.na(adj) & adj <= 0
+  ifelse(final, ifelse(diff > 0, 1, ifelse(diff < 0, 0, tie)), p)
 }
 
 #' Empirical CFB extra-point make rate

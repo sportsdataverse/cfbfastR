@@ -165,7 +165,7 @@ provider's line for the same game. `odds_pickcenter.json` holds the raw `pickcen
 tested offline. Re-capture: `python data-raw/parity_odds_oracle.py` (env `SDV_PY_ROOT`; needs network); do not
 hand-edit the files.
 
-`epa_wp_oracle.csv.gz` — captured 2026-10-31 from sportsdataverse-py `90471fdf11`
+`epa_wp_oracle.csv.gz` — captured 2026-12-03 from sportsdataverse-py `v0.1.4-1303-g3dcf687b6e`
 (`CFBPlayProcess.run_processing_pipeline()` run offline on the ESPN summary payloads banked in
 cfbfastR-cfb-raw `cfb/json/raw/`, `join_participants = False`). One row per play of six games with
 a real pre-game line (333302459, 400547719, 401110831, 401282116, 401520401, 401752665; 2013-2025, three where the home team kicked
@@ -175,15 +175,14 @@ flag; `ep_down` / `ep_end_down` are the downs EP was scored on, from sdv-py's on
 state. Outputs: sdv-py's published `EP_start`, `EP_end`, `EPA`, `wp_before_naive` (cfbfastR's
 `wp_before`) and `wp_before` (spread model, cfbfastR's `vegas_wp`), and `wp_naive_raw` /
 `wp_spread_raw`, the boosters' output on that start state through sdv-py's own scoring path
-(`_as_trained_2h_flag`, then the booster) without the overtime stage (`cfb_wp_overtime.adjust_wp`),
-which cfbfastR has not ported; `ep_start_raw` / `ep_end_raw`, sdv-py's EP model on the start / end
+(the booster on the published flag) without the overtime stage (`cfb_wp_overtime.adjust_wp`);
+`ep_start_raw` / `ep_end_raw`, sdv-py's EP model on the start / end
 state (the published `EP_start` / `EP_end` are that value after the pipeline's possession-flip and
 scoring rules). `pos_team_won` is for calibration metrics. Re-capture: `python
-data-raw/parity_epa_wp_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit the file. `test-parity_epa_wp.R` pins the SHA-256 of the three boosters the oracle was scored with (`oracle_booster_sha256`: `ep_model.ubj`, `wp_naive.ubj`, `wp_spread.ubj`). The generator does not update them: after a re-capture against new boosters, set them by hand to each asset's `digest` on the `cfb_model_artifacts` release, without its `sha256:` prefix (the test compares the bare hex) (`gh api repos/sportsdataverse/sportsdataverse-data/releases/tags/cfb_model_artifacts`). The `wp_*_raw` columns are the generator's own booster calls on sdv-py's states with sdv-py's `_as_trained_2h_flag`, not values read from sdv-py's pipeline, so the WP check confirms R scores those states the same way; it does not test the trained-on-`1 - is_home` premise itself. Decision-surface WP is not in the oracle; `test-decision-state.R` pins it to sdv-py's exact values. Both libraries toggle the flag only in first-half flipped states while `is_home` always toggles, so second-half flipped states reach the booster as `flag == is_home`; that is to be fixed in sdv-py first and mirrored here.
+data-raw/parity_epa_wp_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit the file. `test-parity_epa_wp.R` pins the SHA-256 of the three boosters the oracle was scored with (`oracle_booster_sha256`: `ep_model.ubj`, `wp_naive.ubj`, `wp_spread.ubj`). The generator does not update them: after a re-capture against new boosters, set them by hand to each asset's `digest` on the `cfb_model_artifacts` release, without its `sha256:` prefix (the test compares the bare hex) (`gh api repos/sportsdataverse/sportsdataverse-data/releases/tags/cfb_model_artifacts`). The `wp_*_raw` columns are the generator's own booster calls on sdv-py's states, not values read from sdv-py's pipeline, so the WP check confirms R scores those states the same way. Decision-surface WP is compared against `sdvpy_fourth_down_2023_slice.csv` in `test-parity_fourth_down.R`.
 
-
-`wp_overtime_oracle.csv.gz` — captured 2026-11-04 from sportsdataverse-py `6a6222227f` (its
-`cfb_pbp.py` and `cfb_wp_overtime.py` are byte-identical to `origin/main` `44dc5a3d00`;
+`wp_overtime_oracle.csv.gz` — captured 2026-12-03 from sportsdataverse-py `v0.1.4-1303-g3dcf687b6e`
+(the 2026-12-01 boosters, scored on the published 2H-kickoff flag;
 `CFBPlayProcess.run_processing_pipeline()` run offline on the ESPN summary payloads banked in
 cfbfastR-cfb-raw `cfb/json/raw/`, `join_participants = False`). One row per play of two 2025 games
 with a pre-game line that reached overtime: 401760426 (two overtimes; from 2021 a touchdown in the
@@ -199,6 +198,20 @@ published `cp`, `cp_model` and `cp_game_state`, and its published `wp_before_nai
 (which its shootout and end-state stages rewrite on top). `test-parity_wp_overtime.R`. Re-capture:
 `python data-raw/parity_wp_overtime_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit
 the file.
+
+`sdvpy_fourth_down_2023_slice.csv` — captured 2026-12-03 from sportsdataverse-py
+`v0.1.4-1303-g3dcf687b6e` (`cfb_fourth_down.get_4th_down_probs()` with its bundled models;
+`fd_model.ubj` sha256 `12b55633a46d956bd3aa5495c4015e81db06b767e8741d5a2358e40823035e88`) on
+sdv-py's cfb4th oracle slice, `tests/cfb/fixtures/cfb4th_2023_slice.csv`: 302 real 2023 fourth
+downs drawn from `cfbfastR::load_cfb_pbp(2023)` (see that directory's README). One row per play,
+keyed by `id` (character). Inputs under cfbfastR's play-by-play names: `home` / `away` / `pos_team`
+are labels built from `game_id` and `start.is_home` (all the models read of the teams), `spread` is
+the CFBD home line (`-homeTeamSpread`), `pos_team_receives_2H_kickoff` is sdv-py's published flag
+(first half only), and `sdvpy_pos_team_spread` checks the spread conversion. Outputs: sdv-py's
+`go_wp`, `first_down_prob`, `wp_succeed`, `wp_fail`, `fg_make_prob`, `make_fg_wp`, `miss_fg_wp`,
+`fg_wp`, `punt_wp`, `go_boost` and `fourth_down_recommendation`, as `sdvpy_*`.
+`test-parity_fourth_down.R` pins the fourth-down model by md5. Re-capture:
+`python data-raw/parity_fourth_down_oracle.py` (env `SDV_PY_ROOT`); do not hand-edit the file.
 
 `timeouts_oracle.csv.gz` — captured 2026-11-01 from sportsdataverse-py `4b78a45a3d` (`origin/main`,
 `CFBPlayProcess.run_processing_pipeline()` run offline on the ESPN summary payloads banked in

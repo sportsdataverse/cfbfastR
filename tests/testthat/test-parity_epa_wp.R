@@ -7,9 +7,8 @@
 ### `wp_before`) and .pbp_add_vegas_wp() (`vegas_wp`) -- on the same states. Both
 ### languages load the same booster bytes from the cfb_model_artifacts bundle, so a
 ### disagreement is a feature-derivation divergence, the class of the
-### 2H-kickoff skew: the frame below carries the TRUE published flag, as cfbfastR's
-### engine computes it, and only the shim makes R feed the boosters what they were
-### trained on.
+### 2H-kickoff skew: the frame below carries the TRUE published flag, which the
+### 2026-12-01 boosters were trained on (sportsdataverse-py #1448).
 ###
 ### Column mapping (sdv-py -> cfbfastR):
 ###   ep_start_raw    -> ep_before  (sdv-py's EP model on the start state)
@@ -53,14 +52,14 @@ skip_if_no_models <- function() {
 }
 
 # The SHA-256 of the cfb_model_artifacts boosters the oracle was scored with:
-# the release digests of the assets uploaded 2026-10-12, before the 2026-10-31
-# capture. A stale cached booster, or a republished one the oracle predates,
+# the release digests of the assets uploaded 2026-12-02 (the 2026-12-01
+# retrain). A stale cached booster, or a republished one the oracle predates,
 # fails here by name instead of passing (or failing) the value checks below.
 # Re-capturing the oracle against new boosters means updating these.
 oracle_booster_sha256 <- c(
-  "ep_model.ubj" = "44516f5618363c1d3d935eec74784a46f22010a2b0fde95e4cf2c2b6ed51da6e",
-  "wp_naive.ubj" = "624ee14943302ed7f982e27257832e51e98a694da28bed007bcef389c2ceb897",
-  "wp_spread.ubj" = "486699334ef9dcdaadc71331b4acd5f14660a5f2d6cea8f1d4969d7092a22c32"
+  "ep_model.ubj" = "88fb8ceebca9601be076616c241ec96f77806cd4ba3f3c684a0928fc50c6859b",
+  "wp_naive.ubj" = "2a9473474ea168ba8a91e853f8a16ab28c823aa9b0ead8729087661ed284287e",
+  "wp_spread.ubj" = "e0895bd32fd12c730468f877209c6eeebffc27a80936c26d0996a2e4f2528a89"
 )
 
 test_that("the boosters are the bytes the oracle was scored with", {
@@ -117,7 +116,7 @@ test_that("the oracle covers what it claims", {
   expect_false(anyDuplicated(paste(o$game_id, o$id_play)) > 0)
   # cfbfastR derives is_home from the ids exactly as sdv-py does
   expect_equal(.wp_is_home(r_start(o)), as.numeric(o$is_home))
-  # the rows that decide the shim: the true flag is not 1 - is_home
+  # the rows that would catch the retired 1 - is_home shim: the true flag differs
   expect_gt(sum(o$pos_team_receives_2H_kickoff != 1 - o$is_home), 300L)
 })
 
@@ -139,7 +138,7 @@ test_that("with the overtime stage, WP is sdv-py's published value wherever its 
   expect_gt(hit(.pbp_add_vegas_wp(r_start(o))$vegas_wp, o$wp_before), 0.9)
 })
 
-test_that("calculate_win_probability() and the decision state score the trained flag too", {
+test_that("calculate_win_probability() and the decision state score the published flag too", {
   skip_if_no_models()
   o <- read_oracle()
   df <- r_start(o)
@@ -154,7 +153,7 @@ test_that("calculate_win_probability() and the decision state score the trained 
   expect_equal(calculate_win_probability(df, season = 2024)$wp, got$wp)
 
   st <- .cfb_state_from_pbp(r_start(o))
-  expect_equal(st$pos_team_receives_2H_kickoff, 1 - st$is_home)
+  expect_equal(st$pos_team_receives_2H_kickoff, o$pos_team_receives_2H_kickoff)
 })
 
 test_that("spread WP (R vegas_wp) matches sdv-py on real games", {
