@@ -302,7 +302,7 @@ install.packages(
 
 ## **Built with `cfbfastR`**
 
-Projects that run on `cfbfastR` data:
+Projects that use `cfbfastR`:
 
   - [**cfbquant**](https://cfbquant.com/) — FBS player grades,
     opponent-adjusted team ratings and a weekly line against the market.
