@@ -761,8 +761,9 @@ NULL
 #'   season that at least one provider matched; a player on two teams in one
 #'   season has one row per team. Fox and Yahoo ids start in 2017 (2016 rows
 #'   carry CBS ids only), and Yahoo ids are sparse before 2023 (31-64 percent
-#'   of rows in 2017-2022). Published to the
-#'   `cfb_crosswalk` release tag on the sportsdataverse-data repo.
+#'   of rows in 2017-2022). Rarely, one provider id maps to two ESPN athlete
+#'   ids, so a join from the provider side can return extra rows. Published to
+#'   the `cfb_crosswalk` release tag on the sportsdataverse-data repo.
 #'
 #'   For one table across seasons that also carries NCAA, 247Sports and On3
 #'   ids, see [load_cfb_player_aliases()].

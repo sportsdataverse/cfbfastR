@@ -335,7 +335,7 @@ NULL
 #'    |valid_from        |integer   |First season (fall year) the id is on that team, inclusive. |
 #'    |valid_to          |integer   |Last season (fall year) the id is on that team, inclusive; a gap or a change of match method splits the window into two rows. |
 #'    |match_method      |character |How the id was matched: the source leg's own method (NCAA `name_jersey`, `name`, `last_jersey`, `jaro_winkler`; CFB rosters `name`; 247Sports and On3 recruits `name_position`, `name`), `crosswalk` (a leg that names none), `propagated` (carried from the same id's match in another season) or `override` (a hand-verified fix). |
-#'    |match_confidence  |numeric   |The leg's own confidence where it gives one (the lowest in the window; NCAA tiers score 1, 0.95, 0.9 and 0.85; recruit tiers 1 and 0.95), else `NA`. |
+#'    |match_confidence  |numeric   |The leg's own confidence where it gives one (the lowest in the window; NCAA tiers score 1, 0.95, 0.9 and 0.85; recruit tiers 1 and 0.95; CFB rosters `name` 0.95), else `NA`. |
 #'    |evidence          |character |The asset or file the row came from. |
 #'
 #' @examples

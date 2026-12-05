@@ -28,7 +28,7 @@ appending the rows to \code{tablename} when \code{dbConnection} and \code{tablen
    valid_from \tab integer \tab First season (fall year) the id is on that team, inclusive. \cr
    valid_to \tab integer \tab Last season (fall year) the id is on that team, inclusive; a gap or a change of match method splits the window into two rows. \cr
    match_method \tab character \tab How the id was matched: the source leg's own method (NCAA \code{name_jersey}, \code{name}, \code{last_jersey}, \code{jaro_winkler}; CFB rosters \code{name}; 247Sports and On3 recruits \code{name_position}, \code{name}), \code{crosswalk} (a leg that names none), \code{propagated} (carried from the same id's match in another season) or \code{override} (a hand-verified fix). \cr
-   match_confidence \tab numeric \tab The leg's own confidence where it gives one (the lowest in the window; NCAA tiers score 1, 0.95, 0.9 and 0.85; recruit tiers 1 and 0.95), else \code{NA}. \cr
+   match_confidence \tab numeric \tab The leg's own confidence where it gives one (the lowest in the window; NCAA tiers score 1, 0.95, 0.9 and 0.85; recruit tiers 1 and 0.95; CFB rosters \code{name} 0.95), else \code{NA}. \cr
    evidence \tab character \tab The asset or file the row came from. \cr
 }
 }
