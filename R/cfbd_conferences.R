@@ -82,6 +82,7 @@ cfbd_conferences <- function(year = NULL, division = NULL) {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -99,9 +100,7 @@ cfbd_conferences <- function(year = NULL, division = NULL) {
       df <- df |>
         make_cfbfastR_data("Conference data from CollegeFootballData.com",Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no Conference data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_conferences", e),
     finally = {
     }
   )
@@ -173,6 +172,7 @@ cfbd_conference_affiliations <- function(team = NULL, conference = NULL, year = 
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -182,9 +182,7 @@ cfbd_conference_affiliations <- function(team = NULL, conference = NULL, year = 
       df <- df |>
         make_cfbfastR_data("Get conference affiliations by team and season from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no conferences data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_conference_affiliations", e),
     finally = {
     }
   )
@@ -248,6 +246,7 @@ cfbd_conference_changes <- function(year, proxy = NULL) {
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -257,9 +256,7 @@ cfbd_conference_changes <- function(year, proxy = NULL) {
       df <- df |>
         make_cfbfastR_data("Get conference realignment changes from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no conferences data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_conference_changes", e),
     finally = {
     }
   )

@@ -22,7 +22,8 @@ A named list of data frames: \code{game}, \code{team_metrics}, \code{passing},
 except \code{game} is empty. Nested objects are flattened into prefixed columns, and
 a nested object CFBD sends as null (\code{venue}, \code{playoff}, a metrics block) becomes one all-NA
 column named after it instead of its prefixed columns. An empty list is
-returned if the request fails, including for a key without CFBD Patreon Tier 1.
+returned when CFBD has no data. Raises a \code{cfbfastR_error} if the request fails,
+including the HTTP 401/403 a key without CFBD Patreon Tier 1 receives.
 
 \strong{game} - one row, the same columns as the \code{game} section of \code{\link[=cfbd_game_preview]{cfbd_game_preview()}}:\tabular{lll}{
    col_name \tab type \tab description \cr
@@ -149,8 +150,8 @@ returned if the request fails, including for a key without CFBD Patreon Tier 1.
 }
 \description{
 \strong{Returns stored adjusted team and player metrics until game completion.}
-Requires a CFBD Patreon Tier 1 key; other keys receive an error and an empty
-list. Team metrics may use the previous season; players remain current-season.
+Requires a CFBD Patreon Tier 1 key; other keys get HTTP 401/403, raised as a
+\code{cfbfastR_error}. Team metrics may use the previous season; players remain current-season.
 }
 \examples{
 \donttest{

@@ -87,9 +87,9 @@ so a grep for the literal alone reports them as false gaps.
 **Passing / rushing families (`R/cfbd_passing.R`, `R/cfbd_rushing.R`):** ten
 wrappers, **2025 onward only** — earlier seasons answer HTTP 200 with `[]`, so
 each guards the empty parse and returns a 0-row frame rather than letting
-`janitor::clean_names()` abort on absent dimnames. (The older `cfbd_metrics_wepa_*`
-functions do NOT guard this and still emit a `clean_names()` error out of
-coverage.) The frames are wide by construction: a 28-column passing production
+`janitor::clean_names()` abort on absent dimnames. (Every `cfbd_*()` wrapper also
+calls `.cfbd_check_empty(res)` after `check_status(res)`, which turns `[]`/`{}`
+into a `cfbfastR_no_data` condition.) The frames are wide by construction: a 28-column passing production
 block plus a 23-column form of it for each of 7 pass locations, doubled
 `offense_`/`defense_` on the team endpoints (381 columns season, 385 games); rushing repeats a 24/26-column block across 4 run
 directions. `?cfbd_passing` / `?cfbd_rushing` document the block and the naming
@@ -150,8 +150,14 @@ metadata the bare payload omits is resolved by `.espn_pbp_game_meta()`.
 - **No `warning =` handler on a wrapper's `tryCatch`.** It stops `expr` at the first warning and
   returns the empty fallback silently (80 sites had an empty one until 3.1.0). Write
   `expr = .cfb_with_warnings("<fn>", { ... })` (`R/utils.R`): each warning is re-raised as a
-  classed `cfbfastR_warning` naming the function, and the body finishes. Every `error =` handler
-  includes `{conditionMessage(e)}`; `test-handler_causes.R` mocks `httr2::req_perform()` to
+  classed `cfbfastR_warning` naming the function, and the body finishes. `cfbd_*()` wrappers use
+  `error = function(e) .cfb_handle_error("<fn>", e)` (`R/utils.R`): `cfbfastR_no_data` (HTTP 204 or
+  an empty body) informs and returns the empty fallback, anything else re-raises as
+  `cfbfastR_error` with `parent = e` (`check_status()` raises `cfbfastR_http_error` with `status` on
+  any status but 200 and 204; the outer error keeps that class and `status`). Every wrapper calls
+  `.cfbd_check_empty(res)` after `check_status(res)`; signal other no-data cases with
+  `.cfbd_abort_no_data("...")` -- never `return()` from inside the `tryCatch` body.
+  Every other block-bodied `error =` handler includes `{conditionMessage(e)}`; `test-handler_causes.R` mocks `httr2::req_perform()` to
   fail and checks every such function passes the cause on.
 - **Scalar-default args, not `c(...)` + `match.arg()`.** Default `output = "default"`,
   document choices in `@param`, validate with `cli::cli_abort()`. The c-vector form silently
@@ -187,7 +193,12 @@ season sweep makes one `/teams` and one `/roster` request, not one per call.
 
 - Tests gate network calls with `skip_on_cran()` + `skip_on_ci()` (and a few `skip_if()`).
   `setup-cfbd-throttle.R` hot-swaps `get_req()` to `Sys.sleep()` between CFBD calls (avoids
-  429 storms); tune with `options(cfbfastR.test_request_delay=)`. `Config/testthat/edition: 3`.
+  429 storms); tune with `options(cfbfastR.test_request_delay=)`. The same wrapper calls
+  `testthat::skip()` on a 429, a 5xx, or a connection failure on a direct request to the real CFBD
+  host (a wrong host or a broken proxy still fails): failed requests raise `cfbfastR_error`
+  now, so the per-test empty-result skips can't catch an outage. A skip is class
+  `c("skip", "condition")`, so it passes through the wrappers' `tryCatch(error = )`. 401/403
+  still fail the test. `Config/testthat/edition: 3`.
 - **Column assertions use the subset direction:** `expect_in(sort(expected), sort(colnames(x)))`
   (expected ⊆ actual) so a new upstream column doesn't fail the run. Add a skip-if-empty guard
   right after every API call (`if (nrow(x)==0) skip(...)`) for transient 500s/429s.
@@ -204,8 +215,9 @@ season sweep makes one `/teams` and one `/roster` request, not one per call.
 
 - **`refactor/pbp-epa-wpa-modular` is merged** — the modular engine + ESPN catalog expansion
   shipped in 3.0.0 on `main`. Don't look for a separate dev branch.
-- **CFBD rate limits:** free tier caps per-minute; wrappers surface `cli_alert_danger` on 429
-  but don't hot-retry — `Sys.sleep()` and re-run the range.
+- **CFBD rate limits:** free tier caps per-minute; `build_req()` retries 429/502/503/504 for up
+  to 120 s, then the wrapper raises a `cfbfastR_http_error` (status 429) — `Sys.sleep()` and
+  re-run the range.
 - **ESPN `$ref` payloads:** core API returns `{"$ref": "..."}` placeholders instead of inlined
   team/athlete/venue records. Route team-metadata consumers through `.espn_pbp_game_meta()`
   (falls back to cached `.espn_cfb_team_lookup()`), not raw field reads.

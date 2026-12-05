@@ -23,8 +23,8 @@ different row grains, so they are not joined. A section CFBD did not fill is a
 game) every section except \code{game} is empty. Nested objects are flattened into
 prefixed columns, and a nested object CFBD sends as null (\code{venue}, \code{playoff},
 \code{latest_meeting}, \code{streak}, a statistics block) becomes one all-NA column named
-after it instead of its prefixed columns. An empty list is returned if the
-request fails.
+after it instead of its prefixed columns. Raises a \code{cfbfastR_error} if the request fails; an empty list when CFBD has
+no data.
 
 \strong{game} - one row:\tabular{lll}{
    col_name \tab type \tab description \cr

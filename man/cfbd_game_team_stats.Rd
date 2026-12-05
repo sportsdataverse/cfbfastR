@@ -44,9 +44,9 @@ query keeps only the rows of that conference's teams. The box-score statistics a
 sends them, and NA when CFBD has no value for that team. Every column from \code{points}
 to \code{possession_time} is repeated with the suffix \verb{_allowed}, holding the opponent's
 value from the same game. With \code{rows_per_team = 2}, \code{opponent},
-\code{opponent_conference} and the \verb{_allowed} columns are dropped (40 variables). \code{NULL}
-is returned with a warning when CFBD returns no games (e.g. a bye week), and an
-empty data frame if the request fails.\tabular{lll}{
+\code{opponent_conference} and the \verb{_allowed} columns are dropped (40 variables). An
+empty data frame is returned, with a message, when CFBD returns no games (e.g. a
+bye week). Raises a \code{cfbfastR_error} if the request fails.\tabular{lll}{
    col_name \tab type \tab description \cr
    game_id \tab integer \tab Unique CFBD game identifier. \cr
    school \tab character \tab Team name (CFBD \code{team}, renamed). \cr

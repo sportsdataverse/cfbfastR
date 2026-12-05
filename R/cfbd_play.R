@@ -22,10 +22,12 @@
 #'    progressr::with_progress({
 #'       year_split[[i]] <- year_split[[i]] |>
 #'          dplyr::mutate(
+#'             # A failed request raises a `cfbfastR_error`; possibly() turns
+#'             # it into NULL so one bad week doesn't stop the loop.
 #'             pbp = purrr::map2(
 #'                 .x = year,
 #'                 .y = week,
-#'                 cfbd_plays,
+#'                 purrr::possibly(cfbd_plays, otherwise = NULL),
 #'                 season_type = "both"
 #'             )
 #'          )
@@ -71,8 +73,8 @@ NULL
 #'  PAC, MAC, MWC, CUSA, Ind, SBC, AAC, Western, MVIAA, SWC, PCC, Big 6, etc.)
 #' @param play_type Select play type (example: see the [cfbd_play_type_df])
 #' @param division (*String* optional): Division abbreviation - Select a valid division: fbs/fcs/ii/iii
-#' @return A data frame with one row per play and 28 variables. An empty data frame is
-#' returned if the request fails.
+#' @return A data frame with one row per play and 28 variables. Raises a `cfbfastR_error` if the request fails; an empty data frame when
+#' CFBD has no data.
 #'
 #'  |col_name |type |description |
 #'  |:--------|:----|:-----------|
@@ -164,6 +166,7 @@ cfbd_plays <- function(year = 2020,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -176,9 +179,7 @@ cfbd_plays <- function(year = 2020,
       df <- df |>
         make_cfbfastR_data("Play-by-play data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no plays data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_plays", e),
     finally = {
     }
   )
@@ -329,6 +330,7 @@ cfbd_play_stats_player <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -634,9 +636,7 @@ cfbd_play_stats_player <- function(year = NULL,
       clean_df <- clean_df |>
         make_cfbfastR_data("Play-level player data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no play-level player stats data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_play_stats_player", e),
     finally = {
     }
   )
@@ -677,6 +677,7 @@ cfbd_play_stats_types <- function() {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -689,9 +690,7 @@ cfbd_play_stats_types <- function() {
         make_cfbfastR_data("Play stats type data from CollegeFootballData.com",Sys.time())
 
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no play stats types data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_play_stats_types", e),
     finally = {
     }
   )
@@ -733,6 +732,7 @@ cfbd_play_types <- function() {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -744,9 +744,7 @@ cfbd_play_types <- function() {
         make_cfbfastR_data("Play types data from CollegeFootballData.com",Sys.time())
 
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no play types data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_play_types", e),
     finally = {
     }
   )
@@ -891,7 +889,13 @@ cfbd_live_plays <- function(game_id) {
 
       # Create the GET request and set response as res
       res <- get_req(full_url)
+      # Before kickoff CFBD answers HTTP 400 {"message":"No plays found for game."}.
+      if (httr2::resp_status(res) == 400L && httr2::resp_has_body(res) &&
+          grepl("No plays found", httr2::resp_body_string(res), fixed = TRUE)) {
+        .cfbd_abort_no_data("no plays yet for this game.")
+      }
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- tibble::tibble(data = res |>
@@ -1019,9 +1023,7 @@ cfbd_live_plays <- function(game_id) {
       df <- df |>
         make_cfbfastR_data("Live play-by-play data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no plays data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_live_plays", e),
     finally = {
     }
   )

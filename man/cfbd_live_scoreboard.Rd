@@ -19,7 +19,8 @@ quarter columns depend on how far the games have gone: \code{home_team_line_scor
 and \code{away_team_line_scores_Q1} are always present (all NA before any game starts),
 \verb{_Q2} to \verb{_Q4} appear once any game in the result has reached that quarter, and
 overtime adds \verb{_Q5} onward. So there are 37 variables before kickoff and 43 once a
-game reaches the fourth quarter. An empty data frame is returned if the request fails.\tabular{lll}{
+game reaches the fourth quarter. Raises a \code{cfbfastR_error} if the request fails; an empty data frame when
+CFBD has no data.\tabular{lll}{
    col_name \tab type \tab description \cr
    game_id \tab integer \tab CFBD-internal game id; join key to other CFBD endpoints. \cr
    start_date \tab character \tab Scheduled kickoff timestamp (ISO 8601, UTC). \cr

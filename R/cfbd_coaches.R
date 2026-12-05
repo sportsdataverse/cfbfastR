@@ -51,7 +51,8 @@ NULL
 #' @param min_year (*Integer* optional): Minimum Year filter (inclusive), 4 digit format (*YYYY*).
 #' @param max_year (*Integer* optional): Maximum Year filter (inclusive), 4 digit format (*YYYY*)
 #' @return A data frame with one row per coach per season coached, sorted by `year`,
-#' and 19 variables. An empty data frame is returned if the request fails.
+#' and 19 variables. Raises a `cfbfastR_error` if the request fails; an empty data frame when
+#' CFBD has no data.
 #'
 #'  |col_name |type |description |
 #'  |:--------|:----|:-----------|
@@ -126,6 +127,7 @@ cfbd_coaches <- function(first = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -140,10 +142,7 @@ cfbd_coaches <- function(first = NULL,
       df <- df |>
         make_cfbfastR_data("Coaches data from CollegeFootballData.com",Sys.time())
     }),
-    error = function(e) {
-        message(glue::glue("{Sys.time()}: Invalid arguments or no coaches data available! {conditionMessage(e)}"))
-
-    },
+    error = function(e) .cfb_handle_error("cfbd_coaches", e),
     finally = {
     }
   )
@@ -213,6 +212,7 @@ cfbd_coaches_profile <- function(coach_id, proxy = NULL) {
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -245,9 +245,7 @@ cfbd_coaches_profile <- function(coach_id, proxy = NULL) {
       df <- df |>
         make_cfbfastR_data("Get a coach profile from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no coaches data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_coaches_profile", e),
     finally = {
     }
   )
@@ -375,6 +373,7 @@ cfbd_coaches_seasons <- function(coach_id = NULL, team = NULL, year = NULL, min_
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -384,9 +383,7 @@ cfbd_coaches_seasons <- function(coach_id = NULL, team = NULL, year = NULL, min_
       df <- df |>
         make_cfbfastR_data("Get coaching seasons from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no coaches data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_coaches_seasons", e),
     finally = {
     }
   )
@@ -464,6 +461,7 @@ cfbd_coaches_tenures <- function(coach_id = NULL, team = NULL, year = NULL, acti
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -473,9 +471,7 @@ cfbd_coaches_tenures <- function(coach_id = NULL, team = NULL, year = NULL, acti
       df <- df |>
         make_cfbfastR_data("Get coaching tenures from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no coaches data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_coaches_tenures", e),
     finally = {
     }
   )

@@ -19,6 +19,9 @@
   )
 }
 
+# 204 is "no data for this query"; any other status but 200 is a failure. Both
+# raise classed conditions so `.cfb_handle_error()` can tell them apart. Shared
+# by the CFBD and ESPN wrappers, so the wording names no provider.
 #' @keywords internal
 #' @importFrom httr2 resp_status resp_status_desc
 #'
@@ -26,18 +29,70 @@ check_status <- function(res) {
 
     x <- httr2::resp_status(res)
 
-    if (x != 200) {
+    if (x == 204L) {
+      .cfbd_abort_no_data("no data returned for this query (HTTP 204).", status = x)
+    }
+    if (x != 200L) {
       desc <- tryCatch(
         httr2::resp_status_desc(res),
         error = function(e) ""
       )
-      stop(
-        sprintf("The CFBD API returned HTTP %s%s", x,
-                if (nzchar(desc)) paste0(" (", desc, ")") else ""),
-        call. = FALSE
+      if (is.na(desc)) desc <- ""
+      cli::cli_abort(
+        sprintf("HTTP %s%s", x, if (nzchar(desc)) paste0(" (", desc, ")") else ""),
+        class = "cfbfastR_http_error", status = x, call = NULL
       )
     }
 
+}
+
+# Raise "no data": `.cfb_handle_error()` reports `msg` and the wrapper returns
+# its empty fallback.
+.cfbd_abort_no_data <- function(msg = "no data returned for this query.", ...) {
+  cli::cli_abort("{msg}", class = "cfbfastR_no_data", call = NULL, ...)
+}
+
+# CFBD answers a query that matched nothing with HTTP 200 and an empty JSON body
+# (`[]`). Every cfbd_*() wrapper calls this right after check_status(), so an
+# empty result reads as "no data" instead of a parser failure (clean_names(),
+# rename() or unnest() on a column that is not there).
+.cfbd_check_empty <- function(res, msg = "no data returned for this query.") {
+  raw <- if (httr2::resp_has_body(res)) httr2::resp_body_raw(res) else raw(0)
+  if (length(raw) >= 3L && identical(raw[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) raw <- raw[-(1:3)]
+  # Empty means at most 4 bytes ("null") once JSON whitespace is dropped, so a
+  # padded "[ ]" counts. Real payloads are rejected on their first 64 bytes;
+  # only a near-blank head pays for the full scan (%in% on a 5 MB body ~1 s).
+  ws <- as.raw(c(0x09, 0x0a, 0x0d, 0x20))
+  if (sum(!raw[seq_len(min(length(raw), 64L))] %in% ws) > 4L) return(invisible())
+  keep <- raw[!raw %in% ws]
+  if (length(keep) > 4L) return(invisible())
+  # Whitespace may sit inside "[ ]" or "{ }", but not inside "null": a
+  # malformed "n ull" goes on to the parser and fails there.
+  if (rawToChar(keep) %in% c("", "[]", "{}") || trimws(rawToChar(raw)) == "null") {
+    .cfbd_abort_no_data(msg)
+  }
+  invisible()
+}
+
+# Shared `error =` handler for the cfbd_*() wrappers. "No data" (HTTP 204, an
+# empty body) is a routine outcome: say so and return NULL, so the wrapper
+# returns its empty fallback. Anything else -- a bad key, a 5xx, a parse bug --
+# is re-raised as a `cfbfastR_error` that names the wrapper and keeps the
+# original as its parent. An HTTP failure keeps its class and `status` on the
+# outer condition, so `tryCatch(cfbfastR_http_error = )` matches it.
+.cfb_handle_error <- function(fn, e) {
+  if (inherits(e, "cfbfastR_no_data")) {
+    cli::cli_inform(c("i" = "{fn}(): {conditionMessage(e)}"))
+    return(invisible(NULL))
+  }
+  http <- inherits(e, "cfbfastR_http_error")
+  cli::cli_abort(
+    c("x" = "{.fn {fn}} failed."),
+    parent = e,
+    class = c(if (http) "cfbfastR_http_error", "cfbfastR_error"),
+    status = if (http) e$status,
+    call = NULL
+  )
 }
 
 

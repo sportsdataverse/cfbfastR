@@ -47,7 +47,9 @@ test_that("error handlers report the cause of a failed request", {
   fns <- Filter(has_block_handler, ls(ns, all.names = TRUE))
   expect_true(all(names(.handler_cause_skip) %in% fns))
   fns <- setdiff(fns, names(.handler_cause_skip))
-  expect_gt(length(fns), 150L)
+  # The cfbd_*() wrappers moved to the one-line `.cfb_handle_error()` handler,
+  # which re-raises instead of reporting; test-error_handling.R covers them.
+  expect_gt(length(fns), 90L)
 
   withr::local_options(cfbfastR.test_request_delay = 0)
   withr::local_envvar(CFBD_API_KEY = "test-key")

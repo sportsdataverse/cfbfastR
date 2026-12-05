@@ -26,10 +26,12 @@ College football plays data
    progressr::with_progress(\{
       year_split[[i]] <- year_split[[i]] |>
          dplyr::mutate(
+            # A failed request raises a `cfbfastR_error`; possibly() turns
+            # it into NULL so one bad week doesn't stop the loop.
             pbp = purrr::map2(
                 .x = year,
                 .y = week,
-                cfbd_plays,
+                purrr::possibly(cfbd_plays, otherwise = NULL),
                 season_type = "both"
             )
          )

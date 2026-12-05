@@ -35,7 +35,8 @@ Conference abbreviations G5 and FBS Independents: CUSA, MAC, MWC, Ind, SBC, AAC}
 \value{
 A data frame with one row per game and 22 variables. An empty data frame is
 returned, with an informational message, when CFBD has no weather for the filters
-yet (it backfills weather mid-week in season), and also if the request fails.\tabular{lll}{
+yet (it backfills weather mid-week in season). Raises a \code{cfbfastR_error} if the
+request fails.\tabular{lll}{
    col_name \tab type \tab description \cr
    game_id \tab integer \tab Unique CFBD game identifier. \cr
    season \tab integer \tab Season of the game. \cr

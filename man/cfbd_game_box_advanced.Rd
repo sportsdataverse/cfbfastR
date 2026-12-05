@@ -19,8 +19,8 @@ order of its \code{ppa} section, so every value on a row belongs to that row's t
 (CFBD lists \code{havoc} in the opposite order to the other sections). From 2025 on,
 CFBD also sends \code{passing} and \code{rushingAdvanced} sections; they are not returned
 here -- the same data comes from \code{\link[=cfbd_passing_teams_games]{cfbd_passing_teams_games()}} and
-\code{\link[=cfbd_rushing_teams_games]{cfbd_rushing_teams_games()}}. PPA is predicted points added. An empty data frame
-is returned if the request fails.
+\code{\link[=cfbd_rushing_teams_games]{cfbd_rushing_teams_games()}}. PPA is predicted points added. Raises a \code{cfbfastR_error} if the request fails; an empty data frame when
+CFBD has no data.
 
 \strong{wide} (\code{long = FALSE}, the default) - one row per team:\tabular{lll}{
    col_name \tab type \tab description \cr

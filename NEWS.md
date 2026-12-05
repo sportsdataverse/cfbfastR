@@ -36,6 +36,40 @@ outputs from the two releases.
   `calculate_*()` call that cannot fetch its model or card says why (the
   download's own message) and that the models come from GitHub.
 
+## Changed: CFBD request failures raise an error instead of returning nothing
+
+* A failed `cfbd_*()` request used to print "Invalid arguments or no ... data
+  available!" and return an empty frame, so a bad API key, a CFBD outage, a
+  rate limit that outlasted the retries and a parser bug all looked like a
+  query that matched no games. These now raise a classed `cfbfastR_error`
+  naming the function, with the original condition as its parent. A failed
+  HTTP response (any status but 200 and 204) is also a `cfbfastR_http_error`
+  and carries the HTTP `status`, so `tryCatch(cfbfastR_http_error = )` can
+  tell an auth error (401/403) from an outage (5xx). Code that relied on the
+  empty result should catch `cfbfastR_error` explicitly, for example with
+  `purrr::possibly()` in a loop over weeks.
+* "No data" stays a normal outcome. HTTP 204 and an empty body (`[]`, `{}`)
+  print a "<function>(): no data ..." message (the wording varies: a 204 adds
+  "(HTTP 204)", and some wrappers name what is missing) and return an
+  **empty data frame** (an empty list for the functions that return a list of
+  frames), not `NULL`. `cfbd_game_team_stats()` and `cfbd_team_matchup()` used
+  to warn and return `NULL` when CFBD had no games; they now follow the same
+  rule, as does `cfbd_team_matchup_records()` for two teams that never met
+  (it used to return a bare list). `cfbd_live_plays()` treats CFBD's
+  pre-kickoff answer (HTTP 400 "No plays found for game.") as no data; any
+  other 400 raises. `cfbd_info_usage()` and `cfbd_playoffs_cfp()` no longer
+  return a one-row all-NA frame for an empty response.
+* `cfbd_pbp_data()` and `cfbd_pbp_data_v2()`: a 204 or empty `/plays`
+  response takes the existing empty-result path (`NULL` with a bye-week
+  warning, as before), and a failed `/plays` request raises a `cfbfastR_error`.
+  The drives (and, for `cfbd_pbp_data_v2()`, the games) lookups are required
+  to build the play-by-play, so a failed or empty one now raises instead of
+  producing frames with missing drive results or wrong team attribution. The
+  betting-lines, `/teams` and roster lookups are enrichment and still warn and
+  continue.
+* This release covers the CFBD wrappers. The ESPN, Fox and Yahoo wrappers
+  move to the same handling in follow-up changes.
+
 ## Changed: smaller installed help
 
 * The 67 ESPN CFB functions no longer list each other under "See also" on every

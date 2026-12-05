@@ -159,6 +159,7 @@ cfbd_team_info <- function(conference = NULL, only_fbs = TRUE, year = most_recen
       # Create the GET request and set response as res
       res <-get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -204,9 +205,7 @@ cfbd_team_info <- function(conference = NULL, only_fbs = TRUE, year = most_recen
       df <- df |>
         make_cfbfastR_data("Team information from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no team data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_team_info", e),
     finally = {
     }
   )
@@ -277,16 +276,21 @@ cfbd_team_matchup_records <- function(team1, team2, min_year = NULL, max_year = 
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
-      df <- res |>
+      parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON()
-      if (purrr::is_empty(df$games)) stop(call. = FALSE)
-      min_season <- min(df$games$season)
-      max_season <- max(df$games$season)
-      df[['games']] <- NULL
-      df <- df |>
+      # Teams that never met: HTTP 200 with `"games": []`. Parse into `parsed`
+      # so the abort leaves `df` as the empty frame.
+      if (purrr::is_empty(parsed$games)) {
+        .cfbd_abort_no_data("no games between these teams in the requested years.")
+      }
+      min_season <- min(parsed$games$season)
+      max_season <- max(parsed$games$season)
+      parsed[['games']] <- NULL
+      df <- parsed |>
         tibble::as_tibble() |>
         dplyr::mutate(
           startYear = ifelse(!is.null(min_year), .data$startYear, min_season),
@@ -313,9 +317,7 @@ cfbd_team_matchup_records <- function(team1, team2, min_year = NULL, max_year = 
       df <- df |>
         make_cfbfastR_data("Team matchup record from CollegeFootballData.com",Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no team matchup records data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_team_matchup_records", e),
     finally = {
     }
   )
@@ -392,17 +394,17 @@ cfbd_team_matchup <- function(team1, team2, min_year = NULL, max_year = NULL) {
       # Create the GET request and set response as res
       res <-get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
-      df <- res |>
+      games <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON() |>
         purrr::pluck("games")
-      if (is.null(df) || nrow(df) == 0) {
-        warning("The data pulled from the API was empty.")
-        return(NULL)
+      if (is.null(games) || NROW(games) == 0) {
+        .cfbd_abort_no_data("no games returned for this matchup.")
       }
-      df <- df |>
+      df <- games |>
         janitor::clean_names() |>
         as.data.frame()
 
@@ -410,9 +412,7 @@ cfbd_team_matchup <- function(team1, team2, min_year = NULL, max_year = NULL) {
       df <- df |>
         make_cfbfastR_data("Team matchup history from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no team matchup data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_team_matchup", e),
     finally = {
     }
   )
@@ -495,6 +495,7 @@ cfbd_team_roster <- function(year, team = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -519,9 +520,7 @@ cfbd_team_roster <- function(year, team = NULL,
         janitor::clean_names() |>
         make_cfbfastR_data("Team roster data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no team roster data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_team_roster", e),
     finally = {
     }
   )
@@ -578,6 +577,7 @@ cfbd_team_talent <- function(year = most_recent_cfb_season()) {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -591,9 +591,7 @@ cfbd_team_talent <- function(year = most_recent_cfb_season()) {
       df <- df |>
         make_cfbfastR_data("247sports team talent ratings from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no team talent data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_team_talent", e),
     finally = {
     }
   )
@@ -688,6 +686,7 @@ cfbd_teams_fbs <- function(year = NULL, proxy = NULL) {
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -708,9 +707,7 @@ cfbd_teams_fbs <- function(year = NULL, proxy = NULL) {
       df <- df |>
         make_cfbfastR_data("Get FBS teams from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no teams data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_teams_fbs", e),
     finally = {
     }
   )
@@ -731,8 +728,8 @@ cfbd_teams_fbs <- function(year = NULL, proxy = NULL) {
 #' @return A named list of data frames: `overview`, `record`, `ratings`, `advanced`,
 #' `passing`, `rushing`, `players`. The sections have different row grains, so they are
 #' not joined. A section CFBD did not fill is a 0-column tibble (`passing` and `rushing`
-#' start in 2025). Nested objects are flattened into prefixed columns. An empty list is
-#' returned if the request fails.
+#' start in 2025). Nested objects are flattened into prefixed columns. Raises a `cfbfastR_error` if the request fails; an empty list when CFBD has
+#' no data.
 #'
 #' **overview** - one row:
 #'
@@ -922,6 +919,7 @@ cfbd_team_season_overview <- function(year, team, proxy = NULL) {
       # Create the GET request and set response as res
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -941,9 +939,7 @@ cfbd_team_season_overview <- function(year, team, proxy = NULL) {
                    type = "Team season overview data from CollegeFootballData.com",
                    timestamp = Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no team season overview data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_team_season_overview", e),
     finally = {
     }
   )

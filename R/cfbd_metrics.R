@@ -105,6 +105,7 @@ cfbd_metrics_fg_ep <- function(){
       ## Create GET request ----
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       ## Get Content ----
       df <- res |>
@@ -115,9 +116,7 @@ cfbd_metrics_fg_ep <- function(){
       df <- df |>
         make_cfbfastR_data("FG expected points data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no CFBData metrics FG expected points data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_metrics_fg_ep", e),
     finally = {
     }
   )
@@ -205,6 +204,7 @@ cfbd_metrics_wepa_team_season <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       df <- res |>
@@ -216,9 +216,7 @@ cfbd_metrics_wepa_team_season <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Opponent-adjusted team season PPA data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no opponent-adjusted team season PPA data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_metrics_wepa_team_season", e),
     finally = {
     }
   )
@@ -302,6 +300,7 @@ cfbd_metrics_wepa_players_passing <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       df <- res |>
@@ -313,9 +312,7 @@ cfbd_metrics_wepa_players_passing <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Opponent-adjusted players passing PPA data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no opponent-adjusted players passing PPA data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_metrics_wepa_players_passing", e),
     finally = {
     }
   )
@@ -399,6 +396,7 @@ cfbd_metrics_wepa_players_rushing <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       df <- res |>
@@ -410,9 +408,7 @@ cfbd_metrics_wepa_players_rushing <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Opponent-adjusted players rushing PPA data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no opponent-adjusted players rushing PPA data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_metrics_wepa_players_rushing", e),
     finally = {
     }
   )
@@ -480,6 +476,7 @@ cfbd_metrics_wepa_players_kicking <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       df <- res |>
@@ -491,9 +488,7 @@ cfbd_metrics_wepa_players_kicking <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Points Added Above Replacement (PAAR) ratings for kicking data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no Points Added Above Replacement (PAAR) ratings for kicking data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_metrics_wepa_players_kicking", e),
     finally = {
     }
   )
@@ -590,6 +585,7 @@ cfbd_metrics_ppa_games <- function(year,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       df <- res |>
@@ -609,9 +605,7 @@ cfbd_metrics_ppa_games <- function(year,
       df <- df |>
         make_cfbfastR_data("PPA data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no CFBData metrics PPA games data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_metrics_ppa_games", e),
     finally = {
     }
   )
@@ -719,6 +713,7 @@ cfbd_metrics_ppa_players_games <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       df <- res |>
@@ -733,9 +728,7 @@ cfbd_metrics_ppa_players_games <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Player PPA data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no CFBData metrics PPA game-level players data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_metrics_ppa_players_games", e),
     finally = {
     }
   )
@@ -851,6 +844,7 @@ cfbd_metrics_ppa_players_season <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       df <- res |>
@@ -868,9 +862,7 @@ cfbd_metrics_ppa_players_season <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Player season PPA data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no CFBData metrics PPA season-level players data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_metrics_ppa_players_season", e),
     finally = {
     }
   )
@@ -931,6 +923,7 @@ cfbd_metrics_ppa_predicted <- function(down,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       df <- res |>
@@ -942,9 +935,7 @@ cfbd_metrics_ppa_predicted <- function(down,
       df <- df |>
         make_cfbfastR_data("PPA data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no CFBData metrics PPA predicted data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_metrics_ppa_predicted", e),
     finally = {
     }
   )
@@ -1037,6 +1028,7 @@ cfbd_metrics_ppa_teams <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       df <- res |>
@@ -1050,9 +1042,7 @@ cfbd_metrics_ppa_teams <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Team PPA data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no CFBData metrics PPA teams data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_metrics_ppa_teams", e),
     finally = {
     }
   )
@@ -1133,6 +1123,7 @@ cfbd_metrics_wp_pregame <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -1146,9 +1137,7 @@ cfbd_metrics_wp_pregame <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("pre-game WP data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no pre-game win probability data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_metrics_wp_pregame", e),
     finally = {
     }
   )
@@ -1223,6 +1212,7 @@ cfbd_metrics_wp <- function(game_id) {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -1236,9 +1226,7 @@ cfbd_metrics_wp <- function(game_id) {
       df <- df |>
         make_cfbfastR_data("WP data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no CFBData metrics win probability data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_metrics_wp", e),
     finally = {
     }
   )

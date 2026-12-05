@@ -172,6 +172,7 @@ cfbd_rankings <- function(year, week = NULL, season_type = "both",
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       polls <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -192,9 +193,7 @@ cfbd_rankings <- function(year, week = NULL, season_type = "both",
       polls <- polls |>
         make_cfbfastR_data("Rankings data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no rankings data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_rankings", e),
     finally = {
     }
   )
@@ -286,6 +285,7 @@ cfbd_ratings_sp <- function(year = NULL, team = NULL) {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -321,9 +321,7 @@ cfbd_ratings_sp <- function(year = NULL, team = NULL) {
       df <- df |>
         make_cfbfastR_data("SP+ data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e){
-      message(glue::glue("{Sys.time()}: Invalid arguments or no SP+ ratings data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_ratings_sp", e),
     finally = {
     }
   )
@@ -411,6 +409,7 @@ cfbd_ratings_sp_conference <- function(year = NULL, conference = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -445,9 +444,7 @@ cfbd_ratings_sp_conference <- function(year = NULL, conference = NULL,
       df <- df |>
         make_cfbfastR_data("Conference SP+ data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no conference-level SP+ ratings data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_ratings_sp_conference", e),
     finally = {
     }
   )
@@ -518,6 +515,7 @@ cfbd_ratings_srs <- function(year = NULL, team = NULL, conference = NULL) {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -533,9 +531,7 @@ cfbd_ratings_srs <- function(year = NULL, team = NULL, conference = NULL) {
       df <- df |>
         make_cfbfastR_data("SRS data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no simple rating system (SRS) data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_ratings_srs", e),
     finally = {
     }
   )
@@ -625,6 +621,7 @@ cfbd_ratings_elo <- function(year = NULL, week = NULL, season_type = "both", tea
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -638,9 +635,7 @@ cfbd_ratings_elo <- function(year = NULL, week = NULL, season_type = "both", tea
       df <- df |>
         make_cfbfastR_data("Elo ratings from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no elo rating system data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_ratings_elo", e),
     finally = {
     }
   )
@@ -719,6 +714,7 @@ cfbd_ratings_fpi <- function(year = NULL, team = NULL, conference = NULL) {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -731,9 +727,7 @@ cfbd_ratings_fpi <- function(year = NULL, team = NULL, conference = NULL) {
       df <- df |>
         make_cfbfastR_data("ESPN FPI ratings from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN FPI rating system data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_ratings_fpi", e),
     finally = {
     }
   )
@@ -800,6 +794,7 @@ cfbd_ratings_core <- function(year = NULL, team = NULL, conference = NULL, proxy
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -809,9 +804,7 @@ cfbd_ratings_core <- function(year = NULL, team = NULL, conference = NULL, proxy
       df <- df |>
         make_cfbfastR_data("Get core team ratings from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ratings data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_ratings_core", e),
     finally = {
     }
   )
@@ -877,6 +870,7 @@ cfbd_ratings_srs_expanded <- function(year = NULL, team = NULL, conference = NUL
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -886,9 +880,7 @@ cfbd_ratings_srs_expanded <- function(year = NULL, team = NULL, conference = NUL
       df <- df |>
         make_cfbfastR_data("Get expanded SRS ratings from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ratings data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_ratings_srs_expanded", e),
     finally = {
     }
   )

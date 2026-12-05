@@ -178,13 +178,21 @@ cfbd_pbp_data_v2 <- function(year,
   full_url <- httr2::req_url_query(
     httr2::request(play_base_url), !!!.compact(query_params)
   )$url
-  res <- get_req(full_url)
-  check_status(res)
-
-  raw_play_df <- res |>
-    httr2::resp_body_string(encoding = "UTF-8") |>
-    jsonlite::fromJSON()
-  raw_play_df <- do.call(data.frame, raw_play_df)
+  # No plays (HTTP 204 or an empty body) takes the empty-result branch below;
+  # any other failure, a connection error included, is raised as a cfbfastR_error naming this function.
+  raw_play_df <- tryCatch(
+    {
+      res <- get_req(full_url)
+      check_status(res)
+      .cfbd_check_empty(res)
+      raw <- res |>
+        httr2::resp_body_string(encoding = "UTF-8") |>
+        jsonlite::fromJSON()
+      do.call(data.frame, raw)
+    },
+    cfbfastR_no_data = function(e) data.frame(),
+    error = function(e) .cfb_handle_error("cfbd_pbp_data_v2", e)
+  )
   if (nrow(raw_play_df) == 0) {
     cli::cli_alert_warning(
       "Likely a bye week or empty filter for {year} wk {week}; returning NULL."
@@ -249,6 +257,15 @@ cfbd_pbp_data_v2 <- function(year,
   drive_info     <- cfbd_drives(
     year = year, season_type = season_type, team = team, week = week
   )
+  # Drives are required, not enrichment: drive_result, drive_pts and
+  # orig_drive_number come only from them, and the renames below abort without
+  # them. A failed /drives request already raises from cfbd_drives().
+  if (!NROW(drive_info)) {
+    cli::cli_abort(
+      "{.fn cfbd_pbp_data_v2} failed: CFBD returned plays but no drives for this query.",
+      class = "cfbfastR_error", call = NULL
+    )
+  }
   clean_drive_df <- clean_drive_info(drive_info)
   colnames(clean_drive_df) <- paste0("drive_", colnames(clean_drive_df))
 
@@ -299,6 +316,15 @@ cfbd_pbp_data_v2 <- function(year,
     year = year, week = week, season_type = season_type, team = team,
     conference = conference, division = division
   )
+  # /games is required, not enrichment like /teams: without its home/away ids
+  # possession, turnover and penalty attribution are wrong, not just missing.
+  # A failed request already raises from cfbd_game_info().
+  if (!NROW(id_games)) {
+    cli::cli_abort(
+      "{.fn cfbd_pbp_data_v2} failed: CFBD returned plays but no games for this query.",
+      class = "cfbfastR_error", call = NULL
+    )
+  }
   id_teams <- tryCatch(.cfbd_team_catalog(year), error = function(e) {
     cli::cli_alert_warning(
       "CFBD /teams failed for {year}: {conditionMessage(e)}; team abbreviations and player ids will be NA."

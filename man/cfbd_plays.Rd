@@ -46,8 +46,8 @@ PAC, MAC, MWC, CUSA, Ind, SBC, AAC, Western, MVIAA, SWC, PCC, Big 6, etc.)}
 \item{division}{(\emph{String} optional): Division abbreviation - Select a valid division: fbs/fcs/ii/iii}
 }
 \value{
-A data frame with one row per play and 28 variables. An empty data frame is
-returned if the request fails.\tabular{lll}{
+A data frame with one row per play and 28 variables. Raises a \code{cfbfastR_error} if the request fails; an empty data frame when
+CFBD has no data.\tabular{lll}{
    col_name \tab type \tab description \cr
    game_id \tab integer \tab CFBD game identifier the play belongs to. \cr
    drive_id \tab character \tab CFBD drive identifier the play belongs to. \cr

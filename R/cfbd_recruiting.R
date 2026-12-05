@@ -155,6 +155,7 @@ cfbd_recruiting_player <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -167,9 +168,7 @@ cfbd_recruiting_player <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Player recruiting info from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no player recruiting data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_recruiting_player", e),
     finally = {
     }
   )
@@ -245,6 +244,7 @@ cfbd_recruiting_position <- function(start_year = NULL, end_year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -261,9 +261,7 @@ cfbd_recruiting_position <- function(start_year = NULL, end_year = NULL,
       df <- df |>
         make_cfbfastR_data("Recruiting position group info from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no position group recruiting data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_recruiting_position", e),
     finally = {
     }
   )
@@ -330,6 +328,7 @@ cfbd_recruiting_team <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -341,9 +340,7 @@ cfbd_recruiting_team <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Recruiting team rankings from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no team recruiting data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_recruiting_team", e),
     finally = {
     }
   )
@@ -403,6 +400,7 @@ cfbd_recruiting_transfer_portal <- function(year) {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -417,9 +415,7 @@ cfbd_recruiting_transfer_portal <- function(year) {
       df <- df |>
         make_cfbfastR_data("Transfer portal data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no transfer portal data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_recruiting_transfer_portal", e),
     finally = {
     }
   )

@@ -102,6 +102,7 @@ cfbd_playoffs_cfp <- function(year, proxy = NULL) {
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -166,9 +167,7 @@ cfbd_playoffs_cfp <- function(year, proxy = NULL) {
       df <- df |>
         make_cfbfastR_data("Get College Football Playoff bracket information from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no playoffs data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_playoffs_cfp", e),
     finally = {
     }
   )
@@ -258,6 +257,7 @@ cfbd_playoffs_cfp_games <- function(year, round = NULL, proxy = NULL) {
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -292,9 +292,7 @@ cfbd_playoffs_cfp_games <- function(year, round = NULL, proxy = NULL) {
       df <- df |>
         make_cfbfastR_data("Get College Football Playoff games from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no playoffs data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_playoffs_cfp_games", e),
     finally = {
     }
   )
@@ -359,6 +357,7 @@ cfbd_playoffs_cfp_participants <- function(year, proxy = NULL) {
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -368,9 +367,7 @@ cfbd_playoffs_cfp_participants <- function(year, proxy = NULL) {
       df <- df |>
         make_cfbfastR_data("Get College Football Playoff participants from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no playoffs data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_playoffs_cfp_participants", e),
     finally = {
     }
   )

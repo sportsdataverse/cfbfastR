@@ -205,6 +205,7 @@ cfbd_passing_players_season <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       parsed <- res |>
@@ -224,9 +225,7 @@ cfbd_passing_players_season <- function(year = NULL,
       if (nrow(df) > 0) df <- df |>
         make_cfbfastR_data("Player season passing data from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no player season passing data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_passing_players_season", e),
     finally = {
     }
   )
@@ -316,6 +315,7 @@ cfbd_passing_players_games <- function(year = NULL,
     expr = {
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -334,9 +334,7 @@ cfbd_passing_players_games <- function(year = NULL,
       if (nrow(df) > 0) df <- df |>
         make_cfbfastR_data("Player game passing data from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no player game passing data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_passing_players_games", e),
     finally = {
     }
   )
@@ -411,6 +409,7 @@ cfbd_passing_teams_season <- function(year = NULL,
     expr = {
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -429,9 +428,7 @@ cfbd_passing_teams_season <- function(year = NULL,
       if (nrow(df) > 0) df <- df |>
         make_cfbfastR_data("Team season passing data from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no team season passing data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_passing_teams_season", e),
     finally = {
     }
   )
@@ -516,6 +513,7 @@ cfbd_passing_teams_games <- function(year = NULL,
     expr = {
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -534,9 +532,7 @@ cfbd_passing_teams_games <- function(year = NULL,
       if (nrow(df) > 0) df <- df |>
         make_cfbfastR_data("Team game passing data from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no team game passing data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_passing_teams_games", e),
     finally = {
     }
   )
@@ -688,6 +684,7 @@ cfbd_passing_plays <- function(year = NULL,
     expr = {
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -706,9 +703,7 @@ cfbd_passing_plays <- function(year = NULL,
       if (nrow(df) > 0) df <- df |>
         make_cfbfastR_data("Passing plays data from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no passing plays data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_passing_plays", e),
     finally = {
     }
   )
