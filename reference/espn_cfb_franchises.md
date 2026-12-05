@@ -44,7 +44,7 @@ lists every function in this family.
 # \donttest{
   try(espn_cfb_franchises())
 #> ── Franchises index from ESPN ──────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 16:08:39 UTC
+#> ℹ Data updated: 2026-12-05 16:45:06 UTC
 #> # A tibble: 808 × 2
 #>    franchise_id franchise_ref                                                   
 #>    <chr>        <chr>                                                           

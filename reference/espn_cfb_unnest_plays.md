@@ -63,7 +63,7 @@ lists every function in this family.
   try(espn_cfb_unnest_plays(espn_cfb_game_drives(401628339,
                                                  plays = "list")))
 #> ── Game drive plays (unnested) data from ESPN ──────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 16:10:22 UTC
+#> ℹ Data updated: 2026-12-05 16:46:32 UTC
 #> # A tibble: 156 × 106
 #>    drive_game_id drive_drive_id drive_sequence_number drive_description     
 #>    <chr>         <chr>          <chr>                 <chr>                 

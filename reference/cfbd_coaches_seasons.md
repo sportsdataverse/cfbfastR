@@ -134,7 +134,7 @@ Other CFBD Coaches Functions:
 # \donttest{
   try(cfbd_coaches_seasons(team = "Georgia"))
 #> ── Get coaching seasons from CollegeFootballData.com ───────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 16:04:37 UTC
+#> ℹ Data updated: 2026-12-05 16:42:42 UTC
 #> # A tibble: 123 × 68
 #>     year games  wins losses  ties win_percentage preseason_rank postseason_rank
 #>    <int> <int> <int>  <int> <int>          <dbl>          <int>           <int>

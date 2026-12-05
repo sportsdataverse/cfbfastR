@@ -33,7 +33,10 @@ yahoo_cfb_player_season_stats(
 
 - qualified:
 
-  (logical): Restrict to qualified leaders. Defaults to `FALSE`.
+  (logical): Must be `FALSE` (the default). Any other value stops with
+  an error before any request: Yahoo answers 400 to `qualified = TRUE`
+  for every season, because its query wants a sort stat that no URL
+  parameter supplies.
 
 ## Value
 
@@ -68,26 +71,26 @@ Other Yahoo CFB Functions:
 # \donttest{
   try(yahoo_cfb_player_season_stats(season = 2024, count = 10))
 #> ── Player season stats from Yahoo Sports (shangrila) ───────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 16:15:52 UTC
+#> ℹ Data updated: 2026-12-05 16:50:29 UTC
 #> # A tibble: 10 × 89
-#>    player_id      display_name     team          team_abbreviation passing_yards
-#>    <chr>          <chr>            <chr>         <chr>             <chr>        
-#>  1 ncaaf.p.64742  Trey Sanders     TCU           TCU               NA           
-#>  2 ncaaf.p.176026 Alexander Diggs  Kennesaw St.  KENN              NA           
-#>  3 ncaaf.p.177536 Carson Kent      Pittsburgh    PITT              NA           
-#>  4 ncaaf.p.218709 Eric Goins       Notre Dame    ND                NA           
-#>  5 ncaaf.p.220824 Rico Watson III  South Florida S FLA             NA           
-#>  6 ncaaf.p.263248 Cam McCormick    Miami (FL)    MIA               NA           
-#>  7 ncaaf.p.264043 Danarius Johnson Kennesaw St.  KENN              NA           
-#>  8 ncaaf.p.270875 Keenan Pili      Tennessee     TENN              NA           
-#>  9 ncaaf.p.276361 Spencer Curtis   Hawaii        HAW               NA           
-#> 10 ncaaf.p.276368 Logan Lutui      BYU           BYU               NA           
-#> # ℹ 84 more variables: receiving_yards_per_game <chr>, safeties <chr>,
-#> #   games_kicking <chr>, sacks <chr>, forced_fumbles <chr>, longest_rush <chr>,
-#> #   return_yards_per_punt <chr>, field_goals_made_0_19 <chr>,
-#> #   sacks_taken <chr>, solo_tackles <chr>, games_punting <chr>,
-#> #   receiving_yards <chr>, passes_defended <chr>, extra_points_made <chr>,
-#> #   field_goal_percentage <chr>, passing_yards_per_attempt <chr>,
-#> #   interception_return_touchdowns <chr>, field_goals_made_50_plus <chr>, …
+#>    player_id      display_name     team          team_abbreviation longest_pass
+#>    <chr>          <chr>            <chr>         <chr>             <chr>       
+#>  1 ncaaf.p.64742  Trey Sanders     TCU           TCU               NA          
+#>  2 ncaaf.p.176026 Alexander Diggs  Kennesaw St.  KENN              NA          
+#>  3 ncaaf.p.177536 Carson Kent      Pittsburgh    PITT              NA          
+#>  4 ncaaf.p.218709 Eric Goins       Notre Dame    ND                NA          
+#>  5 ncaaf.p.220824 Rico Watson III  South Florida S FLA             NA          
+#>  6 ncaaf.p.263248 Cam McCormick    Miami (FL)    MIA               NA          
+#>  7 ncaaf.p.264043 Danarius Johnson Kennesaw St.  KENN              NA          
+#>  8 ncaaf.p.270875 Keenan Pili      Tennessee     TENN              NA          
+#>  9 ncaaf.p.276361 Spencer Curtis   Hawaii        HAW               NA          
+#> 10 ncaaf.p.276368 Logan Lutui      BYU           BYU               NA          
+#> # ℹ 84 more variables: completion_percentage <chr>,
+#> #   longest_kickoff_return <chr>, longest_punt_return <chr>,
+#> #   kickoff_returns <chr>, field_goals_made_20_29 <chr>,
+#> #   field_goal_attempts_50_plus <chr>, longest_rush <chr>, sacks <chr>,
+#> #   field_goal_attempts_0_19 <chr>, targets <chr>, field_goals_made <chr>,
+#> #   passing_yards_per_attempt <chr>, return_yards_per_kickoff <chr>,
+#> #   solo_tackles <chr>, field_goals_30_to_39 <chr>, games_returns <chr>, …
 # }
 ```

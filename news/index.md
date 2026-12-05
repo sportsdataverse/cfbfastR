@@ -138,10 +138,12 @@ model notes below before mixing outputs from the two releases.
   frame (`NULL` from
   [`yahoo_cfb_boxscore()`](https://cfbfastR.sportsdataverse.org/reference/yahoo_cfb_boxscore.md),
   which returns the raw JSON list). A season, page or odds market Yahoo
-  or Fox answers with no rows still returns an empty frame. A Yahoo 400
-  raises too: `yahoo_cfb_player_season_stats(qualified = TRUE)` gets one
-  for every season (Yahoo wants a sort stat with it), where it used to
-  return an empty frame.
+  or Fox answers with no rows still returns an empty frame.
+  [`yahoo_cfb_player_season_stats()`](https://cfbfastR.sportsdataverse.org/reference/yahoo_cfb_player_season_stats.md)
+  now stops with an error before sending a request unless
+  `qualified = FALSE` (the default): Yahoo answers 400 to
+  `qualified = TRUE` for every season (its query wants a sort stat that
+  no URL parameter supplies), where it used to return an empty frame.
 - [`yahoo_cfb_scoreboard()`](https://cfbfastR.sportsdataverse.org/reference/yahoo_cfb_scoreboard.md)
   and
   [`yahoo_cfb_boxscore()`](https://cfbfastR.sportsdataverse.org/reference/yahoo_cfb_boxscore.md)
