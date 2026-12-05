@@ -6509,11 +6509,15 @@ espn_cfb_pbp_v2 <- function(game_id,
 .espn_game_subresource_miss <- function(e, game_id) {
   if (!inherits(e, c("httr2_http_404", "httr2_http_400")) || is.null(e$resp)) return(FALSE)
   u <- httr2::url_parse(e$resp$url)
-  pat <- sprintf(
-    "/events/%s/competitions/%s/(competitors/[0-9]+/(statistics|leaders|records|roster)|probabilities)",
-    game_id, game_id
-  )
-  identical(u$hostname, "sports.core.api.espn.com") && grepl(pat, u$path)
+  if (!identical(u$hostname, "sports.core.api.espn.com")) return(FALSE)
+  base <- sprintf("/events/%s/competitions/%s/", game_id, game_id)
+  competitor <- grepl(paste0(base, "competitors/[0-9]+/(statistics|leaders|records|roster)"), u$path)
+  probabilities <- grepl(paste0(base, "probabilities"), u$path)
+  # A competitor 400 is a malformed request (e.g. a bad competitor id from a
+  # parser bug), not a missing resource: it raises even before kickoff. Only
+  # /probabilities answers 400 for a real game without them.
+  if (inherits(e, "httr2_http_400")) return(probabilities)
+  competitor || probabilities
 }
 
 # `type` of an ESPN game's status: `state` is "pre", "in" or "post"; `name` is

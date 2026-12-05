@@ -165,12 +165,12 @@ test_that("espn_cfb_player_stats() and espn_cfb_team_stats() are no data without
   "core_competitor_roster_401862844_404.json.gz"     = "espn_cfb_game_team_roster"
 )
 
-.local_game_state <- function(miss_file, state, env = parent.frame(), name = NULL) {
+.local_game_state <- function(miss_file, state, env = parent.frame(), name = NULL, miss_status = NULL) {
   status_body <- sub('"state":"pre"', sprintf('"state":"%s"', state),
                      .espn_fixture("core_status_401862844_scheduled.json.gz"), fixed = TRUE)
   if (!is.null(name)) status_body <- sub("STATUS_SCHEDULED", name, status_body, fixed = TRUE)
   competitors <- .espn_fixture("core_competitors_401862844.json.gz")
-  miss_status <- if (grepl("_400", miss_file)) 400L else 404L
+  miss_status <- miss_status %||% if (grepl("_400", miss_file)) 400L else 404L
   .local_espn(miss_status, .espn_fixture(miss_file), env = env, route = function(url) {
     path <- httr2::url_parse(url)$path
     if (grepl("/status$", path)) return(list(status = 200L, body = status_body))
@@ -190,6 +190,18 @@ test_that("a game ESPN reports as not started is no data in the six game wrapper
     for (nm in .pre_game_calls[[f]]) {
       expect_no_error(expect_message(out <- get(nm)(game_id = 401862844), "game 401862844 has not started"))
       expect_equal(NROW(out), 0L)
+    }
+  }
+})
+
+test_that("a competitor 400 raises even before kickoff", {
+  # 400 is a malformed request (e.g. a bad competitor id), not a missing
+  # resource; only /probabilities uses 400 for "none for this game".
+  for (f in names(.pre_game_calls)) {
+    .local_game_state(f, "pre", miss_status = 400L)
+    for (nm in .pre_game_calls[[f]]) {
+      e <- expect_error(suppressMessages(get(nm)(game_id = 401862844)), class = "cfbfastR_http_error")
+      expect_identical(e$status, 400L)
     }
   }
 })
@@ -260,6 +272,13 @@ test_that("the not-started check is only for the ESPN core API, not the shared h
   expect_true(.espn_game_subresource_miss(miss("sports.core.api.espn.com"), 401862844))
   expect_false(.espn_game_subresource_miss(miss("example.com"), 401862844))
   expect_false(.espn_game_subresource_miss(miss("sports.core.api.espn.com"), 1))
+  # 400: only /probabilities counts.
+  bad <- function(p) rlang::catch_cnd(httr2::resp_check_status(httr2::response(
+    400L, url = paste0("https://sports.core.api.espn.com", p), body = charToRaw("{}")
+  )))
+  expect_false(.espn_game_subresource_miss(bad(path), 401862844))
+  expect_true(.espn_game_subresource_miss(
+    bad(sub("competitors/349/statistics", "probabilities", path, fixed = TRUE)), 401862844))
 })
 
 test_that("every espn wrapper on .cfb_handle_error() raises a request failure", {
