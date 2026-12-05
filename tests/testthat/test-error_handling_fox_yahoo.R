@@ -52,3 +52,22 @@ test_that("an empty payload is an empty frame, not an error", {
   }
   expect_length(yahoo_cfb_boxscore("ncaaf.g.1"), 0L)
 })
+
+test_that("a 204 or an empty body is no data: a message and an empty frame", {
+  for (status in c(204L, 200L)) {
+    .local_status(status, "")
+    expect_message(out <- fox_cfb_pbp("1"), "no data")
+    expect_equal(nrow(out), 0L)
+    expect_message(out <- yahoo_cfb_player_season_stats(2024), "no data")
+    expect_equal(nrow(out), 0L)
+    expect_message(expect_null(yahoo_cfb_boxscore("ncaaf.g.1")), "no data")
+  }
+})
+
+test_that("a 200 that is not JSON raises a cfbfastR_error without an HTTP class", {
+  .local_status(200L, "<html>maintenance</html>")
+  for (fn in names(c(.fox_calls, .yahoo_calls))) {
+    e <- expect_error(c(.fox_calls, .yahoo_calls)[[fn]](), class = "cfbfastR_error", info = fn)
+    expect_false(inherits(e, "cfbfastR_http_error"), info = fn)
+  }
+})

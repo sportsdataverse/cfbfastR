@@ -11,7 +11,8 @@ yahoo_cfb_boxscore(game_id)
 }
 \value{
 The full parsed JSON response as a nested list; the boxscore is under
-\code{service$boxscore}. A failed request raises a \code{cfbfastR_error}.
+\code{service$boxscore}. A failed request raises a \code{cfbfastR_error}. Yahoo's
+editorial feed currently answers HTTP 404 for every game, so this raises.
 }
 \description{
 Returns the raw editorial \code{boxscore/{game_id}} JSON (as a nested list). The

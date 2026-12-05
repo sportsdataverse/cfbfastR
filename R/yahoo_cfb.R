@@ -22,12 +22,14 @@
   query[["lang"]]   <- .yahoo_or(query[["lang"]], "en-US")
   query[["region"]] <- .yahoo_or(query[["region"]], "US")
   query[["tz"]]     <- .yahoo_or(query[["tz"]], "America/Chicago")
-  httr2::request(paste0(base, path)) |>
+  res <- httr2::request(paste0(base, path)) |>
     httr2::req_url_query(!!!query) |>
     httr2::req_headers(Origin = "https://sports.yahoo.com",
                        Referer = "https://sports.yahoo.com/") |>
     httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
-    httr2::req_perform() |>
+    httr2::req_perform()
+  .cfbd_check_empty(res) # a 204 or an empty body is no data, not a parse error
+  res |>
     httr2::resp_body_string(encoding = "UTF-8") |>
     jsonlite::fromJSON(simplifyDataFrame = FALSE, simplifyVector = FALSE, simplifyMatrix = FALSE)
 }
@@ -291,7 +293,9 @@ yahoo_cfb_team_season_stats_legacy <- function(season = most_recent_cfb_season()
 #' @return A `cfbfastR`-tagged tibble with one row per game; columns are the
 #'   Yahoo game fields (`gameid`, `home_team_id`, `away_team_id`,
 #'   `total_home_points`, `total_away_points`, `status_type`, ...) plus `season`
-#'   and `week`. Column set varies with game state.
+#'   and `week`. Column set varies with game state. Yahoo's editorial feed
+#'   currently answers HTTP 404 for every week, so this raises a
+#'   `cfbfastR_http_error`.
 #'
 #' @keywords Schedule Data
 #' @importFrom janitor clean_names
@@ -329,7 +333,8 @@ yahoo_cfb_scoreboard <- function(season = most_recent_cfb_season(), week = 1, co
 #'
 #' @param game_id (character, required): Dotted game id (e.g. `"ncaaf.g.202509200023"`).
 #' @return The full parsed JSON response as a nested list; the boxscore is under
-#'   `service$boxscore`. A failed request raises a `cfbfastR_error`.
+#'   `service$boxscore`. A failed request raises a `cfbfastR_error`. Yahoo's
+#'   editorial feed currently answers HTTP 404 for every game, so this raises.
 #'
 #' @keywords Boxscore Data
 #' @export

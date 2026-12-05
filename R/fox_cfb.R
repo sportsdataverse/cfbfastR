@@ -23,6 +23,7 @@
                        Referer = "https://www.foxsports.com/") |>
     httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
     httr2::req_perform()
+  .cfbd_check_empty(res) # a 204 or an empty body is no data, not a parse error
   res |>
     httr2::resp_body_string(encoding = "UTF-8") |>
     jsonlite::fromJSON(simplifyDataFrame = FALSE, simplifyVector = FALSE, simplifyMatrix = FALSE)

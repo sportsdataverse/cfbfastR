@@ -2,7 +2,8 @@
 # Stable ids: game 41616 (completed 2025 FSU-Kent St.), team 11 (Miami FL).
 # Subset-direction column checks (expected cols subseteq actual) because the
 # Bifrost payloads add columns over time. Skip-if-empty guards handle the
-# ephemeral odds market + transient API errors.
+# ephemeral odds market; setup-espn-outage-skip.R turns a 429, 5xx or dropped
+# connection into a skip (a failed request raises, so nrow() never sees it).
 
 test_that("Fox CFB PBP", {
   skip_on_cran()

@@ -103,7 +103,7 @@ check_status <- function(res) {
     cli::cli_inform(c("i" = "{fn}(): {conditionMessage(e)}"))
     return(invisible(NULL))
   }
-  # ESPN requests mostly keep httr2's error-on-4xx/5xx, so their failures
+  # ESPN, Fox and Yahoo requests mostly keep httr2's error-on-4xx/5xx, so their failures
   # arrive as `httr2_http_<code>`; classify them like check_status()'s.
   status <- if (inherits(e, "cfbfastR_http_error")) {
     e$status

@@ -17,7 +17,9 @@ yahoo_cfb_scoreboard(season = most_recent_cfb_season(), week = 1, count = 500)
 A \code{cfbfastR}-tagged tibble with one row per game; columns are the
 Yahoo game fields (\code{gameid}, \code{home_team_id}, \code{away_team_id},
 \code{total_home_points}, \code{total_away_points}, \code{status_type}, ...) plus \code{season}
-and \code{week}. Column set varies with game state.
+and \code{week}. Column set varies with game state. Yahoo's editorial feed
+currently answers HTTP 404 for every week, so this raises a
+\code{cfbfastR_http_error}.
 }
 \description{
 Flattens the editorial \code{scoreboard} games map into one tibble (one row per
