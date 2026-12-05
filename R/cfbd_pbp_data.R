@@ -657,12 +657,11 @@ cfbd_pbp_data <- function(year,
   )
   full_url <- httr2::url_modify(play_base_url, query = .compact(query_params))
 
-  # Create the GET request and set response as res
-  res <- get_req(full_url)
   # No plays (HTTP 204 or an empty body) takes the empty-result branch below;
-  # any other failure is raised as a cfbfastR_error naming this function.
+  # any other failure, a connection error included, is raised as a cfbfastR_error naming this function.
   raw_play_df <- tryCatch(
     {
+      res <- get_req(full_url)
       check_status(res)
       .cfbd_check_empty(res)
       raw <- res |>

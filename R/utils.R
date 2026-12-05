@@ -58,9 +58,15 @@ check_status <- function(res) {
 # rename() or unnest() on a column that is not there).
 .cfbd_check_empty <- function(res, msg = "no data returned for this query.") {
   raw <- if (httr2::resp_has_body(res)) httr2::resp_body_raw(res) else raw(0)
-  if (length(raw) > 16L) return(invisible())
   if (length(raw) >= 3L && identical(raw[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) raw <- raw[-(1:3)]
-  if (gsub("[[:space:]]", "", rawToChar(raw)) %in% c("", "[]", "{}", "null")) .cfbd_abort_no_data(msg)
+  # Empty means at most 4 bytes ("null") once JSON whitespace is dropped, so a
+  # padded "[ ]" counts. Real payloads are rejected on their first 64 bytes;
+  # only a near-blank head pays for the full scan (%in% on a 5 MB body ~1 s).
+  ws <- as.raw(c(0x09, 0x0a, 0x0d, 0x20))
+  if (sum(!raw[seq_len(min(length(raw), 64L))] %in% ws) > 4L) return(invisible())
+  raw <- raw[!raw %in% ws]
+  if (length(raw) > 4L) return(invisible())
+  if (rawToChar(raw) %in% c("", "[]", "{}", "null")) .cfbd_abort_no_data(msg)
   invisible()
 }
 

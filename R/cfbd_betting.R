@@ -163,10 +163,9 @@ cfbd_betting_lines <- function(game_id = NULL,
         if (is.list(df) & length(df) == 0) {
           df <- data.frame(game_id = game_id, spread = 0, formatted_spread = "home 0")
         } else if (!is.null(df$provider)) {
+          # Renamed once, below: renaming `id` here too aborted the second rename.
           df <- df |>
             dplyr::filter(.data$provider == line_provider) |>
-            janitor::clean_names() |>
-            dplyr::rename("game_id" = "id") |>
             as.data.frame()
         } else {
           df <- data.frame(game_id = game_id, spread = 0, formatted_spread = "home 0")
@@ -175,9 +174,10 @@ cfbd_betting_lines <- function(game_id = NULL,
       if (is.list(df) & length(df) == 0) {
         df <- data.frame(game_id = game_id, spread = 0, formatted_spread = "home 0")
       } else {
+        # any_of(): the no-provider fallback frame already has `game_id`.
         df <- df |>
           janitor::clean_names() |>
-          dplyr::rename("game_id" = "id") |>
+          dplyr::rename(dplyr::any_of(c("game_id" = "id"))) |>
           as.data.frame()
       }
 

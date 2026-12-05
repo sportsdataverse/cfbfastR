@@ -65,8 +65,42 @@ test_that(".cfbd_check_empty() treats empty bodies as no data, BOM included", {
                     c(as.raw(c(0xef, 0xbb, 0xbf)), charToRaw("[]")))) {
     expect_error(.cfbd_check_empty(resp(body)), class = "cfbfastR_no_data")
   }
+  # Padding of any length is still empty; one real value is not.
+  for (body in c(strrep(" ", 40), paste0(strrep(" ", 100), "[", strrep("\n", 100), "]"))) {
+    expect_error(.cfbd_check_empty(resp(charToRaw(body))), class = "cfbfastR_no_data")
+  }
   expect_null(.cfbd_check_empty(resp(charToRaw('[{"id":1}]'))))
-  expect_null(.cfbd_check_empty(resp(charToRaw(strrep(" ", 40)))))  # long bodies are not inspected
+  expect_null(.cfbd_check_empty(resp(charToRaw(paste0(strrep(" ", 100), "[1]")))))
+  expect_null(.cfbd_check_empty(resp(charToRaw(paste0("[", strrep(" ", 100), '{"a":1}]')))))
+})
+
+test_that("cfbd_betting_lines(line_provider = ) keeps the provider's rows", {
+  # Shape of a CFBD /lines body: one game, two providers.
+  .local_cfbd_status(200L, paste0(
+    '[{"id":401628331,"season":2024,"week":1,"homeTeam":"Texas","awayTeam":"Colorado State",',
+    '"lines":[{"provider":"Bovada","spread":-37.5,"formattedSpread":"Texas -37.5","overUnder":58},',
+    '{"provider":"DraftKings","spread":-38,"formattedSpread":"Texas -38","overUnder":57.5}]}]'
+  ))
+  out <- cfbd_betting_lines(year = 2024, week = 1, line_provider = "Bovada")
+  expect_equal(NROW(out), 1L)
+  expect_identical(out$game_id, 401628331L)
+  expect_identical(out$provider, "Bovada")
+  expect_equal(NROW(cfbd_betting_lines(year = 2024, week = 1)), 2L)
+})
+
+test_that("the pbp builders raise cfbfastR_error on a connection failure", {
+  local_mocked_bindings(
+    validate_api_key = function() invisible(TRUE),
+    get_req = function(full_url, proxy = NULL) {
+      rlang::abort("Timeout was reached", class = c("httr2_failure", "httr2_error"))
+    }
+  )
+  # cfbd_pbp_data() delegates to v2 by default; pin the legacy request path.
+  legacy <- function(...) cfbd_pbp_data(..., engine = "legacy")
+  for (f in list(legacy, cfbd_pbp_data_v2)) {
+    e <- expect_error(f(2024, week = 1), class = "cfbfastR_error")
+    expect_s3_class(e$parent, "httr2_failure")
+  }
 })
 
 test_that("a testthat skip passes through the wrappers' error handlers", {
