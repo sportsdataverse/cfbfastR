@@ -290,6 +290,12 @@ yahoo_cfb_team_season_stats_legacy <- function(season = most_recent_cfb_season()
 # fits one call, so chunk only well past that.
 .YAHOO_SCOREBOARD_CHUNK <- 150L
 
+# "a, b, c (+2 more)": the first three ids of a long list, for messages
+.yahoo_id_list <- function(ids) {
+  out <- paste(utils::head(ids, 3), collapse = ", ")
+  if (length(ids) > 3) paste0(out, " (+", length(ids) - 3, " more)") else out
+}
+
 # one shangrila scoreboardGame entry -> one flat row. Types are set here, like
 # sdv-py's _SCOREBOARD_SCHEMA, not left to how jsonlite read the JSON: a "24"
 # or 24.0 score stays integer. Unlike sdv-py, which raises, a nested list in a
@@ -364,8 +370,9 @@ yahoo_cfb_team_season_stats_legacy <- function(season = most_recent_cfb_season()
 #'
 #' A week with no games is no data: a message and an empty frame with these
 #' columns. If Yahoo lists the week's games but `scoreboardGame` then returns
-#' none of them (an HTTP error, a 204, an empty body or no games), the call
-#' raises a `cfbfastR_error`.
+#' none of a batch of them (an HTTP error, a 204, an empty body or no games),
+#' the call raises a `cfbfastR_error`; if it returns only some, the call warns
+#' (`cfbfastR_warning`) with the missing ids and returns the rest.
 #'
 #' @keywords Schedule Data
 #' @importFrom janitor clean_names
@@ -387,7 +394,7 @@ yahoo_cfb_scoreboard <- function(season = most_recent_cfb_season(), week = 1, co
       leagues <- .yahoo_or(ids_raw[["data"]][["leagues"]], list())
       listed <- if (length(leagues)) .yahoo_or(leagues[[1]][["games"]], list()) else list()
       ids <- unlist(lapply(listed, function(g) g[["gameId"]]))
-      ids <- ids[nzchar(ids)]
+      ids <- unique(ids[nzchar(ids)])
       if (!length(ids)) {
         .cfbd_abort_no_data(sprintf("Yahoo lists no games for %s week %s.", season, week))
       }
@@ -403,10 +410,28 @@ yahoo_cfb_scoreboard <- function(season = most_recent_cfb_season(), week = 1, co
                            parent = e, call = NULL)
           }
         )
-        games <- c(games, .yahoo_or(raw[["data"]][["games"]], list()))
-      }
-      if (!length(games)) {
-        cli::cli_abort("scoreboardGame returned none of the {length(ids)} listed game{?s}.", call = NULL)
+        got <- .yahoo_or(raw[["data"]][["games"]], list())
+        # keep only the games asked for, once each: a null, repeated or
+        # unrequested gameId is not a row of this week
+        gid <- vapply(got, function(g) {
+          x <- g[["gameId"]]
+          if (is.character(x) && length(x) == 1L) x else NA_character_
+        }, character(1))
+        got <- got[gid %in% chunk & !duplicated(gid)]
+        if (!length(got)) {
+          shown <- .yahoo_id_list(chunk)
+          cli::cli_abort("scoreboardGame returned none of the {length(chunk)} listed game{?s} ({shown}).",
+                         call = NULL)
+        }
+        missing <- setdiff(chunk, gid)
+        if (length(missing)) {
+          shown <- .yahoo_id_list(missing)
+          cli::cli_warn(
+            c("!" = "yahoo_cfb_scoreboard(): scoreboardGame returned {length(chunk) - length(missing)} of {length(chunk)} listed games; missing: {shown}."),
+            class = "cfbfastR_warning", call = NULL
+          )
+        }
+        games <- c(games, got)
       }
       out <- .yahoo_bind(lapply(games, .yahoo_scoreboard_row)) |>
         tibble::as_tibble() |>
