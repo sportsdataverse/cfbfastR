@@ -150,15 +150,16 @@ metadata the bare payload omits is resolved by `.espn_pbp_game_meta()`.
 - **No `warning =` handler on a wrapper's `tryCatch`.** It stops `expr` at the first warning and
   returns the empty fallback silently (80 sites had an empty one until 3.1.0). Write
   `expr = .cfb_with_warnings("<fn>", { ... })` (`R/utils.R`): each warning is re-raised as a
-  classed `cfbfastR_warning` naming the function, and the body finishes. `cfbd_*()` and `espn_*()` wrappers use
+  classed `cfbfastR_warning` naming the function, and the body finishes. `cfbd_*()`, `espn_*()`, `fox_*()` and `yahoo_*()` wrappers use
   `error = function(e) .cfb_handle_error("<fn>", e)` (`R/utils.R`): `cfbfastR_no_data` (HTTP 204 or
   an empty body, an ESPN core-v2 empty page; the six ESPN game wrappers add a not-started game via
   `.espn_pre_game_guard()`, never the shared handler) informs and returns the
   empty fallback, anything else re-raises as
   `cfbfastR_error` with `parent = e` (`check_status()` raises `cfbfastR_http_error` with `status` on
-  any status but 200 and 204; an ESPN `httr2_http_<code>` from httr2's default error-on-4xx/5xx is
-  classed the same way; the outer error keeps that class and `status`). Every wrapper calls
-  `.cfbd_check_empty(res)` after `check_status(res)`; signal other no-data cases with
+  any status but 200 and 204; an `httr2_http_<code>` from httr2's default error-on-4xx/5xx (ESPN, Fox,
+  Yahoo) is classed the same way; the outer error keeps that class and `status`). Every CFBD and ESPN
+  wrapper calls `.cfbd_check_empty(res)` after `check_status(res)` (the Fox and Yahoo helpers return
+  parsed JSON, and their parsers already yield an empty frame for an empty payload); signal other no-data cases with
   `.cfbd_abort_no_data("...")` -- never `return()` from inside the `tryCatch` body.
   ESPN enrichment helpers (team/position/athlete lookups, rosters for names) keep a warn-and-fallback
   handler on purpose, around a memoised `*_fetch()` that raises (memoise caches only returned

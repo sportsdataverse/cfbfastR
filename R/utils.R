@@ -92,7 +92,7 @@ check_status <- function(res) {
     is.numeric(j[["count"]]) && length(j[["count"]]) == 1L && j[["count"]] == 0
 }
 
-# Shared `error =` handler for the cfbd_*() and espn_*() wrappers. "No data"
+# Shared `error =` handler for the cfbd_*(), espn_*(), fox_*() and yahoo_*() wrappers. "No data"
 # (HTTP 204, an empty body, a `.cfbd_abort_no_data()`) is a routine outcome:
 # say so and return NULL, so the wrapper returns its empty fallback. Anything
 # else -- a bad key, a 5xx, a parse bug -- is re-raised as a `cfbfastR_error`

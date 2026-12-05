@@ -93,7 +93,13 @@ outputs from the two releases.
   a failed or empty lookup is no longer cached, so the next call retries. In
   `espn_cfb_game_player_box()` some failed athlete requests warn and all of
   them failing raises.
-* The Fox and Yahoo wrappers move to the same handling in a follow-up change.
+* The `fox_cfb_*()` and `yahoo_cfb_*()` wrappers follow the same rule: a 4xx
+  or 5xx (the 404 for an unknown Fox game or team id) raises a
+  `cfbfastR_http_error` with its `status` instead of a message and an empty
+  frame, and a season or week with nothing in it still returns an empty frame.
+  Yahoo's editorial feed, behind `yahoo_cfb_scoreboard()` and
+  `yahoo_cfb_boxscore()`, currently answers 404 for every request, so both
+  functions now raise where they used to return an empty frame or `NULL`.
 
 ## Changed: smaller installed help
 

@@ -126,12 +126,7 @@ fox_cfb_pbp <- function(game_id) {
         janitor::clean_names() |>
         make_cfbfastR_data("Play-by-play data from Fox Sports (Bifrost)", Sys.time())
     },
-    error = function(e) {
-      cli::cli_alert_danger(c(
-        "{Sys.time()}: invalid game_id or no Fox PBP data available!",
-        "x" = "Error: {conditionMessage(e)}"
-      ))
-    }
+    error = function(e) .cfb_handle_error("fox_cfb_pbp", e)
   )
   return(.attach_query_meta_auto(pbp_out))
 }
@@ -191,12 +186,7 @@ fox_cfb_team_roster <- function(team_id) {
         janitor::clean_names() |>
         make_cfbfastR_data("Roster data from Fox Sports (Bifrost)", Sys.time())
     },
-    error = function(e) {
-      cli::cli_alert_danger(c(
-        "{Sys.time()}: invalid team_id or no Fox roster data available!",
-        "x" = "Error: {conditionMessage(e)}"
-      ))
-    }
+    error = function(e) .cfb_handle_error("fox_cfb_team_roster", e)
   )
   return(.attach_query_meta_auto(roster_out))
 }
@@ -259,12 +249,7 @@ fox_cfb_boxscore <- function(game_id) {
         janitor::clean_names() |>
         make_cfbfastR_data("Boxscore data from Fox Sports (Bifrost)", Sys.time())
     },
-    error = function(e) {
-      cli::cli_alert_danger(c(
-        "{Sys.time()}: invalid game_id or no Fox boxscore data available!",
-        "x" = "Error: {conditionMessage(e)}"
-      ))
-    }
+    error = function(e) .cfb_handle_error("fox_cfb_boxscore", e)
   )
   return(.attach_query_meta_auto(box_out))
 }
@@ -308,12 +293,7 @@ fox_cfb_standings <- function(team_id) {
         janitor::clean_names() |>
         make_cfbfastR_data("Standings data from Fox Sports (Bifrost)", Sys.time())
     },
-    error = function(e) {
-      cli::cli_alert_danger(c(
-        "{Sys.time()}: no Fox standings data available!",
-        "x" = "Error: {conditionMessage(e)}"
-      ))
-    }
+    error = function(e) .cfb_handle_error("fox_cfb_standings", e)
   )
   return(.attach_query_meta_auto(standings_out))
 }
@@ -364,12 +344,7 @@ fox_cfb_team_stats <- function(team_id) {
         janitor::clean_names() |>
         make_cfbfastR_data("Team stat leaders from Fox Sports (Bifrost)", Sys.time())
     },
-    error = function(e) {
-      cli::cli_alert_danger(c(
-        "{Sys.time()}: invalid team_id or no Fox team stats available!",
-        "x" = "Error: {conditionMessage(e)}"
-      ))
-    }
+    error = function(e) .cfb_handle_error("fox_cfb_team_stats", e)
   )
   return(.attach_query_meta_auto(stats_out))
 }
@@ -433,12 +408,7 @@ fox_cfb_team_gamelog <- function(team_id) {
         janitor::clean_names() |>
         make_cfbfastR_data("Team game log from Fox Sports (Bifrost)", Sys.time())
     },
-    error = function(e) {
-      cli::cli_alert_danger(c(
-        "{Sys.time()}: invalid team_id or no Fox game log available!",
-        "x" = "Error: {conditionMessage(e)}"
-      ))
-    }
+    error = function(e) .cfb_handle_error("fox_cfb_team_gamelog", e)
   )
   return(.attach_query_meta_auto(gamelog_out))
 }
@@ -504,12 +474,7 @@ fox_cfb_league_leaders <- function(category = "passing", who = "player",
         janitor::clean_names() |>
         make_cfbfastR_data("Statistical leaders from Fox Sports (Bifrost)", Sys.time())
     },
-    error = function(e) {
-      cli::cli_alert_danger(c(
-        "{Sys.time()}: invalid arguments or no Fox leaders available!",
-        "x" = "Error: {conditionMessage(e)}"
-      ))
-    }
+    error = function(e) .cfb_handle_error("fox_cfb_league_leaders", e)
   )
   return(.attach_query_meta_auto(leaders_out))
 }
@@ -565,12 +530,7 @@ fox_cfb_odds <- function(game_id) {
         janitor::clean_names() |>
         make_cfbfastR_data("Game odds from Fox Sports (Bifrost)", Sys.time())
     },
-    error = function(e) {
-      cli::cli_alert_danger(c(
-        "{Sys.time()}: invalid game_id or no Fox odds available!",
-        "x" = "Error: {conditionMessage(e)}"
-      ))
-    }
+    error = function(e) .cfb_handle_error("fox_cfb_odds", e)
   )
   return(.attach_query_meta_auto(odds_out))
 }
