@@ -109,9 +109,41 @@ test_that("season floors match the published release files", {
   expect_error(load_cfb_schedule_crosswalk(2003))
 
   urls <- character()
+  load_cfb_players_crosswalk(c(2016, 2024))
+  expect_equal(
+    basename(urls),
+    c("cfb_players_crosswalk_2016.parquet", "cfb_players_crosswalk_2024.parquet")
+  )
+  expect_match(urls, "/releases/download/cfb_crosswalk/", fixed = TRUE)
+  expect_error(load_cfb_players_crosswalk(2015))
+  expect_error(load_cfb_players_crosswalk(most_recent_cfb_season() + 1))
+
+  urls <- character()
+  load_cfb_players_crosswalk(TRUE)
+  expect_equal(
+    basename(urls),
+    paste0("cfb_players_crosswalk_", 2016:most_recent_cfb_season(), ".parquet")
+  )
+
+  urls <- character()
   load_cfb_teams_crosswalk(TRUE)
   expect_equal(
     basename(urls),
     paste0("cfb_teams_crosswalk_", c(2004, 2010, 2013:most_recent_cfb_season()), ".parquet")
   )
+})
+
+test_that("load_cfb_players_crosswalk returns cfbfastR_data or appends to a database", {
+  skip_if_not_installed("RSQLite")
+  local_mocked_bindings(parquet_from_url = function(url) {
+    data.table::data.table(season = 2024L, espn_team_id = 2433L, espn_athlete_id = "4683912")
+  })
+  x <- load_cfb_players_crosswalk(2024)
+  expect_s3_class(x, "cfbfastR_data")
+  expect_equal(x$espn_athlete_id, "4683912")
+
+  con <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  expect_null(load_cfb_players_crosswalk(c(2016, 2024), dbConnection = con, tablename = "xwalk"))
+  expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM xwalk")$n, 2)
 })

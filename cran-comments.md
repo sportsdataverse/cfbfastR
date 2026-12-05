@@ -35,7 +35,9 @@ This is a minor release (3.0.0 -> 3.1.0). It:
 * Adds five `cfbd_punting_*()` wrappers for the CollegeFootballData punting
   endpoints, so the package now wraps all 93 endpoints in the current CFBD
   specification.
-* Adds loaders for season-by-season conference and division membership.
+* Adds loaders for season-by-season conference and division membership, and
+  `load_cfb_players_crosswalk()`, which maps ESPN athlete ids to CBS Sports,
+  Fox Sports and Yahoo Sports player ids.
 * No longer downloads anything when the package is loaded: the models are fetched
   the first time a function scores a play.
 * Raises the httr2 floor to 1.1.0 and the purrr floor to 1.0.0 (the versions that

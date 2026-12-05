@@ -36,6 +36,13 @@ outputs from the two releases.
   `calculate_*()` call that cannot fetch its model or card says why (the
   download's own message) and that the models come from GitHub.
 
+## New: player id crosswalk loader
+
+* `load_cfb_players_crosswalk()` reads the per-season ESPN athlete to CBS
+  Sports, Fox Sports and Yahoo Sports player id crosswalk (2016 on) from the
+  `cfb_crosswalk` release, the same asset as sportsdataverse-py's
+  `load_cfb_players_crosswalk()` (#234).
+
 ## Changed: CFBD and ESPN request failures raise an error instead of returning nothing
 
 * A failed `cfbd_*()` request used to print "Invalid arguments or no ... data
