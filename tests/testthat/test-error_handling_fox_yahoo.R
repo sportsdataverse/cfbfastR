@@ -43,7 +43,7 @@ test_that("a 404 or 500 raises a cfbfastR_http_error naming the wrapper", {
   }
 })
 
-test_that("an HTTP error on the scoreboard's second call keeps its class and status", {
+test_that("a failed scoreboardGame call raises: HTTP errors keep class and status", {
   # leagueGameIdsByDate answers; only scoreboardGame fails, so this goes
   # through the inner no-data handler in yahoo_cfb_scoreboard().
   ids <- readBin(test_path("fixtures", "yahoo", "shangrila_league_game_ids_by_date_ncaaf_2025_w5.json"),
@@ -58,6 +58,18 @@ test_that("an HTTP error on the scoreboard's second call keeps its class and sta
     e <- expect_error(yahoo_cfb_scoreboard(2025, 5), class = "cfbfastR_http_error")
     expect_identical(e$status, status)
     expect_s3_class(e$parent, paste0("httr2_http_", status))
+  }
+  # a 204 or an empty 200 for listed games is a failed fetch, not an empty week
+  for (status in c(204L, 200L)) {
+    httr2::local_mocked_responses(function(req) {
+      ok <- grepl("leagueGameIdsByDate", req$url, fixed = TRUE)
+      httr2::response(if (ok) 200L else status, url = req$url,
+                      headers = list(`Content-Type` = "application/json"),
+                      body = if (ok) ids else raw())
+    })
+    e <- expect_error(yahoo_cfb_scoreboard(2025, 5), class = "cfbfastR_error")
+    expect_false(inherits(e, "cfbfastR_no_data"))
+    expect_false(inherits(e, "cfbfastR_http_error"))
   }
 })
 

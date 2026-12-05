@@ -55,6 +55,12 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   `cfbfastR_warning` that names the function, and the function keeps and
   returns its rows. Error messages now end with the underlying cause (for
   example an HTTP status) instead of only "no data available".
+* Moves `yahoo_cfb_scoreboard()` and `yahoo_cfb_boxscore()` to Yahoo's
+  shangrila queries: Yahoo retired the editorial feed they wrapped on
+  2026-11-20. The scoreboard's columns change (`game_id`, `home_team`,
+  `home_score`, `away_team`, `away_score`, `status`, `venue`, ...) and its
+  `count` argument is ignored; the box score now returns the raw
+  `playbookBoxscore` list.
 * Shrinks the installed help: the 67 ESPN functions link to one family index
   page instead of listing each other under "See also", and closely related
   functions share a help page.
