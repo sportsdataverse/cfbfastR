@@ -239,7 +239,9 @@ espn_cfb_scoreboard <- function(date = NULL) {
       schedule_out |>
         make_cfbfastR_data("Live Scoreboard Data from ESPN",Sys.time())
     },
-    error = function(e) .cfb_handle_error("espn_cfb_scoreboard", e),
+    # The tryCatch is this function's value, so no data (the handler returns
+    # NULL) must hand back the empty frame.
+    error = function(e) .cfb_handle_error("espn_cfb_scoreboard", e) %||% espn_sched,
     finally = {
     }
   )

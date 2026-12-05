@@ -60,7 +60,14 @@ check_status <- function(res) {
 .cfbd_check_empty <- function(res, msg = "no data returned for this query.") {
   raw <- if (httr2::resp_has_body(res)) httr2::resp_body_raw(res) else raw(0)
   if (length(raw) >= 3L && identical(raw[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) raw <- raw[-(1:3)]
-  if (length(raw) <= 512L && .espn_empty_page(raw)) .cfbd_abort_no_data(msg)
+  # A core-v2 empty page: parse small bodies, and any body that opens with
+  # {"count":0 (an empty page padded past 512 bytes still counts).
+  head <- raw[seq_len(min(length(raw), 64L))]
+  head <- rawToChar(head[head != as.raw(0)])
+  if ((length(raw) <= 512L || grepl('^[[:space:]]*\\{"count":0[^.0-9]', head, useBytes = TRUE)) &&
+      .espn_empty_page(raw)) {
+    .cfbd_abort_no_data(msg)
+  }
   # Empty means at most 4 bytes ("null") once JSON whitespace is dropped, so a
   # padded "[ ]" counts. Real payloads are rejected on their first 64 bytes;
   # only a near-blank head pays for the full scan (%in% on a 5 MB body ~1 s).

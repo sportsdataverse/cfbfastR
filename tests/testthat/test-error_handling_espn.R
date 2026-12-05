@@ -110,6 +110,7 @@ test_that("a catalog item request that fails raises instead of parsing the error
 test_that("espn_cfb_scoreboard() and espn_cfb_schedule() are no data for a date with no games", {
   .local_espn(200L, .espn_fixture("scoreboard_20240701_offseason.json.gz"))
   expect_no_error(expect_message(out <- espn_cfb_scoreboard(20240701), "no games on this date"))
+  expect_s3_class(out, "data.frame") # NROW(NULL) is 0 too
   expect_equal(NROW(out), 0L)
   expect_no_error(expect_message(out <- espn_cfb_schedule(2024, week = 15), "no games"))
   expect_equal(NROW(out), 0L)
@@ -138,20 +139,20 @@ test_that("espn_cfb_player_stats() and espn_cfb_team_stats() are no data without
   expect_equal(NROW(out), 0L)
 })
 
-# The six game wrappers whose per-competitor or per-event request 404s (400 for
-# probabilities) before kickoff. Only a "pre" state from the competition status
+# The five game wrappers whose per-competitor request 404s before kickoff. Only
+# a "pre" state (or a canceled or postponed game) from the competition status
 # makes that no data; the same 404 for a played game is a failure.
 .pre_game_calls <- list(
   "core_competitor_statistics_401862844_404.json.gz" = c("espn_cfb_game_team_statistics", "espn_cfb_game_player_box"),
   "core_competitor_leaders_401862844_404.json.gz"    = "espn_cfb_game_team_leaders",
   "core_competitor_records_401862844_404.json.gz"    = "espn_cfb_game_team_records",
-  "core_competitor_roster_401862844_404.json.gz"     = "espn_cfb_game_team_roster",
-  "core_probabilities_401862844_400.json.gz"         = "espn_cfb_game_probabilities"
+  "core_competitor_roster_401862844_404.json.gz"     = "espn_cfb_game_team_roster"
 )
 
-.local_game_state <- function(miss_file, state, env = parent.frame()) {
+.local_game_state <- function(miss_file, state, env = parent.frame(), name = NULL) {
   status_body <- sub('"state":"pre"', sprintf('"state":"%s"', state),
                      .espn_fixture("core_status_401862844_scheduled.json.gz"), fixed = TRUE)
+  if (!is.null(name)) status_body <- sub("STATUS_SCHEDULED", name, status_body, fixed = TRUE)
   competitors <- .espn_fixture("core_competitors_401862844.json.gz")
   miss_status <- if (grepl("_400", miss_file)) 400L else 404L
   .local_espn(miss_status, .espn_fixture(miss_file), env = env, route = function(url) {
@@ -177,17 +178,55 @@ test_that("a game ESPN reports as not started is no data in the six game wrapper
   }
 })
 
+test_that("a canceled or postponed game is no data too", {
+  for (name in c("STATUS_CANCELED", "STATUS_POSTPONED")) {
+    .local_game_state("core_competitor_records_401862844_404.json.gz", "post", name = name)
+    expect_no_error(expect_message(out <- espn_cfb_game_team_records(game_id = 401862844),
+                                   tolower(sub("STATUS_", "", name))))
+    expect_s3_class(out, "data.frame")
+    expect_equal(NROW(out), 0L)
+  }
+})
+
 test_that("the same 404 for a played game raises", {
   for (f in names(.pre_game_calls)) {
     .local_game_state(f, "post")
     for (nm in .pre_game_calls[[f]]) {
       e <- expect_error(suppressMessages(get(nm)(game_id = 401862844)), class = "cfbfastR_http_error")
-      expect_identical(e$status, if (grepl("_400", f)) 400L else 404L)
+      expect_identical(e$status, 404L)
     }
   }
   .local_espn(404L, .espn_fixture("core_competitor_statistics_unknown_event_404.json.gz"))
   e <- expect_error(espn_cfb_game_team_statistics(game_id = 1), class = "cfbfastR_http_error")
   expect_identical(e$status, 404L)
+})
+
+test_that("espn_cfb_game_probabilities() reads ESPN's 400 as no data, played or not", {
+  # ESPN 400s /probabilities for a real game without them (live: 252530194,
+  # state "post"); an unknown event is a 404 on the same path.
+  for (state in c("pre", "post")) {
+    .local_game_state("core_probabilities_401862844_400.json.gz", state)
+    expect_no_error(expect_message(out <- espn_cfb_game_probabilities(game_id = 401862844),
+                                   "ESPN has no win probabilities for game 401862844"))
+    expect_s3_class(out, "data.frame")
+    expect_equal(NROW(out), 0L)
+  }
+  .local_espn(404L, .espn_fixture("core_competitor_statistics_unknown_event_404.json.gz"))
+  e <- expect_error(espn_cfb_game_probabilities(game_id = 1), class = "cfbfastR_http_error")
+  expect_identical(e$status, 404L)
+})
+
+test_that("the game status request has a timeout", {
+  got <- NULL
+  local_mocked_bindings(
+    req_perform = function(req, ...) {
+      got <<- req
+      httr2::response(200L, url = req$url, body = charToRaw(.espn_fixture("core_status_401862844_scheduled.json.gz")))
+    },
+    .package = "httr2"
+  )
+  expect_identical(.espn_cfb_game_state(401862844)[["state"]], "pre")
+  expect_equal(got$options$timeout_ms, 30000)
 })
 
 test_that("the not-started check is only for the ESPN core API, not the shared handler", {
@@ -278,7 +317,7 @@ test_that("the test-session req_perform() skips on ESPN outages only", {
   })
 
   withr::local_options(cfbfastR.proxy = NULL)
-  withr::local_envvar(c(https_proxy = NA, HTTPS_PROXY = NA))
+  withr::local_envvar(c(https_proxy = NA, HTTPS_PROXY = NA, all_proxy = NA, ALL_PROXY = NA))
   down <- espn_test_req_perform(function(req, ...) {
     rlang::abort("could not connect", class = c("httr2_failure", "httr2_error"))
   })
@@ -286,6 +325,10 @@ test_that("the test-session req_perform() skips on ESPN outages only", {
   # Through a proxy, a connection failure is our bug.
   withr::with_options(list(cfbfastR.proxy = "http://127.0.0.1:9"),
                       expect_error(got(down, espn), class = "httr2_failure"))
+  withr::with_envvar(c(ALL_PROXY = "http://127.0.0.1:9"),
+                     expect_error(got(down, espn), class = "httr2_failure"))
+  withr::with_envvar(c(https_proxy = "", HTTPS_PROXY = "http://127.0.0.1:9"),
+                     expect_error(got(down, espn), class = "httr2_failure"))
 })
 
 test_that("a failed enrichment lookup is not cached: the next call retries", {
@@ -331,7 +374,7 @@ test_that("no converted espn wrapper returns early from inside its handled tryCa
     if (!is.call(x)) return(0L)
     head <- x[[1]]
     if (identical(head, as.name("function"))) return(0L)
-    n <- if (in_expr && identical(head, as.name("return"))) 1L else 0L
+    n <- if (in_expr && (identical(head, as.name("return")) || identical(head, quote(base::return)))) 1L else 0L
     args <- as.list(x)[-1]
     if (identical(head, as.name("tryCatch")) && !is.null(args[["error"]]) &&
         grepl(".cfb_handle_error", paste(deparse(args[["error"]]), collapse = ""), fixed = TRUE)) {
@@ -388,4 +431,128 @@ test_that("espn_cfb_coach() raises when its one league request fails", {
   })
   e <- expect_error(espn_cfb_coach(coach_id = 1, year = 2024), class = "cfbfastR_http_error")
   expect_identical(e$status, 500L)
+})
+
+test_that("espn_cfb_pbp(engine = 'legacy') is no data for a game not played yet", {
+  .local_espn(200L, .espn_fixture("summary_401862844_scheduled.json.gz"))
+  expect_no_error(expect_message(out <- espn_cfb_pbp(401862844, engine = "legacy"),
+                                 "no play-by-play for this game yet"))
+  expect_s3_class(out, "data.frame")
+  expect_equal(NROW(out), 0L)
+})
+
+test_that("espn_cfb_game_drives(plays = 'expand') returns no rows when the drives have no plays", {
+  drives <- '{"count":2,"pageIndex":1,"pageSize":25,"pageCount":1,"items":[{"id":"1","sequenceNumber":"1"},{"id":"2","sequenceNumber":"2"}]}'
+  .local_espn(200L, route = function(url) {
+    path <- httr2::url_parse(url)$path
+    if (grepl("/drives$", path)) return(list(status = 200L, body = drives))
+    list(status = 200L, body = '{"count":0,"pageIndex":0,"pageSize":25,"pageCount":0,"items":[]}')
+  })
+  expect_no_error(expect_message(
+    out <- espn_cfb_game_drives(401862844, plays = "expand"),
+    "no plays for the drives of game 401862844"
+  ))
+  expect_s3_class(out, "data.frame")
+  expect_equal(NROW(out), 0L)
+})
+
+test_that("a zero-byte first response is no data, not a parse error", {
+  for (call in list(function() espn_cfb_game_team_statistics(game_id = 401862844),
+                    function() espn_cfb_players(year = 2024))) {
+    .local_espn(200L, "")
+    expect_no_error(expect_message(out <- call(), "no data returned"))
+    expect_s3_class(out, "data.frame")
+  }
+})
+
+test_that(".cfbd_check_empty() reads a padded core-v2 empty page as no data", {
+  page <- paste0('{"count":0,"pageIndex":0,"pageSize":25,"pageCount":0,"items":[]}', strrep(" ", 600))
+  expect_gt(nchar(page), 512L)
+  expect_error(.cfbd_check_empty(httr2::response(200L, body = charToRaw(page))), class = "cfbfastR_no_data")
+  # A large page with items is data.
+  full <- paste0('{"count":1,"items":[{"$ref":"x"}]}', strrep(" ", 600))
+  expect_null(.cfbd_check_empty(httr2::response(200L, body = charToRaw(full))))
+})
+
+test_that("the cached roster holds no position detail; a failed position catalog is retried", {
+  skip_if_not_installed("memoise")
+  espn_cfb_clear_cache()
+  withr::defer(espn_cfb_clear_cache())
+  roster_calls <- 0L
+  pos_ok <- FALSE
+  local_mocked_bindings(
+    espn_cfb_game_team_roster = function(...) {
+      roster_calls <<- roster_calls + 1L
+      data.frame(athlete_id = "7", display_name = "A B", jersey = "1", position_id = "8", team_id = "2426")
+    },
+    espn_cfb_positions = function(...) {
+      if (!pos_ok) stop("positions down")
+      data.frame(position_id = "8", name = "Quarterback", display_name = "Quarterback",
+                 abbreviation = "QB", leaf = TRUE, parent_id = NA)
+    }
+  )
+  lk <- suppressMessages(.espn_cfb_participant_roster(401862844, position_detail = TRUE))
+  expect_identical(lk[["7"]]$position_abbreviation, NA_character_)
+  pos_ok <- TRUE
+  lk <- .espn_cfb_participant_roster(401862844, position_detail = TRUE)
+  expect_identical(lk[["7"]]$position_abbreviation, "QB")
+  expect_identical(roster_calls, 1L) # the roster itself stayed cached
+})
+
+test_that("an empty team or position catalog is not cached", {
+  skip_if_not_installed("memoise")
+  espn_cfb_clear_cache()
+  withr::defer(espn_cfb_clear_cache())
+  n <- c(teams = 0L, positions = 0L)
+  local_mocked_bindings(
+    espn_cfb_teams = function(...) { n[["teams"]] <<- n[["teams"]] + 1L; data.frame() },
+    espn_cfb_positions = function(...) { n[["positions"]] <<- n[["positions"]] + 1L; data.frame() }
+  )
+  for (i in 1:2) {
+    expect_message(expect_identical(.espn_cfb_team_lookup(), list()), "empty team catalog")
+    expect_message(expect_identical(.espn_cfb_position_lookup(), list()), "empty position catalog")
+  }
+  expect_identical(n, c(teams = 2L, positions = 2L))
+})
+
+# The empty-payload sweep: every espn_* export on .cfb_handle_error(), fed each
+# empty shape, gives a message and an empty data frame, never an error or NULL.
+test_that("every espn wrapper answers an empty response with a message and a data frame", {
+  ns <- asNamespace("cfbfastR")
+  uses_handler <- function(nm) {
+    f <- get(nm, envir = ns)
+    is.function(f) && grepl(".cfb_handle_error(", paste(deparse(body(f)), collapse = "\n"), fixed = TRUE)
+  }
+  fns <- setdiff(Filter(uses_handler, intersect(getNamespaceExports(ns), ls(ns, pattern = "^espn_"))),
+                 "espn_cfb_clear_cache")
+  expect_gte(length(fns), 72L)
+  vals <- list(athlete_id = 4432577, award_id = 3, coach_id = 1, date = 20240901, drive_id = "1",
+               franchise_id = 251, game_id = 401628331, play_id = "1", position_id = 8, team_id = 251,
+               venue_id = 3958, year = 2024, week = 1)
+  shapes <- list(obj = "{}", arr = "[]", zero = "",
+                 page = .espn_fixture("core_drives_401862844_empty_page.json.gz"))
+  bad <- character()
+  for (sh in names(shapes)) {
+    .local_espn(200L, shapes[[sh]])
+    for (nm in fns) {
+      f <- get(nm, envir = ns)
+      fm <- formals(f)
+      args <- list()
+      for (a in names(fm)) {
+        if ((identical(fm[[a]], quote(expr = )) || is.null(fm[[a]])) && !is.null(vals[[a]])) args[[a]] <- vals[[a]]
+      }
+      msgs <- character()
+      out <- tryCatch(
+        withCallingHandlers(
+          list(v = do.call(f, args)),
+          message = function(m) { msgs <<- c(msgs, conditionMessage(m)); invokeRestart("muffleMessage") },
+          warning = function(w) invokeRestart("muffleWarning")
+        ),
+        error = function(e) list(err = conditionMessage(e))
+      )
+      espn_cfb_clear_cache()
+      if (!is.null(out$err) || !is.data.frame(out$v) || !length(msgs)) bad <- c(bad, paste(sh, nm))
+    }
+  }
+  expect_identical(bad, character())
 })

@@ -2757,6 +2757,8 @@ espn_cfb_players <- function(year = NULL,
           httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
           httr2::req_perform()
         check_status(res)
+        # Only the first page: an empty later page just ends the walk.
+        if (pg == pages_to_fetch[[1]]) .cfbd_check_empty(res)
 
         raw <- res |>
           httr2::resp_body_string(encoding = "UTF-8") |>

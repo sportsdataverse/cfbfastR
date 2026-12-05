@@ -236,6 +236,8 @@ NULL
         }
       }
   })
+  # An empty catalog is never real; raise so it is not cached for the TTL.
+  if (!length(pos_lk)) cli::cli_abort("ESPN returned an empty position catalog.", call = NULL)
   pos_lk
 }
 
@@ -360,6 +362,8 @@ NULL
         }
       }
   })
+  # An empty catalog is never real; raise so it is not cached for the TTL.
+  if (!length(team_lk)) cli::cli_abort("ESPN returned an empty team catalog.", call = NULL)
   team_lk
 }
 
@@ -533,30 +537,36 @@ espn_cfb_clear_cache <- function() {
 #' @keywords internal
 #' @noRd
 .espn_cfb_participant_roster <- function(game_id, position_detail = FALSE) {
-  tryCatch(
-    .espn_cfb_participant_roster_fetch(game_id = game_id, position_detail = position_detail),
+  roster_lk <- tryCatch(
+    .espn_cfb_participant_roster_fetch(game_id = game_id),
     error = function(e) {
       # Enrichment: a failed roster leaves names and positions NA; the plays still return.
       cli::cli_alert_danger(".espn_cfb_participant_roster(): {conditionMessage(e)}")
       list()
     }
   )
+  if (!isTRUE(position_detail) || !length(roster_lk)) return(roster_lk)
+  # Joined here, outside the cached half, so a failed position catalog (which
+  # degrades to an empty lookup) is never cached into the roster.
+  pos_lk <- .espn_cfb_position_lookup()
+  lapply(roster_lk, function(r) {
+    pos_e <- if (!is.na(r$position) && r$position != "" && r$position != "NA") pos_lk[[r$position]]
+    r$position_abbreviation <- as.character(pos_e[["abbreviation"]] %||% NA)
+    r$position_name <- as.character(pos_e[["name"]] %||% NA)
+    r
+  })
 }
 
 # Memoised in .onLoad() (see .espn_memoised_helpers). It raises on a failure,
 # and memoise caches only returned values, so an outage is not cached for the
-# cache's lifetime: the next call retries. .espn_cfb_participant_roster() degrades.
-.espn_cfb_participant_roster_fetch <- function(game_id, position_detail = FALSE) {
+# cache's lifetime: the next call retries. .espn_cfb_participant_roster() degrades
+# and adds position detail.
+.espn_cfb_participant_roster_fetch <- function(game_id) {
   `%||%` <- rlang::`%||%`
   roster_lk <- list()
-  pos_lk <- if (isTRUE(position_detail)) {
-    .espn_cfb_position_lookup()
-  } else {
-    list()
-  }
   .cfb_with_warnings(".espn_cfb_participant_roster", {
-      # position_detail = FALSE here -- this helper does its own catalog
-      # enrichment from pos_lk, so the roster wrapper's join is redundant.
+      # position_detail = FALSE here -- .espn_cfb_participant_roster() adds
+      # position detail itself, outside the cache.
       # team_detail = FALSE -- the roster wrapper's team-catalog join is
       # not needed for the athlete-id lookup this helper builds.
       ros <- espn_cfb_game_team_roster(game_id, position_detail = FALSE,
@@ -565,28 +575,13 @@ espn_cfb_clear_cache <- function() {
         for (i in seq_len(nrow(ros))) {
           aid <- as.character(ros$athlete_id[i])
           if (is.na(aid) || aid == "NA" || aid == "") next
-          pos_id <- as.character(ros$position_id[i] %||% NA)
-          pos_e <- if (!is.na(pos_id) && pos_id != "" &&
-                       pos_id != "NA") {
-            pos_lk[[pos_id]]
-          } else {
-            NULL
-          }
           roster_lk[[aid]] <- list(
-            name                 = as.character(ros$display_name[i] %||% NA),
-            jersey               = as.character(ros$jersey[i] %||% NA),
-            position             = pos_id,
-            team_id              = as.character(ros$team_id[i] %||% NA),
-            position_abbreviation = if (is.null(pos_e)) {
-              NA_character_
-            } else {
-              as.character(pos_e[["abbreviation"]] %||% NA)
-            },
-            position_name        = if (is.null(pos_e)) {
-              NA_character_
-            } else {
-              as.character(pos_e[["name"]] %||% NA)
-            }
+            name                  = as.character(ros$display_name[i] %||% NA),
+            jersey                = as.character(ros$jersey[i] %||% NA),
+            position              = as.character(ros$position_id[i] %||% NA),
+            team_id               = as.character(ros$team_id[i] %||% NA),
+            position_abbreviation = NA_character_,
+            position_name         = NA_character_
           )
         }
       }
@@ -605,9 +600,8 @@ espn_cfb_clear_cache <- function() {
 #'   a cache hit.
 #'
 #' @param game_id ESPN game identifier.
-#' @param position_detail Passed straight through. It must match the value the
-#'   surrounding wrapper already used for this `game_id`, or the memoise key
-#'   misses and the saving is lost.
+#' @param position_detail Passed straight through. The cached roster is keyed
+#'   on `game_id` alone; position detail is joined after the cache.
 #' @return A data frame with `athlete_id`, `display_name` and `team_id`; zero
 #'   rows when the roster is unavailable (ESPN 404s it for a large share of
 #'   games), which the id resolver treats as "no roster".
@@ -1380,12 +1374,14 @@ espn_cfb_game_drive_plays <- function(game_id = NULL, drive_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -1399,7 +1395,7 @@ espn_cfb_game_drive_plays <- function(game_id = NULL, drive_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}/",
         "drives/{drive_id}/plays?limit=300&lang=en&region=us"
       )
-      first <- get_json(paste0(base_url, "&page=1"))
+      first <- get_json(paste0(base_url, "&page=1"), first = TRUE)
       page_count <- suppressWarnings(as.integer(first[["pageCount"]] %||% 1L))
       if (is.na(page_count) || page_count < 1L) page_count <- 1L
 
@@ -1728,12 +1724,14 @@ espn_cfb_game_drives <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -1742,7 +1740,7 @@ espn_cfb_game_drives <- function(game_id = NULL,
   df <- data.frame()
   tryCatch(
     expr = .cfb_with_warnings("espn_cfb_game_drives", {
-      raw <- get_json(url)
+      raw <- get_json(url, first = TRUE)
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
@@ -1947,7 +1945,9 @@ espn_cfb_game_drives <- function(game_id = NULL,
               dplyr::bind_cols(dctx, ptbl)
           }
           if (length(flat_rows) == 0) {
-            .cfbd_abort_no_data(glue::glue("ESPN has no drives for game {game_id}."))
+            # df holds the drive frame by now; no data must not return it.
+            df <- data.frame()
+            .cfbd_abort_no_data(glue::glue("ESPN has no plays for the drives of game {game_id}."))
           }
           df <- dplyr::bind_rows(flat_rows) |>
             dplyr::as_tibble() |>
@@ -2745,12 +2745,14 @@ espn_cfb_game_pbp <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -2764,7 +2766,7 @@ espn_cfb_game_pbp <- function(game_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}/",
         "plays?limit=300&lang=en&region=us"
       )
-      first <- get_json(paste0(base_url, "&page=1"))
+      first <- get_json(paste0(base_url, "&page=1"), first = TRUE)
       page_count <- suppressWarnings(as.integer(first[["pageCount"]] %||% 1L))
       if (is.na(page_count) || page_count < 1L) page_count <- 1L
 
@@ -3104,12 +3106,14 @@ espn_cfb_game_player_statistics <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -3123,7 +3127,7 @@ espn_cfb_game_player_statistics <- function(game_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}"
       )
 
-      competitors <- get_json(glue::glue("{base}/competitors?lang=en&region=us"))
+      competitors <- get_json(glue::glue("{base}/competitors?lang=en&region=us"), first = TRUE)
       comp_items <- competitors[["items"]]
       if (is.null(comp_items) || length(comp_items) == 0) {
         .cfbd_abort_no_data(glue::glue("ESPN has no player statistics for game {game_id}."))
@@ -3386,12 +3390,14 @@ espn_cfb_game_player_box <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -3439,7 +3445,7 @@ espn_cfb_game_player_box <- function(game_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}/competitors",
         "?lang=en&region=us"
       )
-      comp_raw <- get_json(comp_url)
+      comp_raw <- get_json(comp_url, first = TRUE)
       competitors <- comp_raw[["items"]]
       if (is.null(competitors) || length(competitors) == 0) {
         .cfbd_abort_no_data(glue::glue("ESPN has no player box for game {game_id}."))
@@ -3677,12 +3683,14 @@ espn_cfb_game_powerindex <- function(game_id = NULL, team_detail = TRUE) {
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -3696,7 +3704,7 @@ espn_cfb_game_powerindex <- function(game_id = NULL, team_detail = TRUE) {
         "college-football/events/{game_id}/competitions/{game_id}/",
         "powerindex?lang=en&region=us"
       )
-      raw <- get_json(url)
+      raw <- get_json(url, first = TRUE)
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
         .cfbd_abort_no_data(glue::glue("ESPN has no powerindex for game {game_id}."))
@@ -4049,12 +4057,14 @@ espn_cfb_game_probabilities <- function(game_id = NULL, team_detail = TRUE) {
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -4073,7 +4083,7 @@ espn_cfb_game_probabilities <- function(game_id = NULL, team_detail = TRUE) {
         "college-football/events/{game_id}/competitions/{game_id}/",
         "probabilities?limit=25&lang=en&region=us"
       )
-      first <- get_json(paste0(base_url, "&page=1"))
+      first <- get_json(paste0(base_url, "&page=1"), first = TRUE)
       page_count <- suppressWarnings(as.integer(first[["pageCount"]] %||% 1L))
       if (is.na(page_count) || page_count < 1L) page_count <- 1L
 
@@ -4491,12 +4501,14 @@ espn_cfb_game_team_leaders <- function(game_id = NULL, team_detail = TRUE) {
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -4510,7 +4522,7 @@ espn_cfb_game_team_leaders <- function(game_id = NULL, team_detail = TRUE) {
         "college-football/events/{game_id}/competitions/{game_id}/competitors",
         "?lang=en&region=us"
       )
-      comp_raw <- get_json(comp_url)
+      comp_raw <- get_json(comp_url, first = TRUE)
       competitors <- comp_raw[["items"]]
       if (is.null(competitors) || length(competitors) == 0) {
         .cfbd_abort_no_data(glue::glue("ESPN has no team leaders for game {game_id}."))
@@ -4701,12 +4713,14 @@ espn_cfb_game_team_linescores <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -4720,7 +4734,7 @@ espn_cfb_game_team_linescores <- function(game_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}/competitors",
         "?lang=en&region=us"
       )
-      comp_raw <- get_json(comp_url)
+      comp_raw <- get_json(comp_url, first = TRUE)
       competitors <- comp_raw[["items"]]
       if (is.null(competitors) || length(competitors) == 0) {
         .cfbd_abort_no_data(glue::glue("ESPN has no team linescores for game {game_id}."))
@@ -4893,12 +4907,14 @@ espn_cfb_game_team_records <- function(game_id = NULL, detail = FALSE,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -4912,7 +4928,7 @@ espn_cfb_game_team_records <- function(game_id = NULL, detail = FALSE,
         "college-football/events/{game_id}/competitions/{game_id}/competitors",
         "?lang=en&region=us"
       )
-      comp_raw <- get_json(comp_url)
+      comp_raw <- get_json(comp_url, first = TRUE)
       competitors <- comp_raw[["items"]]
       if (is.null(competitors) || length(competitors) == 0) {
         .cfbd_abort_no_data(glue::glue("ESPN has no team records for game {game_id}."))
@@ -5119,12 +5135,14 @@ espn_cfb_game_team_roster <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -5147,7 +5165,7 @@ espn_cfb_game_team_roster <- function(game_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}/competitors",
         "?lang=en&region=us"
       )
-      comp_raw <- get_json(comp_url)
+      comp_raw <- get_json(comp_url, first = TRUE)
       competitors <- comp_raw[["items"]]
       if (is.null(competitors) || length(competitors) == 0) {
         .cfbd_abort_no_data(glue::glue("ESPN has no team roster for game {game_id}."))
@@ -5344,12 +5362,14 @@ espn_cfb_game_team_statistics <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -5363,7 +5383,7 @@ espn_cfb_game_team_statistics <- function(game_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}/competitors",
         "?lang=en&region=us"
       )
-      comp_raw <- get_json(comp_url)
+      comp_raw <- get_json(comp_url, first = TRUE)
       competitors <- comp_raw[["items"]]
       if (is.null(competitors) || length(competitors) == 0) {
         .cfbd_abort_no_data(glue::glue("ESPN has no team statistics for game {game_id}."))
@@ -5811,6 +5831,7 @@ espn_cfb_pbp <- function(game_id, epa_wpa = FALSE, engine = NULL, output = "defa
           dplyr::select(-"drive_team_logos")
 
       }
+      if (nrow(plays_df) == 0) .cfbd_abort_no_data("ESPN has no play-by-play for this game yet.")
       plays_df$season <- raw_df[['header']][['season']][['year']]
       plays_df$season_type <- raw_df[['header']][['season']][['type']]
       plays_df$week <- raw_df[['header']][['week']]
@@ -6395,9 +6416,8 @@ espn_cfb_pbp_v2 <- function(game_id,
       }
 
       # Same story for the roster: `.espn_cfb_participant_roster_fetch()` is memoised
-      # (see zzz.R) and the drives call already warmed it for this game_id with
-      # `position_detail = TRUE`, so this is a cache hit, not a request. The
-      # argument must match that call or the memoise key misses.
+      # (see zzz.R, keyed on game_id) and the drives call already warmed it for
+      # this game_id, so this is a cache hit, not a request.
       roster_df <- .espn_cfb_roster_frame(game_id, position_detail = TRUE)
 
       # Roster first, box score second -- they agree on ids, so order only
@@ -6461,9 +6481,18 @@ espn_cfb_pbp_v2 <- function(game_id,
     expr,
     httr2_http = function(e) {
       if (!.espn_game_subresource_miss(e, game_id)) return()
-      state <- tryCatch(.espn_cfb_game_state(game_id), error = function(x) NA_character_)
-      if (identical(state, "pre")) {
+      # An unknown event is a 404 on this path, so a 400 is ESPN saying it has
+      # no probabilities for a real game, played or not.
+      if (inherits(e, "httr2_http_400") && grepl("/probabilities", httr2::url_parse(e$resp$url)$path)) {
+        .cfbd_abort_no_data(glue::glue("ESPN has no win probabilities for game {game_id}."))
+      }
+      type <- tryCatch(.espn_cfb_game_state(game_id), error = function(x) list())
+      if (identical(type[["state"]], "pre")) {
         .cfbd_abort_no_data(glue::glue("no data yet: game {game_id} has not started."))
+      }
+      if (isTRUE(type[["name"]] %in% c("STATUS_CANCELED", "STATUS_POSTPONED"))) {
+        what <- tolower(sub("STATUS_", "", type[["name"]], fixed = TRUE))
+        .cfbd_abort_no_data(glue::glue("no data: game {game_id} was {what}."))
       }
     }
   )
@@ -6479,7 +6508,8 @@ espn_cfb_pbp_v2 <- function(game_id,
   identical(u$hostname, "sports.core.api.espn.com") && grepl(pat, u$path)
 }
 
-# `type.state` of an ESPN game: "pre", "in" or "post".
+# `type` of an ESPN game's status: `state` is "pre", "in" or "post"; `name` is
+# e.g. "STATUS_SCHEDULED", "STATUS_FINAL", "STATUS_CANCELED".
 .espn_cfb_game_state <- function(game_id) {
   url <- glue::glue(
     "https://sports.core.api.espn.com/v2/sports/football/leagues/",
@@ -6487,6 +6517,7 @@ espn_cfb_pbp_v2 <- function(game_id,
   )
   res <- httr2::request(url) |>
     httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
+    httr2::req_timeout(30) |>
     httr2::req_perform()
-  jsonlite::fromJSON(httr2::resp_body_string(res), simplifyVector = FALSE)[["type"]][["state"]]
+  jsonlite::fromJSON(httr2::resp_body_string(res), simplifyVector = FALSE)[["type"]] %||% list()
 }
