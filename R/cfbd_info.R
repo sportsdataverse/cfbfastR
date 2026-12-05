@@ -121,9 +121,7 @@ cfbd_info_usage <- function(days = NULL, limit = NULL, api = NULL, proxy = NULL)
       df <- df |>
         make_cfbfastR_data("Get API key usage information from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no info data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_info_usage", e),
     finally = {
     }
   )

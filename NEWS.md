@@ -36,6 +36,23 @@ outputs from the two releases.
   `calculate_*()` call that cannot fetch its model or card says why (the
   download's own message) and that the models come from GitHub.
 
+## Changed: CFBD request failures raise an error instead of returning nothing
+
+* A failed `cfbd_*()` request used to print "Invalid arguments or no ... data
+  available!" and return an empty frame, so a bad API key, a CFBD outage, a
+  rate limit that outlasted the retries and a parser bug all looked like a
+  query that matched no games. These now raise a classed `cfbfastR_error`
+  naming the function, with the original condition as its parent: a non-2xx
+  response is a `cfbfastR_http_error` that carries the HTTP `status`. Code that
+  relied on the empty result should catch `cfbfastR_error` explicitly.
+* "No data" stays a normal outcome. HTTP 204 and an empty `[]` body print
+  "<function>(): no data returned for this query." and return the function's
+  usual empty value, as before. Wrappers that used to fail inside the parser
+  on an empty body (`clean_names()`, `rename()` or `unnest()` on a column that
+  was not there) now check for it first.
+* This release covers the CFBD wrappers. The ESPN, Fox, Yahoo and
+  play-by-play wrappers move to the same handling in follow-up changes.
+
 ## Changed: smaller installed help
 
 * The 67 ESPN CFB functions no longer list each other under "See also" on every

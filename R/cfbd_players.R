@@ -115,6 +115,7 @@ cfbd_player_info <- function(search_term,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
       # Get the content and return it as data.frame
 
       df <- res |>
@@ -130,9 +131,7 @@ cfbd_player_info <- function(search_term,
       df <- df |>
         make_cfbfastR_data("Player information from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no player info data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_player_info", e),
     finally = {
     }
   )
@@ -208,6 +207,7 @@ cfbd_player_returning <- function(year = most_recent_cfb_season(),
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -231,9 +231,7 @@ cfbd_player_returning <- function(year = most_recent_cfb_season(),
       df <- df |>
         make_cfbfastR_data("Returning production data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no returning player data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_player_returning", e),
     finally = {
     }
   )
@@ -332,6 +330,7 @@ cfbd_player_usage <- function(year = most_recent_cfb_season(),
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -355,9 +354,7 @@ cfbd_player_usage <- function(year = most_recent_cfb_season(),
       df <- df |>
         make_cfbfastR_data("Player usage data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no player usage data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_player_usage", e),
     finally = {
     }
   )
@@ -460,9 +457,7 @@ cfbd_player_season_overview <- function(year, athlete_id, proxy = NULL) {
       df <- df |>
         make_cfbfastR_data("Get a player season overview from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no players data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_player_season_overview", e),
     finally = {
     }
   )

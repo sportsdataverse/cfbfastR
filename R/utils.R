@@ -19,6 +19,8 @@
   )
 }
 
+# 204 is "no data for this query"; any other non-2xx is a failure. Both raise
+# classed conditions so `.cfb_handle_error()` can tell them apart.
 #' @keywords internal
 #' @importFrom httr2 resp_status resp_status_desc
 #'
@@ -26,18 +28,52 @@ check_status <- function(res) {
 
     x <- httr2::resp_status(res)
 
-    if (x != 200) {
+    if (x == 204L) {
+      cli::cli_abort(
+        "The CFBD API returned HTTP 204 (No Content).",
+        class = "cfbfastR_no_data", status = x, call = NULL
+      )
+    }
+    if (x < 200L || x >= 300L) {
       desc <- tryCatch(
         httr2::resp_status_desc(res),
         error = function(e) ""
       )
-      stop(
+      if (is.na(desc)) desc <- ""
+      cli::cli_abort(
         sprintf("The CFBD API returned HTTP %s%s", x,
                 if (nzchar(desc)) paste0(" (", desc, ")") else ""),
-        call. = FALSE
+        class = "cfbfastR_http_error", status = x, call = NULL
       )
     }
 
+}
+
+# CFBD answers a query that matched nothing with HTTP 200 and an empty JSON body
+# (`[]`). Wrappers whose parsers assume at least one row (clean_names(),
+# rename(), unnest() on a column that is not there) call this right after
+# check_status(), so an empty result reads as "no data" instead of a parser
+# failure.
+.cfbd_check_empty <- function(res) {
+  body <- if (httr2::resp_has_body(res)) trimws(httr2::resp_body_string(res, encoding = "UTF-8")) else ""
+  if (body %in% c("", "[]", "{}", "null")) {
+    cli::cli_abort(
+      "The CFBD API returned an empty payload.",
+      class = "cfbfastR_no_data", call = NULL
+    )
+  }
+}
+
+# Shared `error =` handler for the cfbd_*() wrappers. "No data" (HTTP 204) is a
+# routine outcome: say so and return NULL, so the wrapper returns its empty
+# frame. Anything else -- a bad key, a 5xx, a parse bug -- is re-raised as a
+# `cfbfastR_error` that names the wrapper and keeps the original as its parent.
+.cfb_handle_error <- function(fn, e) {
+  if (inherits(e, "cfbfastR_no_data")) {
+    cli::cli_inform(c("i" = "{fn}(): no data returned for this query."))
+    return(invisible(NULL))
+  }
+  cli::cli_abort(c("x" = "{.fn {fn}} failed."), parent = e, class = "cfbfastR_error", call = NULL)
 }
 
 

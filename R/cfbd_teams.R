@@ -159,6 +159,7 @@ cfbd_team_info <- function(conference = NULL, only_fbs = TRUE, year = most_recen
       # Create the GET request and set response as res
       res <-get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -204,9 +205,7 @@ cfbd_team_info <- function(conference = NULL, only_fbs = TRUE, year = most_recen
       df <- df |>
         make_cfbfastR_data("Team information from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no team data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_team_info", e),
     finally = {
     }
   )
@@ -277,6 +276,7 @@ cfbd_team_matchup_records <- function(team1, team2, min_year = NULL, max_year = 
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -313,9 +313,7 @@ cfbd_team_matchup_records <- function(team1, team2, min_year = NULL, max_year = 
       df <- df |>
         make_cfbfastR_data("Team matchup record from CollegeFootballData.com",Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no team matchup records data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_team_matchup_records", e),
     finally = {
     }
   )
@@ -410,9 +408,7 @@ cfbd_team_matchup <- function(team1, team2, min_year = NULL, max_year = NULL) {
       df <- df |>
         make_cfbfastR_data("Team matchup history from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no team matchup data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_team_matchup", e),
     finally = {
     }
   )
@@ -495,6 +491,7 @@ cfbd_team_roster <- function(year, team = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -519,9 +516,7 @@ cfbd_team_roster <- function(year, team = NULL,
         janitor::clean_names() |>
         make_cfbfastR_data("Team roster data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no team roster data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_team_roster", e),
     finally = {
     }
   )
@@ -578,6 +573,7 @@ cfbd_team_talent <- function(year = most_recent_cfb_season()) {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -591,9 +587,7 @@ cfbd_team_talent <- function(year = most_recent_cfb_season()) {
       df <- df |>
         make_cfbfastR_data("247sports team talent ratings from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no team talent data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_team_talent", e),
     finally = {
     }
   )
@@ -688,6 +682,7 @@ cfbd_teams_fbs <- function(year = NULL, proxy = NULL) {
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -708,9 +703,7 @@ cfbd_teams_fbs <- function(year = NULL, proxy = NULL) {
       df <- df |>
         make_cfbfastR_data("Get FBS teams from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no teams data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_teams_fbs", e),
     finally = {
     }
   )
@@ -941,9 +934,7 @@ cfbd_team_season_overview <- function(year, team, proxy = NULL) {
                    type = "Team season overview data from CollegeFootballData.com",
                    timestamp = Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no team season overview data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_team_season_overview", e),
     finally = {
     }
   )

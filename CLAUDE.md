@@ -87,9 +87,9 @@ so a grep for the literal alone reports them as false gaps.
 **Passing / rushing families (`R/cfbd_passing.R`, `R/cfbd_rushing.R`):** ten
 wrappers, **2025 onward only** — earlier seasons answer HTTP 200 with `[]`, so
 each guards the empty parse and returns a 0-row frame rather than letting
-`janitor::clean_names()` abort on absent dimnames. (The older `cfbd_metrics_wepa_*`
-functions do NOT guard this and still emit a `clean_names()` error out of
-coverage.) The frames are wide by construction: a 28-column passing production
+`janitor::clean_names()` abort on absent dimnames. (Wrappers whose parsers assume
+rows call `.cfbd_check_empty(res)` after `check_status(res)` instead, which turns
+`[]` into a `cfbfastR_no_data` condition.) The frames are wide by construction: a 28-column passing production
 block plus a 23-column form of it for each of 7 pass locations, doubled
 `offense_`/`defense_` on the team endpoints (381 columns season, 385 games); rushing repeats a 24/26-column block across 4 run
 directions. `?cfbd_passing` / `?cfbd_rushing` document the block and the naming
@@ -150,8 +150,11 @@ metadata the bare payload omits is resolved by `.espn_pbp_game_meta()`.
 - **No `warning =` handler on a wrapper's `tryCatch`.** It stops `expr` at the first warning and
   returns the empty fallback silently (80 sites had an empty one until 3.1.0). Write
   `expr = .cfb_with_warnings("<fn>", { ... })` (`R/utils.R`): each warning is re-raised as a
-  classed `cfbfastR_warning` naming the function, and the body finishes. Every `error =` handler
-  includes `{conditionMessage(e)}`; `test-handler_causes.R` mocks `httr2::req_perform()` to
+  classed `cfbfastR_warning` naming the function, and the body finishes. `cfbd_*()` wrappers use
+  `error = function(e) .cfb_handle_error("<fn>", e)` (`R/utils.R`): `cfbfastR_no_data` (HTTP 204 or
+  an empty body) informs and returns the empty fallback, anything else re-raises as
+  `cfbfastR_error` with `parent = e` (`check_status()` raises `cfbfastR_http_error` with `status`).
+  Every other block-bodied `error =` handler includes `{conditionMessage(e)}`; `test-handler_causes.R` mocks `httr2::req_perform()` to
   fail and checks every such function passes the cause on.
 - **Scalar-default args, not `c(...)` + `match.arg()`.** Default `output = "default"`,
   document choices in `@param`, validate with `cli::cli_abort()`. The c-vector form silently

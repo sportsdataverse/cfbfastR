@@ -112,6 +112,7 @@ cfbd_api_key_info <- function(){
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -122,10 +123,7 @@ cfbd_api_key_info <- function(){
       df <- df |>
         make_cfbfastR_data("CFBD API key info data from CollegeFootballData.com",Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no CFBD API key info data available! {conditionMessage(e)}"))
-
-    },
+    error = function(e) .cfb_handle_error("cfbd_api_key_info", e),
     finally = {
     }
   )

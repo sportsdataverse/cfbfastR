@@ -68,6 +68,7 @@ cfbd_venues <- function() {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -83,9 +84,7 @@ cfbd_venues <- function() {
       df <- df |>
         make_cfbfastR_data("Venue data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no venue data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_venues", e),
     finally = {
     }
   )

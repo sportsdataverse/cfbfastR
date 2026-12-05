@@ -204,9 +204,7 @@ cfbd_rushing_players_season <- function(year = NULL,
       if (nrow(df) > 0) df <- df |>
         make_cfbfastR_data("Player season rushing data from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no player season rushing data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_rushing_players_season", e),
     finally = {
     }
   )
@@ -308,9 +306,7 @@ cfbd_rushing_players_games <- function(year = NULL,
       if (nrow(df) > 0) df <- df |>
         make_cfbfastR_data("Player game rushing data from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no player game rushing data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_rushing_players_games", e),
     finally = {
     }
   )
@@ -403,9 +399,7 @@ cfbd_rushing_teams_season <- function(year = NULL,
       if (nrow(df) > 0) df <- df |>
         make_cfbfastR_data("Team season rushing data from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no team season rushing data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_rushing_teams_season", e),
     finally = {
     }
   )
@@ -509,9 +503,7 @@ cfbd_rushing_teams_games <- function(year = NULL,
       if (nrow(df) > 0) df <- df |>
         make_cfbfastR_data("Team game rushing data from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no team game rushing data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_rushing_teams_games", e),
     finally = {
     }
   )
@@ -679,9 +671,7 @@ cfbd_rushing_plays <- function(year = NULL,
       if (nrow(df) > 0) df <- df |>
         make_cfbfastR_data("Rushing plays data from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no rushing plays data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_rushing_plays", e),
     finally = {
     }
   )

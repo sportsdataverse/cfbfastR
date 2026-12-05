@@ -183,9 +183,7 @@ cfbd_betting_lines <- function(game_id = NULL,
       df <- df |>
         make_cfbfastR_data("Betting lines data from CollegeFootballData.com",Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no betting lines data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_betting_lines", e),
     finally = {
     }
   )
@@ -280,9 +278,7 @@ cfbd_betting_ats <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Against-the-spread records from CollegeFootballData.com", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ATS data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_betting_ats", e),
     finally = {
     }
   )

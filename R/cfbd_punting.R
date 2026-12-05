@@ -114,7 +114,7 @@ NULL
 # `[]`, which parses to a zero-length list; janitor::clean_names() then aborts on
 # the absent dimnames. These endpoints only carry 2015 onward, and a filtered
 # request can match nothing -- see the same guard in cfbd_passing.R.
-.cfbd_punting_fetch <- function(full_url, label, proxy = NULL) {
+.cfbd_punting_fetch <- function(full_url, label, fn, proxy = NULL) {
   df <- data.frame()
   tryCatch(
     expr = {
@@ -131,9 +131,7 @@ NULL
           make_cfbfastR_data(glue::glue("{label} data from CollegeFootballData.com"), Sys.time())
       }
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no {tolower(label)} data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error(fn, e),
     finally = {
     }
   )
@@ -213,7 +211,7 @@ cfbd_punting_players_season <- function(year = NULL,
   )
   full_url <- httr2::url_modify(base_url, query = .compact(query_params))
 
-  .cfbd_punting_fetch(full_url, "Player season punting", proxy = proxy)
+  .cfbd_punting_fetch(full_url, "Player season punting", "cfbd_punting_players_season", proxy = proxy)
 }
 
 #' @title
@@ -293,7 +291,7 @@ cfbd_punting_players_games <- function(year = NULL,
   )
   full_url <- httr2::url_modify(base_url, query = .compact(query_params))
 
-  .cfbd_punting_fetch(full_url, "Player game punting", proxy = proxy)
+  .cfbd_punting_fetch(full_url, "Player game punting", "cfbd_punting_players_games", proxy = proxy)
 }
 
 #' @title
@@ -361,7 +359,7 @@ cfbd_punting_teams_season <- function(year = NULL,
   )
   full_url <- httr2::url_modify(base_url, query = .compact(query_params))
 
-  .cfbd_punting_fetch(full_url, "Team season punting", proxy = proxy)
+  .cfbd_punting_fetch(full_url, "Team season punting", "cfbd_punting_teams_season", proxy = proxy)
 }
 
 #' @title
@@ -436,7 +434,7 @@ cfbd_punting_teams_games <- function(year = NULL,
   )
   full_url <- httr2::url_modify(base_url, query = .compact(query_params))
 
-  .cfbd_punting_fetch(full_url, "Team game punting", proxy = proxy)
+  .cfbd_punting_fetch(full_url, "Team game punting", "cfbd_punting_teams_games", proxy = proxy)
 }
 
 #' @title
@@ -574,5 +572,5 @@ cfbd_punting_plays <- function(year = NULL,
   )
   full_url <- httr2::url_modify(base_url, query = .compact(query_params))
 
-  .cfbd_punting_fetch(full_url, "Punting plays", proxy = proxy)
+  .cfbd_punting_fetch(full_url, "Punting plays", "cfbd_punting_plays", proxy = proxy)
 }

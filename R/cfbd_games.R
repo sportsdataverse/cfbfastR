@@ -233,6 +233,7 @@ cfbd_game_info <- function(year,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -262,9 +263,7 @@ cfbd_game_info <- function(year,
         ) |>
         make_cfbfastR_data("Game information from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no game info data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_game_info", e),
     finally = {
     }
   )
@@ -395,12 +394,7 @@ cfbd_game_weather <- function(year = NULL,
           )
       }
     },
-    error = function(e) {
-      cli::cli_alert_danger(c(
-        "{Sys.time()}: Failed to fetch game weather data.",
-        "x" = "Error: {conditionMessage(e)}"
-      ))
-    },
+    error = function(e) .cfb_handle_error("cfbd_game_weather", e),
     finally = {
     }
   )
@@ -454,6 +448,7 @@ cfbd_calendar <- function(year) {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -472,9 +467,7 @@ cfbd_calendar <- function(year) {
       df <- df |>
         make_cfbfastR_data("Calendar data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no calendar data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_calendar", e),
     finally = {
     }
   )
@@ -569,6 +562,7 @@ cfbd_game_media <- function(year,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -592,9 +586,7 @@ cfbd_game_media <- function(year,
       df <- df |>
         make_cfbfastR_data("Game media data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no game media data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_game_media", e),
     finally = {
     }
   )
@@ -738,6 +730,7 @@ cfbd_game_box_advanced <- function(game_id, long = FALSE) {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, tidyr::unnest, and return result as data.frame
       df <- res |>
@@ -833,9 +826,7 @@ cfbd_game_box_advanced <- function(game_id, long = FALSE) {
 
       }
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: game_id '{game_id}' invalid or no game advanced box score data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_game_box_advanced", e),
     finally = {
     }
   )
@@ -1124,6 +1115,7 @@ cfbd_game_player_stats <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, tidyr::unnest, and return result as data.frame
       df <- res |>
@@ -1177,9 +1169,7 @@ cfbd_game_player_stats <- function(year = NULL,
         dplyr::select(dplyr::any_of(cols), dplyr::everything()) |>
         make_cfbfastR_data("Game player stats data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no game player stats data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_game_player_stats", e),
     finally = {
     }
   )
@@ -1284,6 +1274,7 @@ cfbd_game_records <- function(year,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -1325,9 +1316,7 @@ cfbd_game_records <- function(year,
       df <- df |>
         make_cfbfastR_data("Game records data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no game records data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_game_records", e),
     finally = {
     }
   )
@@ -1669,9 +1658,7 @@ cfbd_game_team_stats <- function(year = NULL,
         dplyr::rename("school" = "team") |>
         make_cfbfastR_data("Team stats data from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no team stats data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_game_team_stats", e),
     finally = {
     }
   )
@@ -1779,6 +1766,7 @@ cfbd_live_scoreboard <- function(division = 'fbs',
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>
@@ -1803,9 +1791,7 @@ cfbd_live_scoreboard <- function(division = 'fbs',
         make_cfbfastR_data("Live Scoreboard information from CollegeFootballData.com",Sys.time())
 
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no game info data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_live_scoreboard", e),
     finally = {
     }
   )
@@ -1958,9 +1944,7 @@ cfbd_game_schedule <- function(year = NULL,
       attr(df, "filters") <- parsed$filters
       attr(df, "assembled_at") <- parsed$assembledAt
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no game schedule data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_game_schedule", e),
     finally = {
     }
   )
@@ -2280,9 +2264,7 @@ cfbd_game_preview <- function(game_id, proxy = NULL) {
                    type = "Game preview data from CollegeFootballData.com",
                    timestamp = Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no game preview data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_game_preview", e),
     finally = {
     }
   )
@@ -2492,9 +2474,7 @@ cfbd_game_preview_adjusted <- function(game_id, proxy = NULL) {
                    type = "Adjusted game preview data from CollegeFootballData.com",
                    timestamp = Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no adjusted game preview data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_game_preview_adjusted", e),
     finally = {
     }
   )

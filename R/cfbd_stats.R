@@ -101,6 +101,7 @@ cfbd_stats_categories <- function() {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as list
       list <- res |>
@@ -113,9 +114,7 @@ cfbd_stats_categories <- function() {
       df <- df |>
         make_cfbfastR_data("Stat categories for CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no stats categories data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_stats_categories", e),
     finally = {
     }
   )
@@ -293,9 +292,7 @@ cfbd_stats_game_advanced <- function(year,
       df <- df |>
         make_cfbfastR_data("Advanced game stats from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no game advanced stats data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_stats_game_advanced", e),
     finally = {
     }
   )
@@ -449,6 +446,7 @@ cfbd_stats_season_advanced <- function(year,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return result as data.frame
       df <- res |>
@@ -486,9 +484,7 @@ cfbd_stats_season_advanced <- function(year,
       df <- df |>
         make_cfbfastR_data("Advanced season stats from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no season advanced stats data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_stats_season_advanced", e),
     finally = {
     }
   )
@@ -684,6 +680,7 @@ cfbd_stats_season_player <- function(year,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return result as data.frame
       df <- res |>
@@ -729,9 +726,7 @@ cfbd_stats_season_player <- function(year,
         ) |>
         make_cfbfastR_data("Advanced player season stats from CollegeFootballData.com",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no season stats - player data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_stats_season_player", e),
     finally = {
     }
   )
@@ -872,6 +867,7 @@ cfbd_stats_season_team <- function(year,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return result as data.frame
       df <- res |>
@@ -972,9 +968,7 @@ cfbd_stats_season_team <- function(year,
         make_cfbfastR_data("Season stats from CollegeFootballData.com",Sys.time())
 
     },
-    error = function(e) {
-        message(glue::glue("{Sys.time()}:Invalid arguments or no season team stats data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_stats_season_team", e),
     finally = {
     }
   )
@@ -1094,9 +1088,7 @@ cfbd_stats_game_havoc <- function(year = NULL,
         dplyr::as_tibble() |>
         make_cfbfastR_data("Game havoc stats from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no game havoc stats data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_stats_game_havoc", e),
     finally = {
     }
   )
@@ -1177,6 +1169,7 @@ cfbd_stats_player_success <- function(year = NULL, conference = NULL, team = NUL
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1186,9 +1179,7 @@ cfbd_stats_player_success <- function(year = NULL, conference = NULL, team = NUL
       df <- df |>
         make_cfbfastR_data("Get player success rates by season from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no stats data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_stats_player_success", e),
     finally = {
     }
   )
@@ -1273,6 +1264,7 @@ cfbd_stats_player_success_game <- function(year, week = NULL, season_type = 'reg
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1282,9 +1274,7 @@ cfbd_stats_player_success_game <- function(year, week = NULL, season_type = 'reg
       df <- df |>
         make_cfbfastR_data("Get player success rates by game from CollegeFootballData.com", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no stats data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("cfbd_stats_player_success_game", e),
     finally = {
     }
   )
