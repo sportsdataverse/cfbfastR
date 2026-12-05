@@ -49,7 +49,8 @@ outputs from the two releases.
   empty result should catch `cfbfastR_error` explicitly, for example with
   `purrr::possibly()` in a loop over weeks.
 * "No data" stays a normal outcome. HTTP 204 and an empty body (`[]`, `{}`)
-  print "<function>(): no data returned for this query." and return an
+  print a "<function>(): no data ..." message (the wording varies: a 204 adds
+  "(HTTP 204)", and some wrappers name what is missing) and return an
   **empty data frame** (an empty list for the functions that return a list of
   frames), not `NULL`. `cfbd_game_team_stats()` and `cfbd_team_matchup()` used
   to warn and return `NULL` when CFBD had no games; they now follow the same
