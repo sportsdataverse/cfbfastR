@@ -162,7 +162,10 @@ metadata the bare payload omits is resolved by `.espn_pbp_game_meta()`.
   `.cfbd_abort_no_data("...")` -- never `return()` from inside the `tryCatch` body.
   ESPN enrichment helpers (team/position/athlete lookups, rosters for names) keep a warn-and-fallback
   handler on purpose, around a memoised `*_fetch()` that raises (memoise caches only returned
-  values, so a failure is retried, not cached). Every other block-bodied `error =` handler includes `{conditionMessage(e)}`; `test-handler_causes.R` mocks `httr2::req_perform()` to
+  values, so a failure is retried, not cached). A `_fetch()` also raises on an empty result (empty
+  catalog, empty roster), and caches only what it fetched itself: derived joins such as position
+  detail onto the participant roster happen in the un-memoised outer helper, so a failed position
+  lookup leaves that call's positions NA without being cached into the roster. Every other block-bodied `error =` handler includes `{conditionMessage(e)}`; `test-handler_causes.R` mocks `httr2::req_perform()` to
   fail and checks every such function passes the cause on.
 - **Scalar-default args, not `c(...)` + `match.arg()`.** Default `output = "default"`,
   document choices in `@param`, validate with `cli::cli_abort()`. The c-vector form silently
