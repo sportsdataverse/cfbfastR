@@ -23,7 +23,7 @@ appending the rows to \code{tablename} when \code{dbConnection} and \code{tablen
    athlete_id_source \tab character \tab Id system of \code{athlete_id}: \code{espn}. \cr
    source \tab character \tab Source of the player id: \code{ncaa}, \code{cbs}, \code{yahoo}, \code{fox}, \code{sports247} (247Sports) or \code{on3}. \cr
    source_player_id \tab character \tab The source's own player id. \cr
-   team_id \tab character \tab ESPN team id of the team the athlete was on when matched. \cr
+   team_id \tab character \tab ESPN team id of the team the athlete was on when matched; on a \code{sports247} or \code{on3} recruit row, the school the recruit committed to (CFBD's commitment), whatever team the athlete later played for. \cr
    source_team_id \tab character \tab The source's own team id when the leg gives one (the season's stats.ncaa.org team id; Fox's team id on rows from the rosters crosswalk; the On3 school key of an On3 recruit's commitment), else \code{NA}. \cr
    valid_from \tab integer \tab First season (fall year) the id is on that team, inclusive. \cr
    valid_to \tab integer \tab Last season (fall year) the id is on that team, inclusive; a gap or a change of match method splits the window into two rows. \cr

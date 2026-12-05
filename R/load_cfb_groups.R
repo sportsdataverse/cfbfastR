@@ -330,7 +330,7 @@ NULL
 #'    |athlete_id_source |character |Id system of `athlete_id`: `espn`. |
 #'    |source            |character |Source of the player id: `ncaa`, `cbs`, `yahoo`, `fox`, `sports247` (247Sports) or `on3`. |
 #'    |source_player_id  |character |The source's own player id. |
-#'    |team_id           |character |ESPN team id of the team the athlete was on when matched. |
+#'    |team_id           |character |ESPN team id of the team the athlete was on when matched; on a `sports247` or `on3` recruit row, the school the recruit committed to (CFBD's commitment), whatever team the athlete later played for. |
 #'    |source_team_id    |character |The source's own team id when the leg gives one (the season's stats.ncaa.org team id; Fox's team id on rows from the rosters crosswalk; the On3 school key of an On3 recruit's commitment), else `NA`. |
 #'    |valid_from        |integer   |First season (fall year) the id is on that team, inclusive. |
 #'    |valid_to          |integer   |Last season (fall year) the id is on that team, inclusive; a gap or a change of match method splits the window into two rows. |
