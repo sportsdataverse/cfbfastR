@@ -150,14 +150,22 @@ metadata the bare payload omits is resolved by `.espn_pbp_game_meta()`.
 - **No `warning =` handler on a wrapper's `tryCatch`.** It stops `expr` at the first warning and
   returns the empty fallback silently (80 sites had an empty one until 3.1.0). Write
   `expr = .cfb_with_warnings("<fn>", { ... })` (`R/utils.R`): each warning is re-raised as a
-  classed `cfbfastR_warning` naming the function, and the body finishes. `cfbd_*()` wrappers use
+  classed `cfbfastR_warning` naming the function, and the body finishes. `cfbd_*()` and `espn_*()` wrappers use
   `error = function(e) .cfb_handle_error("<fn>", e)` (`R/utils.R`): `cfbfastR_no_data` (HTTP 204 or
-  an empty body) informs and returns the empty fallback, anything else re-raises as
+  an empty body, an ESPN core-v2 empty page; the six ESPN game wrappers add a not-started game via
+  `.espn_pre_game_guard()`, never the shared handler) informs and returns the
+  empty fallback, anything else re-raises as
   `cfbfastR_error` with `parent = e` (`check_status()` raises `cfbfastR_http_error` with `status` on
-  any status but 200 and 204; the outer error keeps that class and `status`). Every wrapper calls
+  any status but 200 and 204; an ESPN `httr2_http_<code>` from httr2's default error-on-4xx/5xx is
+  classed the same way; the outer error keeps that class and `status`). Every wrapper calls
   `.cfbd_check_empty(res)` after `check_status(res)`; signal other no-data cases with
   `.cfbd_abort_no_data("...")` -- never `return()` from inside the `tryCatch` body.
-  Every other block-bodied `error =` handler includes `{conditionMessage(e)}`; `test-handler_causes.R` mocks `httr2::req_perform()` to
+  ESPN enrichment helpers (team/position/athlete lookups, rosters for names) keep a warn-and-fallback
+  handler on purpose, around a memoised `*_fetch()` that raises (memoise caches only returned
+  values, so a failure is retried, not cached). A `_fetch()` also raises on an empty result (empty
+  catalog, empty roster), and caches only what it fetched itself: derived joins such as position
+  detail onto the participant roster happen in the un-memoised outer helper, so a failed position
+  lookup leaves that call's positions NA without being cached into the roster. Every other block-bodied `error =` handler includes `{conditionMessage(e)}`; `test-handler_causes.R` mocks `httr2::req_perform()` to
   fail and checks every such function passes the cause on.
 - **Scalar-default args, not `c(...)` + `match.arg()`.** Default `output = "default"`,
   document choices in `@param`, validate with `cli::cli_abort()`. The c-vector form silently
@@ -198,7 +206,9 @@ season sweep makes one `/teams` and one `/roster` request, not one per call.
   host (a wrong host or a broken proxy still fails): failed requests raise `cfbfastR_error`
   now, so the per-test empty-result skips can't catch an outage. A skip is class
   `c("skip", "condition")`, so it passes through the wrappers' `tryCatch(error = )`. 401/403
-  still fail the test. `Config/testthat/edition: 3`.
+  still fail the test. `setup-espn-outage-skip.R` does the same for ESPN hosts by wrapping
+  `httr2::req_perform()`: a 403 (Akamai), 429, 5xx or a direct connection failure skips; ESPN live
+  tests run in CI (`NOT_CRAN: true`). `Config/testthat/edition: 3`.
 - **Column assertions use the subset direction:** `expect_in(sort(expected), sort(colnames(x)))`
   (expected ⊆ actual) so a new upstream column doesn't fail the run. Add a skip-if-empty guard
   right after every API call (`if (nrow(x)==0) skip(...)`) for transient 500s/429s.

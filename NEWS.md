@@ -36,7 +36,7 @@ outputs from the two releases.
   `calculate_*()` call that cannot fetch its model or card says why (the
   download's own message) and that the models come from GitHub.
 
-## Changed: CFBD request failures raise an error instead of returning nothing
+## Changed: CFBD and ESPN request failures raise an error instead of returning nothing
 
 * A failed `cfbd_*()` request used to print "Invalid arguments or no ... data
   available!" and return an empty frame, so a bad API key, a CFBD outage, a
@@ -67,8 +67,33 @@ outputs from the two releases.
   producing frames with missing drive results or wrong team attribution. The
   betting-lines, `/teams` and roster lookups are enrichment and still warn and
   continue.
-* This release covers the CFBD wrappers. The ESPN, Fox and Yahoo wrappers
-  move to the same handling in follow-up changes.
+* The `espn_*()` wrappers follow the same rule. A 4xx or 5xx (including the
+  Akamai 403 that site.api.espn.com sends some datacenter IPs, and the 404 for
+  an unknown game id) raises a `cfbfastR_http_error` with its `status`, and a
+  failed per-item request in the catalog wrappers (awards, coaches, franchises,
+  positions, venues) raises instead of becoming a row parsed from ESPN's error
+  page. No data is a message and an empty frame: HTTP 204, an empty body, the
+  core-v2 empty page (`"count":0` with no `items`), a date or week with no
+  games (`espn_cfb_scoreboard()`, `espn_cfb_schedule()`), a game without win
+  probability yet (`espn_metrics_wp()`), a wrapper's own empty answer ("ESPN
+  has no <thing> for game <id>", which replaces about 90 silent early returns),
+  and season statistics ESPN does not have (`espn_cfb_player_stats()`,
+  `espn_cfb_team_stats()`, which used to return rows built from the empty
+  answer), and a game with no play-by-play yet (`espn_cfb_pbp(engine =
+  "legacy")`). `espn_cfb_game_probabilities()` reads ESPN's 400 for a game
+  without probabilities (played or not) as no data. The five game wrappers
+  whose per-team request 404s before kickoff
+  (`espn_cfb_game_team_statistics()`, `espn_cfb_game_team_leaders()`,
+  `espn_cfb_game_team_records()`, `espn_cfb_game_team_roster()`,
+  `espn_cfb_game_player_box()`) then read the game's status once: a game that
+  has not started, or was canceled or postponed, is no data; any other game
+  raises the 404. `espn_cfb_pbp_v2()`, the default engine of `espn_cfb_pbp()`,
+  raises on a failed feed too. Lookups that only add columns (team, position
+  and athlete detail, the roster behind player names) still degrade to `NA`;
+  a failed or empty lookup is no longer cached, so the next call retries. In
+  `espn_cfb_game_player_box()` some failed athlete requests warn and all of
+  them failing raises.
+* The Fox and Yahoo wrappers move to the same handling in a follow-up change.
 
 ## Changed: smaller installed help
 

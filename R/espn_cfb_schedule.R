@@ -94,7 +94,7 @@ espn_cfb_scoreboard <- function(date = NULL) {
 
   espn_date <- date
 
-  url = paste0("http://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?limit=150",
+  url = paste0("https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?limit=150",
                "&groups=", 80,
                "&dates=",date)
 
@@ -105,9 +105,13 @@ espn_cfb_scoreboard <- function(date = NULL) {
       res <- httr2::request(url) |>
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
+      check_status(res)
+      .cfbd_check_empty(res)
       raw_sched <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON(simplifyDataFrame = FALSE, simplifyVector = FALSE, simplifyMatrix = FALSE)
+      # An off-season date: HTTP 200 with `"events": []`.
+      if (length(raw_sched[["events"]]) == 0L) .cfbd_abort_no_data("no games on this date.")
 
 
       cfb_data <- tibble::tibble(data = raw_sched[["events"]]) |>
@@ -235,9 +239,9 @@ espn_cfb_scoreboard <- function(date = NULL) {
       schedule_out |>
         make_cfbfastR_data("Live Scoreboard Data from ESPN",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN scoreboard data available! {conditionMessage(e)}"))
-    },
+    # The tryCatch is this function's value, so no data (the handler returns
+    # NULL) must hand back the empty frame.
+    error = function(e) .cfb_handle_error("espn_cfb_scoreboard", e) %||% espn_sched,
     finally = {
     }
   )
@@ -345,7 +349,7 @@ espn_cfb_schedule <- function(year=NULL, week=NULL, season_type=NULL, groups=NUL
     }
     groups <- paste0('&groups=',groups)
   }
-  url <- paste0( "http://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?limit=",
+  url <- paste0( "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?limit=",
                  limit, groups, year, week, season_type)
 
 
@@ -357,10 +361,14 @@ espn_cfb_schedule <- function(year=NULL, week=NULL, season_type=NULL, groups=NUL
       res <- httr2::request(url) |>
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
+      check_status(res)
+      .cfbd_check_empty(res)
 
       raw_sched <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON(simplifyDataFrame = FALSE, simplifyVector = FALSE, simplifyMatrix = FALSE)
+      # A week with no games: HTTP 200 with `"events": []`.
+      if (length(raw_sched[["events"]]) == 0L) .cfbd_abort_no_data("no games for this year, week and season type.")
 
 
       cfb_data <- tibble::tibble(data = raw_sched[["events"]]) |>
@@ -490,9 +498,7 @@ espn_cfb_schedule <- function(year=NULL, week=NULL, season_type=NULL, groups=NUL
         schedule_out |>
         make_cfbfastR_data("Schedule Data from ESPN",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: invalid input or no ESPN schedule data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_schedule", e),
     finally = {
     }
   )
@@ -548,7 +554,7 @@ espn_cfb_calendar <- function(year=NULL, groups=NULL){
     }
     groups <- paste0('&groups=',groups)
   }
-  url <- paste0( "http://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?",
+  url <- paste0( "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?",
                  year, groups)
 
   calendar_out <- data.frame()
@@ -561,10 +567,14 @@ espn_cfb_calendar <- function(year=NULL, groups=NULL){
 
       # Check the result
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw_cal <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON(simplifyDataFrame = FALSE, simplifyVector = FALSE, simplifyMatrix = FALSE)
+      if (length(purrr::pluck(raw_cal, "leagues", 1, "calendar")) == 0L) {
+        .cfbd_abort_no_data("no calendar for this year.")
+      }
 
       calendar_out <- tibble::tibble(data = raw_cal[["leagues"]]) |>
         tidyr::unnest_wider("data") |>
@@ -587,9 +597,7 @@ espn_cfb_calendar <- function(year=NULL, groups=NULL){
       calendar_out <- calendar_out |>
         make_cfbfastR_data("Calendar Data from ESPN",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: invalid input or no ESPN calendar available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_calendar", e),
     finally = {
     }
   )

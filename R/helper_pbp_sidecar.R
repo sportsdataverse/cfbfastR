@@ -31,7 +31,8 @@
 #'       carries `team_id`, which team-aware id matching needs.}
 #'   }
 #'
-#'   Memoized by `game_id` (see `.espn_memoised_helpers` in `zzz.R`), so the two
+#'   `.espn_cfb_pbp_sidecar_fetch()` is memoized by `game_id` (see
+#'   `.espn_memoised_helpers` in `zzz.R`; a failure is not cached), so the two
 #'   uses inside one `espn_cfb_pbp_v2()` call cost one request between them.
 #'
 #' @param game_id (*Integer* required): ESPN game identifier.
@@ -47,6 +48,25 @@
 #' @importFrom httr2 request req_timeout req_retry req_perform resp_body_string
 #' @noRd
 .espn_cfb_pbp_sidecar <- function(game_id) {
+  tryCatch(
+    .espn_cfb_pbp_sidecar_fetch(game_id = game_id),
+    error = function(e) {
+      # Degrade, but say so. Silently returning empty frames here is how the
+      # site.api 403 went unnoticed: every consumer just saw NA.
+      cli::cli_alert_warning(
+        "ESPN play-by-play sidecar unavailable for game {game_id}:
+         {conditionMessage(e)}. Falling back to roster-only names and ids."
+      )
+      # game_id = NULL returns the two empty frames without a request.
+      .espn_cfb_pbp_sidecar_fetch(NULL)
+    }
+  )
+}
+
+# Memoised in .onLoad() (see .espn_memoised_helpers). It raises on a failure,
+# and memoise caches only returned values, so an outage is not cached for the
+# cache's lifetime: the next call retries. .espn_cfb_pbp_sidecar() degrades.
+.espn_cfb_pbp_sidecar_fetch <- function(game_id) {
   empty <- list(
     names   = data.frame(athlete_id = character(0), display_name = character(0),
                          stringsAsFactors = FALSE),
@@ -57,8 +77,7 @@
   `%||%` <- rlang::`%||%`
 
   out <- empty
-  tryCatch(
-    expr = .cfb_with_warnings(".espn_cfb_pbp_sidecar", {
+  .cfb_with_warnings(".espn_cfb_pbp_sidecar", {
       url <- paste0(
         "https://cdn.espn.com/core/college-football/playbyplay?xhr=1&gameId=",
         game_id
@@ -123,16 +142,7 @@
                                   team_id = tids[!dup],
                                   row.names = NULL, stringsAsFactors = FALSE)
       }
-    }),
-    error = function(e) {
-      # Degrade, but say so. Silently returning empty frames here is how the
-      # site.api 403 went unnoticed: every consumer just saw NA.
-      cli::cli_alert_warning(
-        "ESPN play-by-play sidecar unavailable for game {game_id}:
-         {conditionMessage(e)}. Falling back to roster-only names and ids."
-      )
-    }
-  )
+  })
   out
 }
 
