@@ -5,6 +5,14 @@
 # "no data": a message and the wrapper's empty value. Real bodies are in
 # fixtures/espn (see its README).
 
+# The caching tests need the memoised bindings .onLoad() installs; with
+# options(cfbfastR.cache = "off") set before load they are plain functions.
+.skip_if_not_memoised <- function(fn = ".espn_cfb_team_lookup_fetch") {
+  skip_if_not_installed("memoise")
+  skip_if_not(memoise::is.memoised(get(fn, envir = asNamespace("cfbfastR"))),
+              "ESPN lookups are not memoised (cfbfastR.cache = \"off\")")
+}
+
 .espn_fixture <- function(f) {
   con <- gzfile(test_path("fixtures", "espn", f), "rb")
   on.exit(close(con))
@@ -136,6 +144,14 @@ test_that("espn_cfb_player_stats() and espn_cfb_team_stats() are no data without
   expect_no_error(expect_message(out <- espn_cfb_player_stats(4432577, 2024), "no statistics"))
   expect_equal(NROW(out), 0L)
   expect_no_error(expect_message(out <- espn_cfb_team_stats(251, 2024), "no statistics"))
+  expect_equal(NROW(out), 0L)
+  # splits present, no categories: the stats unnest would fail on it.
+  .local_espn(200L, '{"$ref":"https://sports.core.api.espn.com/x","splits":{"id":"0","name":"All Splits","categories":[]}}')
+  expect_no_error(expect_message(out <- espn_cfb_player_stats(4432577, 2024), "no statistics"))
+  expect_s3_class(out, "data.frame")
+  expect_equal(NROW(out), 0L)
+  expect_no_error(expect_message(out <- espn_cfb_team_stats(251, 2024), "no statistics"))
+  expect_s3_class(out, "data.frame")
   expect_equal(NROW(out), 0L)
 })
 
@@ -332,7 +348,7 @@ test_that("the test-session req_perform() skips on ESPN outages only", {
 })
 
 test_that("a failed enrichment lookup is not cached: the next call retries", {
-  skip_if_not_installed("memoise")
+  .skip_if_not_memoised()
   skip_if_not_installed("cachem")
   ns <- asNamespace("cfbfastR")
   for (fn in c(".espn_cfb_team_lookup_fetch", ".espn_cfb_position_lookup_fetch",
@@ -475,7 +491,7 @@ test_that(".cfbd_check_empty() reads a padded core-v2 empty page as no data", {
 })
 
 test_that("the cached roster holds no position detail; a failed position catalog is retried", {
-  skip_if_not_installed("memoise")
+  .skip_if_not_memoised()
   espn_cfb_clear_cache()
   withr::defer(espn_cfb_clear_cache())
   roster_calls <- 0L
@@ -555,4 +571,29 @@ test_that("every espn wrapper answers an empty response with a message and a dat
     }
   }
   expect_identical(bad, character())
+})
+
+test_that("an empty participant roster is not cached: the next call re-fetches", {
+  .skip_if_not_memoised()
+  espn_cfb_clear_cache()
+  withr::defer(espn_cfb_clear_cache())
+  roster_calls <- 0L
+  started <- FALSE
+  local_mocked_bindings(
+    espn_cfb_game_team_roster = function(...) {
+      roster_calls <<- roster_calls + 1L
+      if (!started) return(data.frame())
+      data.frame(athlete_id = "7", display_name = "A B", jersey = "1", position_id = "8", team_id = "2426")
+    }
+  )
+  # Before kickoff: empty, and quietly so (no alert).
+  expect_silent(lk <- .espn_cfb_participant_roster(401862844))
+  expect_identical(lk, list())
+  started <- TRUE
+  lk <- .espn_cfb_participant_roster(401862844)
+  expect_identical(lk[["7"]]$name, "A B")
+  expect_identical(roster_calls, 2L)
+  # Now cached.
+  .espn_cfb_participant_roster(401862844)
+  expect_identical(roster_calls, 2L)
 })

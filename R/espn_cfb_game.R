@@ -539,6 +539,8 @@ espn_cfb_clear_cache <- function() {
 .espn_cfb_participant_roster <- function(game_id, position_detail = FALSE) {
   roster_lk <- tryCatch(
     .espn_cfb_participant_roster_fetch(game_id = game_id),
+    # Normal before kickoff (and for games ESPN has no roster for): no alert.
+    cfbfastR_empty_roster = function(e) list(),
     error = function(e) {
       # Enrichment: a failed roster leaves names and positions NA; the plays still return.
       cli::cli_alert_danger(".espn_cfb_participant_roster(): {conditionMessage(e)}")
@@ -586,6 +588,12 @@ espn_cfb_clear_cache <- function() {
         }
       }
   })
+  # Raise rather than return an empty roster, so it is not cached for the TTL:
+  # a pre-kickoff call would otherwise leave names NA through the game.
+  if (!length(roster_lk)) {
+    cli::cli_abort("ESPN has no roster for game {game_id} yet.",
+                   class = "cfbfastR_empty_roster", call = NULL)
+  }
   roster_lk
 }
 

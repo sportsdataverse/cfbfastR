@@ -2568,7 +2568,9 @@ espn_cfb_team_stats <- function(team_id, year, season_type='regular', total=FALS
         httr2::resp_body_string(encoding = "UTF-8")  |>
         jsonlite::fromJSON(simplifyDataFrame = FALSE, simplifyVector = FALSE, simplifyMatrix = FALSE)
       # Checked before `df` is overwritten, so no data returns the empty frame.
-      if (is.null(stats[["splits"]])) .cfbd_abort_no_data("no statistics for this team and season.")
+      if (is.null(stats[["splits"]]) || length(stats[["splits"]][["categories"]]) == 0) {
+        .cfbd_abort_no_data("no statistics for this team and season.")
+      }
       df <- stats
 
       team_url <- df[["team"]][["$ref"]]

@@ -2494,7 +2494,7 @@ espn_cfb_player_stats <- function(athlete_id, year, season_type='regular', total
       stats <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON()
-      if (is.null(stats[["splits"]])) {
+      if (is.null(stats[["splits"]]) || length(stats[["splits"]][["categories"]]) == 0) {
         .cfbd_abort_no_data("no statistics for this athlete and season.")
       }
       # Create the GET request and set response as res
