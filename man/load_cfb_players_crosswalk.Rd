@@ -33,7 +33,7 @@ to \code{tablename} when \code{dbConnection} and \code{tablename} are both given
    cbs_player_name \tab character \tab Player name as CBS Sports prints it; \code{NA} when \code{cbs_player_id} is \code{NA}. \cr
    fox_athlete_id \tab character \tab Fox Sports player id matched to the athlete for this team and season; \code{NA} when no Fox box score names the player (every row in 2016). \cr
    fox_player_name \tab character \tab Player name as Fox Sports prints it; \code{NA} when \code{fox_athlete_id} is \code{NA}. \cr
-   yahoo_player_id \tab character \tab Yahoo Sports player id in Yahoo's dotted form (e.g. \code{ncaaf.p.323761}); \code{NA} when no Yahoo box score names the player. \cr
+   yahoo_player_id \tab character \tab Yahoo Sports player id in Yahoo's dotted form (e.g. \code{ncaaf.p.323761}); \code{NA} when no Yahoo box score names the player (every row in 2016). \cr
    yahoo_player_name \tab character \tab Player name as Yahoo Sports prints it; \code{NA} when \code{yahoo_player_id} is \code{NA}. \cr
 }
 }
@@ -42,8 +42,9 @@ Loads the season-level player id crosswalk linking ESPN athlete ids to
 CBS Sports, Fox Sports and Yahoo Sports player ids, matched from each
 provider's box scores. One row per ESPN athlete and ESPN team in a
 season that at least one provider matched; a player on two teams in one
-season has one row per team. Fox ids start in 2017, and Yahoo ids are
-sparse before 2023 (31-64 percent of rows in 2017-2022). Published to the
+season has one row per team. Fox and Yahoo ids start in 2017 (2016 rows
+carry CBS ids only), and Yahoo ids are sparse before 2023 (31-64 percent
+of rows in 2017-2022). Published to the
 \code{cfb_crosswalk} release tag on the sportsdataverse-data repo.
 
 For one table across seasons that also carries NCAA, 247Sports and On3

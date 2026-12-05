@@ -759,8 +759,9 @@ NULL
 #'   CBS Sports, Fox Sports and Yahoo Sports player ids, matched from each
 #'   provider's box scores. One row per ESPN athlete and ESPN team in a
 #'   season that at least one provider matched; a player on two teams in one
-#'   season has one row per team. Fox ids start in 2017, and Yahoo ids are
-#'   sparse before 2023 (31-64 percent of rows in 2017-2022). Published to the
+#'   season has one row per team. Fox and Yahoo ids start in 2017 (2016 rows
+#'   carry CBS ids only), and Yahoo ids are sparse before 2023 (31-64 percent
+#'   of rows in 2017-2022). Published to the
 #'   `cfb_crosswalk` release tag on the sportsdataverse-data repo.
 #'
 #'   For one table across seasons that also carries NCAA, 247Sports and On3
@@ -783,7 +784,7 @@ NULL
 #'    |cbs_player_name   |character |Player name as CBS Sports prints it; `NA` when `cbs_player_id` is `NA`. |
 #'    |fox_athlete_id    |character |Fox Sports player id matched to the athlete for this team and season; `NA` when no Fox box score names the player (every row in 2016). |
 #'    |fox_player_name   |character |Player name as Fox Sports prints it; `NA` when `fox_athlete_id` is `NA`. |
-#'    |yahoo_player_id   |character |Yahoo Sports player id in Yahoo's dotted form (e.g. `ncaaf.p.323761`); `NA` when no Yahoo box score names the player. |
+#'    |yahoo_player_id   |character |Yahoo Sports player id in Yahoo's dotted form (e.g. `ncaaf.p.323761`); `NA` when no Yahoo box score names the player (every row in 2016). |
 #'    |yahoo_player_name |character |Player name as Yahoo Sports prints it; `NA` when `yahoo_player_id` is `NA`. |
 #'
 #' @examples

@@ -116,6 +116,14 @@ test_that("season floors match the published release files", {
   )
   expect_match(urls, "/releases/download/cfb_crosswalk/", fixed = TRUE)
   expect_error(load_cfb_players_crosswalk(2015))
+  expect_error(load_cfb_players_crosswalk(most_recent_cfb_season() + 1))
+
+  urls <- character()
+  load_cfb_players_crosswalk(TRUE)
+  expect_equal(
+    basename(urls),
+    paste0("cfb_players_crosswalk_", 2016:most_recent_cfb_season(), ".parquet")
+  )
 
   urls <- character()
   load_cfb_teams_crosswalk(TRUE)
