@@ -120,8 +120,33 @@ test_that("yahoo_cfb_scoreboard warns when scoreboardGame returns only some list
     }
     list(data = list(games = list(list(gameId = "ncaaf.g.2"))))
   })
-  expect_warning(out <- yahoo_cfb_scoreboard(2025, 5), "1 of 3 listed games", class = "cfbfastR_warning")
+  expect_warning(out <- yahoo_cfb_scoreboard(2025, 5), "1 of 3 listed games; missing: ncaaf.g.1, ncaaf.g.3",
+                 class = "cfbfastR_warning")
   expect_equal(out$game_id, "ncaaf.g.2")
+})
+
+test_that("yahoo_cfb_scoreboard keeps only requested games, once, and counts a repeated listing once", {
+  listed <- c("a", "a", "b", "c", "d", "e")  # "a" listed twice
+  testthat::local_mocked_bindings(.yahoo_get = function(base, path, query = list()) {
+    if (path == "leagueGameIdsByDate") {
+      return(list(data = list(leagues = list(list(games = lapply(listed, function(i) list(gameId = i)))))))
+    }
+    # a duplicate, a null id and an unrequested id alongside one real game
+    list(data = list(games = list(list(gameId = "a"), list(gameId = "a"), list(gameId = NULL),
+                                  list(gameId = "zzz"))))
+  })
+  expect_warning(out <- yahoo_cfb_scoreboard(2025, 5),
+                 "1 of 5 listed games; missing: b, c, d \\(\\+1 more\\)", class = "cfbfastR_warning")
+  expect_equal(out$game_id, "a")
+
+  testthat::local_mocked_bindings(.yahoo_get = function(base, path, query = list()) {
+    if (path == "leagueGameIdsByDate") {
+      return(list(data = list(leagues = list(list(games = list(list(gameId = "a")))))))
+    }
+    list(data = list(games = list(list(gameId = "zzz"))))  # only junk came back
+  })
+  e <- expect_error(yahoo_cfb_scoreboard(2025, 5), class = "cfbfastR_error")
+  expect_match(conditionMessage(e$parent), "none of the 1 listed game (a)", fixed = TRUE)
 })
 
 test_that("yahoo_cfb_scoreboard raises when one chunk of several comes back empty", {
