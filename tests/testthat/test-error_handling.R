@@ -135,6 +135,9 @@ test_that("the test-session get_req() skips on outages and fails on auth errors"
   }
   expect_error(check_status(got(wrap(401L), "u")), class = "cfbfastR_http_error")
 
+  # The direct-request control must not inherit a developer's proxy settings.
+  withr::local_options(cfbfastR.proxy = NULL)
+  withr::local_envvar(c(https_proxy = NA, HTTPS_PROXY = NA))
   down <- cfbd_test_get_req(function(full_url, proxy = NULL) {
     rlang::abort("could not connect", class = c("httr2_failure", "httr2_error"))
   })
