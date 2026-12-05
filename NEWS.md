@@ -74,17 +74,23 @@ outputs from the two releases.
   positions, venues) raises instead of becoming a row parsed from ESPN's error
   page. No data is a message and an empty frame: HTTP 204, an empty body, the
   core-v2 empty page (`"count":0` with no `items`), a date or week with no
-  games (`espn_cfb_scoreboard()`, `espn_cfb_schedule()`), a game not played
-  yet (`espn_metrics_wp()`, `espn_cfb_game_probabilities()`,
-  `espn_cfb_game_team_statistics()`, `espn_cfb_game_team_leaders()`,
-  `espn_cfb_game_team_records()`, `espn_cfb_game_team_roster()`,
-  `espn_cfb_game_player_box()`), and season statistics ESPN does not have
-  (`espn_cfb_player_stats()`, `espn_cfb_team_stats()`, which used to return
-  rows built from the empty answer). Lookups that only add columns (team,
-  position and athlete detail, the roster behind player names, a coach's career
-  counts) still degrade to `NA`, and `espn_cfb_pbp_v2()` (the default engine of
-  `espn_cfb_pbp()`) still warns and returns an empty frame when the core-v2
-  feed fails.
+  games (`espn_cfb_scoreboard()`, `espn_cfb_schedule()`), a game without win
+  probability yet (`espn_metrics_wp()`), a wrapper's own empty answer ("ESPN
+  has no <thing> for game <id>", which replaces about 90 silent early returns),
+  and season statistics ESPN does not have (`espn_cfb_player_stats()`,
+  `espn_cfb_team_stats()`, which used to return rows built from the empty
+  answer). The six game wrappers whose per-team or per-game request 404s
+  before kickoff (`espn_cfb_game_team_statistics()`,
+  `espn_cfb_game_team_leaders()`, `espn_cfb_game_team_records()`,
+  `espn_cfb_game_team_roster()`, `espn_cfb_game_player_box()`,
+  `espn_cfb_game_probabilities()`) then read the game's status once: a game
+  that has not started is no data, any other game raises the 404.
+  `espn_cfb_pbp_v2()`, the default engine of `espn_cfb_pbp()`, raises on a
+  failed feed too. Lookups that only add columns (team, position and athlete
+  detail, the roster behind player names) still degrade to `NA`, and a failed
+  lookup is no longer cached: the next call retries. In
+  `espn_cfb_game_player_box()` some failed athlete requests warn and all of
+  them failing raises.
 * The Fox and Yahoo wrappers move to the same handling in a follow-up change.
 
 ## Changed: smaller installed help

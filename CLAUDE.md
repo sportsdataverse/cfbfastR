@@ -152,7 +152,8 @@ metadata the bare payload omits is resolved by `.espn_pbp_game_meta()`.
   `expr = .cfb_with_warnings("<fn>", { ... })` (`R/utils.R`): each warning is re-raised as a
   classed `cfbfastR_warning` naming the function, and the body finishes. `cfbd_*()` and `espn_*()` wrappers use
   `error = function(e) .cfb_handle_error("<fn>", e)` (`R/utils.R`): `cfbfastR_no_data` (HTTP 204 or
-  an empty body, an ESPN core-v2 empty page, an ESPN game not played yet) informs and returns the
+  an empty body, an ESPN core-v2 empty page; the six ESPN game wrappers add a not-started game via
+  `.espn_pre_game_guard()`, never the shared handler) informs and returns the
   empty fallback, anything else re-raises as
   `cfbfastR_error` with `parent = e` (`check_status()` raises `cfbfastR_http_error` with `status` on
   any status but 200 and 204; an ESPN `httr2_http_<code>` from httr2's default error-on-4xx/5xx is
@@ -160,7 +161,8 @@ metadata the bare payload omits is resolved by `.espn_pbp_game_meta()`.
   `.cfbd_check_empty(res)` after `check_status(res)`; signal other no-data cases with
   `.cfbd_abort_no_data("...")` -- never `return()` from inside the `tryCatch` body.
   ESPN enrichment helpers (team/position/athlete lookups, rosters for names) keep a warn-and-fallback
-  handler on purpose. Every other block-bodied `error =` handler includes `{conditionMessage(e)}`; `test-handler_causes.R` mocks `httr2::req_perform()` to
+  handler on purpose, around a memoised `*_fetch()` that raises (memoise caches only returned
+  values, so a failure is retried, not cached). Every other block-bodied `error =` handler includes `{conditionMessage(e)}`; `test-handler_causes.R` mocks `httr2::req_perform()` to
   fail and checks every such function passes the cause on.
 - **Scalar-default args, not `c(...)` + `match.arg()`.** Default `output = "default"`,
   document choices in `@param`, validate with `cli::cli_abort()`. The c-vector form silently
