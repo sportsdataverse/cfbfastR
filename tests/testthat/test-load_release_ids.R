@@ -109,6 +109,15 @@ test_that("season floors match the published release files", {
   expect_error(load_cfb_schedule_crosswalk(2003))
 
   urls <- character()
+  load_cfb_players_crosswalk(c(2016, 2024))
+  expect_equal(
+    basename(urls),
+    c("cfb_players_crosswalk_2016.parquet", "cfb_players_crosswalk_2024.parquet")
+  )
+  expect_match(urls, "/releases/download/cfb_crosswalk/", fixed = TRUE)
+  expect_error(load_cfb_players_crosswalk(2015))
+
+  urls <- character()
   load_cfb_teams_crosswalk(TRUE)
   expect_equal(
     basename(urls),

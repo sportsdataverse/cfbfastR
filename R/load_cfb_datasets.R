@@ -747,6 +747,86 @@ load_cfb_teams_crosswalk <- function(seasons = most_recent_cfb_season(), ...,
 }
 
 
+#' **Load college football player id crosswalk from the SportsDataverse data repo**
+#' @name load_cfb_players_crosswalk
+NULL
+#' @title
+#' **Load college football player id crosswalk from the SportsDataverse data repo**
+#' @rdname load_cfb_players_crosswalk
+#' @author Saiem Gilani
+#' @description
+#'   Loads the season-level player id crosswalk linking ESPN athlete ids to
+#'   CBS Sports, Fox Sports and Yahoo Sports player ids, matched from each
+#'   provider's box scores. One row per ESPN athlete and ESPN team in a
+#'   season that at least one provider matched; a player on two teams in one
+#'   season has one row per team. Fox ids start in 2017, and Yahoo ids are
+#'   sparse before 2023 (31-64 percent of rows in 2017-2022). Published to the
+#'   `cfb_crosswalk` release tag on the sportsdataverse-data repo.
+#'
+#'   For one table across seasons that also carries NCAA, 247Sports and On3
+#'   ids, see [load_cfb_player_aliases()].
+#' @param seasons A vector of 4-digit years associated with given college football seasons. Pass `seasons = TRUE` for every published season. (Min: 2016)
+#' @param ... Additional arguments passed to an underlying function that
+#'   writes the season data into a database.
+#' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
+#' @param tablename The name of the data table within the database
+#' @return Returns a `cfbfastR_data` tibble, or `NULL` after appending the rows
+#'   to `tablename` when `dbConnection` and `tablename` are both given.
+#'
+#'    |col_name          |types     |description |
+#'    |------------------|----------|:-----------|
+#'    |season            |integer   |College football season (the fall year). |
+#'    |espn_team_id      |integer   |ESPN team id the athlete played for that season. |
+#'    |espn_athlete_id   |character |ESPN athlete id, as a string. Convert it before joining loaders that carry it as a number. |
+#'    |espn_player_name  |character |Player name as ESPN's game rosters give it. |
+#'    |cbs_player_id     |character |CBS Sports player id matched to the athlete for this team and season; `NA` when no CBS box score names the player. |
+#'    |cbs_player_name   |character |Player name as CBS Sports prints it; `NA` when `cbs_player_id` is `NA`. |
+#'    |fox_athlete_id    |character |Fox Sports player id matched to the athlete for this team and season; `NA` when no Fox box score names the player (every row in 2016). |
+#'    |fox_player_name   |character |Player name as Fox Sports prints it; `NA` when `fox_athlete_id` is `NA`. |
+#'    |yahoo_player_id   |character |Yahoo Sports player id in Yahoo's dotted form (e.g. `ncaaf.p.323761`); `NA` when no Yahoo box score names the player. |
+#'    |yahoo_player_name |character |Player name as Yahoo Sports prints it; `NA` when `yahoo_player_id` is `NA`. |
+#'
+#' @examples
+#' \donttest{
+#'   try(load_cfb_players_crosswalk(2024))
+#' }
+#' @export
+load_cfb_players_crosswalk <- function(seasons = most_recent_cfb_season(), ...,
+                                       dbConnection = NULL, tablename = NULL) {
+  old <- options(list(stringsAsFactors = FALSE, scipen = 999))
+  on.exit(options(old), add = TRUE)
+  dots <- rlang::dots_list(...)
+
+  loader <- parquet_from_url
+
+  if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
+
+  if (isTRUE(seasons)) seasons <- 2016:most_recent_cfb_season()
+
+  stopifnot(is.numeric(seasons),
+            all(seasons >= 2016),
+            all(seasons <= most_recent_cfb_season()))
+
+  urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
+                 "cfb_crosswalk/cfb_players_crosswalk_", seasons, ".parquet")
+
+  p <- NULL
+  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
+
+  out <- lapply(urls, progressively(loader, p))
+  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  if (in_db) {
+    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    out <- NULL
+  } else {
+    class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
+    out <- out |>
+      make_cfbfastR_data("college football player id crosswalk from the SportsDataverse data repo", Sys.time())
+  }
+  return(out)
+}
+
+
 #' **Load college football roster id crosswalk from the SportsDataverse data repo**
 #' @name load_cfb_rosters_crosswalk
 NULL
