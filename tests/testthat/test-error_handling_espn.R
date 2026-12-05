@@ -533,44 +533,69 @@ test_that("an empty team or position catalog is not cached", {
 
 # The empty-payload sweep: every espn_* export on .cfb_handle_error(), fed each
 # empty shape, gives a message and an empty data frame, never an error or NULL.
-test_that("every espn wrapper answers an empty response with a message and a data frame", {
+.espn_sweep_fns <- function() {
   ns <- asNamespace("cfbfastR")
   uses_handler <- function(nm) {
     f <- get(nm, envir = ns)
     is.function(f) && grepl(".cfb_handle_error(", paste(deparse(body(f)), collapse = "\n"), fixed = TRUE)
   }
-  fns <- setdiff(Filter(uses_handler, intersect(getNamespaceExports(ns), ls(ns, pattern = "^espn_"))),
-                 "espn_cfb_clear_cache")
-  expect_gte(length(fns), 72L)
+  setdiff(Filter(uses_handler, intersect(getNamespaceExports(ns), ls(ns, pattern = "^espn_"))),
+          "espn_cfb_clear_cache")
+}
+
+# Call every wrapper against one mocked body; return each one's outcome:
+# "ok" (a message and a data frame), "silent" (a data frame, no message),
+# "not a data frame", or the error message.
+.espn_sweep <- function(fns, body, env = parent.frame()) {
+  ns <- asNamespace("cfbfastR")
   vals <- list(athlete_id = 4432577, award_id = 3, coach_id = 1, date = 20240901, drive_id = "1",
                franchise_id = 251, game_id = 401628331, play_id = "1", position_id = 8, team_id = 251,
                venue_id = 3958, year = 2024, week = 1)
+  .local_espn(200L, body, env = env)
+  vapply(fns, function(nm) {
+    f <- get(nm, envir = ns)
+    fm <- formals(f)
+    args <- list()
+    for (a in names(fm)) {
+      if ((identical(fm[[a]], quote(expr = )) || is.null(fm[[a]])) && !is.null(vals[[a]])) args[[a]] <- vals[[a]]
+    }
+    msgs <- character()
+    out <- tryCatch(
+      withCallingHandlers(
+        list(v = do.call(f, args)),
+        message = function(m) { msgs <<- c(msgs, conditionMessage(m)); invokeRestart("muffleMessage") },
+        warning = function(w) invokeRestart("muffleWarning")
+      ),
+      error = function(e) list(err = conditionMessage(e))
+    )
+    espn_cfb_clear_cache()
+    if (!is.null(out$err)) out$err
+    else if (!is.data.frame(out$v)) "not a data frame"
+    else if (!length(msgs)) "silent"
+    else "ok"
+  }, character(1))
+}
+
+test_that("every espn wrapper answers an empty response with a message and a data frame", {
+  fns <- .espn_sweep_fns()
+  expect_gte(length(fns), 72L)
   shapes <- list(obj = "{}", arr = "[]", zero = "",
                  page = .espn_fixture("core_drives_401862844_empty_page.json.gz"))
-  bad <- character()
   for (sh in names(shapes)) {
-    .local_espn(200L, shapes[[sh]])
-    for (nm in fns) {
-      f <- get(nm, envir = ns)
-      fm <- formals(f)
-      args <- list()
-      for (a in names(fm)) {
-        if ((identical(fm[[a]], quote(expr = )) || is.null(fm[[a]])) && !is.null(vals[[a]])) args[[a]] <- vals[[a]]
-      }
-      msgs <- character()
-      out <- tryCatch(
-        withCallingHandlers(
-          list(v = do.call(f, args)),
-          message = function(m) { msgs <<- c(msgs, conditionMessage(m)); invokeRestart("muffleMessage") },
-          warning = function(w) invokeRestart("muffleWarning")
-        ),
-        error = function(e) list(err = conditionMessage(e))
-      )
-      espn_cfb_clear_cache()
-      if (!is.null(out$err) || !is.data.frame(out$v) || !length(msgs)) bad <- c(bad, paste(sh, nm))
-    }
+    out <- .espn_sweep(fns, shapes[[sh]])
+    expect_identical(out[out != "ok"], setNames(character(), character()), label = sh)
   }
-  expect_identical(bad, character())
+})
+
+test_that("every espn wrapper's own empty check fires on a page with no items", {
+  # A non-zero count gets past .cfbd_check_empty(), so each wrapper's own guard
+  # ("ESPN has no <thing> for ...") has to say no data. The single-item
+  # wrappers build one all-NA row from any object, as on main.
+  single_item <- c("espn_cfb_award", "espn_cfb_coach", "espn_cfb_franchise", "espn_cfb_game_situation",
+                   "espn_cfb_game_status", "espn_cfb_position", "espn_cfb_season_info", "espn_cfb_venue")
+  out <- .espn_sweep(.espn_sweep_fns(), '{"count":1,"pageIndex":1,"pageCount":1,"items":[]}')
+  expect_identical(out[out != "ok" & !names(out) %in% single_item], setNames(character(), character()))
+  expect_true(all(out[single_item] == "silent"))
 })
 
 test_that("an empty participant roster is not cached: the next call re-fetches", {
@@ -596,4 +621,17 @@ test_that("an empty participant roster is not cached: the next call re-fetches",
   # Now cached.
   .espn_cfb_participant_roster(401862844)
   expect_identical(roster_calls, 2L)
+})
+
+test_that("a page whose one item is a bare $ref never errors", {
+  # Every follow-up request answers the same page, so each wrapper walks its
+  # sub-requests and meets items without the fields it reads: it returns a
+  # data frame (no data, or rows of NA) instead of a parse error.
+  ref <- "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/x/1"
+  out <- .espn_sweep(.espn_sweep_fns(),
+                     sprintf('{"count":1,"pageIndex":1,"pageCount":1,"items":[{"$ref":"%s"}]}', ref))
+  expect_identical(out[!out %in% c("ok", "silent")], setNames(character(), character()))
+  # Wrappers with a per-competitor or per-item level reach their second guard.
+  expect_identical(unname(out[c("espn_cfb_game_team_statistics", "espn_cfb_game_team_leaders",
+                                "espn_cfb_game_player_box")]), rep("ok", 3))
 })
