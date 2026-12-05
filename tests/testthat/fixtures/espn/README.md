@@ -17,8 +17,12 @@ Akamai 403); sports.core.api.espn.com directly.
 | `core_competitor_records_401862844_404.json.gz` | `https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401862844/competitions/401862844/competitors/349/records?lang=en&region=us` | 404 | 90 | `e29b1c1be814cccc013af51d36b106b7` | 2026-12-05 UTC |
 | `core_competitor_roster_401862844_404.json.gz` | `https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401862844/competitions/401862844/competitors/349/roster?lang=en&region=us` | 404 | 89 | `eac4ff7a01ae9c6f410fc440b605c5bc` | 2026-12-05 UTC |
 | `core_competitor_statistics_unknown_event_404.json.gz` | `https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/1/competitions/1/competitors/2426/statistics` | 404 | 64 | `0e79545c0f88043466d6be69105668e2` | 2026-12-05 UTC |
+| `core_status_401862844_scheduled.json.gz` | `https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401862844/competitions/401862844/status` | 200 | 379 | `d2885ca5df26bbcf593336275a72605b` | 2026-12-05 UTC |
+| `core_competitors_401862844.json.gz` | `https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/401862844/competitions/401862844/competitors?lang=en&region=us` | 200 | 1527 | `16a23a52999c8d879cba1d49a3a79c15` | 2026-12-05 UTC |
 
 `scoreboard_20240701_offseason`: an off-season date; `events` is empty, `leagues` is not. The same body
 came back for `dates=2024&week=20&seasontype=2` (`espn_cfb_schedule()`).
 `core_drives_401862844_empty_page`: the core-v2 empty page every list endpoint returns for a query
 that matched nothing (`count` 0, empty `items`, plus `$ref`).
+`core_status_401862844_scheduled`: the status the game wrappers read after a sub-resource 404/400;
+`type.state` is `"pre"`. The played-game case in the tests swaps that one value for `"post"`.

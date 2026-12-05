@@ -443,7 +443,7 @@ espn_cfb_player <- function(athlete_id = NULL,
         jsonlite::fromJSON(simplifyVector = FALSE)
 
       if (is.null(raw) || is.null(raw[["id"]])) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player for athlete {athlete_id}."))
       }
 
       pos    <- raw[["position"]]
@@ -677,7 +677,7 @@ espn_cfb_player_eventlog <- function(athlete_id = NULL,
 
       items <- raw[["events"]][["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player eventlog for athlete {athlete_id}."))
       }
 
       rows <- list()
@@ -892,7 +892,7 @@ espn_cfb_player_gamelog <- function(athlete_id = NULL,
 
       if (is.null(events) || length(events) == 0 ||
           is.null(season_types) || length(season_types) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player gamelog for athlete {athlete_id}."))
       }
 
       rows <- list()
@@ -942,7 +942,7 @@ espn_cfb_player_gamelog <- function(athlete_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player gamelog for athlete {athlete_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -1084,7 +1084,7 @@ espn_cfb_player_overview <- function(athlete_id = NULL,
       stat_names <- unlist(stats_block[["names"]] %||% list())
 
       if (is.null(splits) || length(splits) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player overview for athlete {athlete_id}."))
       }
 
       rows <- list()
@@ -1110,7 +1110,7 @@ espn_cfb_player_overview <- function(athlete_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player overview for athlete {athlete_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -1233,7 +1233,7 @@ espn_cfb_player_seasons <- function(athlete_id = NULL,
 
       entries <- raw[["entries"]]
       if (is.null(entries) || length(entries) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player seasons for athlete {athlete_id}."))
       }
 
       rows <- list()
@@ -1414,7 +1414,7 @@ espn_cfb_player_splits <- function(athlete_id = NULL,
       stat_names <- unlist(raw[["names"]] %||% list())
 
       if (is.null(split_categories) || length(split_categories) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player splits for athlete {athlete_id}."))
       }
 
       rows <- list()
@@ -1447,7 +1447,7 @@ espn_cfb_player_splits <- function(athlete_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player splits for athlete {athlete_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -1556,7 +1556,7 @@ espn_cfb_player_stats_v3 <- function(athlete_id = NULL,
 
       categories <- raw[["categories"]]
       if (is.null(categories) || length(categories) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player stats v3 for athlete {athlete_id}."))
       }
 
       rows <- list()
@@ -1590,7 +1590,7 @@ espn_cfb_player_stats_v3 <- function(athlete_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player stats v3 for athlete {athlete_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -1732,7 +1732,7 @@ espn_cfb_player_career_stats <- function(athlete_id = NULL,
 
       categories <- raw[["splits"]][["categories"]]
       if (is.null(categories) || length(categories) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player career stats for athlete {athlete_id}."))
       }
 
       rows <- list()
@@ -1760,7 +1760,7 @@ espn_cfb_player_career_stats <- function(athlete_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player career stats for athlete {athlete_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -2491,7 +2491,10 @@ espn_cfb_player_stats <- function(athlete_id, year, season_type='regular', total
       # Check the result
       check_status(res)
       .cfbd_check_empty(res)
-      if (is.null(jsonlite::fromJSON(httr2::resp_body_string(res), simplifyVector = FALSE)[["splits"]])) {
+      stats <- res |>
+        httr2::resp_body_string(encoding = "UTF-8") |>
+        jsonlite::fromJSON()
+      if (is.null(stats[["splits"]])) {
         .cfbd_abort_no_data("no statistics for this athlete and season.")
       }
       # Create the GET request and set response as res
@@ -2608,9 +2611,7 @@ espn_cfb_player_stats <- function(athlete_id, year, season_type='regular', total
 
 
       # Get the content and return result as data.frame
-      df <- res |>
-        httr2::resp_body_string(encoding = "UTF-8") |>
-        jsonlite::fromJSON() |>
+      df <- stats |>
         purrr::pluck("splits") |>
         purrr::pluck("categories") |>
         tidyr::unnest("stats", names_sep="_")
@@ -2794,7 +2795,7 @@ espn_cfb_players <- function(year = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no players for this query.")
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -2967,7 +2968,7 @@ espn_cfb_recruits <- function(year = NULL,
       }
 
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no recruits for this query.")
       }
       items <- items[seq_len(min(length(items), max_results))]
 
@@ -3067,7 +3068,7 @@ espn_cfb_recruits <- function(year = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no recruits for this query.")
       }
 
       df <- dplyr::bind_rows(rows) |>

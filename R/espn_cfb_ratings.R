@@ -98,7 +98,7 @@ espn_cfb_futures <- function(year = NULL) {
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no futures for this query.")
       }
 
       rows <- list()
@@ -167,7 +167,7 @@ espn_cfb_futures <- function(year = NULL) {
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no futures for this query.")
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -267,7 +267,7 @@ espn_cfb_powerindex <- function(year = NULL) {
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no powerindex for this query.")
       }
 
       rows <- list()
@@ -449,7 +449,7 @@ espn_cfb_qbr <- function(year = NULL,
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no qbr for this query.")
       }
 
       rows <- list()
@@ -702,7 +702,7 @@ espn_metrics_wp <- function(game_id) {
 
   tryCatch(
     expr = {
-      res <- httr2::request(glue::glue("http://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event={espn_game_id}")) |>
+      res <- httr2::request(glue::glue("https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event={espn_game_id}")) |>
         httr2::req_perform()
       check_status(res)
       .cfbd_check_empty(res)

@@ -1,6 +1,7 @@
 # Offline: how the espn_*() wrappers classify a failed request. A 4xx/5xx
 # raises a `cfbfastR_error` (class and `status` of a `cfbfastR_http_error`);
-# HTTP 204, an empty body, a core-v2 empty page and a game not played yet are
+# HTTP 204, an empty body, a core-v2 empty page, a wrapper's own empty answer
+# and (in the six game wrappers only) a game ESPN reports as not started are
 # "no data": a message and the wrapper's empty value. Real bodies are in
 # fixtures/espn (see its README).
 
@@ -137,26 +138,73 @@ test_that("espn_cfb_player_stats() and espn_cfb_team_stats() are no data without
   expect_equal(NROW(out), 0L)
 })
 
-test_that("a game not played yet is no data; an unknown game still raises", {
-  calls <- list(
-    "core_competitor_statistics_401862844_404.json.gz" = c("espn_cfb_game_team_statistics", "espn_cfb_game_player_box"),
-    "core_competitor_leaders_401862844_404.json.gz"    = "espn_cfb_game_team_leaders",
-    "core_competitor_records_401862844_404.json.gz"    = "espn_cfb_game_team_records",
-    "core_competitor_roster_401862844_404.json.gz"     = "espn_cfb_game_team_roster",
-    "core_probabilities_401862844_400.json.gz"         = "espn_cfb_game_probabilities"
-  )
-  for (f in names(calls)) {
-    body <- .espn_fixture(f)
-    status <- if (grepl("_400", f)) 400L else 404L
-    .local_espn(status, body)
-    for (nm in calls[[f]]) {
-      expect_no_error(expect_message(out <- get(nm)(game_id = 401862844), "no data for this game yet"))
+# The six game wrappers whose per-competitor or per-event request 404s (400 for
+# probabilities) before kickoff. Only a "pre" state from the competition status
+# makes that no data; the same 404 for a played game is a failure.
+.pre_game_calls <- list(
+  "core_competitor_statistics_401862844_404.json.gz" = c("espn_cfb_game_team_statistics", "espn_cfb_game_player_box"),
+  "core_competitor_leaders_401862844_404.json.gz"    = "espn_cfb_game_team_leaders",
+  "core_competitor_records_401862844_404.json.gz"    = "espn_cfb_game_team_records",
+  "core_competitor_roster_401862844_404.json.gz"     = "espn_cfb_game_team_roster",
+  "core_probabilities_401862844_400.json.gz"         = "espn_cfb_game_probabilities"
+)
+
+.local_game_state <- function(miss_file, state, env = parent.frame()) {
+  status_body <- sub('"state":"pre"', sprintf('"state":"%s"', state),
+                     .espn_fixture("core_status_401862844_scheduled.json.gz"), fixed = TRUE)
+  competitors <- .espn_fixture("core_competitors_401862844.json.gz")
+  miss_status <- if (grepl("_400", miss_file)) 400L else 404L
+  .local_espn(miss_status, .espn_fixture(miss_file), env = env, route = function(url) {
+    path <- httr2::url_parse(url)$path
+    if (grepl("/status$", path)) return(list(status = 200L, body = status_body))
+    if (grepl("/competitors$", path)) return(list(status = 200L, body = competitors))
+    # Enrichment catalogs (positions, rosters): an empty page.
+    if (!grepl("/(statistics|leaders|records|roster|probabilities)$", path) ||
+        grepl("/teams/", path)) {
+      return(list(status = 200L, body = '{"count":0,"items":[]}'))
+    }
+    NULL
+  })
+}
+
+test_that("a game ESPN reports as not started is no data in the six game wrappers", {
+  for (f in names(.pre_game_calls)) {
+    .local_game_state(f, "pre")
+    for (nm in .pre_game_calls[[f]]) {
+      expect_no_error(expect_message(out <- get(nm)(game_id = 401862844), "game 401862844 has not started"))
       expect_equal(NROW(out), 0L)
+    }
+  }
+})
+
+test_that("the same 404 for a played game raises", {
+  for (f in names(.pre_game_calls)) {
+    .local_game_state(f, "post")
+    for (nm in .pre_game_calls[[f]]) {
+      e <- expect_error(suppressMessages(get(nm)(game_id = 401862844)), class = "cfbfastR_http_error")
+      expect_identical(e$status, if (grepl("_400", f)) 400L else 404L)
     }
   }
   .local_espn(404L, .espn_fixture("core_competitor_statistics_unknown_event_404.json.gz"))
   e <- expect_error(espn_cfb_game_team_statistics(game_id = 1), class = "cfbfastR_http_error")
   expect_identical(e$status, 404L)
+})
+
+test_that("the not-started check is only for the ESPN core API, not the shared handler", {
+  body <- .espn_fixture("core_competitor_statistics_401862844_404.json.gz")
+  path <- "/v2/sports/football/leagues/college-football/events/401862844/competitions/401862844/competitors/349/statistics"
+  miss <- function(host) {
+    rlang::catch_cnd(httr2::resp_check_status(httr2::response(
+      404L, url = paste0("https://", host, path), body = charToRaw(body)
+    )))
+  }
+  e <- expect_error(.cfb_handle_error("espn_x", miss("example.com")), class = "cfbfastR_http_error")
+  expect_identical(e$status, 404L)
+  # The shared handler never reads the body, even from ESPN.
+  expect_error(.cfb_handle_error("espn_x", miss("sports.core.api.espn.com")), class = "cfbfastR_http_error")
+  expect_true(.espn_game_subresource_miss(miss("sports.core.api.espn.com"), 401862844))
+  expect_false(.espn_game_subresource_miss(miss("example.com"), 401862844))
+  expect_false(.espn_game_subresource_miss(miss("sports.core.api.espn.com"), 1))
 })
 
 test_that("every espn wrapper on .cfb_handle_error() raises a request failure", {
@@ -173,10 +221,12 @@ test_that("every espn wrapper on .cfb_handle_error() raises a request failure", 
     award_id = 1L, year = 2024L, coach_id = 1L, franchise_id = 1L, position_id = 1L,
     venue_id = 1L, game_id = 401628331L, drive_id = "1", play_id = "1",
     athlete_id = 4432577L, team_id = 251L, week = 1L, date = 20240907L,
-    # espn_cfb_pbp() hands the default engine to espn_cfb_pbp_v2(), which warns
-    # on a failed feed (kept on purpose); its own request is the legacy one.
-    engine = "legacy", epa_wpa = FALSE
+    epa_wpa = FALSE
   )
+  root_cause <- function(e) {
+    while (inherits(e$parent, "condition")) e <- e$parent
+    conditionMessage(e)
+  }
   espn_cfb_clear_cache()
   withr::defer(espn_cfb_clear_cache())
   local_mocked_bindings(req_perform = function(...) stop("mock outage"), .package = "httr2")
@@ -187,7 +237,7 @@ test_that("every espn wrapper on .cfb_handle_error() raises a request failure", 
       suppressWarnings(suppressMessages(do.call(f, args[intersect(names(formals(f)), names(args))]))),
       cfbfastR_error = function(e) e
     )
-    if (!inherits(e, "cfbfastR_error") || !identical(conditionMessage(e$parent), "mock outage") ||
+    if (!inherits(e, "cfbfastR_error") || !identical(root_cause(e), "mock outage") ||
         !grepl(nm, conditionMessage(e), fixed = TRUE)) {
       silent <- c(silent, nm)
     }
@@ -196,9 +246,9 @@ test_that("every espn wrapper on .cfb_handle_error() raises a request failure", 
 })
 
 test_that("the test-session req_perform() skips on ESPN outages only", {
-  wrap <- function(status) {
+  wrap <- function(status, server = "AkamaiGHost") {
     espn_test_req_perform(function(req, ...) {
-      resp <- httr2::response(status_code = status, url = req$url)
+      resp <- httr2::response(status_code = status, url = req$url, headers = list(server = server))
       if (status >= 400L) httr2::resp_check_status(resp)
       resp
     })
@@ -210,11 +260,22 @@ test_that("the test-session req_perform() skips on ESPN outages only", {
   }
   expect_identical(httr2::resp_status(got(wrap(200L), espn)), 200L)
   expect_error(got(wrap(404L), espn), class = "httr2_http_404")
-  # Not an ESPN host: untouched.
+  # A 403 that Akamai did not serve is ours (a bad header, a moved endpoint).
+  expect_error(got(wrap(403L, server = "nginx"), espn), class = "httr2_http_403")
+  # Not one of the ESPN hosts the package requests: untouched.
   expect_error(got(wrap(503L), "https://api.collegefootballdata.com/games"), class = "httr2_http_503")
+  expect_error(got(wrap(503L), "https://site.apii.espn.com/apis/site/v2"), class = "httr2_http_503")
   # A req_error(is_error = FALSE) request returns the response; still skips.
-  quiet <- espn_test_req_perform(function(req, ...) httr2::response(status_code = 403L, url = req$url))
+  quiet <- espn_test_req_perform(function(req, ...) {
+    httr2::response(status_code = 403L, url = req$url, headers = list(server = "AkamaiGHost"))
+  })
   expect_s3_class(got(quiet, espn), "skip")
+  # Under httr2's own mocking the session wrapper steps aside: a mocked 503
+  # reaches the test as an error, not a skip.
+  local({
+    httr2::local_mocked_responses(function(req) httr2::response(503L, headers = list(server = "AkamaiGHost")))
+    expect_error(got(httr2::req_perform, espn), class = "httr2_http_503")
+  })
 
   withr::local_options(cfbfastR.proxy = NULL)
   withr::local_envvar(c(https_proxy = NA, HTTPS_PROXY = NA))
@@ -225,4 +286,106 @@ test_that("the test-session req_perform() skips on ESPN outages only", {
   # Through a proxy, a connection failure is our bug.
   withr::with_options(list(cfbfastR.proxy = "http://127.0.0.1:9"),
                       expect_error(got(down, espn), class = "httr2_failure"))
+})
+
+test_that("a failed enrichment lookup is not cached: the next call retries", {
+  skip_if_not_installed("memoise")
+  skip_if_not_installed("cachem")
+  ns <- asNamespace("cfbfastR")
+  for (fn in c(".espn_cfb_team_lookup_fetch", ".espn_cfb_position_lookup_fetch",
+               ".espn_cfb_participant_roster_fetch", ".espn_cfb_pbp_sidecar_fetch")) {
+    expect_true(memoise::is.memoised(get(fn, envir = ns)), label = fn)
+  }
+  calls <- list(
+    .espn_cfb_team_lookup        = function() .espn_cfb_team_lookup(),
+    .espn_cfb_position_lookup    = function() .espn_cfb_position_lookup(),
+    .espn_cfb_participant_roster = function() .espn_cfb_participant_roster(401862844),
+    .espn_cfb_pbp_sidecar        = function() .espn_cfb_pbp_sidecar(401862844)
+  )
+  for (nm in names(calls)) {
+    n <- 0L
+    .local_espn(500L, '{"error":{"code":500}}')
+    local_mocked_bindings(
+      req_perform = function(req, ...) {
+        n <<- n + 1L
+        httr2::resp_check_status(httr2::response(500L, url = req$url))
+      },
+      .package = "httr2"
+    )
+    suppressMessages(calls[[nm]]())
+    first <- n
+    expect_gt(first, 0L)
+    suppressMessages(calls[[nm]]())
+    expect_gt(n, first, label = paste(nm, "requests after a second call"))
+  }
+})
+
+test_that("no converted espn wrapper returns early from inside its handled tryCatch", {
+  # A `return()` inside the expr of a tryCatch(error = .cfb_handle_error(...))
+  # is how a wrapper used to hand back an empty frame without a message. The
+  # three left are success returns: the odds line history and espn_cfb_pbp_v2()
+  # without EPA/WPA or on a corrupt feed.
+  allowed <- c(espn_cfb_game_odds = 1L, espn_cfb_pbp_v2 = 2L)
+  ns <- asNamespace("cfbfastR")
+  count_returns <- function(x, in_expr = FALSE) {
+    if (!is.call(x)) return(0L)
+    head <- x[[1]]
+    if (identical(head, as.name("function"))) return(0L)
+    n <- if (in_expr && identical(head, as.name("return"))) 1L else 0L
+    args <- as.list(x)[-1]
+    if (identical(head, as.name("tryCatch")) && !is.null(args[["error"]]) &&
+        grepl(".cfb_handle_error", paste(deparse(args[["error"]]), collapse = ""), fixed = TRUE)) {
+      ex <- if (!is.null(args[["expr"]])) args[["expr"]] else args[[1]]
+      return(n + count_returns(ex, TRUE))
+    }
+    for (i in seq_along(args)) {
+      if (!identical(args[[i]], quote(expr = ))) n <- n + count_returns(args[[i]], in_expr)
+    }
+    n
+  }
+  fns <- grep("^espn_", ls(ns), value = TRUE)
+  counts <- vapply(fns, function(nm) count_returns(body(get(nm, envir = ns))), integer(1))
+  counts <- counts[counts > 0L]
+  expect_identical(counts[order(names(counts))], allowed)
+})
+
+test_that("espn_cfb_game_player_box() warns on some failed athlete refs and raises on all", {
+  competitors <- .espn_fixture("core_competitors_401862844.json.gz")
+  ath <- "https://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2026/athletes/%s"
+  team_stats <- function(team) {
+    a <- if (team == "349") "111" else "222"
+    sprintf('{"splits":{"categories":[{"name":"passing","athletes":[{"athlete":{"$ref":"%s"},"statistics":{"$ref":"%s/statistics/0"}}]}]}}',
+            sprintf(ath, a), sprintf(ath, a))
+  }
+  ath_body <- '{"splits":{"categories":[{"name":"passing","displayName":"Passing","stats":[{"name":"passingYards","value":10,"displayValue":"10"}]}]}}'
+  route_for <- function(failing) function(url) {
+    path <- httr2::url_parse(url)$path
+    if (grepl("/athletes/[0-9]+/statistics", path)) {
+      id <- sub(".*/athletes/([0-9]+)/.*", "\\1", path)
+      if (id %in% failing) return(list(status = 500L, body = '{"error":{"code":500}}'))
+      return(list(status = 200L, body = ath_body))
+    }
+    if (grepl("/competitors$", path)) return(list(status = 200L, body = competitors))
+    if (grepl("/competitors/[0-9]+/statistics$", path)) {
+      return(list(status = 200L, body = team_stats(sub(".*/competitors/([0-9]+)/.*", "\\1", path))))
+    }
+    list(status = 200L, body = '{"count":0,"items":[]}')
+  }
+  .local_espn(200L, route = route_for("222"))
+  w <- expect_warning(out <- suppressMessages(espn_cfb_game_player_box(401862844)), class = "cfbfastR_warning")
+  expect_match(conditionMessage(w), "1 of 2 athlete")
+  expect_match(conditionMessage(w), "HTTP 500", fixed = TRUE)
+  expect_identical(unique(out$athlete_id), "111")
+
+  .local_espn(200L, route = route_for(c("111", "222")))
+  e <- expect_error(suppressMessages(espn_cfb_game_player_box(401862844)), class = "cfbfastR_http_error")
+  expect_identical(e$status, 500L)
+})
+
+test_that("espn_cfb_coach() raises when its one league request fails", {
+  .local_espn(200L, '{"id":"1","firstName":"A","lastName":"B"}', route = function(url) {
+    if (!grepl("/seasons/", url, fixed = TRUE)) list(status = 500L, body = '{"error":{"code":500}}')
+  })
+  e <- expect_error(espn_cfb_coach(coach_id = 1, year = 2024), class = "cfbfastR_http_error")
+  expect_identical(e$status, 500L)
 })

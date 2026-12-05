@@ -50,7 +50,8 @@ test_that("error handlers report the cause of a failed request", {
   # The cfbd_*() and espn_*() wrappers moved to the one-line
   # `.cfb_handle_error()` handler, which re-raises instead of reporting;
   # test-error_handling.R and test-error_handling_espn.R cover them.
-  expect_gt(length(fns), 20L)
+  # 23 since espn_cfb_pbp_v2() moved to .cfb_handle_error() too.
+  expect_gte(length(fns), 23L)
 
   withr::local_options(cfbfastR.test_request_delay = 0)
   withr::local_envvar(CFBD_API_KEY = "test-key")
@@ -74,7 +75,10 @@ test_that("error handlers report the cause of a failed request", {
         # A wrapper whose own handler re-raises (espn_cfb_game_player_box()
         # keeps a block handler for its roster lookup) passes the cause on as
         # the parent.
-        cfbfastR_error = function(e) msgs <<- c(msgs, conditionMessage(e$parent)),
+        cfbfastR_error = function(e) {
+          if (nm == "espn_cfb_game_player_box") msgs <<- c(msgs, conditionMessage(e$parent))
+          else escaped <<- c(escaped, nm)
+        },
         error = function(e) escaped <<- c(escaped, nm)
       ),
       message = function(m) {

@@ -434,7 +434,7 @@ espn_cfb_awards <- function(year = NULL,
       }
 
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no awards for this query.")
       }
 
       rows <- list()
@@ -656,9 +656,9 @@ espn_cfb_coach <- function(coach_id = NULL,
         NA_character_
       }
 
-      # League-wide resource for career-record / coach-season counts.
-      # Enrichment: if it fails the counts are NA; the coach row still returns.
-      lc <- tryCatch(get_json(league_url), error = function(e) list())
+      # League-wide resource for career-record / coach-season counts. It is the
+      # only ref, so its failure is an all-failed one and raises.
+      lc <- get_json(league_url)
 
       df <- data.frame(
         coach_id         = as.character(sc[["id"]] %||% coach_id),
@@ -789,7 +789,7 @@ espn_cfb_coach_record <- function(coach_id = NULL,
 
       stats <- raw[["stats"]] %||% list()
       if (length(stats) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no coach record for this query.")
       }
 
       record_id      <- as.character(raw[["id"]] %||% NA)
@@ -952,7 +952,7 @@ espn_cfb_coaches <- function(year = NULL,
       }
 
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no coaches for this query.")
       }
 
       rows <- list()
@@ -1251,7 +1251,7 @@ espn_cfb_franchises <- function() {
       }
 
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no franchises for this query.")
       }
 
       rows <- list()
@@ -1479,7 +1479,7 @@ espn_cfb_positions <- function() {
       }
 
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no positions for this query.")
       }
 
       rows <- list()
@@ -1718,7 +1718,7 @@ espn_cfb_venues <- function(max_results = 200) {
       }
 
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no venues for this query.")
       }
       items <- items[seq_len(min(length(items), max_results))]
 

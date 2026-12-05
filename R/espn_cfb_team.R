@@ -253,7 +253,7 @@ espn_cfb_team <- function(team_id = NULL,
         jsonlite::fromJSON(simplifyVector = FALSE)
 
       if (is.null(tm) || is.null(tm[["id"]])) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team for team {team_id}."))
       }
 
       group_ref <- tm[["groups"]][["$ref"]] %||% NA_character_
@@ -423,7 +423,7 @@ espn_cfb_team_ats <- function(team_id = NULL,
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team ats for team {team_id}."))
       }
 
       rows <- list()
@@ -444,7 +444,7 @@ espn_cfb_team_ats <- function(team_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team ats for team {team_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -590,7 +590,7 @@ espn_cfb_team_awards <- function(team_id = NULL,
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team awards for team {team_id}."))
       }
 
       rows <- list()
@@ -660,7 +660,7 @@ espn_cfb_team_awards <- function(team_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team awards for team {team_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -806,7 +806,7 @@ espn_cfb_team_coaches <- function(
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team coaches for team {team_id}."))
       }
 
       rows <- list()
@@ -844,7 +844,7 @@ espn_cfb_team_coaches <- function(
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team coaches for team {team_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -977,7 +977,7 @@ espn_cfb_team_events <- function(team_id = NULL,
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team events for team {team_id}."))
       }
 
       rows <- list()
@@ -999,7 +999,7 @@ espn_cfb_team_events <- function(team_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team events for team {team_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -1139,7 +1139,7 @@ espn_cfb_team_leaders <- function(team_id = NULL,
 
       categories <- raw[["categories"]]
       if (is.null(categories) || length(categories) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team leaders for team {team_id}."))
       }
 
       rows <- list()
@@ -1174,7 +1174,7 @@ espn_cfb_team_leaders <- function(team_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team leaders for team {team_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -1338,7 +1338,7 @@ espn_cfb_team_powerindex <- function(team_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team powerindex for team {team_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -1492,7 +1492,7 @@ espn_cfb_team_ranks <- function(team_id = NULL,
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team ranks for team {team_id}."))
       }
 
       rows <- list()
@@ -1544,7 +1544,7 @@ espn_cfb_team_ranks <- function(team_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team ranks for team {team_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -1683,7 +1683,7 @@ espn_cfb_team_record <- function(team_id = NULL,
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team record for team {team_id}."))
       }
 
       rows <- list()
@@ -1710,7 +1710,7 @@ espn_cfb_team_record <- function(team_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team record for team {team_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -1890,7 +1890,7 @@ espn_cfb_team_roster <- function(team_id = NULL,
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team roster for team {team_id}."))
       }
 
       rows <- list()
@@ -1946,7 +1946,7 @@ espn_cfb_team_roster <- function(team_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team roster for team {team_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -2114,7 +2114,7 @@ espn_cfb_team_schedule <- function(team_id = NULL,
 
       events <- raw[["events"]]
       if (is.null(events) || length(events) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team schedule for team {team_id}."))
       }
 
       rows <- list()
@@ -2181,7 +2181,7 @@ espn_cfb_team_schedule <- function(team_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team schedule for team {team_id}."))
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -2776,7 +2776,7 @@ espn_cfb_teams <- function() {
 
       teams <- raw[["sports"]][[1]][["leagues"]][[1]][["teams"]]
       if (is.null(teams) || length(teams) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no teams for this query.")
       }
 
       rows <- list()

@@ -85,23 +85,8 @@ check_status <- function(res) {
     is.numeric(j[["count"]]) && length(j[["count"]]) == 1L && j[["count"]] == 0
 }
 
-# ESPN core-v2 has no per-team statistics, leaders, records or roster for a game
-# that has not been played, and no win probabilities: it answers 404 "No ...
-# found for ... competition..." or 400 "Probabilities are not supported ...".
-# An unknown game id fails earlier with 404 "No event found", which stays an
-# error. Returns the ESPN message, or NULL.
-.espn_not_played_msg <- function(e) {
-  if (!inherits(e, c("httr2_http_404", "httr2_http_400"))) return(NULL)
-  msg <- tryCatch(
-    jsonlite::fromJSON(httr2::resp_body_string(e$resp))[["error"]][["message"]],
-    error = function(x) NULL
-  )
-  pat <- "^No (competitor stats|stats|records|roster) found for .*compet|^Probabilities are not supported"
-  if (is.character(msg) && length(msg) == 1L && grepl(pat, msg)) msg
-}
-
 # Shared `error =` handler for the cfbd_*() and espn_*() wrappers. "No data"
-# (HTTP 204, an empty body, an ESPN game not played yet) is a routine outcome:
+# (HTTP 204, an empty body, a `.cfbd_abort_no_data()`) is a routine outcome:
 # say so and return NULL, so the wrapper returns its empty fallback. Anything
 # else -- a bad key, a 5xx, a parse bug -- is re-raised as a `cfbfastR_error`
 # that names the wrapper and keeps the original as its parent. An HTTP failure keeps its class and `status` on the
@@ -109,10 +94,6 @@ check_status <- function(res) {
 .cfb_handle_error <- function(fn, e) {
   if (inherits(e, "cfbfastR_no_data")) {
     cli::cli_inform(c("i" = "{fn}(): {conditionMessage(e)}"))
-    return(invisible(NULL))
-  }
-  if (!is.null(msg <- .espn_not_played_msg(e))) {
-    cli::cli_inform(c("i" = "{fn}(): no data for this game yet ({msg})."))
     return(invisible(NULL))
   }
   # ESPN requests mostly keep httr2's error-on-4xx/5xx, so their failures

@@ -170,7 +170,7 @@ espn_cfb_groups <- function(year = NULL,
 
       items <- raw[["items"]] %||% list()
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no groups for this query.")
       }
 
       rows <- list()
@@ -216,7 +216,7 @@ espn_cfb_groups <- function(year = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no groups for this query.")
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -319,7 +319,7 @@ espn_cfb_rankings <- function(year = NULL) {
 
       items <- raw[["items"]] %||% list()
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no rankings for this query.")
       }
 
       rows <- list()
@@ -562,7 +562,7 @@ espn_cfb_season_types <- function(year = NULL) {
 
       items <- raw[["items"]] %||% list()
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no season types for this query.")
       }
 
       rows <- list()
@@ -687,7 +687,7 @@ espn_cfb_season_weeks <- function(year = NULL,
 
       items <- raw[["items"]] %||% list()
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no season weeks for this query.")
       }
 
       rows <- list()
@@ -804,7 +804,7 @@ espn_cfb_seasons <- function() {
       }
 
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no seasons for this query.")
       }
 
       rows <- list()
@@ -965,7 +965,7 @@ espn_cfb_standings <- function(year = NULL,
 
       items <- raw[["items"]] %||% list()
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no standings for this query.")
       }
 
       # The first standings item is the "overall" table.
@@ -978,7 +978,7 @@ espn_cfb_standings <- function(year = NULL,
 
       entries <- overall[["standings"]] %||% list()
       if (length(entries) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no standings for this query.")
       }
 
       rows <- list()
@@ -1019,7 +1019,7 @@ espn_cfb_standings <- function(year = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no standings for this query.")
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -1235,7 +1235,7 @@ espn_cfb_week_rankings <- function(year = NULL,
 
       items <- raw[["items"]] %||% list()
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no week rankings for this query.")
       }
 
       rows <- list()
@@ -1245,7 +1245,7 @@ espn_cfb_week_rankings <- function(year = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no week rankings for this query.")
       }
 
       df <- dplyr::bind_rows(rows) |>

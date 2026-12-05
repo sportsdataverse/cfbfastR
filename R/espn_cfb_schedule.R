@@ -94,7 +94,7 @@ espn_cfb_scoreboard <- function(date = NULL) {
 
   espn_date <- date
 
-  url = paste0("http://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?limit=150",
+  url = paste0("https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?limit=150",
                "&groups=", 80,
                "&dates=",date)
 
@@ -347,7 +347,7 @@ espn_cfb_schedule <- function(year=NULL, week=NULL, season_type=NULL, groups=NUL
     }
     groups <- paste0('&groups=',groups)
   }
-  url <- paste0( "http://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?limit=",
+  url <- paste0( "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?limit=",
                  limit, groups, year, week, season_type)
 
 
@@ -552,7 +552,7 @@ espn_cfb_calendar <- function(year=NULL, groups=NULL){
     }
     groups <- paste0('&groups=',groups)
   }
-  url <- paste0( "http://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?",
+  url <- paste0( "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?",
                  year, groups)
 
   calendar_out <- data.frame()
