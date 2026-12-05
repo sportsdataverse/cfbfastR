@@ -11,19 +11,44 @@ yahoo_cfb_scoreboard(season = most_recent_cfb_season(), week = 1, count = 500)
 
 \item{week}{(integer): Schedule week. Defaults to \code{1}.}
 
-\item{count}{(integer): Max games. Defaults to \code{500}.}
+\item{count}{(integer): Ignored, kept so existing calls still work;
+\code{leagueGameIdsByDate} returns the whole week.}
 }
 \value{
-A \code{cfbfastR}-tagged tibble with one row per game; columns are the
-Yahoo game fields (\code{gameid}, \code{home_team_id}, \code{away_team_id},
-\code{total_home_points}, \code{total_away_points}, \code{status_type}, ...) plus \code{season}
-and \code{week}. Column set varies with game state. Yahoo's editorial feed
-currently answers HTTP 404 for every week, so this raises a
-\code{cfbfastR_http_error}.
+A \code{cfbfastR}-tagged tibble with one row per game:
+\itemize{
+\item \code{game_id}: character.: Yahoo game id (\verb{ncaaf.g.*}).
+\item \code{display_name}: character.: Game name ("Away @ Home").
+\item \code{start_time}: character.: Kickoff, ISO 8601 with offset.
+\item \code{start_date}: character.: Game date.
+\item \code{status}: character.: Game status (e.g. \code{FINAL}).
+\item \code{status_display_name}: character.: Display status.
+\item \code{season}: integer.: Season.
+\item \code{season_phase}: character.: Season phase (e.g. regular season, postseason).
+\item \code{week}: integer.: Week.
+\item \code{home_team_id}, \code{away_team_id}: character.: Yahoo team ids (\verb{ncaaf.t.*}).
+\item \code{home_team}, \code{away_team}: character.: Team names.
+\item \code{home_abbreviation}, \code{away_abbreviation}: character.: Team abbreviations.
+\item \code{home_score}, \code{away_score}: integer.: Points.
+\item \code{winning_team_id}: character.: Winner's team id.
+\item \code{display_result}: character.: Result line.
+\item \code{venue}: character.: Venue name.
+}
+
+A week with no games is no data: a message and an empty frame with these
+columns. If Yahoo lists the week's games but \code{scoreboardGame} then returns
+none of them (an HTTP error, a 204, an empty body or no games), the call
+raises a \code{cfbfastR_error}.
 }
 \description{
-Flattens the editorial \code{scoreboard} games map into one tibble (one row per
-game). The full payload also embeds teams/leagues/odds maps.
+Two shangrila calls: \code{leagueGameIdsByDate} lists the week's game ids (games
+with an FBS or FCS team, including their D2, D3 and NAIA opponents), then
+\code{scoreboardGame} fetches
+those games. Postseason games carry on the week count (bowls and the CFP
+run to about week 21). Unscheduled postseason slots are listed too, as
+\code{TBD @ TBD} games whose team ids are both \code{ncaaf.t.0}. Yahoo retired the
+editorial scoreboard this used to wrap on 2026-11-20; the columns changed
+with it (they match \code{sportsdataverse-py}).
 }
 \examples{
 \donttest{
