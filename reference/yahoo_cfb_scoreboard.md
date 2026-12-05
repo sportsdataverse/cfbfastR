@@ -28,7 +28,9 @@ yahoo_cfb_scoreboard(season = most_recent_cfb_season(), week = 1, count = 500)
 A `cfbfastR`-tagged tibble with one row per game; columns are the Yahoo
 game fields (`gameid`, `home_team_id`, `away_team_id`,
 `total_home_points`, `total_away_points`, `status_type`, ...) plus
-`season` and `week`. Column set varies with game state.
+`season` and `week`. Column set varies with game state. Yahoo's
+editorial feed currently answers HTTP 404 for every week, so this raises
+a `cfbfastR_http_error`.
 
 ## See also
 
@@ -44,8 +46,8 @@ Other Yahoo CFB Functions:
 ``` r
 # \donttest{
   try(yahoo_cfb_scoreboard(season = 2024, week = 1))
-#> 2026-12-05 13:20:27.202654: invalid arguments or no Yahoo scoreboard available! HTTP 404 Not Found.
-#> [1] season week  
-#> <0 rows> (or 0-length row.names)
+#> Error : ✖ `yahoo_cfb_scoreboard()` failed.
+#> Caused by error in `httr2::req_perform()` at cfbfastR/R/yahoo_cfb.R:25:3:
+#> ! HTTP 404 Not Found.
 # }
 ```

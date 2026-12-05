@@ -131,8 +131,22 @@ model notes below before mixing outputs from the two releases.
   next call retries. In
   [`espn_cfb_game_player_box()`](https://cfbfastR.sportsdataverse.org/reference/espn_cfb_game_player_box.md)
   some failed athlete requests warn and all of them failing raises.
-- The Fox and Yahoo wrappers move to the same handling in a follow-up
-  change.
+- The `fox_cfb_*()` and `yahoo_cfb_*()` wrappers follow the same rule: a
+  4xx or 5xx (the 404 for an unknown Fox game or team id) raises a
+  `cfbfastR_http_error` with its `status` instead of a message and an
+  empty frame. A 204 or an empty body is no data: a message and an empty
+  frame (`NULL` from
+  [`yahoo_cfb_boxscore()`](https://cfbfastR.sportsdataverse.org/reference/yahoo_cfb_boxscore.md),
+  which returns the raw JSON list). A season, page or odds market Yahoo
+  or Fox answers with no rows still returns an empty frame. A Yahoo 400
+  raises too: `yahoo_cfb_player_season_stats(qualified = TRUE)` gets one
+  for every season (Yahoo wants a sort stat with it), where it used to
+  return an empty frame. Yahoo’s editorial feed, behind
+  [`yahoo_cfb_scoreboard()`](https://cfbfastR.sportsdataverse.org/reference/yahoo_cfb_scoreboard.md)
+  and
+  [`yahoo_cfb_boxscore()`](https://cfbfastR.sportsdataverse.org/reference/yahoo_cfb_boxscore.md),
+  currently answers 404 for every request, so both functions now raise
+  where they used to return an empty frame or `NULL`.
 
 ### Changed: smaller installed help
 

@@ -201,7 +201,9 @@ game). The full payload also embeds teams/leagues/odds maps.</p>
     <p>A <code>cfbfastR</code>-tagged tibble with one row per game; columns are the
 Yahoo game fields (<code>gameid</code>, <code>home_team_id</code>, <code>away_team_id</code>,
 <code>total_home_points</code>, <code>total_away_points</code>, <code>status_type</code>, ...) plus <code>season</code>
-and <code>week</code>. Column set varies with game state.</p>
+and <code>week</code>. Column set varies with game state. Yahoo's editorial feed
+currently answers HTTP 404 for every week, so this raises a
+<code>cfbfastR_http_error</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -217,9 +219,9 @@ and <code>week</code>. Column set varies with game state.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span>  <span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">yahoo_cfb_scoreboard</span><span class="op">(</span>season <span class="op">=</span> <span class="fl">2024</span>, week <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> 2026-12-05 13:20:27.202654: invalid arguments or no Yahoo scoreboard available! HTTP 404 Not Found.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] season week  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;0 rows&gt; (or 0-length row.names)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error : <span style="color: #BB0000;">✖</span> `yahoo_cfb_scoreboard()` failed.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Caused by error in `httr2::req_perform()` at cfbfastR/R/yahoo_cfb.R:25:3:</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> HTTP 404 Not Found.</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

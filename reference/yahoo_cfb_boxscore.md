@@ -21,7 +21,10 @@ yahoo_cfb_boxscore(game_id)
 ## Value
 
 The full parsed JSON response as a nested list; the boxscore is under
-`service$boxscore`. `NULL` when the request fails.
+`service$boxscore`; `NULL`, with a message, when Yahoo answers with no
+data (HTTP 204 or an empty body). A failed request raises a
+`cfbfastR_error`. Yahoo's editorial feed currently answers HTTP 404 for
+every game, so this raises.
 
 ## See also
 
@@ -37,7 +40,8 @@ Other Yahoo CFB Functions:
 ``` r
 # \donttest{
   try(yahoo_cfb_boxscore(game_id = "ncaaf.g.202509200023"))
-#> 2026-12-05 13:20:23.838271: invalid game_id or no Yahoo boxscore available! HTTP 404 Not Found.
-#> NULL
+#> Error : ✖ `yahoo_cfb_boxscore()` failed.
+#> Caused by error in `httr2::req_perform()` at cfbfastR/R/yahoo_cfb.R:25:3:
+#> ! HTTP 404 Not Found.
 # }
 ```
