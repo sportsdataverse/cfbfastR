@@ -155,12 +155,13 @@ model notes below before mixing outputs from the two releases.
   `home_score`, `away_team`, `away_score`, `status`, `venue`, …),
   `count` is ignored, and a week with no games is a message and an empty
   frame with the same columns. If Yahoo lists the week’s games but
-  `scoreboardGame` returns none of them (an HTTP error, a 204, an empty
-  body or no games), the call raises a `cfbfastR_error`. The box score
-  is the raw `playbookBoxscore` payload: each side’s featured players
-  with up to 12 headline stats, plus drives, play-by-play and win
-  probability, but no team-stat rows. An unknown game id is a message
-  and `NULL`.
+  `scoreboardGame` returns none of a batch of them (an HTTP error, a
+  204, an empty body or no games), the call raises a `cfbfastR_error`; a
+  batch that returns only some of them warns with the missing ids and
+  returns the rest. The box score is the raw `playbookBoxscore` payload:
+  each side’s featured players with up to 12 headline stats, plus
+  drives, play-by-play and win probability, but no team-stat rows. An
+  unknown game id is a message and `NULL`.
 
 ### Changed: smaller installed help
 

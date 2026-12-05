@@ -235,8 +235,9 @@ with it (they match <code>sportsdataverse-py</code>).</p>
 <li><p><code>venue</code>: character.: Venue name.</p></li>
 </ul><p>A week with no games is no data: a message and an empty frame with these
 columns. If Yahoo lists the week's games but <code>scoreboardGame</code> then returns
-none of them (an HTTP error, a 204, an empty body or no games), the call
-raises a <code>cfbfastR_error</code>.</p>
+none of a batch of them (an HTTP error, a 204, an empty body or no games),
+the call raises a <code>cfbfastR_error</code>; if it returns only some, the call warns
+(<code>cfbfastR_warning</code>) with the missing ids and returns the rest.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -253,7 +254,7 @@ raises a <code>cfbfastR_error</code>.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span>  <span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">yahoo_cfb_scoreboard</span><span class="op">(</span>season <span class="op">=</span> <span class="fl">2024</span>, week <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── Scoreboard from Yahoo Sports (shangrila) ────────────────── <span style="font-style: italic;">cfbfastR 3.1.0</span> ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-05 16:50:31 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-05 17:40:19 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 138 × 20</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    game_id  display_name start_time start_date status status_display_name season</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>

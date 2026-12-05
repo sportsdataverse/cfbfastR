@@ -71,8 +71,10 @@ A `cfbfastR`-tagged tibble with one row per game:
 
 A week with no games is no data: a message and an empty frame with these
 columns. If Yahoo lists the week's games but `scoreboardGame` then
-returns none of them (an HTTP error, a 204, an empty body or no games),
-the call raises a `cfbfastR_error`.
+returns none of a batch of them (an HTTP error, a 204, an empty body or
+no games), the call raises a `cfbfastR_error`; if it returns only some,
+the call warns (`cfbfastR_warning`) with the missing ids and returns the
+rest.
 
 ## See also
 
@@ -89,7 +91,7 @@ Other Yahoo CFB Functions:
 # \donttest{
   try(yahoo_cfb_scoreboard(season = 2024, week = 1))
 #> ── Scoreboard from Yahoo Sports (shangrila) ────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 16:50:31 UTC
+#> ℹ Data updated: 2026-12-05 17:40:19 UTC
 #> # A tibble: 138 × 20
 #>    game_id  display_name start_time start_date status status_display_name season
 #>    <chr>    <chr>        <chr>      <chr>      <chr>  <chr>                <int>

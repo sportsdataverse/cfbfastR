@@ -73,7 +73,7 @@ Other CFBD Ratings and Rankings:
 # \donttest{
   try(cfbd_ratings_sp(year = 2018))
 #> ── SP+ data from CollegeFootballData.com ───────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 16:43:53 UTC
+#> ℹ Data updated: 2026-12-05 17:32:14 UTC
 #> # A tibble: 131 × 29
 #>     year team  conference rating ranking second_order_wins   sos offense_ranking
 #>    <int> <chr> <chr>       <dbl>   <int>             <dbl> <dbl>           <int>
@@ -97,7 +97,7 @@ Other CFBD Ratings and Rankings:
 
   try(cfbd_ratings_sp(team = "Texas A&M"))
 #> ── SP+ data from CollegeFootballData.com ───────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 16:43:54 UTC
+#> ℹ Data updated: 2026-12-05 17:32:14 UTC
 #> # A tibble: 114 × 29
 #>     year team  conference rating ranking second_order_wins   sos offense_ranking
 #>    <int> <chr> <chr>       <dbl>   <int>             <dbl> <dbl>           <int>
@@ -121,7 +121,7 @@ Other CFBD Ratings and Rankings:
 
   try(cfbd_ratings_sp(year = 2019, team = "Texas"))
 #> ── SP+ data from CollegeFootballData.com ───────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 16:43:54 UTC
+#> ℹ Data updated: 2026-12-05 17:32:14 UTC
 #> # A tibble: 2 × 29
 #>    year team   conference rating ranking second_order_wins sos   offense_ranking
 #>   <int> <chr>  <chr>       <dbl>   <int> <lgl>             <lgl>           <int>
