@@ -21,22 +21,24 @@ appending the rows to \code{tablename} when \code{dbConnection} and \code{tablen
    league \tab character \tab League key, always \code{cfb}. \cr
    athlete_id \tab character \tab ESPN athlete id. \cr
    athlete_id_source \tab character \tab Id system of \code{athlete_id}: \code{espn}. \cr
-   source \tab character \tab Source of the player id: \code{ncaa}, \code{cbs}, \code{yahoo} or \code{fox}. \cr
+   source \tab character \tab Source of the player id: \code{ncaa}, \code{cbs}, \code{yahoo}, \code{fox}, \code{sports247} (247Sports) or \code{on3}. \cr
    source_player_id \tab character \tab The source's own player id. \cr
    team_id \tab character \tab ESPN team id of the team the athlete was on when matched. \cr
-   source_team_id \tab character \tab The source's own team id when it gives one (the season's stats.ncaa.org team id), else \code{NA}. \cr
+   source_team_id \tab character \tab The source's own team id when the leg gives one (the season's stats.ncaa.org team id; Fox's team id on rows from the rosters crosswalk; the On3 school key of an On3 recruit's commitment), else \code{NA}. \cr
    valid_from \tab integer \tab First season (fall year) the id is on that team, inclusive. \cr
    valid_to \tab integer \tab Last season (fall year) the id is on that team, inclusive; a gap or a change of match method splits the window into two rows. \cr
-   match_method \tab character \tab How the id was matched: the source leg's own method (NCAA \code{name_jersey}, \code{name}, \code{last_jersey}, \code{jaro_winkler}; CFB rosters \code{name}), \code{crosswalk} (a leg that names none), \code{propagated} (carried from the same id's match in another season) or \code{override} (a hand-verified fix). \cr
-   match_confidence \tab numeric \tab The leg's own confidence where it gives one (the lowest in the window; NCAA tiers score 1, 0.95, 0.9 and 0.85), else \code{NA}. \cr
+   match_method \tab character \tab How the id was matched: the source leg's own method (NCAA \code{name_jersey}, \code{name}, \code{last_jersey}, \code{jaro_winkler}; CFB rosters \code{name}; 247Sports and On3 recruits \code{name_position}, \code{name}), \code{crosswalk} (a leg that names none), \code{propagated} (carried from the same id's match in another season) or \code{override} (a hand-verified fix). \cr
+   match_confidence \tab numeric \tab The leg's own confidence where it gives one (the lowest in the window; NCAA tiers score 1, 0.95, 0.9 and 0.85; recruit tiers 1 and 0.95), else \code{NA}. \cr
    evidence \tab character \tab The asset or file the row came from. \cr
 }
 }
 \description{
 Loads every player id another source uses for an ESPN college football
 athlete, with the ESPN team the athlete was on and the seasons the id
-held. Use it to map an NCAA (stats.ncaa.org), CBS, Yahoo or Fox player id
-onto the ESPN \code{athlete_id}. stats.ncaa.org roster ids are new every
+held. Use it to map an NCAA (stats.ncaa.org), CBS, Yahoo, Fox, 247Sports
+or On3 player id onto the ESPN \code{athlete_id}. A 247Sports or On3 row is a
+recruit: its season is the recruiting class and its team the school the
+recruit committed to. stats.ncaa.org roster ids are new every
 season, so an NCAA player has one row per season. Unmatched provider ids
 are not included. Published to the \code{cfb_groups} release tag on the
 sportsdataverse-data repo.
