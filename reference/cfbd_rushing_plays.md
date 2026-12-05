@@ -165,7 +165,7 @@ Other CFBD Rushing:
 # \donttest{
   try(cfbd_rushing_plays(year = 2025, week = 1, team = "Texas"))
 #> ── Rushing plays data from CollegeFootballData.com ─────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 17:32:24 UTC
+#> ℹ Data updated: 2026-12-05 19:19:49 UTC
 #> # A tibble: 142 × 34
 #>      game_id play_id        drive_id season  week season_type offense_id offense
 #>        <int> <chr>          <chr>     <int> <int> <chr>            <int> <chr>  

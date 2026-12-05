@@ -77,7 +77,7 @@ Other CFBD Ratings and Rankings:
 # \donttest{
   try(cfbd_ratings_elo(year = 2019, team = "Texas"))
 #> ── Elo ratings from CollegeFootballData.com ────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 17:32:11 UTC
+#> ℹ Data updated: 2026-12-05 19:19:33 UTC
 #> # A tibble: 1 × 4
 #>    year team  conference   elo
 #>   <int> <chr> <chr>      <dbl>
@@ -85,7 +85,7 @@ Other CFBD Ratings and Rankings:
 
   try(cfbd_ratings_elo(year = 2018, conference = "SEC"))
 #> ── Elo ratings from CollegeFootballData.com ────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 17:32:12 UTC
+#> ℹ Data updated: 2026-12-05 19:19:34 UTC
 #> # A tibble: 14 × 4
 #>     year team              conference   elo
 #>    <int> <chr>             <chr>      <dbl>

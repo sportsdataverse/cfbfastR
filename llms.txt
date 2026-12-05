@@ -642,6 +642,12 @@ Functions exported by cfbfastR which load full seasons of cfbfastR data
   **Load college football provider player id aliases from the
   SportsDataverse data repo**
 
+- [`load_cfb_players_crosswalk()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_players_crosswalk.md)
+  :
+
+  **Load college football player id crosswalk from the SportsDataverse
+  data repo**
+
 - [`load_cfb_ratings()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_ratings.md)
   :
 
