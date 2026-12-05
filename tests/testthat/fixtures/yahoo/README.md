@@ -2,7 +2,7 @@
 
 Real Yahoo shangrila response bodies for the offline scoreboard and box score tests in `test-yahoo_cfb.R`,
 copied unchanged from sportsdataverse-py (`tests/fixtures/yahoo/`, captured 2026-11-20), plus two
-2026-12-05 captures of a pregame week. `...` is
+2026-12-05 captures of a pregame week (trimmed as listed, then re-serialized with a 1-space indent). `...` is
 `https://graphite-secure.sports.yahoo.com/v1/query/shangrila` plus `lang=en-US&region=US&tz=America%2FChicago`.
 
 | File | Request | Trimming |

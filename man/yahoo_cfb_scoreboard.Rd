@@ -35,11 +35,15 @@ A \code{cfbfastR}-tagged tibble with one row per game:
 \item \code{venue}: character.: Venue name.
 }
 
-A week with no games is no data: a message and an empty frame.
+A week with no games is no data: a message and an empty frame with these
+columns. If Yahoo lists the week's games but \code{scoreboardGame} then returns
+none of them (an HTTP error, a 204, an empty body or no games), the call
+raises a \code{cfbfastR_error}.
 }
 \description{
-Two shangrila calls: \code{leagueGameIdsByDate} lists the week's game ids (every
-division Yahoo carries, FBS through NAIA), then \code{scoreboardGame} fetches
+Two shangrila calls: \code{leagueGameIdsByDate} lists the week's game ids (games
+with an FBS or FCS team, including their D2, D3 and NAIA opponents), then
+\code{scoreboardGame} fetches
 those games. Postseason games carry on the week count (bowls and the CFP
 run to about week 21). Unscheduled postseason slots are listed too, as
 \code{TBD @ TBD} games whose team ids are both \code{ncaaf.t.0}. Yahoo retired the

@@ -103,12 +103,15 @@ outputs from the two releases.
   = TRUE)` gets one for every season (Yahoo wants a sort stat with it), where it
   used to return an empty frame.
 * `yahoo_cfb_scoreboard()` and `yahoo_cfb_boxscore()` read Yahoo's shangrila
-  queries: Yahoo retired the editorial feed they wrapped on 2026-11-20 (it
-  answers 404 for every request), as `sportsdataverse-py` already does. The
+  queries, as `sportsdataverse-py` already does: Yahoo retired the editorial
+  feed they wrapped on 2026-11-20 (it answers 404 for every request). The
   scoreboard lists the week's game ids with `leagueGameIdsByDate`, then fetches
   them with `scoreboardGame`; its columns are new (`game_id`, `home_team`,
   `home_score`, `away_team`, `away_score`, `status`, `venue`, ...), `count` is
-  ignored, and a week with no games is a message and an empty frame. The box
+  ignored, and a week with no games is a message and an empty frame with the
+  same columns. If Yahoo lists the week's games but `scoreboardGame` returns
+  none of them (an HTTP error, a 204, an empty body or no games), the call
+  raises a `cfbfastR_error`. The box
   score is the raw `playbookBoxscore` payload: each side's featured players
   with up to 12 headline stats, plus drives, play-by-play and win probability,
   but no team-stat rows. An unknown game id is a message and `NULL`.

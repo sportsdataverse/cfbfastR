@@ -20,10 +20,11 @@ test_that("yahoo_cfb_scoreboard lists the week's ids, then flattens scoreboardGa
       scoreboardGame = .yahoo_fixture("shangrila_scoreboard_game_ncaaf_2025_w5.json"),
       stop("unexpected path ", path))
   })
-  out <- yahoo_cfb_scoreboard(season = 2025, week = 5)
+  out <- yahoo_cfb_scoreboard(season = 2025, week = 5, count = 10)
   expect_s3_class(out, "cfbfastR_data")
   expect_equal(nrow(out), 3L)
-  expect_equal(seen$leagueGameIdsByDate[c("leagues", "season", "week")],
+  # count is ignored: it never reaches the query
+  expect_equal(seen$leagueGameIdsByDate,
                list(leagues = "ncaaf", season = 2025, week = 5))
   expect_equal(seen$scoreboardGame$gameId,
                "ncaaf.g.202509250099,ncaaf.g.202509260008,ncaaf.g.202509260058")
@@ -64,7 +65,7 @@ test_that("yahoo_cfb_scoreboard keeps pregame and TBD games with typed NAs", {
   expect_identical(out$home_team_id[2], "ncaaf.t.0")
 })
 
-test_that("yahoo_cfb_scoreboard row builder sets types and Python-style fallbacks", {
+test_that("yahoo_cfb_scoreboard row builder sets types and name fallbacks", {
   row <- cfbfastR:::.yahoo_scoreboard_row(list(
     gameId = "g", homeScore = "24", awayScore = 17.0, season = "2025", week = 3,
     homeTeam = list(fullName = "", displayName = "Home"), awayTeam = list(fullName = "Away FC"),
@@ -104,6 +105,11 @@ test_that("yahoo_cfb_scoreboard chunks the id list and treats an empty week as n
   })
   expect_message(out <- yahoo_cfb_scoreboard(season = 2024, week = 30), "no games for 2024 week 30")
   expect_equal(nrow(out), 0L)
+  # same schema as a real week, so it binds with one
+  expect_s3_class(out, "cfbfastR_data")
+  expect_identical(names(out), .yahoo_scoreboard_cols)
+  expect_type(out$season, "integer")
+  expect_type(out$home_score, "integer")
 })
 
 test_that("yahoo_cfb_scoreboard raises when scoreboardGame drops every listed game", {

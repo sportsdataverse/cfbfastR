@@ -572,7 +572,7 @@ reference:
       - '`espn_cfb_clear_cache`'
   - title: "Yahoo Sports Data"
   - subtitle: Yahoo CFB -- Stats, scoreboard & boxscore
-    desc: Yahoo Sports college-football endpoints (player/team season stats, legacy per-category leaders, scoreboard, and boxscore scaffold), wrapping Yahoo's shangrila stats graph and editorial feed
+    desc: Yahoo Sports college-football endpoints (player/team season stats, legacy per-category leaders, scoreboard and box score), wrapping Yahoo's shangrila stats graph
     contents:
       - starts_with("yahoo_cfb_")
   - title: Helper Functions and Data

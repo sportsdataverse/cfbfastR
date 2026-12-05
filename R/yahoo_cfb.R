@@ -281,9 +281,10 @@ yahoo_cfb_team_season_stats_legacy <- function(season = most_recent_cfb_season()
 # fits one call, so chunk only well past that.
 .YAHOO_SCOREBOARD_CHUNK <- 150L
 
-# one shangrila scoreboardGame entry -> one flat row. Types are set here, as
-# sdv-py's _SCOREBOARD_SCHEMA does, not left to how jsonlite read the JSON:
-# a "24" or 24.0 score stays integer and a stray list stays out of the frame.
+# one shangrila scoreboardGame entry -> one flat row. Types are set here, like
+# sdv-py's _SCOREBOARD_SCHEMA, not left to how jsonlite read the JSON: a "24"
+# or 24.0 score stays integer. Unlike sdv-py, which raises, a nested list in a
+# scalar field becomes NA (no live payload has one).
 .yahoo_scoreboard_row <- function(g) {
   chr <- function(x) if (is.null(x) || is.list(x) || !length(x)) NA_character_ else as.character(x[[1]])
   int <- function(x) if (is.null(x) || is.list(x) || !length(x)) NA_integer_ else suppressWarnings(as.integer(x[[1]]))
@@ -320,8 +321,9 @@ yahoo_cfb_team_season_stats_legacy <- function(season = most_recent_cfb_season()
 
 #' **Get Yahoo Sports college football scoreboard**
 #'
-#' Two shangrila calls: `leagueGameIdsByDate` lists the week's game ids (every
-#' division Yahoo carries, FBS through NAIA), then `scoreboardGame` fetches
+#' Two shangrila calls: `leagueGameIdsByDate` lists the week's game ids (games
+#' with an FBS or FCS team, including their D2, D3 and NAIA opponents), then
+#' `scoreboardGame` fetches
 #' those games. Postseason games carry on the week count (bowls and the CFP
 #' run to about week 21). Unscheduled postseason slots are listed too, as
 #' `TBD @ TBD` games whose team ids are both `ncaaf.t.0`. Yahoo retired the
@@ -351,7 +353,10 @@ yahoo_cfb_team_season_stats_legacy <- function(season = most_recent_cfb_season()
 #' * `display_result`: character.: Result line.
 #' * `venue`: character.: Venue name.
 #'
-#' A week with no games is no data: a message and an empty frame.
+#' A week with no games is no data: a message and an empty frame with these
+#' columns. If Yahoo lists the week's games but `scoreboardGame` then returns
+#' none of them (an HTTP error, a 204, an empty body or no games), the call
+#' raises a `cfbfastR_error`.
 #'
 #' @keywords Schedule Data
 #' @importFrom janitor clean_names
@@ -363,7 +368,9 @@ yahoo_cfb_team_season_stats_legacy <- function(season = most_recent_cfb_season()
 #'   try(yahoo_cfb_scoreboard(season = 2024, week = 1))
 #' }
 yahoo_cfb_scoreboard <- function(season = most_recent_cfb_season(), week = 1, count = 500) {
-  out <- data.frame()
+  # an empty week returns this: the 20 typed columns, no rows
+  out <- make_cfbfastR_data(tibble::as_tibble(.yahoo_scoreboard_row(list()))[0, ],
+                            "Scoreboard from Yahoo Sports (shangrila)", Sys.time())
   tryCatch(
     expr = {
       ids_raw <- .yahoo_get(.YAHOO_SHANGRILA, "leagueGameIdsByDate",
@@ -383,13 +390,14 @@ yahoo_cfb_scoreboard <- function(season = most_recent_cfb_season(), week = 1, co
           .yahoo_get(.YAHOO_SHANGRILA, "scoreboardGame",
                      query = list(gameId = paste(chunk, collapse = ","))),
           cfbfastR_no_data = function(e) {
-            cli::cli_abort("scoreboardGame sent no body for {length(chunk)} listed game{?s}.", parent = e)
+            cli::cli_abort("scoreboardGame sent no body for {length(chunk)} listed game{?s}.",
+                           parent = e, call = NULL)
           }
         )
         games <- c(games, .yahoo_or(raw[["data"]][["games"]], list()))
       }
       if (!length(games)) {
-        cli::cli_abort("scoreboardGame returned none of the {length(ids)} listed game{?s}.")
+        cli::cli_abort("scoreboardGame returned none of the {length(ids)} listed game{?s}.", call = NULL)
       }
       out <- .yahoo_bind(lapply(games, .yahoo_scoreboard_row)) |>
         tibble::as_tibble() |>

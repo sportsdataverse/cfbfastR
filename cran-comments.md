@@ -174,7 +174,8 @@ assets) fail with an informative message when the resource is unavailable. The
 classed `cfbfastR_error` on a failed request (`cfbfastR_http_error`, carrying
 the `status`, for an HTTP error); when the resource answers but has no data
 they return an empty table (`yahoo_cfb_boxscore()`, which returns the raw JSON
-list, returns `NULL`). Every example that touches the network is wrapped in
+list, returns `NULL`). `yahoo_cfb_scoreboard()` also raises when Yahoo lists a
+week's games but then returns none of them. Every example that touches the network is wrapped in
 `try()`, and in `\donttest{}` or behind `interactive()` (listed above). Every
 `cfbd_*()` function needs a CollegeFootballData API key; when no
 key is set, its example stops with an informative error before sending any
