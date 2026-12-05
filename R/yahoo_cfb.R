@@ -281,33 +281,40 @@ yahoo_cfb_team_season_stats_legacy <- function(season = most_recent_cfb_season()
 # fits one call, so chunk only well past that.
 .YAHOO_SCOREBOARD_CHUNK <- 150L
 
-# one shangrila scoreboardGame entry -> one flat row (NULL -> NA so
-# as.data.frame() keeps every column)
+# one shangrila scoreboardGame entry -> one flat row. Types are set here, as
+# sdv-py's _SCOREBOARD_SCHEMA does, not left to how jsonlite read the JSON:
+# a "24" or 24.0 score stays integer and a stray list stays out of the frame.
 .yahoo_scoreboard_row <- function(g) {
+  chr <- function(x) if (is.null(x) || is.list(x) || !length(x)) NA_character_ else as.character(x[[1]])
+  int <- function(x) if (is.null(x) || is.list(x) || !length(x)) NA_integer_ else suppressWarnings(as.integer(x[[1]]))
+  # like Python's `a or b`: an empty fullName falls back too
+  team_name <- function(t) {
+    full <- chr(t[["fullName"]])
+    if (is.na(full) || !nzchar(full)) chr(t[["displayName"]]) else full
+  }
   home <- .yahoo_or(g[["homeTeam"]], list())
   away <- .yahoo_or(g[["awayTeam"]], list())
-  na <- function(x, na_val = NA_character_) .yahoo_or(x, na_val)
   list(
-    game_id = na(g[["gameId"]]),
-    display_name = na(g[["displayName"]]),
-    start_time = na(g[["startTime"]]),
-    start_date = na(g[["startDate"]]),
-    status = na(g[["status"]]),
-    status_display_name = na(g[["statusDisplayName"]]),
-    season = na(g[["season"]], NA_integer_),
-    season_phase = na(g[["seasonPhase"]]),
-    week = na(g[["week"]], NA_integer_),
-    home_team_id = na(g[["homeTeamId"]]),
-    home_team = na(.yahoo_or(home[["fullName"]], home[["displayName"]])),
-    home_abbreviation = na(home[["abbreviation"]]),
-    home_score = na(g[["homeScore"]], NA_integer_),
-    away_team_id = na(g[["awayTeamId"]]),
-    away_team = na(.yahoo_or(away[["fullName"]], away[["displayName"]])),
-    away_abbreviation = na(away[["abbreviation"]]),
-    away_score = na(g[["awayScore"]], NA_integer_),
-    winning_team_id = na(g[["winningTeamId"]]),
-    display_result = na(g[["displayResult"]]),
-    venue = na(g[["venue"]][["displayName"]])
+    game_id = chr(g[["gameId"]]),
+    display_name = chr(g[["displayName"]]),
+    start_time = chr(g[["startTime"]]),
+    start_date = chr(g[["startDate"]]),
+    status = chr(g[["status"]]),
+    status_display_name = chr(g[["statusDisplayName"]]),
+    season = int(g[["season"]]),
+    season_phase = chr(g[["seasonPhase"]]),
+    week = int(g[["week"]]),
+    home_team_id = chr(g[["homeTeamId"]]),
+    home_team = team_name(home),
+    home_abbreviation = chr(home[["abbreviation"]]),
+    home_score = int(g[["homeScore"]]),
+    away_team_id = chr(g[["awayTeamId"]]),
+    away_team = team_name(away),
+    away_abbreviation = chr(away[["abbreviation"]]),
+    away_score = int(g[["awayScore"]]),
+    winning_team_id = chr(g[["winningTeamId"]]),
+    display_result = chr(g[["displayResult"]]),
+    venue = chr(g[["venue"]][["displayName"]])
   )
 }
 
@@ -364,17 +371,23 @@ yahoo_cfb_scoreboard <- function(season = most_recent_cfb_season(), week = 1, co
       leagues <- .yahoo_or(ids_raw[["data"]][["leagues"]], list())
       listed <- if (length(leagues)) .yahoo_or(leagues[[1]][["games"]], list()) else list()
       ids <- unlist(lapply(listed, function(g) g[["gameId"]]))
+      ids <- ids[nzchar(ids)]
       if (!length(ids)) {
         .cfbd_abort_no_data(sprintf("Yahoo lists no games for %s week %s.", season, week))
       }
       games <- list()
       for (chunk in split(ids, ceiling(seq_along(ids) / .YAHOO_SCOREBOARD_CHUNK))) {
-        raw <- .yahoo_get(.YAHOO_SHANGRILA, "scoreboardGame",
-                          query = list(gameId = paste(chunk, collapse = ",")))
+        # leagueGameIdsByDate listed these games, so "no data" here (a 204 or
+        # an empty body) is a failed fetch, not an empty week.
+        raw <- tryCatch(
+          .yahoo_get(.YAHOO_SHANGRILA, "scoreboardGame",
+                     query = list(gameId = paste(chunk, collapse = ","))),
+          cfbfastR_no_data = function(e) {
+            cli::cli_abort("scoreboardGame sent no body for {length(chunk)} listed game{?s}.", parent = e)
+          }
+        )
         games <- c(games, .yahoo_or(raw[["data"]][["games"]], list()))
       }
-      # leagueGameIdsByDate listed these games, so getting none back is a
-      # failed fetch, not an empty week.
       if (!length(games)) {
         cli::cli_abort("scoreboardGame returned none of the {length(ids)} listed game{?s}.")
       }

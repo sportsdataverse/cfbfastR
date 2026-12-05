@@ -1,0 +1,25 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "games": [
+     {
+      "gameId": "ncaaf.g.202612120097",
+      "startDate": "2026-12-12-06:00",
+      "startTime": "2026-12-12T14:00:00-06:00",
+      "status": "PREGAME",
+      "playoffSeries": null
+     },
+     {
+      "gameId": "ncaaf.g.202612129900",
+      "startDate": "2026-12-12-06:00",
+      "startTime": null,
+      "status": "PREGAME",
+      "playoffSeries": null
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

@@ -1,0 +1,247 @@
+{
+ "data": {
+  "games": [
+   {
+    "gameId": "ncaaf.g.202612120097",
+    "displayName": "Navy @ Army",
+    "league": {
+     "name": "College Football",
+     "fullName": "ncaaf",
+     "displayShort": "NCAAF",
+     "shortName": "NCAAF",
+     "sport": {
+      "name": "Football"
+     },
+     "alias": {
+      "url": "https://sports.yahoo.com/college-football/",
+      "subpages": [
+       {
+        "url": "https://sports.yahoo.com/college-football/scoreboard/",
+        "type": "scoreboard"
+       }
+      ]
+     },
+     "leagueLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/LZ5maTKnH4pzpoOvI1Pnsg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/ncaaf/league_logo_official.png.cf.webp"
+     }
+    },
+    "partnerUrl": [],
+    "alias": {
+     "url": "https://sports.yahoo.com/ncaaf/navy-midshipmen-army-black-knights-202612120097/"
+    },
+    "awayTeamId": "ncaaf.t.102",
+    "awayTeam": {
+     "fullName": "Navy Midshipmen",
+     "teamId": "ncaaf.t.102",
+     "displayName": "Navy",
+     "abbreviation": "NAVY",
+     "alias": {
+      "url": "https://sports.yahoo.com/ncaaf/teams/navy/",
+      "scoreboardLinks": [
+       {
+        "url": "https://sports.yahoo.com/ncaaf/teams/navy/stats/",
+        "type": "statsLeaders"
+       },
+       {
+        "url": "https://sports.yahoo.com/ncaaf/teams/navy/roster/",
+        "type": "roster"
+       },
+       {
+        "url": "https://sports.yahoo.com/ncaaf/teams/navy/schedule/",
+        "type": "schedule"
+       }
+      ]
+     },
+     "nickname": "Midshipmen",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/JD62d5zSAa.Rof5obrEgsQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/cv/apiv2/default/20260702/Navy_Midshipmen_500.png.cf.webp"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/YMa0UzNnmJw7h5U3_ZG82g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/cv/apiv2/default/20260702/Navy_Midshipmen_500_wbg.png.cf.webp"
+     },
+     "teamStandings": {
+      "teamRecord": {
+       "displayName": "5-6"
+      }
+     },
+     "rankPolls": [],
+     "playoffSeeds": []
+    },
+    "awayTeamRecord": null,
+    "homeTeamId": "ncaaf.t.97",
+    "homeTeam": {
+     "fullName": "Army Black Knights",
+     "teamId": "ncaaf.t.97",
+     "displayName": "Army",
+     "abbreviation": "ARMY",
+     "alias": {
+      "url": "https://sports.yahoo.com/ncaaf/teams/army/",
+      "scoreboardLinks": [
+       {
+        "url": "https://sports.yahoo.com/ncaaf/teams/army/stats/",
+        "type": "statsLeaders"
+       },
+       {
+        "url": "https://sports.yahoo.com/ncaaf/teams/army/roster/",
+        "type": "roster"
+       },
+       {
+        "url": "https://sports.yahoo.com/ncaaf/teams/army/schedule/",
+        "type": "schedule"
+       }
+      ]
+     },
+     "nickname": "Black Knights",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/.siidICEMVmRViwdwuXckw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181126/500x500/army_wbg.png.cf.webp"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/eIn98_fgD2b5f0ZrL89o1g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181126/500x500/army.png.cf.webp"
+     },
+     "teamStandings": {
+      "teamRecord": {
+       "displayName": "6-5"
+      }
+     },
+     "rankPolls": [],
+     "playoffSeeds": []
+    },
+    "homeTeamRecord": null,
+    "currentPeriod": null,
+    "awayScore": null,
+    "homeScore": null,
+    "startTime": "2026-12-12T14:00:00-06:00",
+    "startDate": "2026-12-12-06:00",
+    "ifNecessary": null,
+    "status": "PREGAME",
+    "statusDisplayName": "Dec 12, 2:00 PM CST",
+    "fullStatusDisplayName": "Dec 12, 2:00 PM CST",
+    "season": 2026,
+    "seasonPhase": "REGULAR_SEASON",
+    "timeLeft": null,
+    "tournamentId": null,
+    "displayResult": "",
+    "playoffSeries": null,
+    "playoffGameOrder": null,
+    "winningTeamId": null,
+    "broadcastChannels": [
+     {
+      "name": "CBS",
+      "abbr": "CBS",
+      "displayName": "CBS"
+     }
+    ],
+    "newsBreak": null,
+    "eventExtendedDisplayName": null,
+    "specialEventType": null,
+    "venue": {
+     "displayName": "MetLife Stadium"
+    },
+    "weather": null,
+    "gametimeTicketUrl": null,
+    "gameTicketPrice": null,
+    "week": 15
+   },
+   {
+    "gameId": "ncaaf.g.202612129900",
+    "displayName": "TBD @ TBD",
+    "league": {
+     "name": "College Football",
+     "fullName": "ncaaf",
+     "displayShort": "NCAAF",
+     "shortName": "NCAAF",
+     "sport": {
+      "name": "Football"
+     },
+     "alias": {
+      "url": "https://sports.yahoo.com/college-football/",
+      "subpages": [
+       {
+        "url": "https://sports.yahoo.com/college-football/scoreboard/",
+        "type": "scoreboard"
+       }
+      ]
+     },
+     "leagueLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/LZ5maTKnH4pzpoOvI1Pnsg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/ncaaf/league_logo_official.png.cf.webp"
+     }
+    },
+    "partnerUrl": [],
+    "alias": {
+     "url": "https://sports.yahoo.com/ncaaf/tbd-tbd-tbd-tbd-202612129900/"
+    },
+    "awayTeamId": "ncaaf.t.0",
+    "awayTeam": {
+     "fullName": "TBD TBD",
+     "teamId": "ncaaf.t.0",
+     "displayName": "TBD",
+     "abbreviation": "TBD",
+     "alias": null,
+     "nickname": "TBD",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/dojDTARWLUCzS9ZRna.ZOA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/ncaaf/teams/tbd_wbg.svg"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/W.c3ngOQgjjzZADLqGNdsQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/ncaaf/teams/tbd_dbg.svg"
+     },
+     "teamStandings": null,
+     "rankPolls": [],
+     "playoffSeeds": []
+    },
+    "awayTeamRecord": null,
+    "homeTeamId": "ncaaf.t.0",
+    "homeTeam": {
+     "fullName": "TBD TBD",
+     "teamId": "ncaaf.t.0",
+     "displayName": "TBD",
+     "abbreviation": "TBD",
+     "alias": null,
+     "nickname": "TBD",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/dojDTARWLUCzS9ZRna.ZOA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/ncaaf/teams/tbd_wbg.svg"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/W.c3ngOQgjjzZADLqGNdsQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/ncaaf/teams/tbd_dbg.svg"
+     },
+     "teamStandings": null,
+     "rankPolls": [],
+     "playoffSeeds": []
+    },
+    "homeTeamRecord": null,
+    "currentPeriod": null,
+    "awayScore": null,
+    "homeScore": null,
+    "startTime": null,
+    "startDate": "2026-12-12-06:00",
+    "ifNecessary": null,
+    "status": "PREGAME",
+    "statusDisplayName": "Dec 12",
+    "fullStatusDisplayName": "Dec 12",
+    "season": 2026,
+    "seasonPhase": "POSTSEASON",
+    "timeLeft": null,
+    "tournamentId": null,
+    "displayResult": "",
+    "playoffSeries": null,
+    "playoffGameOrder": null,
+    "winningTeamId": null,
+    "broadcastChannels": [
+     {
+      "name": "ESPN Networks",
+      "abbr": "ESPN",
+      "displayName": "ESPN Networks"
+     }
+    ],
+    "newsBreak": null,
+    "eventExtendedDisplayName": null,
+    "specialEventType": null,
+    "venue": null,
+    "weather": null,
+    "gametimeTicketUrl": null,
+    "gameTicketPrice": null,
+    "week": 15
+   }
+  ]
+ },
+ "extensions": {}
+}

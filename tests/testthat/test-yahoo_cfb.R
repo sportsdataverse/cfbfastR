@@ -1,3 +1,10 @@
+.yahoo_scoreboard_cols <- c(
+  "game_id", "display_name", "start_time", "start_date", "status", "status_display_name",
+  "season", "season_phase", "week", "home_team_id", "home_team", "home_abbreviation",
+  "home_score", "away_team_id", "away_team", "away_abbreviation", "away_score",
+  "winning_team_id", "display_result", "venue"
+)
+
 .yahoo_fixture <- function(f) {
   jsonlite::fromJSON(test_path("fixtures", "yahoo", f),
                      simplifyDataFrame = FALSE, simplifyVector = FALSE, simplifyMatrix = FALSE)
@@ -20,30 +27,76 @@ test_that("yahoo_cfb_scoreboard lists the week's ids, then flattens scoreboardGa
                list(leagues = "ncaaf", season = 2025, week = 5))
   expect_equal(seen$scoreboardGame$gameId,
                "ncaaf.g.202509250099,ncaaf.g.202509260008,ncaaf.g.202509260058")
-  expect_in(c("game_id", "home_team", "away_team", "home_score", "away_score",
-              "season", "week", "status", "venue"), colnames(out))
-  fsu <- out[out$game_id == "ncaaf.g.202509260008", ]
-  expect_equal(fsu$away_team, "Florida State Seminoles")
-  expect_equal(fsu$away_score, 38L)
-  expect_equal(fsu$home_team, "Virginia Cavaliers")
-  expect_equal(fsu$home_score, 46L)
-  expect_equal(fsu$venue, "Scott Stadium")
-  expect_equal(unique(out$week), 5L)
+  # sportsdataverse-py's _SCOREBOARD_SCHEMA, in order
+  expect_named(out, .yahoo_scoreboard_cols)
+  for (col in c("season", "week", "home_score", "away_score")) expect_type(out[[col]], "integer")
+  for (col in setdiff(.yahoo_scoreboard_cols, c("season", "week", "home_score", "away_score"))) {
+    expect_type(out[[col]], "character")
+  }
+  expect_identical(out$game_id, c("ncaaf.g.202509250099", "ncaaf.g.202509260008", "ncaaf.g.202509260058"))
+  expect_identical(out$away_team, c("Army Black Knights", "Florida State Seminoles", "TCU Horned Frogs"))
+  expect_identical(out$away_score, c(6L, 38L, 24L))
+  expect_identical(out$home_team, c("East Carolina Pirates", "Virginia Cavaliers", "Arizona State Sun Devils"))
+  expect_identical(out$home_score, c(28L, 46L, 27L))
+  expect_identical(out$venue, c("Bagwell Field at Dowdy-Ficklen Stadium", "Scott Stadium", "Mountain America Stadium"))
+  expect_identical(unique(out$week), 5L)
+  expect_identical(unique(out$season), 2025L)
+})
+
+test_that("yahoo_cfb_scoreboard keeps pregame and TBD games with typed NAs", {
+  # Real 2026 week-15 capture: Navy @ Army before kickoff, and an unscheduled
+  # postseason slot with no teams, scores or venue.
+  testthat::local_mocked_bindings(.yahoo_get = function(base, path, query = list()) {
+    switch(path,
+      leagueGameIdsByDate = .yahoo_fixture("shangrila_league_game_ids_by_date_ncaaf_2026_w15_pregame.json"),
+      scoreboardGame = .yahoo_fixture("shangrila_scoreboard_game_ncaaf_2026_w15_pregame.json"))
+  })
+  out <- yahoo_cfb_scoreboard(season = 2026, week = 15)
+  expect_named(out, .yahoo_scoreboard_cols)
+  expect_identical(out$game_id, c("ncaaf.g.202612120097", "ncaaf.g.202612129900"))
+  expect_identical(out$away_team, c("Navy Midshipmen", "TBD TBD"))
+  expect_identical(out$home_team, c("Army Black Knights", "TBD TBD"))
+  expect_identical(out$status, c("PREGAME", "PREGAME"))
+  expect_identical(out$home_score, c(NA_integer_, NA_integer_))
+  expect_identical(out$away_score, c(NA_integer_, NA_integer_))
+  expect_identical(out$winning_team_id, c(NA_character_, NA_character_))
+  expect_identical(out$venue, c("MetLife Stadium", NA_character_))
+  expect_identical(out$home_team_id[2], "ncaaf.t.0")
+})
+
+test_that("yahoo_cfb_scoreboard row builder sets types and Python-style fallbacks", {
+  row <- cfbfastR:::.yahoo_scoreboard_row(list(
+    gameId = "g", homeScore = "24", awayScore = 17.0, season = "2025", week = 3,
+    homeTeam = list(fullName = "", displayName = "Home"), awayTeam = list(fullName = "Away FC"),
+    venue = list(displayName = list("odd"))
+  ))
+  expect_identical(row$home_score, 24L)
+  expect_identical(row$away_score, 17L)
+  expect_identical(row$season, 2025L)
+  expect_identical(row$home_team, "Home")
+  expect_identical(row$away_team, "Away FC")
+  expect_identical(row$venue, NA_character_)
+  expect_named(row, .yahoo_scoreboard_cols)
 })
 
 test_that("yahoo_cfb_scoreboard chunks the id list and treats an empty week as no data", {
   ids <- sprintf("ncaaf.g.%03d", 1:151)
-  calls <- 0L
+  sizes <- integer()
+  queries <- character()
   testthat::local_mocked_bindings(.yahoo_get = function(base, path, query = list()) {
     if (path == "leagueGameIdsByDate") {
-      return(list(data = list(leagues = list(list(games = lapply(ids, function(i) list(gameId = i)))))))
+      # an empty id is dropped, as sdv-py's `if g.get("gameId")` does
+      return(list(data = list(leagues = list(list(games = c(
+        lapply(ids, function(i) list(gameId = i)), list(list(gameId = ""))))))))
     }
-    calls <<- calls + 1L
+    queries <<- c(queries, query$gameId)
     got <- strsplit(query$gameId, ",")[[1]]
+    sizes <<- c(sizes, length(got))
     list(data = list(games = lapply(got, function(i) list(gameId = i))))
   })
   out <- yahoo_cfb_scoreboard(season = 2025, week = 5)
-  expect_equal(calls, 2L)
+  expect_identical(sizes, c(150L, 1L))
+  expect_identical(queries[2], "ncaaf.g.151")
   expect_equal(out$game_id, ids)
 
   testthat::local_mocked_bindings(.yahoo_get = function(base, path, query = list()) {
@@ -61,6 +114,18 @@ test_that("yahoo_cfb_scoreboard raises when scoreboardGame drops every listed ga
     list(data = list(games = list()))
   })
   expect_error(yahoo_cfb_scoreboard(season = 2025, week = 5), class = "cfbfastR_error")
+})
+
+test_that("yahoo_cfb_scoreboard raises when scoreboardGame answers no data for listed games", {
+  testthat::local_mocked_bindings(.yahoo_get = function(base, path, query = list()) {
+    if (path == "leagueGameIdsByDate") {
+      return(.yahoo_fixture("shangrila_league_game_ids_by_date_ncaaf_2025_w5.json"))
+    }
+    .cfbd_abort_no_data() # what .yahoo_get() raises on a 204 or an empty body
+  })
+  e <- expect_error(yahoo_cfb_scoreboard(season = 2025, week = 5), class = "cfbfastR_error")
+  expect_false(inherits(e, "cfbfastR_no_data"))
+  expect_match(conditionMessage(e$parent), "no body for 3 listed games")
 })
 
 test_that("yahoo_cfb_boxscore returns the playbookBoxscore payload; an unknown id is no data", {
