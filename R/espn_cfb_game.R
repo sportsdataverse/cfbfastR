@@ -195,19 +195,32 @@ NULL
 #' position detail. Sharing this helper lets a single wrapper call enrich
 #' its output with one catalog fetch.
 #'
-#' This is a plain fetch-and-return helper. Caching is layered on top in
-#' `.onLoad()` (R/zzz.R), which memoizes this function with `cachem` +
-#' `memoise` (24h TTL) so the catalog is fetched once and reused for the
-#' lifetime of the cache. Call [espn_cfb_clear_cache()] to force a refresh.
+#' Caching is layered on top in `.onLoad()` (R/zzz.R), which memoizes the
+#' raising `_fetch()` half with `cachem` + `memoise` (24h TTL), so a good
+#' catalog is fetched once and reused, while a failure is not cached and the
+#' next call retries. Call [espn_cfb_clear_cache()] to force a refresh.
 #'
 #' @return A named list keyed by position id (possibly empty).
 #' @keywords internal
 #' @noRd
 .espn_cfb_position_lookup <- function() {
+  tryCatch(
+    .espn_cfb_position_lookup_fetch(),
+    error = function(e) {
+      # Enrichment: a failed catalog leaves the lookup empty, so positions join as NA.
+      cli::cli_alert_danger(".espn_cfb_position_lookup(): {conditionMessage(e)}")
+      list()
+    }
+  )
+}
+
+# Memoised in .onLoad() (see .espn_memoised_helpers). It raises on a failure,
+# and memoise caches only returned values, so an outage is not cached for the
+# cache's lifetime: the next call retries. .espn_cfb_position_lookup() degrades.
+.espn_cfb_position_lookup_fetch <- function() {
   `%||%` <- rlang::`%||%`
   pos_lk <- list()
-  tryCatch(
-    expr = .cfb_with_warnings(".espn_cfb_position_lookup", {
+  .cfb_with_warnings(".espn_cfb_position_lookup", {
       pos <- espn_cfb_positions()
       if (is.data.frame(pos) && nrow(pos) > 0) {
         for (i in seq_len(nrow(pos))) {
@@ -222,11 +235,9 @@ NULL
           )
         }
       }
-    }),
-    error = function(e) {
-      cli::cli_alert_danger(".espn_cfb_position_lookup(): {conditionMessage(e)}")
-    }
-  )
+  })
+  # An empty catalog is never real; raise so it is not cached for the TTL.
+  if (!length(pos_lk)) cli::cli_abort("ESPN returned an empty position catalog.", call = NULL)
   pos_lk
 }
 
@@ -299,19 +310,32 @@ NULL
 #' position-detail pair `.espn_cfb_position_lookup()` /
 #' `.espn_cfb_attach_position_detail()`.
 #'
-#' This is a plain fetch-and-return helper. Caching is layered on top in
-#' `.onLoad()` (R/zzz.R), which memoizes this function with `cachem` +
-#' `memoise` (24h TTL) so the catalog is fetched once and reused for the
-#' lifetime of the cache. Call [espn_cfb_clear_cache()] to force a refresh.
+#' Caching is layered on top in `.onLoad()` (R/zzz.R), which memoizes the
+#' raising `_fetch()` half with `cachem` + `memoise` (24h TTL), so a good
+#' catalog is fetched once and reused, while a failure is not cached and the
+#' next call retries. Call [espn_cfb_clear_cache()] to force a refresh.
 #'
 #' @return A named list keyed by team id (possibly empty).
 #' @keywords internal
 #' @noRd
 .espn_cfb_team_lookup <- function() {
+  tryCatch(
+    .espn_cfb_team_lookup_fetch(),
+    error = function(e) {
+      # Enrichment: a failed catalog leaves the lookup empty, so team detail joins as NA.
+      cli::cli_alert_danger(".espn_cfb_team_lookup(): {conditionMessage(e)}")
+      list()
+    }
+  )
+}
+
+# Memoised in .onLoad() (see .espn_memoised_helpers). It raises on a failure,
+# and memoise caches only returned values, so an outage is not cached for the
+# cache's lifetime: the next call retries. .espn_cfb_team_lookup() degrades.
+.espn_cfb_team_lookup_fetch <- function() {
   `%||%` <- rlang::`%||%`
   team_lk <- list()
-  tryCatch(
-    expr = .cfb_with_warnings(".espn_cfb_team_lookup", {
+  .cfb_with_warnings(".espn_cfb_team_lookup", {
       teams <- espn_cfb_teams()
       if (is.data.frame(teams) && nrow(teams) > 0) {
         for (i in seq_len(nrow(teams))) {
@@ -337,11 +361,9 @@ NULL
           )
         }
       }
-    }),
-    error = function(e) {
-      cli::cli_alert_danger(".espn_cfb_team_lookup(): {conditionMessage(e)}")
-    }
-  )
+  })
+  # An empty catalog is never real; raise so it is not cached for the TTL.
+  if (!length(team_lk)) cli::cli_abort("ESPN returned an empty team catalog.", call = NULL)
   team_lk
 }
 
@@ -515,17 +537,38 @@ espn_cfb_clear_cache <- function() {
 #' @keywords internal
 #' @noRd
 .espn_cfb_participant_roster <- function(game_id, position_detail = FALSE) {
+  roster_lk <- tryCatch(
+    .espn_cfb_participant_roster_fetch(game_id = game_id),
+    # Normal before kickoff (and for games ESPN has no roster for): no alert.
+    cfbfastR_empty_roster = function(e) list(),
+    error = function(e) {
+      # Enrichment: a failed roster leaves names and positions NA; the plays still return.
+      cli::cli_alert_danger(".espn_cfb_participant_roster(): {conditionMessage(e)}")
+      list()
+    }
+  )
+  if (!isTRUE(position_detail) || !length(roster_lk)) return(roster_lk)
+  # Joined here, outside the cached half, so a failed position catalog (which
+  # degrades to an empty lookup) is never cached into the roster.
+  pos_lk <- .espn_cfb_position_lookup()
+  lapply(roster_lk, function(r) {
+    pos_e <- if (!is.na(r$position) && r$position != "" && r$position != "NA") pos_lk[[r$position]]
+    r$position_abbreviation <- as.character(pos_e[["abbreviation"]] %||% NA)
+    r$position_name <- as.character(pos_e[["name"]] %||% NA)
+    r
+  })
+}
+
+# Memoised in .onLoad() (see .espn_memoised_helpers). It raises on a failure,
+# and memoise caches only returned values, so an outage is not cached for the
+# cache's lifetime: the next call retries. .espn_cfb_participant_roster() degrades
+# and adds position detail.
+.espn_cfb_participant_roster_fetch <- function(game_id) {
   `%||%` <- rlang::`%||%`
   roster_lk <- list()
-  pos_lk <- if (isTRUE(position_detail)) {
-    .espn_cfb_position_lookup()
-  } else {
-    list()
-  }
-  tryCatch(
-    expr = .cfb_with_warnings(".espn_cfb_participant_roster", {
-      # position_detail = FALSE here -- this helper does its own catalog
-      # enrichment from pos_lk, so the roster wrapper's join is redundant.
+  .cfb_with_warnings(".espn_cfb_participant_roster", {
+      # position_detail = FALSE here -- .espn_cfb_participant_roster() adds
+      # position detail itself, outside the cache.
       # team_detail = FALSE -- the roster wrapper's team-catalog join is
       # not needed for the athlete-id lookup this helper builds.
       ros <- espn_cfb_game_team_roster(game_id, position_detail = FALSE,
@@ -534,36 +577,23 @@ espn_cfb_clear_cache <- function() {
         for (i in seq_len(nrow(ros))) {
           aid <- as.character(ros$athlete_id[i])
           if (is.na(aid) || aid == "NA" || aid == "") next
-          pos_id <- as.character(ros$position_id[i] %||% NA)
-          pos_e <- if (!is.na(pos_id) && pos_id != "" &&
-                       pos_id != "NA") {
-            pos_lk[[pos_id]]
-          } else {
-            NULL
-          }
           roster_lk[[aid]] <- list(
-            name                 = as.character(ros$display_name[i] %||% NA),
-            jersey               = as.character(ros$jersey[i] %||% NA),
-            position             = pos_id,
-            team_id              = as.character(ros$team_id[i] %||% NA),
-            position_abbreviation = if (is.null(pos_e)) {
-              NA_character_
-            } else {
-              as.character(pos_e[["abbreviation"]] %||% NA)
-            },
-            position_name        = if (is.null(pos_e)) {
-              NA_character_
-            } else {
-              as.character(pos_e[["name"]] %||% NA)
-            }
+            name                  = as.character(ros$display_name[i] %||% NA),
+            jersey                = as.character(ros$jersey[i] %||% NA),
+            position              = as.character(ros$position_id[i] %||% NA),
+            team_id               = as.character(ros$team_id[i] %||% NA),
+            position_abbreviation = NA_character_,
+            position_name         = NA_character_
           )
         }
       }
-    }),
-    error = function(e) {
-      cli::cli_alert_danger(".espn_cfb_participant_roster(): {conditionMessage(e)}")
-    }
-  )
+  })
+  # Raise rather than return an empty roster, so it is not cached for the TTL:
+  # a pre-kickoff call would otherwise leave names NA through the game.
+  if (!length(roster_lk)) {
+    cli::cli_abort("ESPN has no roster for game {game_id} yet.",
+                   class = "cfbfastR_empty_roster", call = NULL)
+  }
   roster_lk
 }
 
@@ -578,9 +608,8 @@ espn_cfb_clear_cache <- function() {
 #'   a cache hit.
 #'
 #' @param game_id ESPN game identifier.
-#' @param position_detail Passed straight through. It must match the value the
-#'   surrounding wrapper already used for this `game_id`, or the memoise key
-#'   misses and the saving is lost.
+#' @param position_detail Passed straight through. The cached roster is keyed
+#'   on `game_id` alone; position detail is joined after the cache.
 #' @return A data frame with `athlete_id`, `display_name` and `team_id`; zero
 #'   rows when the roster is unavailable (ESPN 404s it for a large share of
 #'   games), which the id resolver treats as "no roster".
@@ -1251,6 +1280,7 @@ espn_cfb_game_broadcasts <- function(game_id = NULL) {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1258,7 +1288,7 @@ espn_cfb_game_broadcasts <- function(game_id = NULL) {
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no broadcasts for game {game_id}."))
       }
 
       rows <- list()
@@ -1301,9 +1331,7 @@ espn_cfb_game_broadcasts <- function(game_id = NULL) {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Game broadcasts data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game broadcasts data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_broadcasts", e),
     finally = {
     }
   )
@@ -1354,12 +1382,14 @@ espn_cfb_game_drive_plays <- function(game_id = NULL, drive_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -1373,7 +1403,7 @@ espn_cfb_game_drive_plays <- function(game_id = NULL, drive_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}/",
         "drives/{drive_id}/plays?limit=300&lang=en&region=us"
       )
-      first <- get_json(paste0(base_url, "&page=1"))
+      first <- get_json(paste0(base_url, "&page=1"), first = TRUE)
       page_count <- suppressWarnings(as.integer(first[["pageCount"]] %||% 1L))
       if (is.na(page_count) || page_count < 1L) page_count <- 1L
 
@@ -1397,7 +1427,7 @@ espn_cfb_game_drive_plays <- function(game_id = NULL, drive_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no drive plays for game {game_id}."))
       }
 
       plays_df <- dplyr::bind_rows(rows) |>
@@ -1449,9 +1479,7 @@ espn_cfb_game_drive_plays <- function(game_id = NULL, drive_id = NULL,
       df <- plays_df |>
         make_cfbfastR_data("Game drive plays data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game drive plays data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_drive_plays", e),
     finally = {
     }
   )
@@ -1704,12 +1732,14 @@ espn_cfb_game_drives <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -1718,11 +1748,11 @@ espn_cfb_game_drives <- function(game_id = NULL,
   df <- data.frame()
   tryCatch(
     expr = .cfb_with_warnings("espn_cfb_game_drives", {
-      raw <- get_json(url)
+      raw <- get_json(url, first = TRUE)
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no drives for game {game_id}."))
       }
 
       ref_id <- function(ref, what) {
@@ -1923,7 +1953,9 @@ espn_cfb_game_drives <- function(game_id = NULL,
               dplyr::bind_cols(dctx, ptbl)
           }
           if (length(flat_rows) == 0) {
-            return(df)
+            # df holds the drive frame by now; no data must not return it.
+            df <- data.frame()
+            .cfbd_abort_no_data(glue::glue("ESPN has no plays for the drives of game {game_id}."))
           }
           df <- dplyr::bind_rows(flat_rows) |>
             dplyr::as_tibble() |>
@@ -1935,9 +1967,7 @@ espn_cfb_game_drives <- function(game_id = NULL,
           make_cfbfastR_data("Game drives data from ESPN", Sys.time())
       }
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game drives data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_drives", e),
     finally = {
     }
   )
@@ -2135,6 +2165,7 @@ espn_cfb_game_leaders <- function(game_id = NULL, team_detail = TRUE) {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -2142,7 +2173,7 @@ espn_cfb_game_leaders <- function(game_id = NULL, team_detail = TRUE) {
 
       categories <- raw[["categories"]]
       if (is.null(categories) || length(categories) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no leaders for game {game_id}."))
       }
 
       sub_ref <- function(x) {
@@ -2183,7 +2214,7 @@ espn_cfb_game_leaders <- function(game_id = NULL, team_detail = TRUE) {
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no leaders for game {game_id}."))
       }
 
       leaders_df <- dplyr::bind_rows(rows) |>
@@ -2199,9 +2230,7 @@ espn_cfb_game_leaders <- function(game_id = NULL, team_detail = TRUE) {
       df <- leaders_df |>
         make_cfbfastR_data("Game leaders data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game leaders data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_leaders", e),
     finally = {
     }
   )
@@ -2311,6 +2340,7 @@ espn_cfb_game_odds <- function(game_id = NULL, line_history = FALSE) {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -2318,7 +2348,7 @@ espn_cfb_game_odds <- function(game_id = NULL, line_history = FALSE) {
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no odds for game {game_id}."))
       }
 
       # Moneyline lives either as a top-level `moneyLine` numeric on the
@@ -2384,7 +2414,7 @@ espn_cfb_game_odds <- function(game_id = NULL, line_history = FALSE) {
         }
 
         if (length(rows) == 0) {
-          return(df)
+          .cfbd_abort_no_data(glue::glue("ESPN has no odds for game {game_id}."))
         }
 
         df <- dplyr::bind_rows(rows) |>
@@ -2436,9 +2466,7 @@ espn_cfb_game_odds <- function(game_id = NULL, line_history = FALSE) {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Game odds data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game odds data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_odds", e),
     finally = {
     }
   )
@@ -2725,12 +2753,14 @@ espn_cfb_game_pbp <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -2744,7 +2774,7 @@ espn_cfb_game_pbp <- function(game_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}/",
         "plays?limit=300&lang=en&region=us"
       )
-      first <- get_json(paste0(base_url, "&page=1"))
+      first <- get_json(paste0(base_url, "&page=1"), first = TRUE)
       page_count <- suppressWarnings(as.integer(first[["pageCount"]] %||% 1L))
       if (is.na(page_count) || page_count < 1L) page_count <- 1L
 
@@ -2766,7 +2796,7 @@ espn_cfb_game_pbp <- function(game_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no pbp for game {game_id}."))
       }
 
       plays_df <- dplyr::bind_rows(rows) |>
@@ -2818,9 +2848,7 @@ espn_cfb_game_pbp <- function(game_id = NULL,
       df <- plays_df |>
         make_cfbfastR_data("Game plays data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game plays data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_pbp", e),
     finally = {
     }
   )
@@ -2889,13 +2917,14 @@ espn_cfb_game_play <- function(game_id = NULL, play_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       it <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON(simplifyVector = FALSE)
 
       if (is.null(it) || is.null(it[["id"]])) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no play for game {game_id}."))
       }
 
       df <- .espn_cfb_play_row(it, game_id = game_id) |>
@@ -2942,9 +2971,7 @@ espn_cfb_game_play <- function(game_id = NULL, play_id = NULL,
       df <- df |>
         make_cfbfastR_data("Game play data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game play data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_play", e),
     finally = {
     }
   )
@@ -3087,12 +3114,14 @@ espn_cfb_game_player_statistics <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -3106,10 +3135,10 @@ espn_cfb_game_player_statistics <- function(game_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}"
       )
 
-      competitors <- get_json(glue::glue("{base}/competitors?lang=en&region=us"))
+      competitors <- get_json(glue::glue("{base}/competitors?lang=en&region=us"), first = TRUE)
       comp_items <- competitors[["items"]]
       if (is.null(comp_items) || length(comp_items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player statistics for game {game_id}."))
       }
 
       target <- as.character(athlete_id)
@@ -3171,18 +3200,16 @@ espn_cfb_game_player_statistics <- function(game_id = NULL,
       }
 
       if (is.na(stat_ref)) {
-        message(glue::glue(
-          "{Sys.time()}: No statistics available for athlete {athlete_id} ",
-          "in game {game_id}!"
+        .cfbd_abort_no_data(glue::glue(
+          "ESPN has no statistics for athlete {athlete_id} in game {game_id}."
         ))
-        return(df)
       }
 
       stats <- get_json(stat_ref)
       splits <- stats[["splits"]]
       categories <- if (is.list(splits)) splits[["categories"]] else NULL
       if (is.null(categories) || length(categories) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player statistics for game {game_id}."))
       }
 
       rows <- list()
@@ -3216,7 +3243,7 @@ espn_cfb_game_player_statistics <- function(game_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player statistics for game {game_id}."))
       }
 
       stats_df <- dplyr::bind_rows(rows) |>
@@ -3240,9 +3267,7 @@ espn_cfb_game_player_statistics <- function(game_id = NULL,
       df <- stats_df |>
         make_cfbfastR_data("Game player statistics data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game player statistics data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_player_statistics", e),
     finally = {
     }
   )
@@ -3373,12 +3398,14 @@ espn_cfb_game_player_box <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -3386,7 +3413,7 @@ espn_cfb_game_player_box <- function(game_id = NULL,
 
   df <- data.frame()
   tryCatch(
-    expr = .cfb_with_warnings("espn_cfb_game_player_box", {
+    expr = .espn_pre_game_guard(game_id, .cfb_with_warnings("espn_cfb_game_player_box", {
       # Position catalog fetched once when position_detail = TRUE -- the
       # lookup degrades to empty on any catalog failure (NA join, never
       # an error).
@@ -3415,6 +3442,7 @@ espn_cfb_game_player_box <- function(game_id = NULL,
             }
           }
         }),
+        # Enrichment: without the roster, names and positions are NA; the stats still return.
         error = function(e) {
           cli::cli_alert_warning("espn_cfb_game_player_box(): roster lookup failed, so player names and positions will be NA: {conditionMessage(e)}")
         }
@@ -3425,13 +3453,17 @@ espn_cfb_game_player_box <- function(game_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}/competitors",
         "?lang=en&region=us"
       )
-      comp_raw <- get_json(comp_url)
+      comp_raw <- get_json(comp_url, first = TRUE)
       competitors <- comp_raw[["items"]]
       if (is.null(competitors) || length(competitors) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player box for game {game_id}."))
       }
 
       rows <- list()
+      # Per-athlete stats refs: some may fail without losing the box, but count
+      # them so a partial box warns and an all-failed one raises.
+      n_refs <- 0L
+      ref_errors <- list()
       for (c in competitors) {
         team_ref <- if (is.list(c[["team"]])) {
           c[["team"]][["$ref"]] %||% NA_character_
@@ -3482,7 +3514,11 @@ espn_cfb_game_player_box <- function(game_id = NULL,
 
         for (s_ref in names(seen)) {
           a_id <- seen[[s_ref]]
-          ath_stats <- tryCatch(get_json(s_ref), error = function(e) NULL)
+          n_refs <- n_refs + 1L
+          ath_stats <- tryCatch(get_json(s_ref), error = function(e) {
+            ref_errors[[length(ref_errors) + 1L]] <<- e
+            NULL
+          })
           if (is.null(ath_stats)) next
           a_splits <- ath_stats[["splits"]]
           a_cats <- if (is.list(a_splits)) a_splits[["categories"]] %||% list() else list()
@@ -3530,8 +3566,17 @@ espn_cfb_game_player_box <- function(game_id = NULL,
         }
       }
 
+      if (length(ref_errors) > 0L) {
+        if (length(ref_errors) == n_refs) stop(ref_errors[[1]])
+        cli::cli_warn(c(
+          "!" = "espn_cfb_game_player_box(): {length(ref_errors)} of {n_refs} athlete
+                 statistics request{?s} failed for game {game_id}; those athletes are missing.",
+          "i" = "First error: {conditionMessage(ref_errors[[1]])}"
+        ), class = "cfbfastR_warning", call = NULL)
+      }
+
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no player box for game {game_id}."))
       }
 
       box_df <- dplyr::bind_rows(rows) |>
@@ -3551,10 +3596,8 @@ espn_cfb_game_player_box <- function(game_id = NULL,
 
       df <- box_df |>
         make_cfbfastR_data("Game player box score data from ESPN", Sys.time())
-    }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game player box data available! {conditionMessage(e)}"))
-    },
+    })),
+    error = function(e) .cfb_handle_error("espn_cfb_game_player_box", e),
     finally = {
     }
   )
@@ -3648,12 +3691,14 @@ espn_cfb_game_powerindex <- function(game_id = NULL, team_detail = TRUE) {
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -3667,10 +3712,10 @@ espn_cfb_game_powerindex <- function(game_id = NULL, team_detail = TRUE) {
         "college-football/events/{game_id}/competitions/{game_id}/",
         "powerindex?lang=en&region=us"
       )
-      raw <- get_json(url)
+      raw <- get_json(url, first = TRUE)
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no powerindex for game {game_id}."))
       }
 
       rows <- list()
@@ -3714,7 +3759,7 @@ espn_cfb_game_powerindex <- function(game_id = NULL, team_detail = TRUE) {
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no powerindex for game {game_id}."))
       }
 
       pi_df <- dplyr::bind_rows(rows) |>
@@ -3728,9 +3773,7 @@ espn_cfb_game_powerindex <- function(game_id = NULL, team_detail = TRUE) {
       df <- pi_df |>
         make_cfbfastR_data("Game power index data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game power index data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_powerindex", e),
     finally = {
     }
   )
@@ -3843,6 +3886,7 @@ espn_cfb_game_predictor <- function(game_id = NULL, team_detail = TRUE) {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -3889,7 +3933,7 @@ espn_cfb_game_predictor <- function(game_id = NULL, team_detail = TRUE) {
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no predictor for game {game_id}."))
       }
 
       pred_df <- dplyr::bind_rows(rows) |>
@@ -3905,9 +3949,7 @@ espn_cfb_game_predictor <- function(game_id = NULL, team_detail = TRUE) {
       df <- pred_df |>
         make_cfbfastR_data("Game predictor data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game predictor data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_predictor", e),
     finally = {
     }
   )
@@ -4023,12 +4065,14 @@ espn_cfb_game_probabilities <- function(game_id = NULL, team_detail = TRUE) {
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -4041,13 +4085,13 @@ espn_cfb_game_probabilities <- function(game_id = NULL, team_detail = TRUE) {
 
   df <- data.frame()
   tryCatch(
-    expr = .cfb_with_warnings("espn_cfb_game_probabilities", {
+    expr = .espn_pre_game_guard(game_id, .cfb_with_warnings("espn_cfb_game_probabilities", {
       base_url <- glue::glue(
         "https://sports.core.api.espn.com/v2/sports/football/leagues/",
         "college-football/events/{game_id}/competitions/{game_id}/",
         "probabilities?limit=25&lang=en&region=us"
       )
-      first <- get_json(paste0(base_url, "&page=1"))
+      first <- get_json(paste0(base_url, "&page=1"), first = TRUE)
       page_count <- suppressWarnings(as.integer(first[["pageCount"]] %||% 1L))
       if (is.na(page_count) || page_count < 1L) page_count <- 1L
 
@@ -4112,7 +4156,7 @@ espn_cfb_game_probabilities <- function(game_id = NULL, team_detail = TRUE) {
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no probabilities for game {game_id}."))
       }
 
       prob_df <- dplyr::bind_rows(rows) |>
@@ -4129,10 +4173,8 @@ espn_cfb_game_probabilities <- function(game_id = NULL, team_detail = TRUE) {
 
       df <- prob_df |>
         make_cfbfastR_data("Game win probabilities data from ESPN", Sys.time())
-    }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game probabilities data available! {conditionMessage(e)}"))
-    },
+    })),
+    error = function(e) .cfb_handle_error("espn_cfb_game_probabilities", e),
     finally = {
     }
   )
@@ -4213,13 +4255,14 @@ espn_cfb_game_situation <- function(game_id = NULL) {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON(simplifyVector = FALSE)
 
       if (is.null(raw) || length(raw) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no situation for game {game_id}."))
       }
 
       last_play_ref <- if (is.list(raw[["lastPlay"]])) {
@@ -4249,9 +4292,7 @@ espn_cfb_game_situation <- function(game_id = NULL) {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Game situation data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game situation data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_situation", e),
     finally = {
     }
   )
@@ -4332,13 +4373,14 @@ espn_cfb_game_status <- function(game_id = NULL) {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON(simplifyVector = FALSE)
 
       if (is.null(raw) || length(raw) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no status for game {game_id}."))
       }
 
       tp <- raw[["type"]]
@@ -4361,9 +4403,7 @@ espn_cfb_game_status <- function(game_id = NULL) {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Game status data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game status data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_status", e),
     finally = {
     }
   )
@@ -4469,12 +4509,14 @@ espn_cfb_game_team_leaders <- function(game_id = NULL, team_detail = TRUE) {
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -4482,16 +4524,16 @@ espn_cfb_game_team_leaders <- function(game_id = NULL, team_detail = TRUE) {
 
   df <- data.frame()
   tryCatch(
-    expr = .cfb_with_warnings("espn_cfb_game_team_leaders", {
+    expr = .espn_pre_game_guard(game_id, .cfb_with_warnings("espn_cfb_game_team_leaders", {
       comp_url <- glue::glue(
         "https://sports.core.api.espn.com/v2/sports/football/leagues/",
         "college-football/events/{game_id}/competitions/{game_id}/competitors",
         "?lang=en&region=us"
       )
-      comp_raw <- get_json(comp_url)
+      comp_raw <- get_json(comp_url, first = TRUE)
       competitors <- comp_raw[["items"]]
       if (is.null(competitors) || length(competitors) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team leaders for game {game_id}."))
       }
 
       rows <- list()
@@ -4571,7 +4613,7 @@ espn_cfb_game_team_leaders <- function(game_id = NULL, team_detail = TRUE) {
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team leaders for game {game_id}."))
       }
 
       tl_df <- dplyr::bind_rows(rows) |>
@@ -4585,10 +4627,8 @@ espn_cfb_game_team_leaders <- function(game_id = NULL, team_detail = TRUE) {
 
       df <- tl_df |>
         make_cfbfastR_data("Game team leaders data from ESPN", Sys.time())
-    }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game team leaders data available! {conditionMessage(e)}"))
-    },
+    })),
+    error = function(e) .cfb_handle_error("espn_cfb_game_team_leaders", e),
     finally = {
     }
   )
@@ -4681,12 +4721,14 @@ espn_cfb_game_team_linescores <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -4700,10 +4742,10 @@ espn_cfb_game_team_linescores <- function(game_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}/competitors",
         "?lang=en&region=us"
       )
-      comp_raw <- get_json(comp_url)
+      comp_raw <- get_json(comp_url, first = TRUE)
       competitors <- comp_raw[["items"]]
       if (is.null(competitors) || length(competitors) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team linescores for game {game_id}."))
       }
 
       rows <- list()
@@ -4745,7 +4787,7 @@ espn_cfb_game_team_linescores <- function(game_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team linescores for game {game_id}."))
       }
 
       ls_df <- dplyr::bind_rows(rows) |>
@@ -4759,9 +4801,7 @@ espn_cfb_game_team_linescores <- function(game_id = NULL,
       df <- ls_df |>
         make_cfbfastR_data("Game team linescores data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game team linescores data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_team_linescores", e),
     finally = {
     }
   )
@@ -4875,12 +4915,14 @@ espn_cfb_game_team_records <- function(game_id = NULL, detail = FALSE,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -4888,16 +4930,16 @@ espn_cfb_game_team_records <- function(game_id = NULL, detail = FALSE,
 
   df <- data.frame()
   tryCatch(
-    expr = .cfb_with_warnings("espn_cfb_game_team_records", {
+    expr = .espn_pre_game_guard(game_id, .cfb_with_warnings("espn_cfb_game_team_records", {
       comp_url <- glue::glue(
         "https://sports.core.api.espn.com/v2/sports/football/leagues/",
         "college-football/events/{game_id}/competitions/{game_id}/competitors",
         "?lang=en&region=us"
       )
-      comp_raw <- get_json(comp_url)
+      comp_raw <- get_json(comp_url, first = TRUE)
       competitors <- comp_raw[["items"]]
       if (is.null(competitors) || length(competitors) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team records for game {game_id}."))
       }
 
       rows <- list()
@@ -4965,7 +5007,7 @@ espn_cfb_game_team_records <- function(game_id = NULL, detail = FALSE,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team records for game {game_id}."))
       }
 
       rec_df <- dplyr::bind_rows(rows) |>
@@ -4979,10 +5021,8 @@ espn_cfb_game_team_records <- function(game_id = NULL, detail = FALSE,
 
       df <- rec_df |>
         make_cfbfastR_data("Game team records data from ESPN", Sys.time())
-    }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game team records data available! {conditionMessage(e)}"))
-    },
+    })),
+    error = function(e) .cfb_handle_error("espn_cfb_game_team_records", e),
     finally = {
     }
   )
@@ -5103,12 +5143,14 @@ espn_cfb_game_team_roster <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -5116,7 +5158,7 @@ espn_cfb_game_team_roster <- function(game_id = NULL,
 
   df <- data.frame()
   tryCatch(
-    expr = .cfb_with_warnings("espn_cfb_game_team_roster", {
+    expr = .espn_pre_game_guard(game_id, .cfb_with_warnings("espn_cfb_game_team_roster", {
       # Position catalog fetched once per call when position_detail = TRUE
       # -- the lookup degrades to empty on any catalog failure, so the
       # join NA-fills rather than erroring the wrapper.
@@ -5131,10 +5173,10 @@ espn_cfb_game_team_roster <- function(game_id = NULL,
         "college-football/events/{game_id}/competitions/{game_id}/competitors",
         "?lang=en&region=us"
       )
-      comp_raw <- get_json(comp_url)
+      comp_raw <- get_json(comp_url, first = TRUE)
       competitors <- comp_raw[["items"]]
       if (is.null(competitors) || length(competitors) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team roster for game {game_id}."))
       }
 
       rows <- list()
@@ -5201,7 +5243,7 @@ espn_cfb_game_team_roster <- function(game_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team roster for game {game_id}."))
       }
 
       roster_df <- dplyr::bind_rows(rows) |>
@@ -5223,10 +5265,8 @@ espn_cfb_game_team_roster <- function(game_id = NULL,
 
       df <- roster_df |>
         make_cfbfastR_data("Game team roster data from ESPN", Sys.time())
-    }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game team roster data available! {conditionMessage(e)}"))
-    },
+    })),
+    error = function(e) .cfb_handle_error("espn_cfb_game_team_roster", e),
     finally = {
     }
   )
@@ -5330,12 +5370,14 @@ espn_cfb_game_team_statistics <- function(game_id = NULL,
     `Referer` = "https://www.espn.com/"
   )
 
-  get_json <- function(u) {
+  get_json <- function(u, first = FALSE) {
     res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_perform()
     check_status(res)
+    # Only the wrapper's first request: an empty sub-request is not "no data".
+    if (first) .cfbd_check_empty(res)
     res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
@@ -5343,16 +5385,16 @@ espn_cfb_game_team_statistics <- function(game_id = NULL,
 
   df <- data.frame()
   tryCatch(
-    expr = .cfb_with_warnings("espn_cfb_game_team_statistics", {
+    expr = .espn_pre_game_guard(game_id, .cfb_with_warnings("espn_cfb_game_team_statistics", {
       comp_url <- glue::glue(
         "https://sports.core.api.espn.com/v2/sports/football/leagues/",
         "college-football/events/{game_id}/competitions/{game_id}/competitors",
         "?lang=en&region=us"
       )
-      comp_raw <- get_json(comp_url)
+      comp_raw <- get_json(comp_url, first = TRUE)
       competitors <- comp_raw[["items"]]
       if (is.null(competitors) || length(competitors) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team statistics for game {game_id}."))
       }
 
       rows <- list()
@@ -5421,7 +5463,7 @@ espn_cfb_game_team_statistics <- function(game_id = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no team statistics for game {game_id}."))
       }
 
       ts_df <- dplyr::bind_rows(rows) |>
@@ -5434,10 +5476,8 @@ espn_cfb_game_team_statistics <- function(game_id = NULL,
 
       df <- ts_df |>
         make_cfbfastR_data("Game team statistics data from ESPN", Sys.time())
-    }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game team statistics data available! {conditionMessage(e)}"))
-    },
+    })),
+    error = function(e) .cfb_handle_error("espn_cfb_game_team_statistics", e),
     finally = {
     }
   )
@@ -5592,6 +5632,7 @@ espn_cfb_game_teams <- function(game_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -5599,7 +5640,7 @@ espn_cfb_game_teams <- function(game_id = NULL,
 
       items <- raw[["items"]]
       if (is.null(items) || length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data(glue::glue("ESPN has no teams for game {game_id}."))
       }
 
       sub_ref <- function(x) {
@@ -5679,9 +5720,7 @@ espn_cfb_game_teams <- function(game_id = NULL,
       df <- teams_df |>
         make_cfbfastR_data("Game teams data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN game teams data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_game_teams", e),
     finally = {
     }
   )
@@ -5728,7 +5767,7 @@ espn_cfb_pbp <- function(game_id, epa_wpa = FALSE, engine = NULL, output = "defa
   old <- options(list(stringsAsFactors = FALSE, scipen = 999))
   on.exit(options(old))
 
-  play_base_url <- "http://site.api.espn.com/apis/site/v2/sports/football/college-football/summary"
+  play_base_url <- "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary"
 
   ## Inputs
   ## game_id
@@ -5746,6 +5785,7 @@ espn_cfb_pbp <- function(game_id, epa_wpa = FALSE, engine = NULL, output = "defa
 
       # Check the result
       check_status(res)
+      .cfbd_check_empty(res)
 
       resp <- res |>
         httr2::resp_body_string(encoding = "UTF-8")
@@ -5799,6 +5839,7 @@ espn_cfb_pbp <- function(game_id, epa_wpa = FALSE, engine = NULL, output = "defa
           dplyr::select(-"drive_team_logos")
 
       }
+      if (nrow(plays_df) == 0) .cfbd_abort_no_data("ESPN has no play-by-play for this game yet.")
       plays_df$season <- raw_df[['header']][['season']][['year']]
       plays_df$season_type <- raw_df[['header']][['season']][['type']]
       plays_df$week <- raw_df[['header']][['week']]
@@ -5919,9 +5960,7 @@ espn_cfb_pbp <- function(game_id, epa_wpa = FALSE, engine = NULL, output = "defa
         make_cfbfastR_data("Play-by-play data from ESPN.com",Sys.time())
 
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no play-by-play data for {game_id} available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_pbp", e),
     finally = {
     }
   )
@@ -6029,6 +6068,7 @@ espn_cfb_pbp <- function(game_id, epa_wpa = FALSE, engine = NULL, output = "defa
       }
     }),
     error = function(e) {
+      # Enrichment: missing metadata leaves NA columns; callers fall back to the team lookup.
       cli::cli_alert_danger(".espn_cfb_game_meta(): {conditionMessage(e)}")
     }
   )
@@ -6203,10 +6243,7 @@ espn_cfb_pbp_v2 <- function(game_id,
         team_detail            = TRUE
       )
       if (!is.data.frame(expand_df) || nrow(expand_df) == 0) {
-        cli::cli_alert_warning(
-          "No core-v2 play-by-play data available for game {game_id}."
-        )
-        return(plays_df)
+        .cfbd_abort_no_data("no core-v2 play-by-play for this game.")
       }
 
       # --- meta bridge: full reconciled meta union (name/color/rank/...)
@@ -6386,10 +6423,9 @@ espn_cfb_pbp_v2 <- function(game_id,
         NULL
       }
 
-      # Same story for the roster: `.espn_cfb_participant_roster()` is memoised
-      # (see zzz.R) and the drives call already warmed it for this game_id with
-      # `position_detail = TRUE`, so this is a cache hit, not a request. The
-      # argument must match that call or the memoise key misses.
+      # Same story for the roster: `.espn_cfb_participant_roster_fetch()` is memoised
+      # (see zzz.R, keyed on game_id) and the drives call already warmed it for
+      # this game_id, so this is a cache hit, not a request.
       roster_df <- .espn_cfb_roster_frame(game_id, position_detail = TRUE)
 
       # Roster first, box score second -- they agree on ids, so order only
@@ -6434,13 +6470,62 @@ espn_cfb_pbp_v2 <- function(game_id,
           "Play-by-play data from ESPN (core-v2)", Sys.time()
         )
     },
-    error = function(e) {
-      cli::cli_alert_warning(
-        "ESPN core-v2 PBP unavailable for game {game_id}: {conditionMessage(e)}"
-      )
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_pbp_v2", e),
     finally = {}
   )
 
   return(plays_df)
+}
+
+
+# ESPN core-v2 answers a per-team resource (statistics, leaders, records,
+# roster) or the win probabilities of a game that has not started with a 404
+# or 400 -- and gives the same 404 for a wrong competitor id on a played game.
+# So on such an error from the game's own sub-resource, ask the game's status
+# once: "pre" is no data, anything else (or a failed status request) lets the
+# original error raise. Used by the six wrappers that read those resources.
+.espn_pre_game_guard <- function(game_id, expr) {
+  withCallingHandlers(
+    expr,
+    httr2_http = function(e) {
+      if (!.espn_game_subresource_miss(e, game_id)) return()
+      # An unknown event is a 404 on this path, so a 400 is ESPN saying it has
+      # no probabilities for a real game, played or not.
+      if (inherits(e, "httr2_http_400") && grepl("/probabilities", httr2::url_parse(e$resp$url)$path)) {
+        .cfbd_abort_no_data(glue::glue("ESPN has no win probabilities for game {game_id}."))
+      }
+      type <- tryCatch(.espn_cfb_game_state(game_id), error = function(x) list())
+      if (identical(type[["state"]], "pre")) {
+        .cfbd_abort_no_data(glue::glue("no data yet: game {game_id} has not started."))
+      }
+      if (isTRUE(type[["name"]] %in% c("STATUS_CANCELED", "STATUS_POSTPONED"))) {
+        what <- tolower(sub("STATUS_", "", type[["name"]], fixed = TRUE))
+        .cfbd_abort_no_data(glue::glue("no data: game {game_id} was {what}."))
+      }
+    }
+  )
+}
+
+.espn_game_subresource_miss <- function(e, game_id) {
+  if (!inherits(e, c("httr2_http_404", "httr2_http_400")) || is.null(e$resp)) return(FALSE)
+  u <- httr2::url_parse(e$resp$url)
+  pat <- sprintf(
+    "/events/%s/competitions/%s/(competitors/[0-9]+/(statistics|leaders|records|roster)|probabilities)",
+    game_id, game_id
+  )
+  identical(u$hostname, "sports.core.api.espn.com") && grepl(pat, u$path)
+}
+
+# `type` of an ESPN game's status: `state` is "pre", "in" or "post"; `name` is
+# e.g. "STATUS_SCHEDULED", "STATUS_FINAL", "STATUS_CANCELED".
+.espn_cfb_game_state <- function(game_id) {
+  url <- glue::glue(
+    "https://sports.core.api.espn.com/v2/sports/football/leagues/",
+    "college-football/events/{game_id}/competitions/{game_id}/status"
+  )
+  res <- httr2::request(url) |>
+    httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
+    httr2::req_timeout(30) |>
+    httr2::req_perform()
+  jsonlite::fromJSON(httr2::resp_body_string(res), simplifyVector = FALSE)[["type"]] %||% list()
 }

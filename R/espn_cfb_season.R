@@ -162,6 +162,7 @@ espn_cfb_groups <- function(year = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -169,7 +170,7 @@ espn_cfb_groups <- function(year = NULL,
 
       items <- raw[["items"]] %||% list()
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no groups for this query.")
       }
 
       rows <- list()
@@ -215,16 +216,14 @@ espn_cfb_groups <- function(year = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no groups for this query.")
       }
 
       df <- dplyr::bind_rows(rows) |>
         dplyr::as_tibble() |>
         make_cfbfastR_data("Groups and conferences from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN groups data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_groups", e),
     finally = {
     }
   )
@@ -312,6 +311,7 @@ espn_cfb_rankings <- function(year = NULL) {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -319,7 +319,7 @@ espn_cfb_rankings <- function(year = NULL) {
 
       items <- raw[["items"]] %||% list()
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no rankings for this query.")
       }
 
       rows <- list()
@@ -342,9 +342,7 @@ espn_cfb_rankings <- function(year = NULL) {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Ranking sources from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN rankings data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_rankings", e),
     finally = {
     }
   )
@@ -430,6 +428,7 @@ espn_cfb_season_info <- function(year = NULL) {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -462,9 +461,7 @@ espn_cfb_season_info <- function(year = NULL) {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Season detail from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN season info data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_season_info", e),
     finally = {
     }
   )
@@ -557,6 +554,7 @@ espn_cfb_season_types <- function(year = NULL) {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -564,7 +562,7 @@ espn_cfb_season_types <- function(year = NULL) {
 
       items <- raw[["items"]] %||% list()
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no season types for this query.")
       }
 
       rows <- list()
@@ -591,9 +589,7 @@ espn_cfb_season_types <- function(year = NULL) {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Season types from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN season types data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_season_types", e),
     finally = {
     }
   )
@@ -683,6 +679,7 @@ espn_cfb_season_weeks <- function(year = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -690,7 +687,7 @@ espn_cfb_season_weeks <- function(year = NULL,
 
       items <- raw[["items"]] %||% list()
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no season weeks for this query.")
       }
 
       rows <- list()
@@ -713,9 +710,7 @@ espn_cfb_season_weeks <- function(year = NULL,
         dplyr::as_tibble() |>
         make_cfbfastR_data("Season weeks from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN season weeks data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_season_weeks", e),
     finally = {
     }
   )
@@ -792,6 +787,7 @@ espn_cfb_seasons <- function() {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON(simplifyVector = FALSE)
@@ -808,7 +804,7 @@ espn_cfb_seasons <- function() {
       }
 
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no seasons for this query.")
       }
 
       rows <- list()
@@ -829,9 +825,7 @@ espn_cfb_seasons <- function() {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Seasons index from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN seasons data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_seasons", e),
     finally = {
     }
   )
@@ -963,6 +957,7 @@ espn_cfb_standings <- function(year = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -970,7 +965,7 @@ espn_cfb_standings <- function(year = NULL,
 
       items <- raw[["items"]] %||% list()
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no standings for this query.")
       }
 
       # The first standings item is the "overall" table.
@@ -983,7 +978,7 @@ espn_cfb_standings <- function(year = NULL,
 
       entries <- overall[["standings"]] %||% list()
       if (length(entries) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no standings for this query.")
       }
 
       rows <- list()
@@ -1024,7 +1019,7 @@ espn_cfb_standings <- function(year = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no standings for this query.")
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -1039,9 +1034,7 @@ espn_cfb_standings <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Standings data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN standings data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_standings", e),
     finally = {
     }
   )
@@ -1234,6 +1227,7 @@ espn_cfb_week_rankings <- function(year = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1241,7 +1235,7 @@ espn_cfb_week_rankings <- function(year = NULL,
 
       items <- raw[["items"]] %||% list()
       if (length(items) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no week rankings for this query.")
       }
 
       rows <- list()
@@ -1251,7 +1245,7 @@ espn_cfb_week_rankings <- function(year = NULL,
       }
 
       if (length(rows) == 0) {
-        return(df)
+        .cfbd_abort_no_data("ESPN has no week rankings for this query.")
       }
 
       df <- dplyr::bind_rows(rows) |>
@@ -1266,9 +1260,7 @@ espn_cfb_week_rankings <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Weekly rankings from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN week rankings data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_week_rankings", e),
     finally = {
     }
   )

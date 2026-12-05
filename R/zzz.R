@@ -18,10 +18,10 @@
 #' @keywords internal
 #' @noRd
 .espn_memoised_helpers <- c(
-  ".espn_cfb_team_lookup",
-  ".espn_cfb_position_lookup",
-  ".espn_cfb_participant_roster",
-  ".espn_cfb_pbp_sidecar",
+  ".espn_cfb_team_lookup_fetch",
+  ".espn_cfb_position_lookup_fetch",
+  ".espn_cfb_participant_roster_fetch",
+  ".espn_cfb_pbp_sidecar_fetch",
   ".cfbd_team_catalog",
   ".cfbd_roster_year"
 )

@@ -169,10 +169,12 @@ check. On GitHub Actions at 4db60b4a, with the network and a key
 
 Functions that access internet resources (the CollegeFootballData, ESPN, Fox
 Sports and Yahoo Sports APIs, and the pre-built season datasets on GitHub release
-assets) fail with an informative message when the resource is unavailable. Most
-return an empty table; a few raise an error instead (for example
-`cfbd_pbp_data(engine = "legacy")` on a non-200 response) and
-`yahoo_cfb_boxscore()` returns `NULL`. Every example that touches the network is
+assets) fail with an informative message when the resource is unavailable. The
+`cfbd_*()` and `espn_*()` functions raise a classed `cfbfastR_error` on a
+failed request (`cfbfastR_http_error`, carrying the `status`, for an HTTP
+error); when the resource answers but has no data they give a message and an
+empty table. The Fox Sports and Yahoo Sports functions move to the same
+handling in the next change. Every example that touches the network is
 wrapped in `try()`, and in `\donttest{}` or behind `interactive()` (listed
 above). Every `cfbd_*()` function needs a CollegeFootballData API key; when no
 key is set, its example stops with an informative error before sending any

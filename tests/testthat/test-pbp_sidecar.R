@@ -79,7 +79,7 @@ test_that("the sidecar helper is registered for caching", {
   # It is fetched twice per espn_cfb_pbp_v2() call (names, then identity
   # records) and once per game in a season sweep. Falling out of this list turns
   # one request into many without failing anything.
-  expect_true(".espn_cfb_pbp_sidecar" %in% .espn_memoised_helpers)
+  expect_true(".espn_cfb_pbp_sidecar_fetch" %in% .espn_memoised_helpers)
   # And every entry must be a real function, or .onLoad()'s get() aborts load.
   for (fn in .espn_memoised_helpers) {
     expect_true(is.function(get(fn, envir = rlang::ns_env("cfbfastR"))))
