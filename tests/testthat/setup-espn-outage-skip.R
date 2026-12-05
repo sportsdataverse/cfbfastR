@@ -43,8 +43,9 @@ espn_test_req_perform <- function(req_perform) {
         stop(e)
       },
       httr2_failure = function(e) {
+        px <- Sys.getenv(c("https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"))
         direct <- is.null(req$options$proxy) && is.null(getOption("cfbfastR.proxy")) &&
-          !nzchar(Sys.getenv("https_proxy", Sys.getenv("HTTPS_PROXY")))
+          !any(nzchar(px))
         if (direct) testthat::skip(paste("ESPN unreachable:", conditionMessage(e)))
         stop(e)
       }
