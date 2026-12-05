@@ -265,9 +265,11 @@ test_that(".clean_name() matches janitor::make_clean_names() one string at a tim
   expect_identical(cfbfastR:::.espn_cfb_snake("sackedBy"), "sacked_by")
 })
 
-test_that("yahoo_cfb_player_season_stats(qualified = TRUE) stops before any request", {
+test_that("yahoo_cfb_player_season_stats stops before any request unless qualified = FALSE", {
   called <- FALSE
   testthat::local_mocked_bindings(.yahoo_get = function(...) { called <<- TRUE; list() })
-  expect_error(yahoo_cfb_player_season_stats(2024, qualified = TRUE), "qualified")
+  for (q in list(TRUE, NA, "TRUE", 1, c(TRUE, FALSE))) {
+    expect_error(yahoo_cfb_player_season_stats(2024, qualified = q), "must be", info = format(q))
+  }
   expect_false(called)
 })
