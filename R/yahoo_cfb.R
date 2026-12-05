@@ -22,12 +22,14 @@
   query[["lang"]]   <- .yahoo_or(query[["lang"]], "en-US")
   query[["region"]] <- .yahoo_or(query[["region"]], "US")
   query[["tz"]]     <- .yahoo_or(query[["tz"]], "America/Chicago")
-  httr2::request(paste0(base, path)) |>
+  res <- httr2::request(paste0(base, path)) |>
     httr2::req_url_query(!!!query) |>
     httr2::req_headers(Origin = "https://sports.yahoo.com",
                        Referer = "https://sports.yahoo.com/") |>
     httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
-    httr2::req_perform() |>
+    httr2::req_perform()
+  .cfbd_check_empty(res) # a 204 or an empty body is no data, not a parse error
+  res |>
     httr2::resp_body_string(encoding = "UTF-8") |>
     jsonlite::fromJSON(simplifyDataFrame = FALSE, simplifyVector = FALSE, simplifyMatrix = FALSE)
 }
@@ -136,9 +138,7 @@ yahoo_cfb_player_season_stats <- function(season = most_recent_cfb_season(),
       if (nrow(out)) out[["season"]] <- season
       out <- make_cfbfastR_data(out, "Player season stats from Yahoo Sports (shangrila)", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: invalid arguments or no Yahoo player stats available! {conditionMessage(e)}"))
-    }
+    error = function(e) .cfb_handle_error("yahoo_cfb_player_season_stats", e)
   )
   return(.attach_query_meta_auto(out))
 }
@@ -178,9 +178,7 @@ yahoo_cfb_team_season_stats <- function(season = most_recent_cfb_season(),
       if (nrow(out)) out[["season"]] <- season
       out <- make_cfbfastR_data(out, "Team season stats from Yahoo Sports (shangrila)", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: invalid arguments or no Yahoo team stats available! {conditionMessage(e)}"))
-    }
+    error = function(e) .cfb_handle_error("yahoo_cfb_team_season_stats", e)
   )
   return(.attach_query_meta_auto(out))
 }
@@ -230,9 +228,7 @@ yahoo_cfb_player_season_stats_legacy <- function(season = most_recent_cfb_season
       if (nrow(out)) { out[["season"]] <- season; out[["category"]] <- category }
       out <- make_cfbfastR_data(out, "Legacy player season stats from Yahoo Sports (shangrila)", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: invalid arguments or no Yahoo legacy player stats available! {conditionMessage(e)}"))
-    }
+    error = function(e) .cfb_handle_error("yahoo_cfb_player_season_stats_legacy", e)
   )
   return(.attach_query_meta_auto(out))
 }
@@ -281,9 +277,7 @@ yahoo_cfb_team_season_stats_legacy <- function(season = most_recent_cfb_season()
       if (nrow(out)) { out[["season"]] <- season; out[["category"]] <- category }
       out <- make_cfbfastR_data(out, "Legacy team season stats from Yahoo Sports (shangrila)", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: invalid arguments or no Yahoo legacy team stats available! {conditionMessage(e)}"))
-    }
+    error = function(e) .cfb_handle_error("yahoo_cfb_team_season_stats_legacy", e)
   )
   return(.attach_query_meta_auto(out))
 }
@@ -299,7 +293,9 @@ yahoo_cfb_team_season_stats_legacy <- function(season = most_recent_cfb_season()
 #' @return A `cfbfastR`-tagged tibble with one row per game; columns are the
 #'   Yahoo game fields (`gameid`, `home_team_id`, `away_team_id`,
 #'   `total_home_points`, `total_away_points`, `status_type`, ...) plus `season`
-#'   and `week`. Column set varies with game state.
+#'   and `week`. Column set varies with game state. Yahoo's editorial feed
+#'   currently answers HTTP 404 for every week, so this raises a
+#'   `cfbfastR_http_error`.
 #'
 #' @keywords Schedule Data
 #' @importFrom janitor clean_names
@@ -323,9 +319,7 @@ yahoo_cfb_scoreboard <- function(season = most_recent_cfb_season(), week = 1, co
       if (nrow(out)) { out[["season"]] <- season; out[["week"]] <- week }
       out <- make_cfbfastR_data(out, "Scoreboard from Yahoo Sports (editorial)", Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: invalid arguments or no Yahoo scoreboard available! {conditionMessage(e)}"))
-    }
+    error = function(e) .cfb_handle_error("yahoo_cfb_scoreboard", e)
   )
   return(.attach_query_meta_auto(out))
 }
@@ -339,7 +333,9 @@ yahoo_cfb_scoreboard <- function(season = most_recent_cfb_season(), week = 1, co
 #'
 #' @param game_id (character, required): Dotted game id (e.g. `"ncaaf.g.202509200023"`).
 #' @return The full parsed JSON response as a nested list; the boxscore is under
-#'   `service$boxscore`. `NULL` when the request fails.
+#'   `service$boxscore`; `NULL`, with a message, when Yahoo answers with no data
+#'   (HTTP 204 or an empty body). A failed request raises a `cfbfastR_error`. Yahoo's
+#'   editorial feed currently answers HTTP 404 for every game, so this raises.
 #'
 #' @keywords Boxscore Data
 #' @export
@@ -354,9 +350,7 @@ yahoo_cfb_boxscore <- function(game_id) {
     expr = {
       raw <- .yahoo_get(.YAHOO_EDITORIAL, paste0("boxscore/", game_id), query = list(v = 4))
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: invalid game_id or no Yahoo boxscore available! {conditionMessage(e)}"))
-    }
+    error = function(e) .cfb_handle_error("yahoo_cfb_boxscore", e)
   )
   return(raw)
 }

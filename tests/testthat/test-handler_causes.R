@@ -47,11 +47,14 @@ test_that("error handlers report the cause of a failed request", {
   fns <- Filter(has_block_handler, ls(ns, all.names = TRUE))
   expect_true(all(names(.handler_cause_skip) %in% fns))
   fns <- setdiff(fns, names(.handler_cause_skip))
-  # The cfbd_*() and espn_*() wrappers moved to the one-line
-  # `.cfb_handle_error()` handler, which re-raises instead of reporting;
-  # test-error_handling.R and test-error_handling_espn.R cover them.
-  # 23 since espn_cfb_pbp_v2() moved to .cfb_handle_error() too.
-  expect_gte(length(fns), 23L)
+  # The cfbd_*(), espn_*(), fox_cfb_*() and yahoo_cfb_*() wrappers moved to
+  # the one-line `.cfb_handle_error()` handler, which re-raises instead of
+  # reporting; test-error_handling.R, test-error_handling_espn.R and
+  # test-error_handling_fox_yahoo.R cover them. The 9 left are enrichment
+  # lookups that warn and fall back (CFBD season roster; ESPN team, position,
+  # athlete, roster, the two game-meta helpers, pbp sidecar) and espn_cfb_game_player_box()'s
+  # per-athlete handler.
+  expect_gte(length(fns), 9L)
 
   withr::local_options(cfbfastR.test_request_delay = 0)
   withr::local_envvar(CFBD_API_KEY = "test-key")

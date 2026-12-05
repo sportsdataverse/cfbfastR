@@ -92,7 +92,7 @@ check_status <- function(res) {
     is.numeric(j[["count"]]) && length(j[["count"]]) == 1L && j[["count"]] == 0
 }
 
-# Shared `error =` handler for the cfbd_*() and espn_*() wrappers. "No data"
+# Shared `error =` handler for the cfbd_*(), espn_*(), fox_*() and yahoo_*() wrappers. "No data"
 # (HTTP 204, an empty body, a `.cfbd_abort_no_data()`) is a routine outcome:
 # say so and return NULL, so the wrapper returns its empty fallback. Anything
 # else -- a bad key, a 5xx, a parse bug -- is re-raised as a `cfbfastR_error`
@@ -103,7 +103,7 @@ check_status <- function(res) {
     cli::cli_inform(c("i" = "{fn}(): {conditionMessage(e)}"))
     return(invisible(NULL))
   }
-  # ESPN requests mostly keep httr2's error-on-4xx/5xx, so their failures
+  # ESPN, Fox and Yahoo requests mostly keep httr2's error-on-4xx/5xx, so their failures
   # arrive as `httr2_http_<code>`; classify them like check_status()'s.
   status <- if (inherits(e, "cfbfastR_http_error")) {
     e$status
