@@ -96,7 +96,10 @@
 #' @param season (integer): Season year (e.g. `2024`). Defaults to `most_recent_cfb_season()`.
 #' @param league_structure (character): Division filter. Defaults to `"ncaaf.struct.div.1"` (FBS).
 #' @param count (integer): Max players. Defaults to `200`.
-#' @param qualified (logical): Restrict to qualified leaders. Defaults to `FALSE`.
+#' @param qualified (logical): Must be `FALSE` (the default). Any other value
+#'   stops with an error before any request: Yahoo answers 400 to
+#'   `qualified = TRUE` for every season, because its query wants a sort stat
+#'   that no URL parameter supplies.
 #' @return A `cfbfastR`-tagged tibble with one row per player. Core columns:
 #'
 #' * `player_id`: character.: Yahoo player id (`ncaaf.p.*`).
@@ -120,13 +123,19 @@
 yahoo_cfb_player_season_stats <- function(season = most_recent_cfb_season(),
                                           league_structure = "ncaaf.struct.div.1",
                                           count = 200, qualified = FALSE) {
+  if (!isFALSE(qualified)) {
+    cli::cli_abort(c(
+      "{.arg qualified} must be {.code FALSE}.",
+      "i" = "Yahoo answers 400 to {.code qualified = TRUE} for every season: its query wants a sort stat that no URL parameter supplies."
+    ))
+  }
   out <- data.frame()
   tryCatch(
     expr = {
       raw <- .yahoo_get(.YAHOO_SHANGRILA, "leagueStatsIndividual",
                         query = list(leagues = "ncaaf", season = season, count = count,
                                      leagueStructureId = league_structure,
-                                     qualified = tolower(as.character(qualified))))
+                                     qualified = "false"))
       out <- .yahoo_bind(.yahoo_modern_rows(raw, "footballStats")) |>
         tibble::as_tibble() |>
         janitor::clean_names()

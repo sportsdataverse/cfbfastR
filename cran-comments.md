@@ -60,7 +60,9 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   2026-11-20. The scoreboard's columns change (`game_id`, `home_team`,
   `home_score`, `away_team`, `away_score`, `status`, `venue`, ...) and its
   `count` argument is ignored; the box score now returns the raw
-  `playbookBoxscore` list.
+  `playbookBoxscore` list. `yahoo_cfb_player_season_stats()` stops with an
+  error before any request unless `qualified = FALSE` (the default): Yahoo
+  answers 400 to `qualified = TRUE` for every season.
 * Shrinks the installed help: the 67 ESPN functions link to one family index
   page instead of listing each other under "See also", and closely related
   functions share a help page.
