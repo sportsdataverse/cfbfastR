@@ -39,7 +39,8 @@ of \code{year}, \code{seasonType}, \code{week}, \code{startDate}, \code{endDate}
 that no game in the slate carries collapses to one all-NA column named after it
 (\code{playoff} in a regular-season slate, and likewise \code{venue} or \code{odds_data}), so the
 column count varies by slate (42 for 2025 regular week 1, 49 for 2024 postseason
-week 1). An empty data frame is returned if the request fails.\tabular{lll}{
+week 1). Raises a \code{cfbfastR_error} if the request fails; an empty data frame when
+CFBD has no data.\tabular{lll}{
    col_name \tab type \tab description \cr
    game_id \tab integer \tab Unique CFBD game identifier. \cr
    season \tab integer \tab Season of the game. \cr

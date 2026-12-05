@@ -440,6 +440,7 @@ cfbd_player_season_overview <- function(year, athlete_id, proxy = NULL) {
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>

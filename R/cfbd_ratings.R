@@ -714,6 +714,7 @@ cfbd_ratings_fpi <- function(year = NULL, team = NULL, conference = NULL) {
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
       df <- res |>

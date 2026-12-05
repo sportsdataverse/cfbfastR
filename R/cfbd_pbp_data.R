@@ -659,12 +659,20 @@ cfbd_pbp_data <- function(year,
 
   # Create the GET request and set response as res
   res <- get_req(full_url)
-  check_status(res)
-
-  raw_play_df <- res |>
-    httr2::resp_body_string(encoding = "UTF-8") |>
-    jsonlite::fromJSON()
-  raw_play_df <- do.call(data.frame, raw_play_df)
+  # No plays (HTTP 204 or an empty body) takes the empty-result branch below;
+  # any other failure is raised as a cfbfastR_error naming this function.
+  raw_play_df <- tryCatch(
+    {
+      check_status(res)
+      .cfbd_check_empty(res)
+      raw <- res |>
+        httr2::resp_body_string(encoding = "UTF-8") |>
+        jsonlite::fromJSON()
+      do.call(data.frame, raw)
+    },
+    cfbfastR_no_data = function(e) data.frame(),
+    error = function(e) .cfb_handle_error("cfbd_pbp_data", e)
+  )
 
   if (nrow(raw_play_df) == 0) {
     warning("Most likely a bye week, the data pulled from the API was empty. Returning nothing
@@ -724,6 +732,15 @@ cfbd_pbp_data <- function(year,
   }
   ## call/drive information
   drive_info <- cfbd_drives(year = year, season_type = season_type, team = team, week = week)
+  # Drives are required, not enrichment: drive_result, drive_pts and
+  # orig_drive_number come only from them, and the renames below abort without
+  # them. A failed /drives request already raises from cfbd_drives().
+  if (!NROW(drive_info)) {
+    cli::cli_abort(
+      "{.fn cfbd_pbp_data} failed: CFBD returned plays but no drives for this query.",
+      class = "cfbfastR_error", call = NULL
+    )
+  }
 
   clean_drive_df <- clean_drive_info(drive_info)
 

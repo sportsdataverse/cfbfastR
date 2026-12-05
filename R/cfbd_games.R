@@ -120,8 +120,8 @@ NULL
 #' `quarter_scores = TRUE` the per-period scores are inserted after `home_points` and
 #' after `away_points`: one `home_scores_Q<n>` and one `away_scores_Q<n>` column per
 #' period played by any game in the result, so overtime adds `_Q5` onward (the
-#' seven-overtime 2018 LSU at Texas A&M game reaches `_Q11`). An empty data frame is
-#' returned if the request fails.
+#' seven-overtime 2018 LSU at Texas A&M game reaches `_Q11`). Raises a `cfbfastR_error` if the request fails; an empty data frame when
+#' CFBD has no data.
 #'
 #'  |col_name |type |description |
 #'  |:--------|:----|:-----------|
@@ -285,7 +285,8 @@ cfbd_game_info <- function(year,
 #' @param game_id (*Integer* optional): Game ID. When specified, returns weather for that game.
 #' @return A data frame with one row per game and 22 variables. An empty data frame is
 #' returned, with an informational message, when CFBD has no weather for the filters
-#' yet (it backfills weather mid-week in season), and also if the request fails.
+#' yet (it backfills weather mid-week in season). Raises a `cfbfastR_error` if the
+#' request fails.
 #'
 #'  |col_name |type |description |
 #'  |:--------|:----|:-----------|
@@ -368,31 +369,23 @@ cfbd_game_weather <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      # An empty array means upstream has not collected weather for this
+      # year/week yet -- common during the in-season window before CFBD
+      # backfills, see GH #116.
+      .cfbd_check_empty(res, paste(
+        "no weather rows for the requested filters; CFBD backfills weather",
+        "mid-week during the season, so try again later."
+      ))
 
-      # Get the content as parsed JSON first so we can distinguish an
-      # empty-array response (upstream has not collected weather for
-      # this year/week yet -- common during the in-season window before
-      # CFBD backfills, see GH #116) from a parse/HTTP error.
-      raw <- res |>
+      df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
-        jsonlite::fromJSON()
-
-      if (length(raw) == 0L || (is.data.frame(raw) && nrow(raw) == 0L)) {
-        cli::cli_alert_info(c(
-          "CFBD returned no weather rows for the requested filters. ",
-          "i" = "CFBD backfills weather mid-week during the season; ",
-          "i" = "try again later, or pass a prior `year` to confirm the call shape."
-        ))
-        df <- data.frame()
-      } else {
-        df <- raw |>
-          janitor::clean_names() |>
-          dplyr::rename("game_id" = "id") |>
-          make_cfbfastR_data(
-            "Game weather data from CollegeFootballData.com",
-            Sys.time()
-          )
-      }
+        jsonlite::fromJSON() |>
+        janitor::clean_names() |>
+        dplyr::rename("game_id" = "id") |>
+        make_cfbfastR_data(
+          "Game weather data from CollegeFootballData.com",
+          Sys.time()
+        )
     },
     error = function(e) .cfb_handle_error("cfbd_game_weather", e),
     finally = {
@@ -605,8 +598,8 @@ cfbd_game_media <- function(year,
 #' (CFBD lists `havoc` in the opposite order to the other sections). From 2025 on,
 #' CFBD also sends `passing` and `rushingAdvanced` sections; they are not returned
 #' here -- the same data comes from [cfbd_passing_teams_games()] and
-#' [cfbd_rushing_teams_games()]. PPA is predicted points added. An empty data frame
-#' is returned if the request fails.
+#' [cfbd_rushing_teams_games()]. PPA is predicted points added. Raises a `cfbfastR_error` if the request fails; an empty data frame when
+#' CFBD has no data.
 #'
 #' **wide** (`long = FALSE`, the default) - one row per team:
 #'
@@ -1347,9 +1340,9 @@ cfbd_game_records <- function(year,
 #' sends them, and NA when CFBD has no value for that team. Every column from `points`
 #' to `possession_time` is repeated with the suffix `_allowed`, holding the opponent's
 #' value from the same game. With `rows_per_team = 2`, `opponent`,
-#' `opponent_conference` and the `_allowed` columns are dropped (40 variables). `NULL`
-#' is returned with a warning when CFBD returns no games (e.g. a bye week), and an
-#' empty data frame if the request fails.
+#' `opponent_conference` and the `_allowed` columns are dropped (40 variables). An
+#' empty data frame is returned, with a message, when CFBD returns no games (e.g. a
+#' bye week). Raises a `cfbfastR_error` if the request fails.
 #'
 #'  |col_name |type |description |
 #'  |:--------|:----|:-----------|
@@ -1500,6 +1493,7 @@ cfbd_game_team_stats <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       cols <- c(
         "id", "team", "conference", "home_away",
@@ -1517,18 +1511,16 @@ cfbd_game_team_stats <- function(year = NULL,
         "kick_returns"
       )
       # Get the content, unnest, and return result as data.frame
-      df <- res |>
+      parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON(flatten = TRUE) |>
         purrr::map_if(is.data.frame, list) |>
         dplyr::as_tibble()
 
-      if (nrow(df) == 0) {
-        warning("Most likely a bye week, the data pulled from the API was empty. Returning nothing
-              for this one week or team.")
-        return(NULL)
+      if (nrow(parsed) == 0) {
+        .cfbd_abort_no_data("no team stats returned; most likely a bye week.")
       }
-      df <- df |>
+      df <- parsed |>
         tidyr::unnest("teams") |>
         tidyr::unnest("stats") |>
         # Occasionally CFBD will have duplicated stats that causes an error here
@@ -1679,7 +1671,8 @@ cfbd_game_team_stats <- function(year = NULL,
 #' and `away_team_line_scores_Q1` are always present (all NA before any game starts),
 #' `_Q2` to `_Q4` appear once any game in the result has reached that quarter, and
 #' overtime adds `_Q5` onward. So there are 37 variables before kickoff and 43 once a
-#' game reaches the fourth quarter. An empty data frame is returned if the request fails.
+#' game reaches the fourth quarter. Raises a `cfbfastR_error` if the request fails; an empty data frame when
+#' CFBD has no data.
 #'
 #'  |col_name |type |description |
 #'  |:--------|:----|:-----------|
@@ -1823,7 +1816,8 @@ cfbd_live_scoreboard <- function(division = 'fbs',
 #' that no game in the slate carries collapses to one all-NA column named after it
 #' (`playoff` in a regular-season slate, and likewise `venue` or `odds_data`), so the
 #' column count varies by slate (42 for 2025 regular week 1, 49 for 2024 postseason
-#' week 1). An empty data frame is returned if the request fails.
+#' week 1). Raises a `cfbfastR_error` if the request fails; an empty data frame when
+#' CFBD has no data.
 #'
 #'  |col_name |type |description |
 #'  |:--------|:----|:-----------|
@@ -1926,6 +1920,7 @@ cfbd_game_schedule <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # One object per slate: the games array plus slate-level scalars.
       parsed <- res |>
@@ -1970,8 +1965,8 @@ cfbd_game_schedule <- function(year = NULL,
 #' game) every section except `game` is empty. Nested objects are flattened into
 #' prefixed columns, and a nested object CFBD sends as null (`venue`, `playoff`,
 #' `latest_meeting`, `streak`, a statistics block) becomes one all-NA column named
-#' after it instead of its prefixed columns. An empty list is returned if the
-#' request fails.
+#' after it instead of its prefixed columns. Raises a `cfbfastR_error` if the request fails; an empty list when CFBD has
+#' no data.
 #'
 #' **game** - one row:
 #'
@@ -2213,6 +2208,7 @@ cfbd_game_preview <- function(game_id, proxy = NULL) {
       # Create the GET request and set response as res
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -2275,8 +2271,8 @@ cfbd_game_preview <- function(game_id, proxy = NULL) {
 #' **Get an adjusted-metrics pregame preview for a game**
 #' @description
 #' **Returns stored adjusted team and player metrics until game completion.**
-#' Requires a CFBD Patreon Tier 1 key; other keys receive an error and an empty
-#' list. Team metrics may use the previous season; players remain current-season.
+#' Requires a CFBD Patreon Tier 1 key; other keys get HTTP 401/403, raised as a
+#' `cfbfastR_error`. Team metrics may use the previous season; players remain current-season.
 #' @param game_id (*Integer* required): Game ID filter for querying a single game.
 #' Can be found using the [cfbd_game_info()] or [cfbd_game_schedule()] functions.
 #' @param proxy (*List* optional): Per-call proxy override passed to
@@ -2289,7 +2285,8 @@ cfbd_game_preview <- function(game_id, proxy = NULL) {
 #' except `game` is empty. Nested objects are flattened into prefixed columns, and
 #' a nested object CFBD sends as null (`venue`, `playoff`, a metrics block) becomes one all-NA
 #' column named after it instead of its prefixed columns. An empty list is
-#' returned if the request fails, including for a key without CFBD Patreon Tier 1.
+#' returned when CFBD has no data. Raises a `cfbfastR_error` if the request fails,
+#' including the HTTP 401/403 a key without CFBD Patreon Tier 1 receives.
 #'
 #' **game** - one row, the same columns as the `game` section of [cfbd_game_preview()]:
 #'
@@ -2442,6 +2439,7 @@ cfbd_game_preview_adjusted <- function(game_id, proxy = NULL) {
       # Create the GET request and set response as res
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>

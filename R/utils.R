@@ -19,8 +19,9 @@
   )
 }
 
-# 204 is "no data for this query"; any other non-2xx is a failure. Both raise
-# classed conditions so `.cfb_handle_error()` can tell them apart.
+# 204 is "no data for this query"; any other status but 200 is a failure. Both
+# raise classed conditions so `.cfb_handle_error()` can tell them apart. Shared
+# by the CFBD and ESPN wrappers, so the wording names no provider.
 #' @keywords internal
 #' @importFrom httr2 resp_status resp_status_desc
 #'
@@ -29,51 +30,59 @@ check_status <- function(res) {
     x <- httr2::resp_status(res)
 
     if (x == 204L) {
-      cli::cli_abort(
-        "The CFBD API returned HTTP 204 (No Content).",
-        class = "cfbfastR_no_data", status = x, call = NULL
-      )
+      .cfbd_abort_no_data("no data returned for this query (HTTP 204).", status = x)
     }
-    if (x < 200L || x >= 300L) {
+    if (x != 200L) {
       desc <- tryCatch(
         httr2::resp_status_desc(res),
         error = function(e) ""
       )
       if (is.na(desc)) desc <- ""
       cli::cli_abort(
-        sprintf("The CFBD API returned HTTP %s%s", x,
-                if (nzchar(desc)) paste0(" (", desc, ")") else ""),
+        sprintf("HTTP %s%s", x, if (nzchar(desc)) paste0(" (", desc, ")") else ""),
         class = "cfbfastR_http_error", status = x, call = NULL
       )
     }
 
 }
 
-# CFBD answers a query that matched nothing with HTTP 200 and an empty JSON body
-# (`[]`). Wrappers whose parsers assume at least one row (clean_names(),
-# rename(), unnest() on a column that is not there) call this right after
-# check_status(), so an empty result reads as "no data" instead of a parser
-# failure.
-.cfbd_check_empty <- function(res) {
-  body <- if (httr2::resp_has_body(res)) trimws(httr2::resp_body_string(res, encoding = "UTF-8")) else ""
-  if (body %in% c("", "[]", "{}", "null")) {
-    cli::cli_abort(
-      "The CFBD API returned an empty payload.",
-      class = "cfbfastR_no_data", call = NULL
-    )
-  }
+# Raise "no data": `.cfb_handle_error()` reports `msg` and the wrapper returns
+# its empty fallback.
+.cfbd_abort_no_data <- function(msg = "no data returned for this query.", ...) {
+  cli::cli_abort("{msg}", class = "cfbfastR_no_data", call = NULL, ...)
 }
 
-# Shared `error =` handler for the cfbd_*() wrappers. "No data" (HTTP 204) is a
-# routine outcome: say so and return NULL, so the wrapper returns its empty
-# frame. Anything else -- a bad key, a 5xx, a parse bug -- is re-raised as a
-# `cfbfastR_error` that names the wrapper and keeps the original as its parent.
+# CFBD answers a query that matched nothing with HTTP 200 and an empty JSON body
+# (`[]`). Every cfbd_*() wrapper calls this right after check_status(), so an
+# empty result reads as "no data" instead of a parser failure (clean_names(),
+# rename() or unnest() on a column that is not there).
+.cfbd_check_empty <- function(res, msg = "no data returned for this query.") {
+  raw <- if (httr2::resp_has_body(res)) httr2::resp_body_raw(res) else raw(0)
+  if (length(raw) > 16L) return(invisible())
+  if (length(raw) >= 3L && identical(raw[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) raw <- raw[-(1:3)]
+  if (trimws(rawToChar(raw)) %in% c("", "[]", "{}", "null")) .cfbd_abort_no_data(msg)
+  invisible()
+}
+
+# Shared `error =` handler for the cfbd_*() wrappers. "No data" (HTTP 204, an
+# empty body) is a routine outcome: say so and return NULL, so the wrapper
+# returns its empty fallback. Anything else -- a bad key, a 5xx, a parse bug --
+# is re-raised as a `cfbfastR_error` that names the wrapper and keeps the
+# original as its parent. An HTTP failure keeps its class and `status` on the
+# outer condition, so `tryCatch(cfbfastR_http_error = )` matches it.
 .cfb_handle_error <- function(fn, e) {
   if (inherits(e, "cfbfastR_no_data")) {
-    cli::cli_inform(c("i" = "{fn}(): no data returned for this query."))
+    cli::cli_inform(c("i" = "{fn}(): {conditionMessage(e)}"))
     return(invisible(NULL))
   }
-  cli::cli_abort(c("x" = "{.fn {fn}} failed."), parent = e, class = "cfbfastR_error", call = NULL)
+  http <- inherits(e, "cfbfastR_http_error")
+  cli::cli_abort(
+    c("x" = "{.fn {fn}} failed."),
+    parent = e,
+    class = c(if (http) "cfbfastR_http_error", "cfbfastR_error"),
+    status = if (http) e$status,
+    call = NULL
+  )
 }
 
 

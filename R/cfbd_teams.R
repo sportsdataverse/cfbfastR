@@ -390,17 +390,17 @@ cfbd_team_matchup <- function(team1, team2, min_year = NULL, max_year = NULL) {
       # Create the GET request and set response as res
       res <-get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
-      df <- res |>
+      games <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON() |>
         purrr::pluck("games")
-      if (is.null(df) || nrow(df) == 0) {
-        warning("The data pulled from the API was empty.")
-        return(NULL)
+      if (is.null(games) || NROW(games) == 0) {
+        .cfbd_abort_no_data("no games returned for this matchup.")
       }
-      df <- df |>
+      df <- games |>
         janitor::clean_names() |>
         as.data.frame()
 
@@ -724,8 +724,8 @@ cfbd_teams_fbs <- function(year = NULL, proxy = NULL) {
 #' @return A named list of data frames: `overview`, `record`, `ratings`, `advanced`,
 #' `passing`, `rushing`, `players`. The sections have different row grains, so they are
 #' not joined. A section CFBD did not fill is a 0-column tibble (`passing` and `rushing`
-#' start in 2025). Nested objects are flattened into prefixed columns. An empty list is
-#' returned if the request fails.
+#' start in 2025). Nested objects are flattened into prefixed columns. Raises a `cfbfastR_error` if the request fails; an empty list when CFBD has
+#' no data.
 #'
 #' **overview** - one row:
 #'
@@ -915,6 +915,7 @@ cfbd_team_season_overview <- function(year, team, proxy = NULL) {
       # Create the GET request and set response as res
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>

@@ -22,10 +22,12 @@
 #'    progressr::with_progress({
 #'       year_split[[i]] <- year_split[[i]] |>
 #'          dplyr::mutate(
+#'             # A failed request raises a `cfbfastR_error`; possibly() turns
+#'             # it into NULL so one bad week doesn't stop the loop.
 #'             pbp = purrr::map2(
 #'                 .x = year,
 #'                 .y = week,
-#'                 cfbd_plays,
+#'                 purrr::possibly(cfbd_plays, otherwise = NULL),
 #'                 season_type = "both"
 #'             )
 #'          )
@@ -71,8 +73,8 @@ NULL
 #'  PAC, MAC, MWC, CUSA, Ind, SBC, AAC, Western, MVIAA, SWC, PCC, Big 6, etc.)
 #' @param play_type Select play type (example: see the [cfbd_play_type_df])
 #' @param division (*String* optional): Division abbreviation - Select a valid division: fbs/fcs/ii/iii
-#' @return A data frame with one row per play and 28 variables. An empty data frame is
-#' returned if the request fails.
+#' @return A data frame with one row per play and 28 variables. Raises a `cfbfastR_error` if the request fails; an empty data frame when
+#' CFBD has no data.
 #'
 #'  |col_name |type |description |
 #'  |:--------|:----|:-----------|

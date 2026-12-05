@@ -34,7 +34,7 @@ test_that("build_req() leaves HTTP status handling to check_status()", {
   req <- cfbfastR:::build_req("https://api.collegefootballdata.com/games")
 
   # req_error(is_error = ~FALSE) is deliberate: the response is handed back so
-  # check_status() can raise the "The CFBD API returned HTTP ..." message the
+  # check_status() can raise the classed "HTTP ..." error the
   # cfbd_*() family reports. If this ever flips to TRUE, httr2 would abort
   # first and that message would never be produced.
   expect_type(req$policies$error_is_error, "closure")

@@ -120,6 +120,7 @@ NULL
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>

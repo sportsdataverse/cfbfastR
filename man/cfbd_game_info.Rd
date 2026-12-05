@@ -54,8 +54,8 @@ A data frame with one row per game and 32 variables. With
 \code{quarter_scores = TRUE} the per-period scores are inserted after \code{home_points} and
 after \code{away_points}: one \verb{home_scores_Q<n>} and one \verb{away_scores_Q<n>} column per
 period played by any game in the result, so overtime adds \verb{_Q5} onward (the
-seven-overtime 2018 LSU at Texas A&M game reaches \verb{_Q11}). An empty data frame is
-returned if the request fails.\tabular{lll}{
+seven-overtime 2018 LSU at Texas A&M game reaches \verb{_Q11}). Raises a \code{cfbfastR_error} if the request fails; an empty data frame when
+CFBD has no data.\tabular{lll}{
    col_name \tab type \tab description \cr
    game_id \tab integer \tab Unique CFBD game identifier. \cr
    season \tab integer \tab Season of the game. \cr

@@ -205,6 +205,7 @@ cfbd_passing_players_season <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       parsed <- res |>
@@ -314,6 +315,7 @@ cfbd_passing_players_games <- function(year = NULL,
     expr = {
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -407,6 +409,7 @@ cfbd_passing_teams_season <- function(year = NULL,
     expr = {
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -510,6 +513,7 @@ cfbd_passing_teams_games <- function(year = NULL,
     expr = {
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -680,6 +684,7 @@ cfbd_passing_plays <- function(year = NULL,
     expr = {
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>

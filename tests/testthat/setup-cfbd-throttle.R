@@ -18,15 +18,36 @@
 # `withr::defer(..., teardown_env())` restores the original at the end
 # of the test session so the patch doesn't leak into anything that
 # loads cfbfastR afterwards in the same R process.
+#
+# The wrapper also turns a CFBD outage into a skip. A failed request now raises
+# a `cfbfastR_error` instead of returning an empty frame, so the live tests'
+# `if (nrow(x) == 0) skip(...)` guards can no longer catch a 429 or a 5xx.
+# testthat's skip condition has class c("skip", "condition") -- not "error" --
+# so it passes straight through the wrappers' `tryCatch(error = )` handlers and
+# skips the test. A connection failure, 429 or 5xx skips; 401/403 and every
+# other status still reach check_status() and fail the test.
+cfbd_test_get_req <- function(get_req) {
+  force(get_req)
+  function(full_url, proxy = NULL) {
+    Sys.sleep(getOption("cfbfastR.test_request_delay", default = 1))
+    res <- tryCatch(
+      get_req(full_url, proxy = proxy),
+      httr2_failure = function(e) testthat::skip(paste("CFBD unreachable:", conditionMessage(e)))
+    )
+    status <- httr2::resp_status(res)
+    if (status == 429L || status >= 500L) {
+      testthat::skip(sprintf("CFBD returned HTTP %s", status))
+    }
+    res
+  }
+}
+
 local({
   ns <- asNamespace("cfbfastR")
   if (!exists("get_req", envir = ns, inherits = FALSE)) return()
   original_get_req <- get("get_req", envir = ns, inherits = FALSE)
 
-  throttled_get_req <- function(full_url, proxy = NULL) {
-    Sys.sleep(getOption("cfbfastR.test_request_delay", default = 1))
-    original_get_req(full_url, proxy = proxy)
-  }
+  throttled_get_req <- cfbd_test_get_req(original_get_req)
 
   utils::assignInNamespace("get_req", throttled_get_req, ns = "cfbfastR")
   withr::defer(

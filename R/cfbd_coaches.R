@@ -51,7 +51,8 @@ NULL
 #' @param min_year (*Integer* optional): Minimum Year filter (inclusive), 4 digit format (*YYYY*).
 #' @param max_year (*Integer* optional): Maximum Year filter (inclusive), 4 digit format (*YYYY*)
 #' @return A data frame with one row per coach per season coached, sorted by `year`,
-#' and 19 variables. An empty data frame is returned if the request fails.
+#' and 19 variables. Raises a `cfbfastR_error` if the request fails; an empty data frame when
+#' CFBD has no data.
 #'
 #'  |col_name |type |description |
 #'  |:--------|:----|:-----------|
@@ -211,6 +212,7 @@ cfbd_coaches_profile <- function(coach_id, proxy = NULL) {
     expr = {
       res <- get_req(full_url, proxy = proxy)
       check_status(res)
+      .cfbd_check_empty(res)
 
       df <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>

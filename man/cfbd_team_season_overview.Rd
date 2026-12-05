@@ -21,8 +21,8 @@ variables.}
 A named list of data frames: \code{overview}, \code{record}, \code{ratings}, \code{advanced},
 \code{passing}, \code{rushing}, \code{players}. The sections have different row grains, so they are
 not joined. A section CFBD did not fill is a 0-column tibble (\code{passing} and \code{rushing}
-start in 2025). Nested objects are flattened into prefixed columns. An empty list is
-returned if the request fails.
+start in 2025). Nested objects are flattened into prefixed columns. Raises a \code{cfbfastR_error} if the request fails; an empty list when CFBD has
+no data.
 
 \strong{overview} - one row:\tabular{lll}{
    col_name \tab type \tab description \cr

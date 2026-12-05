@@ -251,6 +251,7 @@ cfbd_stats_game_advanced <- function(year,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       df <- res |>
@@ -1072,6 +1073,7 @@ cfbd_stats_game_havoc <- function(year = NULL,
       # Create the GET request and set response as res
       res <- get_req(full_url)
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content, flatten and return result as data.frame
       df <- res |>

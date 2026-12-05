@@ -29,7 +29,8 @@ Minimum value accepted: 1886}
 }
 \value{
 A data frame with one row per coach per season coached, sorted by \code{year},
-and 19 variables. An empty data frame is returned if the request fails.\tabular{lll}{
+and 19 variables. Raises a \code{cfbfastR_error} if the request fails; an empty data frame when
+CFBD has no data.\tabular{lll}{
    col_name \tab type \tab description \cr
    id \tab integer \tab CFBD coach id; the \code{coach_id} of \code{\link[=cfbd_coaches_profile]{cfbd_coaches_profile()}}. \cr
    first_name \tab character \tab First name of coach. \cr
