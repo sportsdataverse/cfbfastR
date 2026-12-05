@@ -87,7 +87,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_receiving(2004))
 #> ── college football receiving EPA splits from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-05 10:09:50 UTC
+#> ℹ Data updated: 2026-12-05 13:17:14 UTC
 #> # A tibble: 1,418 × 77
 #>    team_id pos_team    division conference season player_id receiver_player_name
 #>      <int> <chr>       <chr>    <chr>       <int>     <int> <chr>               

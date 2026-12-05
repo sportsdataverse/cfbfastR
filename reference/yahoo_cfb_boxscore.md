@@ -37,7 +37,7 @@ Other Yahoo CFB Functions:
 ``` r
 # \donttest{
   try(yahoo_cfb_boxscore(game_id = "ncaaf.g.202509200023"))
-#> 2026-12-05 10:13:50.079505: invalid game_id or no Yahoo boxscore available! HTTP 404 Not Found.
+#> 2026-12-05 13:20:23.838271: invalid game_id or no Yahoo boxscore available! HTTP 404 Not Found.
 #> NULL
 # }
 ```
