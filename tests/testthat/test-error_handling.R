@@ -86,17 +86,27 @@ test_that("the test-session get_req() skips on outages and fails on auth errors"
     cfbd_test_get_req(function(full_url, proxy = NULL) httr2::response(status_code = status))
   }
   withr::local_options(cfbfastR.test_request_delay = 0)
+  # Catch the skip as a value: a skip raised inside this test would skip the
+  # test itself and hide the regression it guards against.
+  got <- function(f, ...) tryCatch(f(...), skip = function(s) s)
   for (status in c(429L, 500L, 502L, 503L)) {
-    expect_condition(wrap(status)("u"), class = "skip")
+    expect_s3_class(got(wrap(status), "u"), "skip")
   }
   for (status in c(200L, 204L, 401L, 403L)) {
-    expect_identical(httr2::resp_status(wrap(status)("u")), status)
+    res <- got(wrap(status), "u")
+    expect_false(inherits(res, "skip"))
+    expect_identical(httr2::resp_status(res), status)
   }
-  expect_error(check_status(wrap(401L)("u")), class = "cfbfastR_http_error")
+  expect_error(check_status(got(wrap(401L), "u")), class = "cfbfastR_http_error")
+
   down <- cfbd_test_get_req(function(full_url, proxy = NULL) {
     rlang::abort("could not connect", class = c("httr2_failure", "httr2_error"))
   })
-  expect_condition(down("u"), class = "skip")
+  cfbd <- "https://api.collegefootballdata.com/games?year=2024"
+  expect_s3_class(got(down, cfbd), "skip")
+  # Our own bugs fail: a wrong host, or a proxy that cannot connect.
+  expect_error(got(down, "https://api.collegefootballdata.invalid/games"), class = "httr2_failure")
+  expect_error(got(down, cfbd, proxy = "http://127.0.0.1:9"), class = "httr2_failure")
 })
 
 for (nm in names(.error_handling_calls)) {
@@ -123,11 +133,36 @@ test_that("an empty [] body is 'no data', not a parser failure", {
   # These parse with clean_names()/rename() and aborted on `[]` before the
   # empty-payload guard.
   .local_cfbd_status(200L, "[]")
-  for (nm in c("cfbd_coaches", "cfbd_game_info", "cfbd_drives", "cfbd_teams_fbs")) {
-    expect_no_error(expect_message(out <- .error_handling_calls[[nm]](), "no data returned"))
-    expect_s3_class(out, "data.frame")
-    expect_equal(NROW(out), 0L)
+  calls <- c(.error_handling_calls[c("cfbd_coaches", "cfbd_game_info", "cfbd_drives",
+                                     "cfbd_teams_fbs", "cfbd_punting_plays")],
+             cfbd_passing_players_season = function() cfbd_passing_players_season(2024, team = "Texas"))
+  for (body in c("[]", "[ ]", "[\n]", "")) {
+    .local_cfbd_status(200L, body)
+    for (nm in names(calls)) {
+      expect_no_error(expect_message(out <- calls[[nm]](), "no data returned"))
+      expect_s3_class(out, "data.frame")
+      expect_equal(NROW(out), 0L)
+    }
   }
+})
+
+test_that("cfbd_team_matchup*() return no data for teams that never met", {
+  # Real CFBD body for /teams/matchup?team1=Texas&team2=Hawaii (2026-12-05).
+  .local_cfbd_status(200L, '{"team1Wins":0,"team2Wins":0,"ties":0,"games":[]}')
+  expect_no_error(expect_message(out <- cfbd_team_matchup_records("Texas", "Hawaii"), "no games"))
+  expect_s3_class(out, "data.frame")
+  expect_equal(NROW(out), 0L)
+  expect_no_error(expect_message(out <- cfbd_team_matchup("Texas", "Hawaii"), "no games"))
+  expect_equal(NROW(out), 0L)
+})
+
+test_that("cfbd_live_plays() is 'no data' before kickoff", {
+  # CFBD answers a scheduled game with HTTP 400 and this body (game 401862844).
+  .local_cfbd_status(400L, '{"message":"No plays found for game."}')
+  expect_no_error(expect_message(out <- cfbd_live_plays(401862844), "no plays yet"))
+  # Any other 400 is still a failure.
+  .local_cfbd_status(400L, '{"message":"Invalid gameId"}')
+  expect_error(cfbd_live_plays(1), class = "cfbfastR_http_error")
 })
 
 test_that("cfbd_pbp_data_v2() treats HTTP 204 on /plays as an empty result", {
@@ -183,4 +218,41 @@ test_that("every cfbd wrapper on .cfb_handle_error() raises a request failure", 
     }
   }
   expect_identical(silent, character())
+})
+
+# cfbd_pbp_data_v2() requires /drives and /games: plays without them come back
+# with wrong possession and drive results, so an empty answer raises. Real 2024
+# week 1 bodies for game 401628331 (first two drives), see fixtures/cfbd/README.md.
+.local_cfbd_pbp <- function(drives = NULL, games = NULL, env = parent.frame()) {
+  fx <- function(f) {
+    con <- gzfile(test_path("fixtures", "cfbd", f), "rb")
+    on.exit(close(con))
+    paste(readLines(con, warn = FALSE), collapse = "\n")
+  }
+  bodies <- list(
+    plays  = fx("plays_2024_w1_401628331_2drives.json.gz"),
+    drives = drives %||% fx("drives_2024_w1_401628331_2drives.json.gz"),
+    games  = games %||% fx("games_2024_w1_401628331.json.gz")
+  )
+  local_mocked_bindings(
+    validate_api_key = function() invisible(TRUE),
+    get_req = function(full_url, proxy = NULL) {
+      path <- httr2::url_parse(full_url)$path
+      body <- if (path %in% c("/plays", "/drives", "/games")) bodies[[sub("/", "", path)]] else "[]"
+      httr2::response(status_code = 200L, body = charToRaw(body),
+                      headers = list(`Content-Type` = "application/json"))
+    },
+    .env = env
+  )
+}
+
+test_that("cfbd_pbp_data_v2() raises when CFBD has plays but no drives or games", {
+  v2 <- function() suppressMessages(cfbd_pbp_data_v2(2024, week = 1, team = "Texas", epa_wpa = FALSE))
+  .local_cfbd_pbp()
+  expect_gt(NROW(v2()), 0L)  # the fixtures build without the empty answers
+
+  .local_cfbd_pbp(drives = "[]")
+  expect_error(v2(), "no drives", class = "cfbfastR_error")
+  .local_cfbd_pbp(games = "[]")
+  expect_error(v2(), "no games", class = "cfbfastR_error")
 })

@@ -194,7 +194,8 @@ season sweep makes one `/teams` and one `/roster` request, not one per call.
 - Tests gate network calls with `skip_on_cran()` + `skip_on_ci()` (and a few `skip_if()`).
   `setup-cfbd-throttle.R` hot-swaps `get_req()` to `Sys.sleep()` between CFBD calls (avoids
   429 storms); tune with `options(cfbfastR.test_request_delay=)`. The same wrapper calls
-  `testthat::skip()` on a connection failure, 429 or 5xx: failed requests raise `cfbfastR_error`
+  `testthat::skip()` on a 429, a 5xx, or a connection failure on a direct request to the real CFBD
+  host (a wrong host or a broken proxy still fails): failed requests raise `cfbfastR_error`
   now, so the per-test empty-result skips can't catch an outage. A skip is class
   `c("skip", "condition")`, so it passes through the wrappers' `tryCatch(error = )`. 401/403
   still fail the test. `Config/testthat/edition: 3`.

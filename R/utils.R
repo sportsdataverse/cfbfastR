@@ -60,7 +60,7 @@ check_status <- function(res) {
   raw <- if (httr2::resp_has_body(res)) httr2::resp_body_raw(res) else raw(0)
   if (length(raw) > 16L) return(invisible())
   if (length(raw) >= 3L && identical(raw[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) raw <- raw[-(1:3)]
-  if (trimws(rawToChar(raw)) %in% c("", "[]", "{}", "null")) .cfbd_abort_no_data(msg)
+  if (gsub("[[:space:]]", "", rawToChar(raw)) %in% c("", "[]", "{}", "null")) .cfbd_abort_no_data(msg)
   invisible()
 }
 

@@ -889,6 +889,11 @@ cfbd_live_plays <- function(game_id) {
 
       # Create the GET request and set response as res
       res <- get_req(full_url)
+      # Before kickoff CFBD answers HTTP 400 {"message":"No plays found for game."}.
+      if (httr2::resp_status(res) == 400L && httr2::resp_has_body(res) &&
+          grepl("No plays found", httr2::resp_body_string(res), fixed = TRUE)) {
+        .cfbd_abort_no_data("no plays yet for this game.")
+      }
       check_status(res)
       .cfbd_check_empty(res)
 

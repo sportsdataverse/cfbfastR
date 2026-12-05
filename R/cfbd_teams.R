@@ -279,14 +279,18 @@ cfbd_team_matchup_records <- function(team1, team2, min_year = NULL, max_year = 
       .cfbd_check_empty(res)
 
       # Get the content and return it as data.frame
-      df <- res |>
+      parsed <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON()
-      if (purrr::is_empty(df$games)) stop(call. = FALSE)
-      min_season <- min(df$games$season)
-      max_season <- max(df$games$season)
-      df[['games']] <- NULL
-      df <- df |>
+      # Teams that never met: HTTP 200 with `"games": []`. Parse into `parsed`
+      # so the abort leaves `df` as the empty frame.
+      if (purrr::is_empty(parsed$games)) {
+        .cfbd_abort_no_data("no games between these teams in the requested years.")
+      }
+      min_season <- min(parsed$games$season)
+      max_season <- max(parsed$games$season)
+      parsed[['games']] <- NULL
+      df <- parsed |>
         tibble::as_tibble() |>
         dplyr::mutate(
           startYear = ifelse(!is.null(min_year), .data$startYear, min_season),

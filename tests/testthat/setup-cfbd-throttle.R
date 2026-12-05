@@ -24,15 +24,22 @@
 # `if (nrow(x) == 0) skip(...)` guards can no longer catch a 429 or a 5xx.
 # testthat's skip condition has class c("skip", "condition") -- not "error" --
 # so it passes straight through the wrappers' `tryCatch(error = )` handlers and
-# skips the test. A connection failure, 429 or 5xx skips; 401/403 and every
-# other status still reach check_status() and fail the test.
+# skips the test. A 429 or 5xx skips; 401/403 and every other status still
+# reach check_status() and fail the test. A connection failure skips only for a
+# direct request to the real CFBD host: a typo'd base URL or a broken proxy is
+# our bug, not an outage, and must fail.
 cfbd_test_get_req <- function(get_req) {
   force(get_req)
   function(full_url, proxy = NULL) {
     Sys.sleep(getOption("cfbfastR.test_request_delay", default = 1))
     res <- tryCatch(
       get_req(full_url, proxy = proxy),
-      httr2_failure = function(e) testthat::skip(paste("CFBD unreachable:", conditionMessage(e)))
+      httr2_failure = function(e) {
+        if (is.null(proxy) && startsWith(full_url, "https://api.collegefootballdata.com/")) {
+          testthat::skip(paste("CFBD unreachable:", conditionMessage(e)))
+        }
+        stop(e)
+      }
     )
     status <- httr2::resp_status(res)
     if (status == 429L || status >= 500L) {

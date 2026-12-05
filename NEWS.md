@@ -53,8 +53,11 @@ outputs from the two releases.
   **empty data frame** (an empty list for the functions that return a list of
   frames), not `NULL`. `cfbd_game_team_stats()` and `cfbd_team_matchup()` used
   to warn and return `NULL` when CFBD had no games; they now follow the same
-  rule. `cfbd_info_usage()` and `cfbd_playoffs_cfp()` no longer return a
-  one-row all-NA frame for an empty response.
+  rule, as does `cfbd_team_matchup_records()` for two teams that never met
+  (it used to return a bare list). `cfbd_live_plays()` treats CFBD's
+  pre-kickoff answer (HTTP 400 "No plays found for game.") as no data; any
+  other 400 raises. `cfbd_info_usage()` and `cfbd_playoffs_cfp()` no longer
+  return a one-row all-NA frame for an empty response.
 * `cfbd_pbp_data()` and `cfbd_pbp_data_v2()`: a 204 or empty `/plays`
   response takes the existing empty-result path (`NULL` with a bye-week
   warning, as before), and a failed `/plays` request raises a `cfbfastR_error`.
