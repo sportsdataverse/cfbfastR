@@ -112,6 +112,32 @@ test_that("yahoo_cfb_scoreboard chunks the id list and treats an empty week as n
   expect_type(out$home_score, "integer")
 })
 
+test_that("yahoo_cfb_scoreboard warns when scoreboardGame returns only some listed games", {
+  testthat::local_mocked_bindings(.yahoo_get = function(base, path, query = list()) {
+    if (path == "leagueGameIdsByDate") {
+      return(list(data = list(leagues = list(list(games = lapply(c("ncaaf.g.1", "ncaaf.g.2", "ncaaf.g.3"),
+                                                                    function(i) list(gameId = i)))))))
+    }
+    list(data = list(games = list(list(gameId = "ncaaf.g.2"))))
+  })
+  expect_warning(out <- yahoo_cfb_scoreboard(2025, 5), "1 of 3 listed games", class = "cfbfastR_warning")
+  expect_equal(out$game_id, "ncaaf.g.2")
+})
+
+test_that("yahoo_cfb_scoreboard raises when one chunk of several comes back empty", {
+  ids <- sprintf("ncaaf.g.%03d", 1:151)
+  testthat::local_mocked_bindings(.yahoo_get = function(base, path, query = list()) {
+    if (path == "leagueGameIdsByDate") {
+      return(list(data = list(leagues = list(list(games = lapply(ids, function(i) list(gameId = i)))))))
+    }
+    got <- strsplit(query$gameId, ",")[[1]]
+    if (length(got) == 1L) return(list(data = list(games = list())))
+    list(data = list(games = lapply(got, function(i) list(gameId = i))))
+  })
+  e <- expect_error(yahoo_cfb_scoreboard(2025, 5), class = "cfbfastR_error")
+  expect_match(conditionMessage(e$parent), "none of the 1 listed game")
+})
+
 test_that("yahoo_cfb_scoreboard raises when scoreboardGame drops every listed game", {
   testthat::local_mocked_bindings(.yahoo_get = function(base, path, query = list()) {
     if (path == "leagueGameIdsByDate") {

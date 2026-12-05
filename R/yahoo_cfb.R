@@ -364,8 +364,9 @@ yahoo_cfb_team_season_stats_legacy <- function(season = most_recent_cfb_season()
 #'
 #' A week with no games is no data: a message and an empty frame with these
 #' columns. If Yahoo lists the week's games but `scoreboardGame` then returns
-#' none of them (an HTTP error, a 204, an empty body or no games), the call
-#' raises a `cfbfastR_error`.
+#' none of a batch of them (an HTTP error, a 204, an empty body or no games),
+#' the call raises a `cfbfastR_error`; if it returns only some, the call warns
+#' (`cfbfastR_warning`) with the missing ids and returns the rest.
 #'
 #' @keywords Schedule Data
 #' @importFrom janitor clean_names
@@ -403,10 +404,18 @@ yahoo_cfb_scoreboard <- function(season = most_recent_cfb_season(), week = 1, co
                            parent = e, call = NULL)
           }
         )
-        games <- c(games, .yahoo_or(raw[["data"]][["games"]], list()))
-      }
-      if (!length(games)) {
-        cli::cli_abort("scoreboardGame returned none of the {length(ids)} listed game{?s}.", call = NULL)
+        got <- .yahoo_or(raw[["data"]][["games"]], list())
+        if (!length(got)) {
+          cli::cli_abort("scoreboardGame returned none of the {length(chunk)} listed game{?s}.", call = NULL)
+        }
+        missing <- setdiff(chunk, unlist(lapply(got, function(g) g[["gameId"]])))
+        if (length(missing)) {
+          cli::cli_warn(
+            "yahoo_cfb_scoreboard(): scoreboardGame returned {length(chunk) - length(missing)} of {length(chunk)} listed games; missing {.val {utils::head(missing, 3)}}{if (length(missing) > 3) paste0(' (+', length(missing) - 3, ' more)') else ''}.",
+            class = "cfbfastR_warning", call = NULL
+          )
+        }
+        games <- c(games, got)
       }
       out <- .yahoo_bind(lapply(games, .yahoo_scoreboard_row)) |>
         tibble::as_tibble() |>

@@ -37,8 +37,9 @@ A \code{cfbfastR}-tagged tibble with one row per game:
 
 A week with no games is no data: a message and an empty frame with these
 columns. If Yahoo lists the week's games but \code{scoreboardGame} then returns
-none of them (an HTTP error, a 204, an empty body or no games), the call
-raises a \code{cfbfastR_error}.
+none of a batch of them (an HTTP error, a 204, an empty body or no games),
+the call raises a \code{cfbfastR_error}; if it returns only some, the call warns
+(\code{cfbfastR_warning}) with the missing ids and returns the rest.
 }
 \description{
 Two shangrila calls: \code{leagueGameIdsByDate} lists the week's game ids (games
