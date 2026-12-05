@@ -41,7 +41,7 @@ outputs from the two releases.
 * `load_cfb_players_crosswalk()` reads the per-season ESPN athlete to CBS
   Sports, Fox Sports and Yahoo Sports player id crosswalk (2016 on) from the
   `cfb_crosswalk` release, the same asset as sportsdataverse-py's
-  `load_cfb_players_crosswalk()`.
+  `load_cfb_players_crosswalk()` (#234).
 
 ## Changed: CFBD and ESPN request failures raise an error instead of returning nothing
 
