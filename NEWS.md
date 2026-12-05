@@ -79,16 +79,18 @@ outputs from the two releases.
   has no <thing> for game <id>", which replaces about 90 silent early returns),
   and season statistics ESPN does not have (`espn_cfb_player_stats()`,
   `espn_cfb_team_stats()`, which used to return rows built from the empty
-  answer). The six game wrappers whose per-team or per-game request 404s
-  before kickoff (`espn_cfb_game_team_statistics()`,
-  `espn_cfb_game_team_leaders()`, `espn_cfb_game_team_records()`,
-  `espn_cfb_game_team_roster()`, `espn_cfb_game_player_box()`,
-  `espn_cfb_game_probabilities()`) then read the game's status once: a game
-  that has not started is no data, any other game raises the 404.
-  `espn_cfb_pbp_v2()`, the default engine of `espn_cfb_pbp()`, raises on a
-  failed feed too. Lookups that only add columns (team, position and athlete
-  detail, the roster behind player names) still degrade to `NA`, and a failed
-  lookup is no longer cached: the next call retries. In
+  answer), and a game with no play-by-play yet (`espn_cfb_pbp(engine =
+  "legacy")`). `espn_cfb_game_probabilities()` reads ESPN's 400 for a game
+  without probabilities (played or not) as no data. The five game wrappers
+  whose per-team request 404s before kickoff
+  (`espn_cfb_game_team_statistics()`, `espn_cfb_game_team_leaders()`,
+  `espn_cfb_game_team_records()`, `espn_cfb_game_team_roster()`,
+  `espn_cfb_game_player_box()`) then read the game's status once: a game that
+  has not started, or was canceled or postponed, is no data; any other game
+  raises the 404. `espn_cfb_pbp_v2()`, the default engine of `espn_cfb_pbp()`,
+  raises on a failed feed too. Lookups that only add columns (team, position
+  and athlete detail, the roster behind player names) still degrade to `NA`;
+  a failed or empty lookup is no longer cached, so the next call retries. In
   `espn_cfb_game_player_box()` some failed athlete requests warn and all of
   them failing raises.
 * The Fox and Yahoo wrappers move to the same handling in a follow-up change.
