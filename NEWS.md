@@ -99,9 +99,11 @@ outputs from the two releases.
   frame. A 204 or an empty body is no data: a message and an empty frame
   (`NULL` from `yahoo_cfb_boxscore()`, which returns the raw JSON list). A
   season, page or odds market Yahoo or Fox answers with no rows still returns
-  an empty frame. A Yahoo 400 raises too: `yahoo_cfb_player_season_stats(qualified
-  = TRUE)` gets one for every season (Yahoo wants a sort stat with it), where it
-  used to return an empty frame.
+  an empty frame. A Yahoo 400 raises too.
+  `yahoo_cfb_player_season_stats(qualified = TRUE)` now stops with an error
+  before sending a request: Yahoo answers 400 for every season (its query wants
+  a sort stat that it accepts from no URL parameter), where it used to return
+  an empty frame.
 * `yahoo_cfb_scoreboard()` and `yahoo_cfb_boxscore()` read Yahoo's shangrila
   queries, as `sportsdataverse-py` already does: Yahoo retired the editorial
   feed they wrapped on 2026-11-20 (it answers 404 for every request). The

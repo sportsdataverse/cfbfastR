@@ -96,7 +96,9 @@
 #' @param season (integer): Season year (e.g. `2024`). Defaults to `most_recent_cfb_season()`.
 #' @param league_structure (character): Division filter. Defaults to `"ncaaf.struct.div.1"` (FBS).
 #' @param count (integer): Max players. Defaults to `200`.
-#' @param qualified (logical): Restrict to qualified leaders. Defaults to `FALSE`.
+#' @param qualified (logical): Must be `FALSE` (the default). `TRUE` stops with
+#'   an error before any request: Yahoo answers 400 for every season, because
+#'   its query wants a sort stat that it accepts from no URL parameter.
 #' @return A `cfbfastR`-tagged tibble with one row per player. Core columns:
 #'
 #' * `player_id`: character.: Yahoo player id (`ncaaf.p.*`).
@@ -120,6 +122,13 @@
 yahoo_cfb_player_season_stats <- function(season = most_recent_cfb_season(),
                                           league_structure = "ncaaf.struct.div.1",
                                           count = 200, qualified = FALSE) {
+  if (isTRUE(qualified)) {
+    cli::cli_abort(c(
+      "{.arg qualified} = TRUE is not supported.",
+      "i" = "Yahoo answers 400 for every season: its query wants a sort stat it accepts from no URL parameter.",
+      "i" = "Use the default, {.code qualified = FALSE}."
+    ))
+  }
   out <- data.frame()
   tryCatch(
     expr = {

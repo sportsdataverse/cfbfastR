@@ -18,7 +18,9 @@ yahoo_cfb_player_season_stats(
 
 \item{count}{(integer): Max players. Defaults to \code{200}.}
 
-\item{qualified}{(logical): Restrict to qualified leaders. Defaults to \code{FALSE}.}
+\item{qualified}{(logical): Must be \code{FALSE} (the default). \code{TRUE} stops with
+an error before any request: Yahoo answers 400 for every season, because
+its query wants a sort stat that it accepts from no URL parameter.}
 }
 \value{
 A \code{cfbfastR}-tagged tibble with one row per player. Core columns:
