@@ -225,6 +225,7 @@ espn_cfb_award <- function(award_id = NULL,
         httr2::req_error(is_error = function(resp) FALSE) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       a <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -302,9 +303,7 @@ espn_cfb_award <- function(award_id = NULL,
       df <- df |>
         make_cfbfastR_data("Award detail from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN award data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_award", e),
     finally = {
     }
   )
@@ -393,11 +392,13 @@ espn_cfb_awards <- function(year = NULL,
   )
 
   get_json <- function(u) {
-    httr2::request(u) |>
+    res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_error(is_error = function(resp) FALSE) |>
-      httr2::req_perform() |>
+      httr2::req_perform()
+    check_status(res)
+    res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
   }
@@ -416,6 +417,7 @@ espn_cfb_awards <- function(year = NULL,
         httr2::req_error(is_error = function(resp) FALSE) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -507,9 +509,7 @@ espn_cfb_awards <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Awards data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN awards data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_awards", e),
     finally = {
     }
   )
@@ -605,11 +605,13 @@ espn_cfb_coach <- function(coach_id = NULL,
   )
 
   get_json <- function(u) {
-    httr2::request(u) |>
+    res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_error(is_error = function(resp) FALSE) |>
-      httr2::req_perform() |>
+      httr2::req_perform()
+    check_status(res)
+    res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
   }
@@ -632,6 +634,7 @@ espn_cfb_coach <- function(coach_id = NULL,
         httr2::req_error(is_error = function(resp) FALSE) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       sc <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -654,6 +657,7 @@ espn_cfb_coach <- function(coach_id = NULL,
       }
 
       # League-wide resource for career-record / coach-season counts.
+      # Enrichment: if it fails the counts are NA; the coach row still returns.
       lc <- tryCatch(get_json(league_url), error = function(e) list())
 
       df <- data.frame(
@@ -679,9 +683,7 @@ espn_cfb_coach <- function(coach_id = NULL,
       df <- df |>
         make_cfbfastR_data("Coach detail from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN coach data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_coach", e),
     finally = {
     }
   )
@@ -779,6 +781,7 @@ espn_cfb_coach_record <- function(coach_id = NULL,
         httr2::req_error(is_error = function(resp) FALSE) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -821,9 +824,7 @@ espn_cfb_coach_record <- function(coach_id = NULL,
         dplyr::as_tibble() |>
         make_cfbfastR_data("Coach season record from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN coach record data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_coach_record", e),
     finally = {
     }
   )
@@ -909,11 +910,13 @@ espn_cfb_coaches <- function(year = NULL,
   )
 
   get_json <- function(u) {
-    httr2::request(u) |>
+    res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_error(is_error = function(resp) FALSE) |>
-      httr2::req_perform() |>
+      httr2::req_perform()
+    check_status(res)
+    res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
   }
@@ -932,6 +935,7 @@ espn_cfb_coaches <- function(year = NULL,
         httr2::req_error(is_error = function(resp) FALSE) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -994,9 +998,7 @@ espn_cfb_coaches <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Coaches index from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN coaches data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_coaches", e),
     finally = {
     }
   )
@@ -1102,6 +1104,7 @@ espn_cfb_franchise <- function(franchise_id = NULL,
         httr2::req_error(is_error = function(resp) FALSE) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       f <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1151,9 +1154,7 @@ espn_cfb_franchise <- function(franchise_id = NULL,
       df <- df |>
         make_cfbfastR_data("Franchise detail from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN franchise data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_franchise", e),
     finally = {
     }
   )
@@ -1208,11 +1209,13 @@ espn_cfb_franchises <- function() {
   )
 
   get_json <- function(u) {
-    httr2::request(u) |>
+    res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_error(is_error = function(resp) FALSE) |>
-      httr2::req_perform() |>
+      httr2::req_perform()
+    check_status(res)
+    res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
   }
@@ -1231,6 +1234,7 @@ espn_cfb_franchises <- function() {
         httr2::req_error(is_error = function(resp) FALSE) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1269,9 +1273,7 @@ espn_cfb_franchises <- function() {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Franchises index from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN franchises data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_franchises", e),
     finally = {
     }
   )
@@ -1350,6 +1352,7 @@ espn_cfb_position <- function(position_id = NULL) {
         httr2::req_error(is_error = function(resp) FALSE) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       p <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1376,9 +1379,7 @@ espn_cfb_position <- function(position_id = NULL) {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Position detail from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN position data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_position", e),
     finally = {
     }
   )
@@ -1436,11 +1437,13 @@ espn_cfb_positions <- function() {
   )
 
   get_json <- function(u) {
-    httr2::request(u) |>
+    res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_error(is_error = function(resp) FALSE) |>
-      httr2::req_perform() |>
+      httr2::req_perform()
+    check_status(res)
+    res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
   }
@@ -1459,6 +1462,7 @@ espn_cfb_positions <- function() {
         httr2::req_error(is_error = function(resp) FALSE) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1505,9 +1509,7 @@ espn_cfb_positions <- function() {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Positions index from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN positions data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_positions", e),
     finally = {
     }
   )
@@ -1584,6 +1586,7 @@ espn_cfb_venue <- function(venue_id = NULL) {
         httr2::req_error(is_error = function(resp) FALSE) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       v <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1607,9 +1610,7 @@ espn_cfb_venue <- function(venue_id = NULL) {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Venue detail from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN venue data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_venue", e),
     finally = {
     }
   )
@@ -1671,11 +1672,13 @@ espn_cfb_venues <- function(max_results = 200) {
   )
 
   get_json <- function(u) {
-    httr2::request(u) |>
+    res <- httr2::request(u) |>
       httr2::req_headers(!!!headers) |>
       httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
       httr2::req_error(is_error = function(resp) FALSE) |>
-      httr2::req_perform() |>
+      httr2::req_perform()
+    check_status(res)
+    res |>
       httr2::resp_body_string(encoding = "UTF-8") |>
       jsonlite::fromJSON(simplifyVector = FALSE)
   }
@@ -1697,6 +1700,7 @@ espn_cfb_venues <- function(max_results = 200) {
         httr2::req_error(is_error = function(resp) FALSE) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1742,9 +1746,7 @@ espn_cfb_venues <- function(max_results = 200) {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Venues index from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN venues data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_venues", e),
     finally = {
     }
   )

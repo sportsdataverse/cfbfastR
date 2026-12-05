@@ -246,6 +246,7 @@ espn_cfb_team <- function(team_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       tm <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -298,9 +299,7 @@ espn_cfb_team <- function(team_id = NULL,
       df <- df |>
         make_cfbfastR_data("Team detail from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN team data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_team", e),
     finally = {
     }
   )
@@ -416,6 +415,7 @@ espn_cfb_team_ats <- function(team_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -458,9 +458,7 @@ espn_cfb_team_ats <- function(team_id = NULL,
       df <- df |>
         make_cfbfastR_data("Team against-the-spread records from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN team ATS data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_team_ats", e),
     finally = {
     }
   )
@@ -584,6 +582,7 @@ espn_cfb_team_awards <- function(team_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -675,9 +674,7 @@ espn_cfb_team_awards <- function(team_id = NULL,
       df <- df |>
         make_cfbfastR_data("Team awards from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN team awards data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_team_awards", e),
     finally = {
     }
   )
@@ -801,6 +798,7 @@ espn_cfb_team_coaches <- function(
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -860,9 +858,7 @@ espn_cfb_team_coaches <- function(
       df <- df |>
         make_cfbfastR_data("Team coaches from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN team coaches data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_team_coaches", e),
     finally = {
     }
   )
@@ -973,6 +969,7 @@ espn_cfb_team_events <- function(team_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1016,9 +1013,7 @@ espn_cfb_team_events <- function(team_id = NULL,
       df <- df |>
         make_cfbfastR_data("Team season event log from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN team events data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_team_events", e),
     finally = {
     }
   )
@@ -1136,6 +1131,7 @@ espn_cfb_team_leaders <- function(team_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1192,9 +1188,7 @@ espn_cfb_team_leaders <- function(team_id = NULL,
       df <- df |>
         make_cfbfastR_data("Team statistical leaders from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN team leaders data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_team_leaders", e),
     finally = {
     }
   )
@@ -1313,6 +1307,7 @@ espn_cfb_team_powerindex <- function(team_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1357,9 +1352,7 @@ espn_cfb_team_powerindex <- function(team_id = NULL,
       df <- df |>
         make_cfbfastR_data("Team Power Index data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN team power index data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_team_powerindex", e),
     finally = {
     }
   )
@@ -1491,6 +1484,7 @@ espn_cfb_team_ranks <- function(team_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1564,9 +1558,7 @@ espn_cfb_team_ranks <- function(team_id = NULL,
       df <- df |>
         make_cfbfastR_data("Team poll rank history from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN team ranks data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_team_ranks", e),
     finally = {
     }
   )
@@ -1683,6 +1675,7 @@ espn_cfb_team_record <- function(team_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1731,9 +1724,7 @@ espn_cfb_team_record <- function(team_id = NULL,
       df <- df |>
         make_cfbfastR_data("Team record from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN team record data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_team_record", e),
     finally = {
     }
   )
@@ -1891,6 +1882,7 @@ espn_cfb_team_roster <- function(team_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1978,9 +1970,7 @@ espn_cfb_team_roster <- function(team_id = NULL,
       df <- df |>
         make_cfbfastR_data("Team roster from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN team roster data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_team_roster", e),
     finally = {
     }
   )
@@ -2116,6 +2106,7 @@ espn_cfb_team_schedule <- function(team_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -2220,9 +2211,7 @@ espn_cfb_team_schedule <- function(team_id = NULL,
       df <- df |>
         make_cfbfastR_data("Team schedule from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN team schedule data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_team_schedule", e),
     finally = {
     }
   )
@@ -2572,11 +2561,15 @@ espn_cfb_team_stats <- function(team_id, year, season_type='regular', total=FALS
 
       # Check the result
       check_status(res)
+      .cfbd_check_empty(res)
 
       # Get the content and return result as data.frame
-      df <- res |>
+      stats <- res |>
         httr2::resp_body_string(encoding = "UTF-8")  |>
         jsonlite::fromJSON(simplifyDataFrame = FALSE, simplifyVector = FALSE, simplifyMatrix = FALSE)
+      # Checked before `df` is overwritten, so no data returns the empty frame.
+      if (is.null(stats[["splits"]])) .cfbd_abort_no_data("no statistics for this team and season.")
+      df <- stats
 
       team_url <- df[["team"]][["$ref"]]
 
@@ -2681,9 +2674,7 @@ espn_cfb_team_stats <- function(team_id, year, season_type='regular', total=FALS
         make_cfbfastR_data("CFB Team Season stats from ESPN.com",Sys.time())
 
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no season team stats data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_team_stats", e),
     finally = {
     }
   )
@@ -2777,6 +2768,7 @@ espn_cfb_teams <- function() {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -2815,9 +2807,7 @@ espn_cfb_teams <- function() {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Teams index from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN teams data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_teams", e),
     finally = {
     }
   )

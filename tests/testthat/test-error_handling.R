@@ -228,7 +228,8 @@ test_that("every cfbd wrapper on .cfb_handle_error() raises a request failure", 
     is.function(f) && !is.primitive(f) &&
       grepl(".cfb_handle_error(", paste(deparse(body(f)), collapse = "\n"), fixed = TRUE)
   }
-  fns <- Filter(uses_handler, ls(ns, all.names = TRUE))
+  # The espn_*() wrappers are checked in test-error_handling_espn.R.
+  fns <- Filter(uses_handler, grep("cfbd_", ls(ns, all.names = TRUE), value = TRUE))
   expect_gte(length(fns), 85L)
   # The shared punting helper is checked through the five wrappers that name it.
   expect_true(".cfbd_punting_fetch" %in% fns)

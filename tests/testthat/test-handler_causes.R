@@ -47,9 +47,10 @@ test_that("error handlers report the cause of a failed request", {
   fns <- Filter(has_block_handler, ls(ns, all.names = TRUE))
   expect_true(all(names(.handler_cause_skip) %in% fns))
   fns <- setdiff(fns, names(.handler_cause_skip))
-  # The cfbd_*() wrappers moved to the one-line `.cfb_handle_error()` handler,
-  # which re-raises instead of reporting; test-error_handling.R covers them.
-  expect_gt(length(fns), 90L)
+  # The cfbd_*() and espn_*() wrappers moved to the one-line
+  # `.cfb_handle_error()` handler, which re-raises instead of reporting;
+  # test-error_handling.R and test-error_handling_espn.R cover them.
+  expect_gt(length(fns), 20L)
 
   withr::local_options(cfbfastR.test_request_delay = 0)
   withr::local_envvar(CFBD_API_KEY = "test-key")
@@ -68,7 +69,14 @@ test_that("error handlers report the cause of a failed request", {
     args <- .handler_cause_args[intersect(names(formals(f)), names(.handler_cause_args))]
     msgs <- character()
     withCallingHandlers(
-      tryCatch(do.call(f, args), error = function(e) escaped <<- c(escaped, nm)),
+      tryCatch(
+        do.call(f, args),
+        # A wrapper whose own handler re-raises (espn_cfb_game_player_box()
+        # keeps a block handler for its roster lookup) passes the cause on as
+        # the parent.
+        cfbfastR_error = function(e) msgs <<- c(msgs, conditionMessage(e$parent)),
+        error = function(e) escaped <<- c(escaped, nm)
+      ),
       message = function(m) {
         msgs <<- c(msgs, conditionMessage(m))
         invokeRestart("muffleMessage")

@@ -194,6 +194,7 @@ NULL
       }
     }),
     error = function(e) {
+      # Enrichment: a failed lookup leaves the athlete detail columns NA.
       cli::cli_alert_danger(".espn_cfb_athlete_detail(): {conditionMessage(e)}")
     }
   )
@@ -435,6 +436,7 @@ espn_cfb_player <- function(athlete_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -531,9 +533,7 @@ espn_cfb_player <- function(athlete_id = NULL,
       df <- df |>
         make_cfbfastR_data("Player detail from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN player data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_player", e),
     finally = {
     }
   )
@@ -669,6 +669,7 @@ espn_cfb_player_eventlog <- function(athlete_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -731,9 +732,7 @@ espn_cfb_player_eventlog <- function(athlete_id = NULL,
       df <- df |>
         make_cfbfastR_data("Player event log from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN player event log data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_player_eventlog", e),
     finally = {
     }
   )
@@ -881,6 +880,7 @@ espn_cfb_player_gamelog <- function(athlete_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -962,9 +962,7 @@ espn_cfb_player_gamelog <- function(athlete_id = NULL,
       df <- df |>
         make_cfbfastR_data("Player game log from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN player game log data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_player_gamelog", e),
     finally = {
     }
   )
@@ -1075,6 +1073,7 @@ espn_cfb_player_overview <- function(athlete_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1126,9 +1125,7 @@ espn_cfb_player_overview <- function(athlete_id = NULL,
       df <- df |>
         make_cfbfastR_data("Player statistics overview from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN player overview data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_player_overview", e),
     finally = {
     }
   )
@@ -1228,6 +1225,7 @@ espn_cfb_player_seasons <- function(athlete_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1296,9 +1294,7 @@ espn_cfb_player_seasons <- function(athlete_id = NULL,
       df <- df |>
         make_cfbfastR_data("Player seasons from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN player seasons data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_player_seasons", e),
     finally = {
     }
   )
@@ -1408,6 +1404,7 @@ espn_cfb_player_splits <- function(athlete_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1465,11 +1462,7 @@ espn_cfb_player_splits <- function(athlete_id = NULL,
       df <- df |>
         make_cfbfastR_data("Player statistical splits from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue(
-        "{Sys.time()}: Invalid arguments or no ESPN player splits data available! ({conditionMessage(e)})"
-      ))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_player_splits", e),
     finally = {
     }
   )
@@ -1555,6 +1548,7 @@ espn_cfb_player_stats_v3 <- function(athlete_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1610,9 +1604,7 @@ espn_cfb_player_stats_v3 <- function(athlete_id = NULL,
       df <- df |>
         make_cfbfastR_data("Player web-v3 statistics from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN player stats (v3) data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_player_stats_v3", e),
     finally = {
     }
   )
@@ -1732,6 +1724,7 @@ espn_cfb_player_career_stats <- function(athlete_id = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -1781,9 +1774,7 @@ espn_cfb_player_career_stats <- function(athlete_id = NULL,
       df <- df |>
         make_cfbfastR_data("Player season statistics from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN player statistics data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_player_career_stats", e),
     finally = {
     }
   )
@@ -2499,6 +2490,10 @@ espn_cfb_player_stats <- function(athlete_id, year, season_type='regular', total
 
       # Check the result
       check_status(res)
+      .cfbd_check_empty(res)
+      if (is.null(jsonlite::fromJSON(httr2::resp_body_string(res), simplifyVector = FALSE)[["splits"]])) {
+        .cfbd_abort_no_data("no statistics for this athlete and season.")
+      }
       # Create the GET request and set response as res
       athlete_res <- httr2::request(athlete_url) |>
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
@@ -2639,9 +2634,7 @@ espn_cfb_player_stats <- function(athlete_id, year, season_type='regular', total
         make_cfbfastR_data("CFB Player Season stats from ESPN.com",Sys.time())
 
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}:Invalid arguments or no season player stats data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_player_stats", e),
     finally = {
     }
   )
@@ -2816,9 +2809,7 @@ espn_cfb_players <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("Players index from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN players index data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_players", e),
     finally = {
     }
   )
@@ -2958,6 +2949,7 @@ espn_cfb_recruits <- function(year = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -3082,9 +3074,7 @@ espn_cfb_recruits <- function(year = NULL,
         dplyr::as_tibble() |>
         make_cfbfastR_data("Recruiting class data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN recruits data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_recruits", e),
     finally = {
     }
   )

@@ -53,12 +53,14 @@ check_status <- function(res) {
 }
 
 # CFBD answers a query that matched nothing with HTTP 200 and an empty JSON body
-# (`[]`). Every cfbd_*() wrapper calls this right after check_status(), so an
-# empty result reads as "no data" instead of a parser failure (clean_names(),
+# (`[]`), ESPN core-v2 with an empty page (`.espn_empty_page()`). Every cfbd_*()
+# and espn_*() wrapper calls this right after check_status(), so an empty
+# result reads as "no data" instead of a parser failure (clean_names(),
 # rename() or unnest() on a column that is not there).
 .cfbd_check_empty <- function(res, msg = "no data returned for this query.") {
   raw <- if (httr2::resp_has_body(res)) httr2::resp_body_raw(res) else raw(0)
   if (length(raw) >= 3L && identical(raw[1:3], as.raw(c(0xef, 0xbb, 0xbf)))) raw <- raw[-(1:3)]
+  if (length(raw) <= 512L && .espn_empty_page(raw)) .cfbd_abort_no_data(msg)
   # Empty means at most 4 bytes ("null") once JSON whitespace is dropped, so a
   # padded "[ ]" counts. Real payloads are rejected on their first 64 bytes;
   # only a near-blank head pays for the full scan (%in% on a 5 MB body ~1 s).
@@ -74,23 +76,58 @@ check_status <- function(res) {
   invisible()
 }
 
-# Shared `error =` handler for the cfbd_*() wrappers. "No data" (HTTP 204, an
-# empty body) is a routine outcome: say so and return NULL, so the wrapper
-# returns its empty fallback. Anything else -- a bad key, a 5xx, a parse bug --
-# is re-raised as a `cfbfastR_error` that names the wrapper and keeps the
-# original as its parent. An HTTP failure keeps its class and `status` on the
+# An ESPN core-v2 list endpoint answers a query that matched nothing with HTTP
+# 200 and `{"count":0,"pageIndex":0,"pageSize":25,"pageCount":0,"items":[]}`.
+# Only called on small bodies, so parsing is cheap.
+.espn_empty_page <- function(raw) {
+  j <- tryCatch(jsonlite::fromJSON(rawToChar(raw), simplifyVector = FALSE), error = function(e) NULL)
+  is.list(j) && "items" %in% names(j) && length(j[["items"]]) == 0L &&
+    is.numeric(j[["count"]]) && length(j[["count"]]) == 1L && j[["count"]] == 0
+}
+
+# ESPN core-v2 has no per-team statistics, leaders, records or roster for a game
+# that has not been played, and no win probabilities: it answers 404 "No ...
+# found for ... competition..." or 400 "Probabilities are not supported ...".
+# An unknown game id fails earlier with 404 "No event found", which stays an
+# error. Returns the ESPN message, or NULL.
+.espn_not_played_msg <- function(e) {
+  if (!inherits(e, c("httr2_http_404", "httr2_http_400"))) return(NULL)
+  msg <- tryCatch(
+    jsonlite::fromJSON(httr2::resp_body_string(e$resp))[["error"]][["message"]],
+    error = function(x) NULL
+  )
+  pat <- "^No (competitor stats|stats|records|roster) found for .*compet|^Probabilities are not supported"
+  if (is.character(msg) && length(msg) == 1L && grepl(pat, msg)) msg
+}
+
+# Shared `error =` handler for the cfbd_*() and espn_*() wrappers. "No data"
+# (HTTP 204, an empty body, an ESPN game not played yet) is a routine outcome:
+# say so and return NULL, so the wrapper returns its empty fallback. Anything
+# else -- a bad key, a 5xx, a parse bug -- is re-raised as a `cfbfastR_error`
+# that names the wrapper and keeps the original as its parent. An HTTP failure keeps its class and `status` on the
 # outer condition, so `tryCatch(cfbfastR_http_error = )` matches it.
 .cfb_handle_error <- function(fn, e) {
   if (inherits(e, "cfbfastR_no_data")) {
     cli::cli_inform(c("i" = "{fn}(): {conditionMessage(e)}"))
     return(invisible(NULL))
   }
-  http <- inherits(e, "cfbfastR_http_error")
+  if (!is.null(msg <- .espn_not_played_msg(e))) {
+    cli::cli_inform(c("i" = "{fn}(): no data for this game yet ({msg})."))
+    return(invisible(NULL))
+  }
+  # ESPN requests mostly keep httr2's error-on-4xx/5xx, so their failures
+  # arrive as `httr2_http_<code>`; classify them like check_status()'s.
+  status <- if (inherits(e, "cfbfastR_http_error")) {
+    e$status
+  } else if (inherits(e, "httr2_http")) {
+    httr2::resp_status(e$resp)
+  }
+  http <- !is.null(status)
   cli::cli_abort(
     c("x" = "{.fn {fn}} failed."),
     parent = e,
     class = c(if (http) "cfbfastR_http_error", "cfbfastR_error"),
-    status = if (http) e$status,
+    status = status,
     call = NULL
   )
 }

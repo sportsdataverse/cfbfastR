@@ -91,6 +91,7 @@ espn_cfb_futures <- function(year = NULL) {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON(simplifyVector = FALSE)
@@ -173,9 +174,7 @@ espn_cfb_futures <- function(year = NULL) {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Betting futures data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN futures data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_futures", e),
     finally = {
     }
   )
@@ -260,6 +259,7 @@ espn_cfb_powerindex <- function(year = NULL) {
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -302,9 +302,7 @@ espn_cfb_powerindex <- function(year = NULL) {
         dplyr::as_tibble() |>
         make_cfbfastR_data("Power Index data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN power index data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_powerindex", e),
     finally = {
     }
   )
@@ -443,6 +441,7 @@ espn_cfb_qbr <- function(year = NULL,
         httr2::req_retry(max_tries = 3, backoff = ~ 2) |>
         httr2::req_perform()
       check_status(res)
+      .cfbd_check_empty(res)
 
       raw <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
@@ -508,9 +507,7 @@ espn_cfb_qbr <- function(year = NULL,
       df <- df |>
         make_cfbfastR_data("QBR data from ESPN", Sys.time())
     }),
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN QBR data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_cfb_qbr", e),
     finally = {
     }
   )
@@ -600,10 +597,12 @@ espn_ratings_fpi <- function(year = 2019) {
 
       # Check the result
       check_status(res)
+      .cfbd_check_empty(res)
 
       resp <- res |>
         httr2::resp_body_string(encoding = "UTF-8")
       raw_json_fpi <- jsonlite::fromJSON(resp)
+      if (length(raw_json_fpi[["teams"]]) == 0L) .cfbd_abort_no_data("no FPI ratings for this season.")
 
       ## get team fpi stats
       get_fpi_data <- function(row_n) {
@@ -652,9 +651,7 @@ espn_ratings_fpi <- function(year = 2019) {
       df <- df |>
         make_cfbfastR_data("FPI rating data from ESPN",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: Invalid arguments or no ESPN FPI data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_ratings_fpi", e),
     finally = {
     }
   )
@@ -705,11 +702,17 @@ espn_metrics_wp <- function(game_id) {
 
   tryCatch(
     expr = {
-      espn_data <-
-        httr2::request(glue::glue("http://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event={espn_game_id}")) |>
-        httr2::req_perform() |>
+      res <- httr2::request(glue::glue("http://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event={espn_game_id}")) |>
+        httr2::req_perform()
+      check_status(res)
+      .cfbd_check_empty(res)
+      espn_data <- res |>
         httr2::resp_body_string(encoding = "UTF-8") |>
         jsonlite::fromJSON(flatten = TRUE)
+      # A game not played yet has a summary without `winprobability`.
+      if (length(espn_data[["winprobability"]]) == 0L) {
+        .cfbd_abort_no_data("no win probability data for this game yet.")
+      }
 
       # to-do: Grab play data and back into seconds left
 
@@ -742,9 +745,7 @@ espn_metrics_wp <- function(game_id) {
       espn_wp <- espn_wp |>
         make_cfbfastR_data("Win probability chart data from ESPN",Sys.time())
     },
-    error = function(e) {
-      message(glue::glue("{Sys.time()}: game_id '{espn_game_id}' invalid or no ESPN win probability data available! {conditionMessage(e)}"))
-    },
+    error = function(e) .cfb_handle_error("espn_metrics_wp", e),
     finally = {
     }
   )
