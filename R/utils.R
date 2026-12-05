@@ -64,9 +64,13 @@ check_status <- function(res) {
   # only a near-blank head pays for the full scan (%in% on a 5 MB body ~1 s).
   ws <- as.raw(c(0x09, 0x0a, 0x0d, 0x20))
   if (sum(!raw[seq_len(min(length(raw), 64L))] %in% ws) > 4L) return(invisible())
-  raw <- raw[!raw %in% ws]
-  if (length(raw) > 4L) return(invisible())
-  if (rawToChar(raw) %in% c("", "[]", "{}", "null")) .cfbd_abort_no_data(msg)
+  keep <- raw[!raw %in% ws]
+  if (length(keep) > 4L) return(invisible())
+  # Whitespace may sit inside "[ ]" or "{ }", but not inside "null": a
+  # malformed "n ull" goes on to the parser and fails there.
+  if (rawToChar(keep) %in% c("", "[]", "{}") || trimws(rawToChar(raw)) == "null") {
+    .cfbd_abort_no_data(msg)
+  }
   invisible()
 }
 

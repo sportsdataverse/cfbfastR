@@ -35,7 +35,10 @@ cfbd_test_get_req <- function(get_req) {
     res <- tryCatch(
       get_req(full_url, proxy = proxy),
       httr2_failure = function(e) {
-        if (is.null(proxy) && startsWith(full_url, "https://api.collegefootballdata.com/")) {
+        # get_req() falls back to options(cfbfastR.proxy) and the proxy env vars.
+        direct <- is.null(proxy %||% getOption("cfbfastR.proxy")) &&
+          !nzchar(Sys.getenv("https_proxy", Sys.getenv("HTTPS_PROXY")))
+        if (direct && startsWith(full_url, "https://api.collegefootballdata.com/")) {
           testthat::skip(paste("CFBD unreachable:", conditionMessage(e)))
         }
         stop(e)

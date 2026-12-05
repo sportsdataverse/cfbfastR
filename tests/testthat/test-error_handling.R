@@ -69,6 +69,8 @@ test_that(".cfbd_check_empty() treats empty bodies as no data, BOM included", {
   for (body in c(strrep(" ", 40), paste0(strrep(" ", 100), "[", strrep("\n", 100), "]"))) {
     expect_error(.cfbd_check_empty(resp(charToRaw(body))), class = "cfbfastR_no_data")
   }
+  expect_error(.cfbd_check_empty(resp(charToRaw(" null\n"))), class = "cfbfastR_no_data")
+  expect_null(.cfbd_check_empty(resp(charToRaw("n ull"))))  # malformed: left to the parser
   expect_null(.cfbd_check_empty(resp(charToRaw('[{"id":1}]'))))
   expect_null(.cfbd_check_empty(resp(charToRaw(paste0(strrep(" ", 100), "[1]")))))
   expect_null(.cfbd_check_empty(resp(charToRaw(paste0("[", strrep(" ", 100), '{"a":1}]')))))
@@ -141,6 +143,10 @@ test_that("the test-session get_req() skips on outages and fails on auth errors"
   # Our own bugs fail: a wrong host, or a proxy that cannot connect.
   expect_error(got(down, "https://api.collegefootballdata.invalid/games"), class = "httr2_failure")
   expect_error(got(down, cfbd, proxy = "http://127.0.0.1:9"), class = "httr2_failure")
+  withr::with_options(list(cfbfastR.proxy = "http://127.0.0.1:9"),
+                      expect_error(got(down, cfbd), class = "httr2_failure"))
+  withr::with_envvar(c(https_proxy = "http://127.0.0.1:9"),
+                     expect_error(got(down, cfbd), class = "httr2_failure"))
 })
 
 for (nm in names(.error_handling_calls)) {
