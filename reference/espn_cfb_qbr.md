@@ -118,7 +118,7 @@ lists every function in this family.
 # \donttest{
   try(espn_cfb_qbr(year = 2024))
 #> ── QBR data from ESPN ──────────────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 14:36:05 UTC
+#> ℹ Data updated: 2026-12-05 16:09:37 UTC
 #> # A tibble: 129 × 26
 #>    season season_type group_id athlete_id team_id  qbpaa cwepa_passes_condensed
 #>     <int>       <int> <chr>    <chr>      <chr>    <dbl>                  <dbl>

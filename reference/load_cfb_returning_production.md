@@ -62,7 +62,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_returning_production(2005))
 #> ── college football returning production from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-05 14:37:04 UTC
+#> ℹ Data updated: 2026-12-05 16:10:56 UTC
 #> # A tibble: 161 × 9
 #>    season team_id off_returning def_returning overall_returning n_returning
 #>     <int>   <int>         <dbl>         <dbl>             <dbl>       <int>

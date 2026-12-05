@@ -1632,8 +1632,8 @@ Catalog-cache management helpers
 ### Yahoo CFB – Stats, scoreboard & boxscore
 
 Yahoo Sports college-football endpoints (player/team season stats,
-legacy per-category leaders, scoreboard, and boxscore scaffold),
-wrapping Yahoo’s shangrila stats graph and editorial feed
+legacy per-category leaders, scoreboard and box score), wrapping Yahoo’s
+shangrila stats graph
 
 - [`yahoo_cfb_boxscore()`](https://cfbfastR.sportsdataverse.org/reference/yahoo_cfb_boxscore.md)
   :
