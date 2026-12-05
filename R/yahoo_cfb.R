@@ -333,7 +333,8 @@ yahoo_cfb_scoreboard <- function(season = most_recent_cfb_season(), week = 1, co
 #'
 #' @param game_id (character, required): Dotted game id (e.g. `"ncaaf.g.202509200023"`).
 #' @return The full parsed JSON response as a nested list; the boxscore is under
-#'   `service$boxscore`. A failed request raises a `cfbfastR_error`. Yahoo's
+#'   `service$boxscore`; `NULL`, with a message, when Yahoo answers with no data
+#'   (HTTP 204 or an empty body). A failed request raises a `cfbfastR_error`. Yahoo's
 #'   editorial feed currently answers HTTP 404 for every game, so this raises.
 #'
 #' @keywords Boxscore Data
