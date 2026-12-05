@@ -43,14 +43,26 @@ test_that("a 404 or 500 raises a cfbfastR_http_error naming the wrapper", {
   }
 })
 
-test_that("an empty payload is an empty frame, not an error", {
-  .local_status(200L, "{}")
+test_that("a real empty payload reaches the parser and is an empty frame", {
+  # Live shapes (2026-12-05): Fox's answer for an event with no odds market,
+  # Yahoo shangrila's for a season it has no stats for. Both get past
+  # .cfbd_check_empty(), so each wrapper's own parser must cope.
+  bodies <- c(
+    `api.foxsports.com` = '{"sectionList":[]}',
+    `graphite-secure.sports.yahoo.com` = '{"data":{"leagues":[{"footballStats":[]}]},"extensions":{}}',
+    `api-secure.sports.yahoo.com` = '{"service":{}}'
+  )
+  httr2::local_mocked_responses(function(req) {
+    httr2::response(200L, url = req$url,
+                    headers = list(`Content-Type` = "application/json"),
+                    body = charToRaw(bodies[[httr2::url_parse(req$url)$hostname]]))
+  })
   for (fn in setdiff(names(c(.fox_calls, .yahoo_calls)), "yahoo_cfb_boxscore")) {
-    out <- expect_no_error(c(.fox_calls, .yahoo_calls)[[fn]]())
-    expect_s3_class(out, "data.frame")
+    expect_no_message(out <- c(.fox_calls, .yahoo_calls)[[fn]](), message = "no data")
+    expect_s3_class(out, "cfbfastR_data")
     expect_equal(nrow(out), 0L, info = fn)
   }
-  expect_length(yahoo_cfb_boxscore("ncaaf.g.1"), 0L)
+  expect_named(yahoo_cfb_boxscore("ncaaf.g.1"), "service")
 })
 
 test_that("a 204 or an empty body is no data: a message and an empty frame", {

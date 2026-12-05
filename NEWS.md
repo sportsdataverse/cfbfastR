@@ -96,8 +96,11 @@ outputs from the two releases.
 * The `fox_cfb_*()` and `yahoo_cfb_*()` wrappers follow the same rule: a 4xx
   or 5xx (the 404 for an unknown Fox game or team id) raises a
   `cfbfastR_http_error` with its `status` instead of a message and an empty
-  frame. A 204, an empty body, or a season with nothing in it is no data: a
-  message and an empty frame.
+  frame. A 204 or an empty body is no data: a message and an empty frame. A
+  season, page or odds market Yahoo or Fox answers with no rows still returns
+  an empty frame. A Yahoo 400 raises too: `yahoo_cfb_player_season_stats(qualified
+  = TRUE)` gets one for every season (Yahoo wants a sort stat with it), where it
+  used to return an empty frame.
   Yahoo's editorial feed, behind `yahoo_cfb_scoreboard()` and
   `yahoo_cfb_boxscore()`, currently answers 404 for every request, so both
   functions now raise where they used to return an empty frame or `NULL`.

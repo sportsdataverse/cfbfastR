@@ -52,7 +52,7 @@ test_that("error handlers report the cause of a failed request", {
   # reporting; test-error_handling.R, test-error_handling_espn.R and
   # test-error_handling_fox_yahoo.R cover them. The 9 left are enrichment
   # lookups that warn and fall back (CFBD season roster; ESPN team, position,
-  # athlete, roster, game meta, pbp sidecar) and espn_cfb_game_player_box()'s
+  # athlete, roster, the two game-meta helpers, pbp sidecar) and espn_cfb_game_player_box()'s
   # per-athlete handler.
   expect_gte(length(fns), 9L)
 
