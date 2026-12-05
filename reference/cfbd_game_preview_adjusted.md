@@ -1,9 +1,9 @@
 # **Get an adjusted-metrics pregame preview for a game**
 
 **Returns stored adjusted team and player metrics until game
-completion.** Requires a CFBD Patreon Tier 1 key; other keys receive an
-error and an empty list. Team metrics may use the previous season;
-players remain current-season.
+completion.** Requires a CFBD Patreon Tier 1 key; other keys get HTTP
+401/403, raised as a `cfbfastR_error`. Team metrics may use the previous
+season; players remain current-season.
 
 ## Usage
 
@@ -36,8 +36,9 @@ once `availability` is `metadata_only` (for example a completed game)
 every section except `game` is empty. Nested objects are flattened into
 prefixed columns, and a nested object CFBD sends as null (`venue`,
 `playoff`, a metrics block) becomes one all-NA column named after it
-instead of its prefixed columns. An empty list is returned if the
-request fails, including for a key without CFBD Patreon Tier 1.
+instead of its prefixed columns. An empty list is returned when CFBD has
+no data. Raises a `cfbfastR_error` if the request fails, including the
+HTTP 401/403 a key without CFBD Patreon Tier 1 receives.
 
 **game** - one row, the same columns as the `game` section of
 [`cfbd_game_preview()`](https://cfbfastR.sportsdataverse.org/reference/cfbd_game_preview.md):
@@ -191,11 +192,11 @@ Other CFBD Games:
   try(cfbd_game_preview_adjusted(game_id = 401114233))
 #> $game
 #> ── Adjusted game preview data from CollegeFootballData.com ─── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:48 UTC
+#> ℹ Data updated: 2026-12-05 10:03:41 UTC
 #> # A tibble: 1 × 30
 #>     game_id season  week season_type status    status_checked_at      start_date
 #>       <int>  <int> <int> <chr>       <chr>     <chr>                  <chr>     
-#> 1 401114233   2019     1 regular     completed 2026-12-03T10:56:47.2… 2019-08-3…
+#> 1 401114233   2019     1 regular     completed 2026-12-05T10:03:36.0… 2019-08-3…
 #> # ℹ 23 more variables: start_time_tbd <lgl>, neutral_site <lgl>,
 #> #   conference_game <lgl>, home_team_id <int>, home_team_name <chr>,
 #> #   home_team_conference <chr>, home_team_conference_abbreviation <chr>,
@@ -206,22 +207,22 @@ Other CFBD Games:
 #> 
 #> $team_metrics
 #> ── Adjusted game preview data from CollegeFootballData.com ─── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:48 UTC
+#> ℹ Data updated: 2026-12-05 10:03:41 UTC
 #> # A tibble: 0 × 0
 #> 
 #> $passing
 #> ── Adjusted game preview data from CollegeFootballData.com ─── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:48 UTC
+#> ℹ Data updated: 2026-12-05 10:03:41 UTC
 #> # A tibble: 0 × 0
 #> 
 #> $rushing
 #> ── Adjusted game preview data from CollegeFootballData.com ─── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:48 UTC
+#> ℹ Data updated: 2026-12-05 10:03:41 UTC
 #> # A tibble: 0 × 0
 #> 
 #> $kicking
 #> ── Adjusted game preview data from CollegeFootballData.com ─── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:48 UTC
+#> ℹ Data updated: 2026-12-05 10:03:41 UTC
 #> # A tibble: 0 × 0
 #> 
 # }

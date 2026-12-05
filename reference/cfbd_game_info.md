@@ -90,8 +90,8 @@ A data frame with one row per game and 32 variables. With
 `home_points` and after `away_points`: one `home_scores_Q<n>` and one
 `away_scores_Q<n>` column per period played by any game in the result,
 so overtime adds `_Q5` onward (the seven-overtime 2018 LSU at Texas A&M
-game reaches `_Q11`). An empty data frame is returned if the request
-fails.
+game reaches `_Q11`). Raises a `cfbfastR_error` if the request fails; an
+empty data frame when CFBD has no data.
 
 |  |  |  |
 |----|----|----|
@@ -158,7 +158,7 @@ Other CFBD Games:
 # \donttest{
   try(cfbd_game_info(2018, week = 7, conference = "Ind"))
 #> ── Game information from CollegeFootballData.com ───────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:45 UTC
+#> ℹ Data updated: 2026-12-05 10:03:32 UTC
 #> # A tibble: 5 × 32
 #>     game_id season  week season_type start_date         start_time_tbd completed
 #>       <int>  <int> <int> <chr>       <chr>              <lgl>          <lgl>    

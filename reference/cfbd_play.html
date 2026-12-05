@@ -206,10 +206,12 @@ cfbd_play_types(): Gets CFBD play types.
 <span>   <span class="fu">progressr</span><span class="fu">::</span><span class="fu"><a href="https://progressr.futureverse.org/reference/with_progress.html" class="external-link">with_progress</a></span><span class="op">(</span><span class="op">{</span></span>
 <span>      <span class="va">year_split</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">year_split</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span> <span class="op">|&gt;</span></span>
 <span>         <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>            <span class="co"># A failed request raises a `cfbfastR_error`; possibly() turns</span></span>
+<span>            <span class="co"># it into NULL so one bad week doesn't stop the loop.</span></span>
 <span>            pbp <span class="op">=</span> <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/map2.html" class="external-link">map2</a></span><span class="op">(</span></span>
 <span>                .x <span class="op">=</span> <span class="va">year</span>,</span>
 <span>                .y <span class="op">=</span> <span class="va">week</span>,</span>
-<span>                <span class="va">cfbd_plays</span>,</span>
+<span>                <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/possibly.html" class="external-link">possibly</a></span><span class="op">(</span><span class="va">cfbd_plays</span>, otherwise <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span>,</span>
 <span>                season_type <span class="op">=</span> <span class="st">"both"</span></span>
 <span>            <span class="op">)</span></span>
 <span>         <span class="op">)</span></span>

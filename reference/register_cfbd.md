@@ -62,50 +62,11 @@ has_cfbd_key()
 #> [1] TRUE
 # \donttest{
   if (has_cfbd_key()) try(cfbd_api_key_info())
-#> 2026-12-03 11:02:36.926422: Invalid arguments or no CFBD API key info data available! Tibble columns must have compatible sizes.
+#> Error : ✖ `cfbd_api_key_info()` failed.
+#> Caused by error in `recycle_columns()`:
+#> ! Tibble columns must have compatible sizes.
 #> • Size 2: Column `products`.
 #> • Size 5: Column `features`.
 #> ℹ Only values of size one are recycled.
-#> $patron_level
-#> [1] 6
-#> 
-#> $tier_name
-#> [1] "Tier 6"
-#> 
-#> $monthly_limit
-#> [1] 500000
-#> 
-#> $remaining_calls
-#> [1] 486714
-#> 
-#> $used_calls
-#> [1] 13286
-#> 
-#> $reset_at
-#> [1] "2027-01-01T00:00:00.000Z"
-#> 
-#> $shared_pool
-#> [1] TRUE
-#> 
-#> $products
-#> [1] "cfb" "cbb"
-#> 
-#> $features
-#> $features$adjustedMetrics
-#> [1] TRUE
-#> 
-#> $features$weather
-#> [1] TRUE
-#> 
-#> $features$scoreboard
-#> [1] TRUE
-#> 
-#> $features$livePlayByPlay
-#> [1] TRUE
-#> 
-#> $features$graphQl
-#> [1] TRUE
-#> 
-#> 
 # }
 ```

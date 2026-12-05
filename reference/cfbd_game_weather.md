@@ -59,8 +59,8 @@ cfbd_game_weather(
 
 A data frame with one row per game and 22 variables. An empty data frame
 is returned, with an informational message, when CFBD has no weather for
-the filters yet (it backfills weather mid-week in season), and also if
-the request fails.
+the filters yet (it backfills weather mid-week in season). Raises a
+`cfbfastR_error` if the request fails.
 
 |  |  |  |
 |----|----|----|
@@ -109,7 +109,7 @@ Other CFBD Games:
 # \donttest{
   try(cfbd_game_weather(year = 2025, week = 1, conference = "SEC"))
 #> ── Game weather data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:51 UTC
+#> ℹ Data updated: 2026-12-05 10:03:52 UTC
 #> # A tibble: 16 × 22
 #>      game_id season  week season_type start_time          game_indoors home_team
 #>        <int>  <int> <int> <chr>       <chr>               <lgl>        <chr>    

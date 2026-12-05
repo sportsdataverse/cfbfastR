@@ -87,20 +87,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_receiving(2004))
 #> ── college football receiving EPA splits from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-03 11:02:13 UTC
+#> ℹ Data updated: 2026-12-05 10:09:50 UTC
 #> # A tibble: 1,418 × 77
 #>    team_id pos_team    division conference season player_id receiver_player_name
 #>      <int> <chr>       <chr>    <chr>       <int>     <int> <chr>               
-#>  1     356 Illinois    fbs      Big Ten      2004    145947 Kelvin Hayden       
-#>  2      68 Boise State fbs      Western A…   2004    120856 Lee Marks           
-#>  3     221 Pittsburgh  fbs      Big East     2004    120112 Tim Murphy          
-#>  4       2 Auburn      fbs      SEC          2004    134979 Lee Guess           
-#>  5     275 Wisconsin   fbs      Big Ten      2004    113770 Darrin Charles      
-#>  6     259 Virginia T… fbs      ACC          2004    116175 Chris Clifton       
-#>  7      99 LSU         fbs      SEC          2004    161135 Xavier Carter       
-#>  8      21 San Diego … fbs      Mountain …   2004    135346 Robert Ortiz        
-#>  9    2628 TCU         fbs      Conferenc…   2004    150077 Marcus Draper       
-#> 10     276 Marshall    fbs      Mid-Ameri…   2004    127822 Wilbur Hargrove     
+#>  1     275 Wisconsin   fbs      Big Ten      2004    113759 Matt Bernstein      
+#>  2     194 Ohio State  fbs      Big Ten      2004    160722 Antonio Pittman     
+#>  3    2567 SMU         fbs      Western A…   2004    108563 Foy Munlin          
+#>  4    2572 Southern M… fbs      Conferenc…   2004    116116 DaRon Lawrence      
+#>  5    2348 Louisiana … fbs      Western A…   2004    100931 Aaron Capps         
+#>  6       2 Auburn      fbs      SEC          2004    134967 Devin Aromashodu    
+#>  7      57 Florida     fbs      SEC          2004    134516 Ciatrick Fason      
+#>  8     193 Miami (OH)  fbs      Mid-Ameri…   2004     19707 Korey Kirkpatrick   
+#>  9    2633 Tennessee   fbs      SEC          2004    128426 Cory Anderson       
+#> 10     275 Wisconsin   fbs      Big Ten      2004    133686 Brandon Williams    
 #> # ℹ 1,408 more rows
 #> # ℹ 70 more variables: plays <int>, games <int>, team_games <int>, TEPA <dbl>,
 #> #   EPAplay <dbl>, yards <int>, success <dbl>, comp <int>, targets <int>,

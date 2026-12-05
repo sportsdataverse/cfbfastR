@@ -32,8 +32,8 @@ sections; they are not returned here – the same data comes from
 [`cfbd_passing_teams_games()`](https://cfbfastR.sportsdataverse.org/reference/cfbd_passing_teams_games.md)
 and
 [`cfbd_rushing_teams_games()`](https://cfbfastR.sportsdataverse.org/reference/cfbd_rushing_teams_games.md).
-PPA is predicted points added. An empty data frame is returned if the
-request fails.
+PPA is predicted points added. Raises a `cfbfastR_error` if the request
+fails; an empty data frame when CFBD has no data.
 
 **wide** (`long = FALSE`, the default) - one row per team:
 
@@ -141,7 +141,7 @@ Other CFBD Games:
 # \donttest{
   try(cfbd_game_box_advanced(game_id = 401114233))
 #> ── Advanced box score data from CollegeFootballData.com ────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:44 UTC
+#> ℹ Data updated: 2026-12-05 10:03:31 UTC
 #> # A tibble: 2 × 69
 #>   team     ppa_plays ppa_overall_total ppa_overall_quarter1 ppa_overall_quarter2
 #>   <chr>        <dbl>             <dbl>                <dbl>                <dbl>

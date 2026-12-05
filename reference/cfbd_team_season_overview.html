@@ -202,8 +202,8 @@ variables.</p></dd>
     <p>A named list of data frames: <code>overview</code>, <code>record</code>, <code>ratings</code>, <code>advanced</code>,
 <code>passing</code>, <code>rushing</code>, <code>players</code>. The sections have different row grains, so they are
 not joined. A section CFBD did not fill is a 0-column tibble (<code>passing</code> and <code>rushing</code>
-start in 2025). Nested objects are flattened into prefixed columns. An empty list is
-returned if the request fails.</p>
+start in 2025). Nested objects are flattened into prefixed columns. Raises a <code>cfbfastR_error</code> if the request fails; an empty list when CFBD has
+no data.</p>
 <p><strong>overview</strong> - one row:</p><table class="table table"><tr><td>col_name</td><td>type</td><td>description</td></tr><tr><td>season</td><td>integer</td><td>Season of the overview.</td></tr><tr><td>team_id</td><td>integer</td><td>CFBD team id.</td></tr><tr><td>team</td><td>character</td><td>Team name.</td></tr></table><p><strong>record</strong> - one row, completed games for the requested season, including postseason:</p><table class="table table"><tr><td>col_name</td><td>type</td><td>description</td></tr><tr><td>games</td><td>integer</td><td>Completed games.</td></tr><tr><td>wins</td><td>integer</td><td>Wins.</td></tr><tr><td>losses</td><td>integer</td><td>Losses.</td></tr><tr><td>ties</td><td>integer</td><td>Ties.</td></tr></table><p><strong>ratings</strong> - one row, the ratings currently available for the season. All 25
 columns are always present and typed; a system CFBD has no value for is NA, and any
 rating CFBD adds later follows them. Ratings are rounded to two decimals; each rank
@@ -232,7 +232,7 @@ rows, and the other list's columns are NA on each:</p><table class="table table"
 <span class="r-in"><span>  <span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">cfbd_team_season_overview</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, team <span class="op">=</span> <span class="st">"Texas"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $overview</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── Team season overview data from CollegeFootballData.com ──── <span style="font-style: italic;">cfbfastR 3.1.0</span> ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-03 10:58:40 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-05 10:06:49 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 3</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   season team_id team </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
@@ -240,7 +240,7 @@ rows, and the other list's columns are NA on each:</p><table class="table table"
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $record</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── Team season overview data from CollegeFootballData.com ──── <span style="font-style: italic;">cfbfastR 3.1.0</span> ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-03 10:58:40 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-05 10:06:49 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   games  wins losses  ties</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
@@ -248,7 +248,7 @@ rows, and the other list's columns are NA on each:</p><table class="table table"
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $ratings</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── Team season overview data from CollegeFootballData.com ──── <span style="font-style: italic;">cfbfastR 3.1.0</span> ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-03 10:58:40 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-05 10:06:49 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 25</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     elo srs_rating srs_rank sp_overall_rating sp_overall_rank sp_offense_rating</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
@@ -263,7 +263,7 @@ rows, and the other list's columns are NA on each:</p><table class="table table"
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $advanced</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── Team season overview data from CollegeFootballData.com ──── <span style="font-style: italic;">cfbfastR 3.1.0</span> ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-03 10:58:40 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-05 10:06:49 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 82</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   team  season defense_ppa defense_havoc_total defense_havoc_front_seven</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
@@ -278,17 +278,17 @@ rows, and the other list's columns are NA on each:</p><table class="table table"
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $passing</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── Team season overview data from CollegeFootballData.com ──── <span style="font-style: italic;">cfbfastR 3.1.0</span> ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-03 10:58:40 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-05 10:06:49 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 0 × 0</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $rushing</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── Team season overview data from CollegeFootballData.com ──── <span style="font-style: italic;">cfbfastR 3.1.0</span> ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-03 10:58:40 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-05 10:06:49 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 0 × 0</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $players</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── Team season overview data from CollegeFootballData.com ──── <span style="font-style: italic;">cfbfastR 3.1.0</span> ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-03 10:58:40 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-05 10:06:49 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 36 × 31</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    category id      name          team  season position conference total_ppa_all</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>

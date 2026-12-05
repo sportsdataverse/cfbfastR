@@ -84,20 +84,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_rushing(2004))
 #> ── college football rushing EPA splits from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-03 11:02:14 UTC
+#> ℹ Data updated: 2026-12-05 10:09:51 UTC
 #> # A tibble: 1,122 × 78
 #>    team_id pos_team      division conference season player_id rusher_player_name
 #>      <int> <chr>         <chr>    <chr>       <int>     <int> <chr>             
-#>  1    2294 Iowa          fbs      Big Ten      2004    156782 Taylor Strube     
-#>  2     151 East Carolina fbs      Conferenc…   2004    134514 Patrick Dosh      
-#>  3     251 Texas         fbs      Big 12       2004    108250 Will Matthews     
-#>  4      87 Notre Dame    fbs      FBS Indep…   2004    150336 Travis Thomas     
-#>  5       5 UAB           fbs      Conferenc…   2004    147964 Marculus Elliott  
-#>  6      41 Connecticut   fbs      Big East     2004    161682 Brandon McLean    
-#>  7      87 Notre Dame    fbs      FBS Indep…   2004    161739 Darius Walker     
-#>  8    2638 UTEP          fbs      Western A…   2004    136751 Josh Chamois      
-#>  9      26 UCLA          fbs      Pac-10       2004    105279 Chris Kluwe       
-#> 10     254 Utah          fbs      Mountain …   2004    100982 Bo Nagahi         
+#>  1     154 Wake Forest   fbs      ACC          2004    146025 Micah Andrews     
+#>  2      52 Florida State fbs      ACC          2004    166665 Lamar Lewis       
+#>  3      97 Louisville    fbs      Conferenc…   2004    149840 Reggie Bradshaw   
+#>  4    2199 Eastern Mich… fbs      Mid-Ameri…   2004    140472 Nelson Drew       
+#>  5     103 Boston Colle… fbs      Big East     2004    160230 A.J. Brooks       
+#>  6      87 Notre Dame    fbs      FBS Indep…   2004    107215 Carlyle Holiday   
+#>  7     259 Virginia Tech fbs      ACC          2004    116157 Vinnie Burns      
+#>  8    2305 Kansas        fbs      Big 12       2004    117125 Brian Luke        
+#>  9      52 Florida State fbs      ACC          2004    136676 Leon Washington   
+#> 10     164 Rutgers       fbs      Big East     2004    135377 Ryan Hart         
 #> # ℹ 1,112 more rows
 #> # ℹ 71 more variables: plays <int>, games <int>, team_games <int>, TEPA <dbl>,
 #> #   EPAplay <dbl>, yards <int>, success <dbl>, rushing_td <dbl>, fumbles <dbl>,

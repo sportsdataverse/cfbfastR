@@ -101,20 +101,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_passing(2004))
 #> ── college football passing EPA splits from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-03 11:02:05 UTC
+#> ℹ Data updated: 2026-12-05 10:09:43 UTC
 #> # A tibble: 373 × 98
 #>    team_id pos_team      division conference season player_id passer_player_name
 #>      <int> <chr>         <chr>    <chr>       <int>     <int> <chr>             
-#>  1      57 Florida       fbs      SEC          2004    146526 Chris Leak        
-#>  2    2649 Toledo        fbs      Mid-Ameri…   2004    147440 Marques Council   
-#>  3     183 Syracuse      fbs      Big East     2004    156911 Joe Fields        
-#>  4     204 Oregon State  fbs      Pac-10       2004    145056 Ryan Gunderson    
-#>  5     130 Michigan      fbs      Big Ten      2004    116362 Spencer Brinton   
-#>  6     252 BYU           fbs      Mountain …   2004    148066 John Beck         
-#>  7      36 Colorado Sta… fbs      Mountain …   2004    160036 Caleb Hanie       
-#>  8    2006 Akron         fbs      Mid-Ameri…   2004    102203 Charlie Frye      
-#>  9    2305 Kansas        fbs      Big 12       2004    117131 Clark Green       
-#> 10      38 Colorado      fbs      Big 12       2004    113990 John Torp         
+#>  1    2132 Cincinnati    fbs      Conferenc…   2004    109626 Collin Carey      
+#>  2    2305 Kansas        fbs      Big 12       2004    145353 Adam Barmann      
+#>  3    2309 Kent State    fbs      Mid-Ameri…   2004    135519 Antwan Smith      
+#>  4      84 Indiana       fbs      Big Ten      2004    145985 Blake Powers      
+#>  5      62 Hawai'i       fbs      Western A…   2004    128898 Jeffrey Rhode     
+#>  6     251 Texas         fbs      Big 12       2004    135107 Vince Young       
+#>  7     254 Utah          fbs      Mountain …   2004    154097 John Madsen       
+#>  8       2 Auburn        fbs      SEC          2004    134972 Brandon Cox       
+#>  9      99 LSU           fbs      SEC          2004    107723 Marcus Randall    
+#> 10    2711 Western Mich… fbs      Mid-Ameri…   2004    115823 Ryan Cubit        
 #> # ℹ 363 more rows
 #> # ℹ 91 more variables: plays <int>, games <int>, team_games <int>, TEPA <dbl>,
 #> #   EPAplay <dbl>, yards <dbl>, success <dbl>, comp <dbl>, att <dbl>,

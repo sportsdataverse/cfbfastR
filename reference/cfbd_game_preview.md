@@ -37,8 +37,9 @@ CFBD did not fill is a 0-column tibble: once `availability` is
 `game` is empty. Nested objects are flattened into prefixed columns, and
 a nested object CFBD sends as null (`venue`, `playoff`,
 `latest_meeting`, `streak`, a statistics block) becomes one all-NA
-column named after it instead of its prefixed columns. An empty list is
-returned if the request fails.
+column named after it instead of its prefixed columns. Raises a
+`cfbfastR_error` if the request fails; an empty list when CFBD has no
+data.
 
 **game** - one row:
 
@@ -283,11 +284,11 @@ Other CFBD Games:
   try(cfbd_game_preview(game_id = 401114233))
 #> $game
 #> ── Game preview data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:47 UTC
+#> ℹ Data updated: 2026-12-05 10:03:39 UTC
 #> # A tibble: 1 × 30
 #>     game_id season  week season_type status    status_checked_at      start_date
 #>       <int>  <int> <int> <chr>       <chr>     <chr>                  <chr>     
-#> 1 401114233   2019     1 regular     completed 2026-12-03T10:56:47.2… 2019-08-3…
+#> 1 401114233   2019     1 regular     completed 2026-12-05T10:03:39.7… 2019-08-3…
 #> # ℹ 23 more variables: start_time_tbd <lgl>, neutral_site <lgl>,
 #> #   conference_game <lgl>, home_team_id <int>, home_team_name <chr>,
 #> #   home_team_conference <chr>, home_team_conference_abbreviation <chr>,
@@ -298,37 +299,37 @@ Other CFBD Games:
 #> 
 #> $broadcasts
 #> ── Game preview data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:47 UTC
+#> ℹ Data updated: 2026-12-05 10:03:39 UTC
 #> # A tibble: 0 × 0
 #> 
 #> $odds
 #> ── Game preview data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:47 UTC
+#> ℹ Data updated: 2026-12-05 10:03:39 UTC
 #> # A tibble: 0 × 0
 #> 
 #> $teams
 #> ── Game preview data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:47 UTC
+#> ℹ Data updated: 2026-12-05 10:03:39 UTC
 #> # A tibble: 0 × 0
 #> 
 #> $key_players
 #> ── Game preview data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:47 UTC
+#> ℹ Data updated: 2026-12-05 10:03:39 UTC
 #> # A tibble: 0 × 0
 #> 
 #> $recent_results
 #> ── Game preview data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:47 UTC
+#> ℹ Data updated: 2026-12-05 10:03:39 UTC
 #> # A tibble: 0 × 0
 #> 
 #> $series
 #> ── Game preview data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:47 UTC
+#> ℹ Data updated: 2026-12-05 10:03:39 UTC
 #> # A tibble: 0 × 0
 #> 
 #> $series_meetings
 #> ── Game preview data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:47 UTC
+#> ℹ Data updated: 2026-12-05 10:03:39 UTC
 #> # A tibble: 0 × 0
 #> 
 # }

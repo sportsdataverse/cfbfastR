@@ -61,8 +61,8 @@ cfbd_coaches(
 ## Value
 
 A data frame with one row per coach per season coached, sorted by
-`year`, and 19 variables. An empty data frame is returned if the request
-fails.
+`year`, and 19 variables. Raises a `cfbfastR_error` if the request
+fails; an empty data frame when CFBD has no data.
 
 |  |  |  |
 |----|----|----|
@@ -118,7 +118,7 @@ Other CFBD Coaches Functions:
 # \donttest{
   try(cfbd_coaches(first = "Nick", last = "Saban", team = "alabama"))
 #> ── Coaches data from CollegeFootballData.com ───────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:36 UTC
+#> ℹ Data updated: 2026-12-05 10:02:20 UTC
 #> # A tibble: 17 × 19
 #>       id first_name last_name hire_date    team_id school conference  year games
 #>    <int> <chr>      <chr>     <chr>          <int> <chr>  <chr>      <int> <int>

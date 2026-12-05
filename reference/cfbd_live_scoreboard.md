@@ -30,8 +30,8 @@ quarter columns depend on how far the games have gone:
 present (all NA before any game starts), `_Q2` to `_Q4` appear once any
 game in the result has reached that quarter, and overtime adds `_Q5`
 onward. So there are 37 variables before kickoff and 43 once a game
-reaches the fourth quarter. An empty data frame is returned if the
-request fails.
+reaches the fourth quarter. Raises a `cfbfastR_error` if the request
+fails; an empty data frame when CFBD has no data.
 
 |  |  |  |
 |----|----|----|
@@ -101,17 +101,17 @@ Other CFBD Games:
 # \donttest{
   try(cfbd_live_scoreboard(division='fbs', conference = "B12"))
 #> ── Live Scoreboard information from CollegeFootballData.com ── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-03 10:56:54 UTC
-#> # A tibble: 1 × 37
+#> ℹ Data updated: 2026-12-05 10:03:57 UTC
+#> # A tibble: 1 × 43
 #>     game_id start_date  start_time_tbd tv    neutral_site conference_game status
 #>       <int> <chr>       <lgl>          <chr> <lgl>        <lgl>           <chr> 
-#> 1 401869533 2026-12-05… FALSE          ABC … TRUE         FALSE           sched…
-#> # ℹ 30 more variables: period <lgl>, clock <lgl>, situation <lgl>,
-#> #   possession <lgl>, last_play <lgl>, venue_name <chr>, venue_city <chr>,
+#> 1 401869533 2026-12-05… FALSE          ABC … TRUE         FALSE           compl…
+#> # ℹ 36 more variables: period <lgl>, clock <lgl>, situation <lgl>,
+#> #   possession <lgl>, last_play <chr>, venue_name <chr>, venue_city <chr>,
 #> #   venue_state <chr>, home_team_id <int>, home_team_name <chr>,
 #> #   home_team_conference <chr>, home_team_classification <chr>,
-#> #   home_team_points <lgl>, home_team_line_scores_Q1 <lgl>,
-#> #   home_team_win_probability <lgl>, away_team_id <int>, away_team_name <chr>,
-#> #   away_team_conference <chr>, away_team_classification <chr>, …
+#> #   home_team_points <int>, home_team_line_scores_Q1 <int>,
+#> #   home_team_line_scores_Q2 <int>, home_team_line_scores_Q3 <int>,
+#> #   home_team_line_scores_Q4 <int>, home_team_win_probability <lgl>, …
 # }
 ```
