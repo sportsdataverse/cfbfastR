@@ -49,20 +49,21 @@ test_that("a real empty payload reaches the parser and is an empty frame", {
   # .cfbd_check_empty(), so each wrapper's own parser must cope.
   bodies <- c(
     `api.foxsports.com` = '{"sectionList":[]}',
-    `graphite-secure.sports.yahoo.com` = '{"data":{"leagues":[{"footballStats":[]}]},"extensions":{}}',
-    `api-secure.sports.yahoo.com` = '{"service":{}}'
+    `graphite-secure.sports.yahoo.com` = '{"data":{"leagues":[{"footballStats":[]}]},"extensions":{}}'
   )
   httr2::local_mocked_responses(function(req) {
     httr2::response(200L, url = req$url,
                     headers = list(`Content-Type` = "application/json"),
                     body = charToRaw(bodies[[httr2::url_parse(req$url)$hostname]]))
   })
-  for (fn in setdiff(names(c(.fox_calls, .yahoo_calls)), "yahoo_cfb_boxscore")) {
+  # The scoreboard and box score signal no data for an empty week or game
+  # themselves; test-yahoo_cfb.R covers them.
+  quiet <- setdiff(names(c(.fox_calls, .yahoo_calls)), c("yahoo_cfb_scoreboard", "yahoo_cfb_boxscore"))
+  for (fn in quiet) {
     expect_no_message(out <- c(.fox_calls, .yahoo_calls)[[fn]](), message = "no data")
     expect_s3_class(out, "cfbfastR_data")
     expect_equal(nrow(out), 0L, info = fn)
   }
-  expect_named(yahoo_cfb_boxscore("ncaaf.g.1"), "service")
 })
 
 test_that("a 204 or an empty body is no data: a message and an empty frame", {

@@ -10,16 +10,18 @@ yahoo_cfb_boxscore(game_id)
 \item{game_id}{(character, required): Dotted game id (e.g. \code{"ncaaf.g.202509200023"}).}
 }
 \value{
-The full parsed JSON response as a nested list; the boxscore is under
-\code{service$boxscore}; \code{NULL}, with a message, when Yahoo answers with no data
-(HTTP 204 or an empty body). A failed request raises a \code{cfbfastR_error}. Yahoo's
-editorial feed currently answers HTTP 404 for every game, so this raises.
+The full parsed JSON response as a nested list; \code{NULL}, with a
+message, when Yahoo has no such game (HTTP 204, an empty body, or an empty
+\code{data$games}). A failed request raises a \code{cfbfastR_error}.
 }
 \description{
-Returns the raw editorial \code{boxscore/{game_id}} JSON (as a nested list). The
-boxscore uses a normalized decoder-dictionary schema
-(\code{player_stats[playerId][variation][stat_type]} joined against \code{stat_types} /
-\code{stat_categories}), returned as-is rather than flattened to tibbles.
+Returns the raw shangrila \code{playbookBoxscore} JSON as a nested list. The game
+is \code{data$games[[1]]}: each side's lineup lists the players Yahoo features,
+with up to 12 headline stats each; stat names are in \code{data$footballStatTypes}
+and positions in \code{data$footballPositions}. The payload also carries drives,
+play-by-play and the win-probability timeline. Shangrila has no full box
+score (no team-stat rows). Yahoo retired the editorial box score this used
+to wrap on 2026-11-20.
 }
 \examples{
 \donttest{

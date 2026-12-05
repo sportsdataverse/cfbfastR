@@ -17,7 +17,7 @@
 .outage_test_hosts <- c(
   "site.api.espn.com", "site.web.api.espn.com", "sports.core.api.espn.com",
   "cdn.espn.com", "www.espn.com",
-  "api.foxsports.com", "graphite-secure.sports.yahoo.com", "api-secure.sports.yahoo.com"
+  "api.foxsports.com", "graphite-secure.sports.yahoo.com"
 )
 
 espn_test_req_perform <- function(req_perform) {
