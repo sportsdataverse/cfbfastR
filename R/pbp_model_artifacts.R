@@ -1038,14 +1038,15 @@ cfb_clear_model_cache <- function() {
   df
 }
 
-#' Two-point conversion feature contract
+#' Two-point conversion features this scorer can build
 #'
-#' Uses the ORDINAL era ([.cfb_era_ordinal()], cuts 2006/2013/2020, i.e. `.XPASS_ERA_CUTS`), the same
-#' encoding `xpass_model` takes -- not the one-hot set the FG model uses.
+#' The booster's own feature names pick and order the columns (sportsdataverse-py #457 refit the
+#' model on the first three and dropped `era`). `era` is the ORDINAL era ([.cfb_era_ordinal()],
+#' cuts 2006/2013/2020), still built for a pre-#457 booster in a cache.
 #'
 #' @keywords internal
 #' @noRd
-.TWO_PT_FEATURES <- c("posteam_spread", "posteam_total", "pos_score_diff", "era")
+.TWO_PT_BUILDABLE <- c("posteam_spread", "posteam_total", "pos_score_diff", "era")
 
 #' Lazily load the bundled two-point conversion model
 #' @keywords internal
@@ -1147,27 +1148,28 @@ cfb_clear_model_cache <- function() {
 #'
 #' Never raises.
 #'
-#' @param season Season of the game, for the ordinal era feature.
+#' @param season Season of the game. Read only by a booster with an `era` feature (pre-#457).
 #' @keywords internal
 #' @noRd
 .pbp_add_two_pt_prob <- function(df, season = NULL) {
   df$prob_2pt <- rep(NA_real_, nrow(df))
   if (!nrow(df) || !"pos_score_diff_start" %in% names(df)) return(df)
-  if (is.null(season) || all(is.na(season))) return(df)
   total <- .cfb_posteam_total(df)
   spread <- .wp_pos_team_spread(df)
   if (is.null(total) || is.null(spread)) return(df)
   model <- .cfb_two_pt_model()
   if (is.null(model)) return(df)
+  feats <- .booster_feature_names(model)
+  # a feature this scorer cannot build would misalign the matrix: no score beats a wrong one
+  if (!length(feats) || !all(feats %in% .TWO_PT_BUILDABLE)) return(df)
+  if ("era" %in% feats && (is.null(season) || all(is.na(season)))) return(df)
 
   p <- try({
-    x <- cbind(
-      posteam_spread = spread,
-      posteam_total = total,
-      pos_score_diff = .two_pt_score_diff(df),
-      era = .cfb_era_ordinal(season, nrow(df))
-    )
-    colnames(x) <- .TWO_PT_FEATURES
+    cols <- list(posteam_spread = spread, posteam_total = total,
+                 pos_score_diff = .two_pt_score_diff(df))
+    if ("era" %in% feats) cols$era <- .cfb_era_ordinal(season, nrow(df))
+    x <- do.call(cbind, cols[feats])
+    colnames(x) <- feats
     as.numeric(stats::predict(model, x))
   }, silent = TRUE)
   if (inherits(p, "try-error") || length(p) != nrow(df)) return(df)

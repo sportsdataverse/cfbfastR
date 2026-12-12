@@ -279,7 +279,16 @@ pre-game line is missing.
   opponent's ensuing-drive win probability for each outcome. Verified
   bit-identical to `sportsdataverse-py` to eight decimals. Read
   `two_pt_wp_diff` rather than the bare recommendation: cfb4th's rule has no
-  margin, and the bundled model is optimistic about college conversion rates.
+  margin.
+* `prob_2pt` reads the two-point model's feature list from the booster itself.
+  sportsdataverse-py #457 refit that model on every two-point try with three
+  features (`posteam_spread`, `posteam_total` and the margin after the
+  touchdown) and dropped `era`; the old model averaged 0.50 against a 43% real
+  conversion rate. With the feature list hardcoded, the refit would have left
+  `prob_2pt` `NA` on every row. A booster with a feature cfbfastR cannot build
+  is scored `NA` rather than misaligned. A parity test scores a real game
+  against sportsdataverse-py
+  ([#237](https://github.com/sportsdataverse/cfbfastR/issues/237)).
 * **New: the fourth-down decision.** On fourth downs, `go_wp` / `punt_wp` /
   `fg_wp` and the comparison columns `go_boost`, `go_wp_diff`, `fg_wp_diff`,
   `punt_wp_diff` and `fourth_down_recommendation`. The go branch expands the
