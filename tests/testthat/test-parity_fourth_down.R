@@ -122,7 +122,11 @@ test_that("cfb_fourth_down_decisions() warns when the expected-points booster is
     .pbp_add_fourth_down = function(df, ...) df
   )
   play <- data.frame(down = 4, yards_to_goal = 40, distance = 3,
-                     TimeSecsRem = 600, adj_TimeSecsRem = 1500, period = 2)
+                     TimeSecsRem = 600, adj_TimeSecsRem = 1500, period = 2,
+                     pos_team = "A", home = "A", spread = -3, over_under = 50,
+                     pos_score_diff_start = 0, pos_team_receives_2H_kickoff = 1,
+                     pos_team_timeouts_rem_before = 3,
+                     def_pos_team_timeouts_rem_before = 3)
   expect_warning(cfb_fourth_down_decisions(play, season = 2023),
                  "expected-points model")
   # the retired fallback model cannot score these states either
@@ -134,6 +138,10 @@ test_that("cfb_fourth_down_decisions() warns when the expected-points booster is
   third <- play
   third$down <- 3
   expect_no_warning(cfb_fourth_down_decisions(third, season = 2023))
+  # a fourth down with no scoring state (no line): nothing is scored or loaded
+  no_line <- play
+  no_line$spread <- NULL
+  expect_no_warning(cfb_fourth_down_decisions(no_line, season = 2023))
   expect_no_warning(cfb_fourth_down_decisions(data.frame(down = numeric(0)), season = 2023))
   expect_equal(ep_calls, 0)
 })

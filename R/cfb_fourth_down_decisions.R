@@ -95,10 +95,15 @@ cfb_fourth_down_decisions <- function(df, season) {
   }
   # Without the expected-points booster the win probabilities are computed
   # with that feature missing; say so instead of returning them silently.
-  # Only when something will be scored: no scorable rows, or no xgboost (every
-  # column NA), loads nothing.
-  if (any(.fourth_down_decision_rows(df)) &&
+  # Only when something will be scored: no scorable rows, no scoring state
+  # (no line, pos_team/home or kickoff flag), or no xgboost (every column NA)
+  # loads nothing.
+  rows <- .fourth_down_decision_rows(df)
+  # ponytail: the state is built from the scorable rows only; a frame whose
+  # lines are all missing on exactly those rows skips the warning.
+  if (any(rows) &&
       requireNamespace("xgboost", quietly = TRUE) &&
+      !is.null(.cfb_state_from_pbp(df[rows, , drop = FALSE], season = season_num)) &&
       !inherits(.cfb_ep_model_or_null(), "xgb.Booster")) {
     cli::cli_warn(c(
       "The expected-points model could not be loaded.",
