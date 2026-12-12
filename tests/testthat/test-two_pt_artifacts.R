@@ -180,6 +180,13 @@ test_that("a nameless pre-#457 booster ignores a newer card's shorter feature li
   expect_equal(.pbp_add_two_pt_prob(two_pt_row, season = 2021)$prob_2pt, named)
 })
 
+test_that("the booster's feature count reads xgboost 3's list and 1.7's JSON string", {
+  expect_identical(.xgb_config_num_feature(
+    '{"learner":{"learner_model_param":{"num_feature":"4"}}}'), 4L)
+  expect_identical(.xgb_config_num_feature(
+    list(learner = list(learner_model_param = list(num_feature = "3")))), 3L)
+})
+
 test_that("a booster feature the scorer cannot build scores NA", {
   skip_if_not_installed("xgboost")
   local_two_pt_booster(fake_two_pt_booster(c("posteam_spread", "posteam_total", "pos_score_diff",

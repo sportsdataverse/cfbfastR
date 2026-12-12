@@ -1051,6 +1051,14 @@ cfb_clear_model_cache <- function() {
 #' @noRd
 .TWO_PT_BUILDABLE <- c("posteam_spread", "posteam_total", "pos_score_diff", "era")
 
+#' A booster's feature count from `xgb.config()`: a list on xgboost 3, a JSON string on 1.7
+#' @keywords internal
+#' @noRd
+.xgb_config_num_feature <- function(cfg) {
+  if (is.character(cfg)) cfg <- jsonlite::fromJSON(cfg)
+  as.integer(cfg$learner$learner_model_param$num_feature)
+}
+
 #' Lazily load the bundled two-point conversion model
 #' @keywords internal
 #' @noRd
@@ -1165,11 +1173,7 @@ cfb_clear_model_cache <- function() {
   feats <- .booster_feature_names(model)
   if (!length(feats)) {
     card <- try(cfb_card_features("two_pt_model"), silent = TRUE)
-    nf <- try({
-      cfg <- xgboost::xgb.config(model)  # a list on xgboost 3, a JSON string on 1.7
-      if (is.character(cfg)) cfg <- jsonlite::fromJSON(cfg)
-      as.integer(cfg$learner$learner_model_param$num_feature)
-    }, silent = TRUE)
+    nf <- try(.xgb_config_num_feature(xgboost::xgb.config(model)), silent = TRUE)
     # no card, or one from a newer release than this cached booster: the pre-#457 four
     feats <- if (!inherits(card, "try-error") && identical(length(card), nf)) card else .TWO_PT_BUILDABLE
   }
