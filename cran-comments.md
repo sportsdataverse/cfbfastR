@@ -48,6 +48,9 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   Imports, and drops the unused Rcpp and RcppParallel imports. This fixes the
   r-devel NOTE on the 3.0.0 check page about `stats` being imported but only
   suggested.
+* Raises the `xgboost` (Suggests) floor to 3.1.0. Older versions read the
+  boosters' vector `base_score` as 0.5 and scored them wrong without an error;
+  with an older `xgboost` installed the package treats it as missing.
 * Adds `cfb_clear_model_cache()` and documents where the downloaded models are
   cached.
 * Adds `cfb_game_story()`, which explains how the winner won a game from the
