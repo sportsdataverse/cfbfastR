@@ -187,6 +187,12 @@ test_that("the booster's feature count reads xgboost 3's list and 1.7's JSON str
     list(learner = list(learner_model_param = list(num_feature = "3")))), 3L)
 })
 
+test_that("the booster's feature count reads the installed xgboost's real config", {
+  skip_if_not_installed("xgboost")
+  b <- fake_two_pt_booster(.TWO_PT_BUILDABLE)
+  expect_identical(.xgb_config_num_feature(xgboost::xgb.config(b)), 4L)
+})
+
 test_that("a booster feature the scorer cannot build scores NA", {
   skip_if_not_installed("xgboost")
   local_two_pt_booster(fake_two_pt_booster(c("posteam_spread", "posteam_total", "pos_score_diff",
