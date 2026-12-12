@@ -776,6 +776,9 @@ frame or a hand-built row and get model output back
 
   **Clear the cached CFB models**
 
+- [`cfb_fourth_down_decisions()`](https://cfbfastR.sportsdataverse.org/reference/cfb_fourth_down_decisions.md)
+  : Score the fourth-down decision: go for it, kick a field goal or punt
+
 ### Passing Data
 
 Functions exported by cfbfastR sourced from the passing endpoints of the

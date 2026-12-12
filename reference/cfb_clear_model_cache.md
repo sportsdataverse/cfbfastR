@@ -45,6 +45,7 @@ Invisibly, the path of the directory that was cleared.
 
 Other CFB Model Calculators:
 [`calculate_cfb_models`](https://cfbfastR.sportsdataverse.org/reference/calculate_cfb_models.md),
+[`cfb_fourth_down_decisions()`](https://cfbfastR.sportsdataverse.org/reference/cfb_fourth_down_decisions.md),
 [`cfb_model_card()`](https://cfbfastR.sportsdataverse.org/reference/cfb_model_card.md)
 
 ## Examples

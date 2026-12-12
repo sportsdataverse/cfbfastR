@@ -68,20 +68,20 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_schedule_crosswalk(2014))
 #> ── college football schedule id crosswalk from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-05 19:24:08 UTC
+#> ℹ Data updated: 2026-12-12 03:55:32 UTC
 #> # A tibble: 1,633 × 11
 #>    matchup_key       espn_game_id fox_game_id yahoo_game_id yahoo_global_game_id
 #>    <chr>                    <int> <chr>       <chr>         <chr>               
-#>  1 abilene christia…    400548403 NA          ncaaf.g.2014… NA                  
-#>  2 south carolina g…    400548402 NA          ncaaf.g.2014… NA                  
-#>  3 boise state bron…    400548169 NA          ncaaf.g.2014… NA                  
-#>  4 arizona state su…    400548255 NA          ncaaf.g.2014… NA                  
-#>  5 louisiana monroe…    400547829 NA          ncaaf.g.2014… NA                  
-#>  6 eastern illinois…    400547960 NA          ncaaf.g.2014… NA                  
-#>  7 akron zips|howar…    400548090 NA          ncaaf.g.2014… NA                  
+#>  1 abilene christia…    400548403 NA          ncaaf.g.2014… ncaaf.g.1414806     
+#>  2 south carolina g…    400548402 NA          ncaaf.g.2014… ncaaf.g.1404372     
+#>  3 boise state bron…    400548169 NA          ncaaf.g.2014… ncaaf.g.1404343     
+#>  4 arizona state su…    400548255 NA          ncaaf.g.2014… ncaaf.g.1399532     
+#>  5 louisiana monroe…    400547829 NA          ncaaf.g.2014… ncaaf.g.1404770     
+#>  6 eastern illinois…    400547960 NA          ncaaf.g.2014… ncaaf.g.1405237     
+#>  7 akron zips|howar…    400548090 NA          ncaaf.g.2014… ncaaf.g.1405278     
 #>  8 northern illinoi…    400548091 NA          NA            NA                  
-#>  9 central michigan…    400548092 NA          ncaaf.g.2014… NA                  
-#> 10 idaho state beng…    400548256 NA          ncaaf.g.2014… NA                  
+#>  9 central michigan…    400548092 NA          ncaaf.g.2014… ncaaf.g.1414717     
+#> 10 idaho state beng…    400548256 NA          ncaaf.g.2014… ncaaf.g.1399594     
 #> # ℹ 1,623 more rows
 #> # ℹ 6 more variables: home_team <chr>, away_team <chr>, espn_date <chr>,
 #> #   fox_date <chr>, yahoo_date <chr>, matched_sources <chr>

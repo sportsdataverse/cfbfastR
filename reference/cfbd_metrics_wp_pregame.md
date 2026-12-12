@@ -72,7 +72,7 @@ Other CFBD Metrics:
 # \donttest{
   try(cfbd_metrics_wp_pregame(year = 2019, week = 9, team = "Texas A&M"))
 #> ── pre-game WP data from CollegeFootballData.com ───────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 19:18:29 UTC
+#> ℹ Data updated: 2026-12-12 03:51:02 UTC
 #> # A tibble: 1 × 9
 #>   season season_type  week   game_id home_team away_team    spread home_win_prob
 #>    <int> <chr>       <int>     <int> <chr>     <chr>         <int>         <dbl>

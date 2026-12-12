@@ -44,20 +44,20 @@ A `cfbfastR`-tagged tibble with one row per (game, stat):
 # \donttest{
   try(fox_cfb_team_gamelog(team_id = "11"))
 #> ── Team game log from Fox Sports (Bifrost) ─────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 19:23:32 UTC
+#> ℹ Data updated: 2026-12-12 03:55:00 UTC
 #> # A tibble: 340 × 8
 #>    team_id season_type    category game_id game_date opponent stat     value
 #>    <chr>   <chr>          <chr>    <chr>   <chr>     <chr>    <chr>    <chr>
-#>  1 11      REGULAR SEASON passing  44411   11/28     BC       comp     29   
-#>  2 11      REGULAR SEASON passing  44411   11/28     BC       att      40   
-#>  3 11      REGULAR SEASON passing  44411   11/28     BC       pct      72.5 
-#>  4 11      REGULAR SEASON passing  44411   11/28     BC       yds      431  
-#>  5 11      REGULAR SEASON passing  44411   11/28     BC       pyds_att 13.3 
-#>  6 11      REGULAR SEASON passing  44411   11/28     BC       td       5    
-#>  7 11      REGULAR SEASON passing  44411   11/28     BC       int      0    
-#>  8 11      REGULAR SEASON passing  44411   11/28     BC       sck      1    
-#>  9 11      REGULAR SEASON passing  44411   11/28     BC       yds_2    6    
-#> 10 11      REGULAR SEASON passing  44411   11/28     BC       qbr      204.3
+#>  1 11      REGULAR SEASON passing  44500   12/5      WAKE     comp     28   
+#>  2 11      REGULAR SEASON passing  44500   12/5      WAKE     att      32   
+#>  3 11      REGULAR SEASON passing  44500   12/5      WAKE     pct      87.5 
+#>  4 11      REGULAR SEASON passing  44500   12/5      WAKE     yds      222  
+#>  5 11      REGULAR SEASON passing  44500   12/5      WAKE     pyds_att 10.9 
+#>  6 11      REGULAR SEASON passing  44500   12/5      WAKE     td       2    
+#>  7 11      REGULAR SEASON passing  44500   12/5      WAKE     int      0    
+#>  8 11      REGULAR SEASON passing  44500   12/5      WAKE     sck      1    
+#>  9 11      REGULAR SEASON passing  44500   12/5      WAKE     yds_2    8    
+#> 10 11      REGULAR SEASON passing  44500   12/5      WAKE     qbr      166.4
 #> # ℹ 330 more rows
 # }
 ```

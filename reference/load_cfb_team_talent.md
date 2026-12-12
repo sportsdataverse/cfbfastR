@@ -62,7 +62,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_team_talent(2005))
 #> ── college football team talent composite from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-05 19:24:14 UTC
+#> ℹ Data updated: 2026-12-12 03:55:36 UTC
 #> # A tibble: 121 × 7
 #>    season team_id team   talent_composite talent_rank blue_chip_ratio n_recruits
 #>     <int>   <int> <chr>             <dbl>       <int>           <dbl>      <int>

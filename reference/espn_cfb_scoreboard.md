@@ -263,21 +263,12 @@ Unique variables when there are completed games
 # \donttest{
   try(espn_cfb_scoreboard())
 #> ── Live Scoreboard Data from ESPN ──────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 19:22:48 UTC
-#> # A tibble: 10 × 59
-#>    matchup          matchup_short season type  slug  game_id game_uid game_date 
-#>    <chr>            <chr>          <int> <chr> <chr> <chr>   <chr>    <date>    
-#>  1 Wake Forest Dem… WAKE VS MIA     2026 regu… regu… 401858… s:20~l:… 2026-12-05
-#>  2 Toledo Rockets … TOL VS BUFF     2026 regu… regu… 401869… s:20~l:… 2026-12-05
-#>  3 Texas Longhorns… TEX VS UGA      2026 regu… regu… 401869… s:20~l:… 2026-12-05
-#>  4 UCLA Bruins at … UCLA VS IU      2026 regu… regu… 401869… s:20~l:… 2026-12-05
-#>  5 North Texas Mea… UNT @ UTSA      2026 regu… regu… 401869… s:20~l:… 2026-12-05
-#>  6 Texas Tech Red … TTU VS UTAH     2026 regu… regu… 401869… s:20~l:… 2026-12-04
-#>  7 Jacksonville St… JXST @ LIB      2026 regu… regu… 401869… s:20~l:… 2026-12-04
-#>  8 Louisiana Tech … LT @ GASO       2026 regu… regu… 401869… s:20~l:… 2026-12-04
-#>  9 San Diego State… SDSU @ BOIS     2026 regu… regu… 401869… s:20~l:… 2026-12-04
-#> 10 North Dakota St… NDSU @ UNM      2026 regu… regu… 401874… s:20~l:… 2026-12-04
-#> # ℹ 51 more variables: attendance <int>, date_valid <lgl>,
+#> ℹ Data updated: 2026-12-12 03:54:16 UTC
+#> # A tibble: 1 × 60
+#>   matchup           matchup_short season type  slug  game_id game_uid game_date 
+#>   <chr>             <chr>          <int> <chr> <chr> <chr>   <chr>    <date>    
+#> 1 Navy Midshipmen … NAVY VS ARMY    2026 regu… regu… 401862… s:20~l:… 2026-12-12
+#> # ℹ 52 more variables: attendance <int>, date_valid <lgl>,
 #> #   play_by_play_available <lgl>, home_team_name <chr>, home_team_logo <chr>,
 #> #   home_team_abb <chr>, home_team_id <chr>, home_team_location <chr>,
 #> #   home_team_full <chr>, home_team_color <chr>, home_score <int>,
@@ -289,7 +280,7 @@ Unique variables when there are completed games
 # \donttest{
   try(espn_cfb_schedule(2021, week = 8))
 #> ── Schedule Data from ESPN ─────────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 19:22:48 UTC
+#> ℹ Data updated: 2026-12-12 03:54:16 UTC
 #> # A tibble: 54 × 62
 #>    season_type week    matchup matchup_short season type  slug  game_id game_uid
 #>    <chr>       <chr>   <chr>   <chr>          <int> <chr> <chr> <chr>   <chr>   

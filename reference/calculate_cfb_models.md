@@ -193,6 +193,7 @@ requires `ep_end`.
 
 Other CFB Model Calculators:
 [`cfb_clear_model_cache()`](https://cfbfastR.sportsdataverse.org/reference/cfb_clear_model_cache.md),
+[`cfb_fourth_down_decisions()`](https://cfbfastR.sportsdataverse.org/reference/cfb_fourth_down_decisions.md),
 [`cfb_model_card()`](https://cfbfastR.sportsdataverse.org/reference/cfb_model_card.md)
 
 ## Examples

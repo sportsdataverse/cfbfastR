@@ -100,18 +100,7 @@ Other CFBD Games:
 ``` r
 # \donttest{
   try(cfbd_live_scoreboard(division='fbs', conference = "B12"))
-#> ── Live Scoreboard information from CollegeFootballData.com ── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 19:18:18 UTC
-#> # A tibble: 1 × 43
-#>     game_id start_date  start_time_tbd tv    neutral_site conference_game status
-#>       <int> <chr>       <lgl>          <chr> <lgl>        <lgl>           <chr> 
-#> 1 401869533 2026-12-05… FALSE          ABC … TRUE         FALSE           compl…
-#> # ℹ 36 more variables: period <lgl>, clock <lgl>, situation <lgl>,
-#> #   possession <lgl>, last_play <chr>, venue_name <chr>, venue_city <chr>,
-#> #   venue_state <chr>, home_team_id <int>, home_team_name <chr>,
-#> #   home_team_conference <chr>, home_team_classification <chr>,
-#> #   home_team_points <int>, home_team_line_scores_Q1 <int>,
-#> #   home_team_line_scores_Q2 <int>, home_team_line_scores_Q3 <int>,
-#> #   home_team_line_scores_Q4 <int>, home_team_win_probability <lgl>, …
+#> ℹ cfbd_live_scoreboard(): no data returned for this query.
+#> data frame with 0 columns and 0 rows
 # }
 ```

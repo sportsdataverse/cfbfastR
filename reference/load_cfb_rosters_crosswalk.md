@@ -60,21 +60,21 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_rosters_crosswalk())
 #> ── college football roster id crosswalk from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-05 19:24:07 UTC
-#> # A tibble: 47,934 × 14
-#>    espn_team_id fox_team_id person_key      espn_athlete_id fox_athlete_id
-#>           <int> <chr>       <chr>                     <int> <chr>         
-#>  1         2292 521         gavin alexander         2989631 NA            
-#>  2         2292 521         connor barthel          2989638 NA            
-#>  3         2292 521         jordan bedan            2989703 NA            
-#>  4         2292 521         joe bell                 499399 NA            
-#>  5         2292 521         greg bonomini           3069728 NA            
-#>  6         2292 521         michael brandes         2989694 NA            
-#>  7         2292 521         phil brinkman           2989697 NA            
-#>  8         2292 521         frank brock             2989633 NA            
-#>  9         2292 521         austen brow             2989626 NA            
-#> 10         2292 521         aaron bruning            538070 NA            
-#> # ℹ 47,924 more rows
+#> ℹ Data updated: 2026-12-12 03:55:30 UTC
+#> # A tibble: 47,931 × 14
+#>    espn_team_id fox_team_id person_key     espn_athlete_id fox_athlete_id
+#>           <int> <chr>       <chr>                    <int> <chr>         
+#>  1          221 12          amah agwu              5228044 227780        
+#>  2          221 12          ryan baer              4819223 195394        
+#>  3          221 12          ty banco               5160115 216880        
+#>  4          221 12          jaylin brown           5198312 238470        
+#>  5          221 12          truitt brown           5228043 227783        
+#>  6          221 12          ryan carretta          4921230 216160        
+#>  7          221 12          torian chester         5222246 240630        
+#>  8          221 12          justin cook            5296232 233502        
+#>  9          221 12          jiavani cooley         5079393 221004        
+#> 10          221 12          john curran            5290336 249485        
+#> # ℹ 47,921 more rows
 #> # ℹ 9 more variables: yahoo_athlete_id <chr>, name <chr>, espn_jersey <chr>,
 #> #   fox_jersey <chr>, espn_position <chr>, fox_position <chr>,
 #> #   yahoo_position <chr>, match_method <chr>, matched_sources <chr>

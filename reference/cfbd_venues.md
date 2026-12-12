@@ -51,8 +51,8 @@ CFB Venue Information
 # \donttest{
   try(cfbd_venues())
 #> ── Venue data from CollegeFootballData.com ─────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-05 19:21:00 UTC
-#> # A tibble: 854 × 14
+#> ℹ Data updated: 2026-12-12 03:52:43 UTC
+#> # A tibble: 856 × 14
 #>    venue_id name    capacity grass dome  city  state zip   country_code timezone
 #>       <int> <chr>      <int> <lgl> <lgl> <chr> <chr> <chr> <chr>        <chr>   
 #>  1     5938 Al Whi…     4000 NA    FALSE Port… "NM"  88130 US           NA      
@@ -65,7 +65,7 @@ CFB Venue Information
 #>  8     6043 Bethpa…     6000 FALSE FALSE Broo… "NY"  11545 US           America…
 #>  9    11539 Charlo…       NA NA    FALSE Jame… "ND"  NA    US           NA      
 #> 10    13107 Bank I…       NA FALSE NA    Flor… "AL"  NA    USA          NA      
-#> # ℹ 844 more rows
+#> # ℹ 846 more rows
 #> # ℹ 4 more variables: latitude <dbl>, longitude <dbl>, elevation <chr>,
 #> #   year_constructed <int>
 # }
