@@ -21,6 +21,7 @@ LICENSE     text eol=lf
 *.gif  binary
 *.ico  binary
 *.rds  binary
+*.ubj  binary
 *.rda  binary
 *.RData binary
 *.qs   binary

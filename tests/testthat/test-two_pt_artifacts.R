@@ -8,8 +8,8 @@
 ###      the spread, and CFBD's spread sign is the negation of the
 ###      homeTeamSpread the formula is written against.
 
-test_that(".TWO_PT_FEATURES matches the bundle contract and uses ordinal era", {
-  expect_identical(.TWO_PT_FEATURES,
+test_that(".TWO_PT_BUILDABLE covers the refit and the pre-#457 booster", {
+  expect_identical(.TWO_PT_BUILDABLE,
                    c("posteam_spread", "posteam_total", "pos_score_diff", "era"))
   # A single ordinal era column, like xpass -- not the FG model's one-hot set.
   # Same cuts as the one-hot set since #70; 2018 is bucket 2 under both.
@@ -128,11 +128,76 @@ test_that(".pbp_add_two_pt_prob degrades to NA rather than raising", {
   expect_true(is.na(out$prob_2pt))
 })
 
-test_that(".pbp_add_two_pt_prob needs a season for the era feature", {
-  df <- data.frame(pos_score_diff_start = 0, pass_td = 1, rush_td = 0,
-                   offense_score_play = 1, spread = -7, over_under = 50,
-                   pos_team = "H", home = "H")
-  expect_true(is.na(.pbp_add_two_pt_prob(df, season = NULL)$prob_2pt))
+# A tiny booster with the given feature names, standing in for a published one.
+fake_two_pt_booster <- function(feats) {
+  withr::local_seed(237)
+  m <- matrix(stats::runif(200 * length(feats)), ncol = length(feats),
+              dimnames = list(NULL, feats))
+  d <- xgboost::xgb.DMatrix(m, label = stats::rbinom(200, 1, 0.43))
+  xgboost::xgb.train(params = list(objective = "binary:logistic", nthread = 1),
+                     data = d, nrounds = 2)
+}
+
+local_two_pt_booster <- function(b, env = parent.frame()) {
+  old <- .cfb_model_env$two_pt
+  .cfb_model_env$two_pt <- b
+  withr::defer(.cfb_model_env$two_pt <- old, envir = env)
+}
+
+two_pt_row <- data.frame(pos_score_diff_start = 0, pass_td = 1, rush_td = 0,
+                         offense_score_play = 1, spread = -7, over_under = 50,
+                         pos_team = "H", home = "H")
+
+test_that("only a booster with an era feature needs a season", {
+  skip_if_not_installed("xgboost")
+  local_two_pt_booster(fake_two_pt_booster(.TWO_PT_BUILDABLE))
+  expect_true(is.na(.pbp_add_two_pt_prob(two_pt_row, season = NULL)$prob_2pt))
+  expect_false(is.na(.pbp_add_two_pt_prob(two_pt_row, season = 2021)$prob_2pt))
+
+  local_two_pt_booster(fake_two_pt_booster(c("posteam_spread", "posteam_total", "pos_score_diff")))
+  expect_false(is.na(.pbp_add_two_pt_prob(two_pt_row, season = NULL)$prob_2pt))
+})
+
+test_that("a nameless pre-#457 booster with no card is still scored, as before", {
+  skip_if_not_installed("xgboost")
+  local_two_pt_booster(fake_two_pt_booster(.TWO_PT_BUILDABLE))
+  local_mocked_bindings(
+    .booster_feature_names = function(model) character(),
+    cfb_card_features = function(model) stop("offline")
+  )
+  expect_false(is.na(.pbp_add_two_pt_prob(two_pt_row, season = 2021)$prob_2pt))
+  expect_true(is.na(.pbp_add_two_pt_prob(two_pt_row, season = NULL)$prob_2pt))
+})
+
+test_that("a nameless pre-#457 booster ignores a newer card's shorter feature list", {
+  skip_if_not_installed("xgboost")
+  local_two_pt_booster(fake_two_pt_booster(.TWO_PT_BUILDABLE))
+  named <- .pbp_add_two_pt_prob(two_pt_row, season = 2021)$prob_2pt
+  local_mocked_bindings(
+    .booster_feature_names = function(model) character(),
+    cfb_card_features = function(model) c("posteam_spread", "posteam_total", "pos_score_diff")
+  )
+  expect_equal(.pbp_add_two_pt_prob(two_pt_row, season = 2021)$prob_2pt, named)
+})
+
+test_that("the booster's feature count reads xgboost 3's list and 1.7's JSON string", {
+  expect_identical(.xgb_config_num_feature(
+    '{"learner":{"learner_model_param":{"num_feature":"4"}}}'), 4L)
+  expect_identical(.xgb_config_num_feature(
+    list(learner = list(learner_model_param = list(num_feature = "3")))), 3L)
+})
+
+test_that("the booster's feature count reads the installed xgboost's real config", {
+  skip_if_not_installed("xgboost")
+  b <- fake_two_pt_booster(.TWO_PT_BUILDABLE)
+  expect_identical(.xgb_config_num_feature(xgboost::xgb.config(b)), 4L)
+})
+
+test_that("a booster feature the scorer cannot build scores NA", {
+  skip_if_not_installed("xgboost")
+  local_two_pt_booster(fake_two_pt_booster(c("posteam_spread", "posteam_total", "pos_score_diff",
+                                              "timeouts")))
+  expect_true(is.na(.pbp_add_two_pt_prob(two_pt_row, season = 2021)$prob_2pt))
 })
 
 test_that(".pbp_add_two_pt_prob handles a zero-row frame", {
@@ -147,7 +212,9 @@ test_that("the published manifest agrees with the two-point contract", {
   skip_if_offline()
   man <- .cfb_model_manifest()
   skip_if(is.null(man), "cfb_model_artifacts MANIFEST.json unavailable")
-  expect_identical(unlist(man$assets$two_pt_model.ubj$features), .TWO_PT_FEATURES)
+  feats <- unlist(man$assets$two_pt_model.ubj$features)
+  expect_gt(length(feats), 0)
+  expect_true(all(feats %in% .TWO_PT_BUILDABLE))
 })
 
 test_that("prob_2pt is a probability, on scoring rows only", {
