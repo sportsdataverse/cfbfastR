@@ -4,9 +4,11 @@
 2024) and carrying every column the calculators need. `python_outputs.csv` holds
 what `sportsdataverse-py` produces for it.
 
-**Generated 2026-12-03 from sportsdataverse-py `v0.1.4-1303-g3dcf687b6e7`**
-(main) by `data-raw/calculator_parity_fixture.py`, for the `cfb_model_artifacts`
-bundle 2026.12.02 (the 2026-12-01 retrain). It was first generated from
+**Generated 2026-12-12 from sportsdataverse-py `2772fbcb828`** (the bundle swap
+for sportsdataverse-py #1632 / #1634) by `data-raw/calculator_parity_fixture.py`,
+for the `cfb_model_artifacts` bundle 2026.12.12 (the 2026-12-12 FG and two-point
+refits; only `fg_make_prob` and `two_pt_prob` moved). Before that it was
+generated 2026-12-03 from `v0.1.4-1303-g3dcf687b6e7` and first from
 `e60c6df79`, with `qbr` regenerated 2026-10-12 from `10e20cfdd`. Regenerate
 only from that commit or later, and record the new SHA here: a fixture without
 provenance cannot be reproduced or trusted.

@@ -199,8 +199,10 @@ published `cp`, `cp_model` and `cp_game_state`, and its published `wp_before_nai
 `python data-raw/parity_wp_overtime_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit
 the file.
 
-`sdvpy_fourth_down_2023_slice.csv` — captured 2026-12-03 from sportsdataverse-py
-`v0.1.4-1305-g5842a446ecd` (main, with sportsdataverse-py #1468's float64 field-goal make probability; `cfb_fourth_down.get_4th_down_probs()` with its bundled models;
+`sdvpy_fourth_down_2023_slice.csv` — re-captured 2026-12-12 from sportsdataverse-py
+`2772fbcb828` (the bundle swap for the 2026-12-12 FG refit, sportsdataverse-py #1632: only
+`sdvpy_fg_make_prob`, `sdvpy_fg_wp` and `sdvpy_go_boost` moved; first captured 2026-12-03 from
+`v0.1.4-1305-g5842a446ecd`, main, with sportsdataverse-py #1468's float64 field-goal make probability; `cfb_fourth_down.get_4th_down_probs()` with its bundled models;
 `fd_model.ubj` sha256 `12b55633a46d956bd3aa5495c4015e81db06b767e8741d5a2358e40823035e88`) on
 sdv-py's cfb4th oracle slice, `tests/cfb/fixtures/cfb4th_2023_slice.csv`: 302 real 2023 fourth
 downs drawn from `cfbfastR::load_cfb_pbp(2023)` (see that directory's README). One row per play,
