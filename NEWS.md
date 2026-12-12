@@ -134,6 +134,12 @@ outputs from the two releases.
   with up to 12 headline stats, plus drives, play-by-play and win probability,
   but no team-stat rows. An unknown game id is a message and `NULL`.
 
+## Changed: `cfbd_metrics_ppa_players_games()` returns `game_id`
+
+* The CFBD API began returning each game's id in December 2026; the
+  function now returns it as `game_id` (integer), its first column. The
+  help page also lists `season_type`, which it already returned.
+
 ## Changed: smaller installed help
 
 * The 67 ESPN CFB functions no longer list each other under "See also" on every

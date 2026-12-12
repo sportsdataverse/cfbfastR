@@ -1,7 +1,7 @@
 
 
 cols <- c(
-  "season", "week", "season_type", "athlete_id", "name", "position", "team", "opponent", "avg_PPA_all",
+  "game_id", "season", "week", "season_type", "athlete_id", "name", "position", "team", "opponent", "avg_PPA_all",
   "avg_PPA_pass", "avg_PPA_rush"
 )
 
