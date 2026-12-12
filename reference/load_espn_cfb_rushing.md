@@ -84,7 +84,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_rushing(2004))
 #> ── college football rushing EPA splits from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-12 03:56:10 UTC
+#> ℹ Data updated: 2026-12-12 05:48:22 UTC
 #> # A tibble: 1,122 × 78
 #>    team_id pos_team      division conference season player_id rusher_player_name
 #>      <int> <chr>         <chr>    <chr>       <int>     <int> <chr>             

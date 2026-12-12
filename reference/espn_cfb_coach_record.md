@@ -71,7 +71,7 @@ lists every function in this family.
 # \donttest{
   try(espn_cfb_coach_record(coach_id = 5120149, year = 2024))
 #> ── Coach season record from ESPN ───────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-12 03:53:01 UTC
+#> ℹ Data updated: 2026-12-12 05:45:08 UTC
 #> # A tibble: 5 × 15
 #>   coach_id season season_type record_id record_name   record_type record_summary
 #>   <chr>     <int>       <int> <chr>     <chr>         <chr>       <chr>         

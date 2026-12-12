@@ -91,7 +91,7 @@ Other Yahoo CFB Functions:
 # \donttest{
   try(yahoo_cfb_scoreboard(season = 2024, week = 1))
 #> ── Scoreboard from Yahoo Sports (shangrila) ────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-12 04:00:39 UTC
+#> ℹ Data updated: 2026-12-12 05:52:48 UTC
 #> # A tibble: 138 × 20
 #>    game_id  display_name start_time start_date status status_display_name season
 #>    <chr>    <chr>        <chr>      <chr>      <chr>  <chr>                <int>

@@ -60,7 +60,7 @@ Other Yahoo CFB Functions:
   try(yahoo_cfb_player_season_stats_legacy(season = 2024, category = "Rushing",
                                            sort_stat = "RUSHING_YARDS", count = 10))
 #> ── Legacy player season stats from Yahoo Sports (shangrila) ── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-12 04:00:38 UTC
+#> ℹ Data updated: 2026-12-12 05:52:47 UTC
 #> # A tibble: 10 × 13
 #>    player_id display_name team  team_abbreviation games_rushing rushing_attempts
 #>    <chr>     <chr>        <chr> <chr>             <chr>         <chr>           
