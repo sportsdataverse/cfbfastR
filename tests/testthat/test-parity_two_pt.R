@@ -29,7 +29,7 @@ read_oracle <- function() {
 
 local_oracle_booster <- function(env = parent.frame()) {
   testthat::skip_on_cran()
-  testthat::skip_if_not_installed("xgboost")
+  testthat::skip_if_not_installed("xgboost", "3.1.0")
   old <- .cfb_model_env$two_pt
   .cfb_model_env$two_pt <- xgboost::xgb.load(booster_path)
   withr::defer(.cfb_model_env$two_pt <- old, envir = env)

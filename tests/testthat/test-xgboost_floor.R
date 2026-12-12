@@ -62,3 +62,19 @@ test_that("the fallback warning names the xgboost floor", {
   )
   expect_warning(load_fg_model(), "3.1.0 or newer", class = "cfbfastR_legacy_model")
 })
+
+test_that("every lazy booster loader returns NULL on a too-old xgboost, without a fetch", {
+  old <- as.list(.cfb_model_env, all.names = TRUE)
+  rm(list = ls(.cfb_model_env, all.names = TRUE), envir = .cfb_model_env)
+  withr::defer({
+    rm(list = ls(.cfb_model_env, all.names = TRUE), envir = .cfb_model_env)
+    list2env(old, envir = .cfb_model_env)
+  })
+  local_mocked_bindings(
+    .has_xgboost = function() FALSE,
+    .cfb_model_file = function(asset) stop("fetched before the version check")
+  )
+  loaders <- list(.cfb_fd_model, .cfb_qbr_model, .cfb_xpass_model, .cfb_two_pt_model,
+                  .cfb_wp_spread_model, .cfb_cp_model, .cfb_cp_air_yards_model)
+  for (f in loaders) expect_null(f())
+})

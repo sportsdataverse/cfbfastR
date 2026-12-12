@@ -86,7 +86,7 @@ test_that("the published manifest agrees with the in-package spread contract", {
 test_that("vegas_wp favours the favourite -- the sign gate", {
   skip_on_cran()
   skip_if_offline()
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_wp_spread_model()), "bundled wp_spread model unavailable")
 
   # Kickoff of a tied game, ball with the AWAY team, who are 19.5-point
@@ -111,7 +111,7 @@ test_that("vegas_wp favours the favourite -- the sign gate", {
 test_that("vegas_wp rises monotonically with the size of the line", {
   skip_on_cran()
   skip_if_offline()
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_wp_spread_model()), "bundled wp_spread model unavailable")
 
   mk <- function(spread) data.frame(

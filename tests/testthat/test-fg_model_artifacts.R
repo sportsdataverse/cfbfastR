@@ -36,7 +36,7 @@ test_that(".cfb_era_onehot recycles a scalar season across rows", {
 test_that("the era-aware FG model refuses to score without a season", {
   skip_on_cran()
   skip_if_offline()
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   fg <- load_fg_model()
   skip_if(!inherits(fg, "xgb.Booster"), "bundled FG model unavailable")
   skip_if(!any(startsWith(.booster_feature_names(fg), "era")),
@@ -51,7 +51,7 @@ test_that("the era-aware FG model refuses to score without a season", {
 test_that("FG make probability falls with distance and stays in [0,1]", {
   skip_on_cran()
   skip_if_offline()
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   fg <- load_fg_model()
   skip_if(!inherits(fg, "xgb.Booster"), "bundled FG model unavailable")
 
@@ -68,7 +68,7 @@ test_that("FG make probability falls with distance and stays in [0,1]", {
 test_that("era actually moves the FG prediction", {
   skip_on_cran()
   skip_if_offline()
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   fg <- load_fg_model()
   skip_if(!inherits(fg, "xgb.Booster"), "bundled FG model unavailable")
   skip_if(!any(startsWith(.booster_feature_names(fg), "era")),
@@ -97,7 +97,7 @@ test_that("every entry point forwards season to the era-aware FG model", {
   # paths is what let that through, so all four are exercised here.
   skip_on_cran()
   skip_if_offline()
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   fg <- load_fg_model()
   skip_if(!inherits(fg, "xgb.Booster"), "bundled FG model unavailable")
   skip_if(!any(startsWith(.booster_feature_names(fg), "era")),

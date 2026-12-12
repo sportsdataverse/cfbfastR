@@ -118,10 +118,13 @@
 # carries as 0.5, so it scores wrong values without an error (#239).
 .XGB_MIN <- "3.1.0"
 
-#' The installed xgboost's version (a seam for tests)
+#' The loaded xgboost's version (a seam for tests)
+#'
+#' The loaded namespace, not the installed DESCRIPTION: an update mid-session
+#' leaves the old library scoring until R restarts.
 #' @keywords internal
 #' @noRd
-.xgb_version <- function() utils::packageVersion("xgboost")
+.xgb_version <- function() package_version(getNamespaceVersion("xgboost"))
 
 #' Whether an xgboost that reads the bundle boosters correctly is installed
 #' @keywords internal

@@ -25,7 +25,7 @@ read_oracle <- function() {
 
 skip_if_no_models <- function() {
   testthat::skip_on_cran()
-  testthat::skip_if_not_installed("xgboost")
+  testthat::skip_if_not_installed("xgboost", "3.1.0")
   testthat::skip_if_not_installed("arrow")
   testthat::skip_if(is.null(.cfb_fd_model()), "fourth-down model unavailable")
   testthat::skip_if(is.null(.cfb_wp_spread_model()), "spread WP booster unavailable")
@@ -111,7 +111,7 @@ test_that("cfb_fourth_down_decisions() rejects a non-frame and a bad season", {
 })
 
 test_that("cfb_fourth_down_decisions() warns when the expected-points booster is missing", {
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   ep_calls <- 0
   ep_value <- NULL
   local_mocked_bindings(

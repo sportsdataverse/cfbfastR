@@ -73,7 +73,7 @@ test_that("the published manifest agrees with the in-package xpass contract", {
 test_that("xpass is scrimmage-only and rises on obvious passing downs", {
   skip_on_cran()
   skip_if_offline()
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_xpass_model()), "bundled xpass model unavailable")
 
   df <- data.frame(

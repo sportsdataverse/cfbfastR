@@ -328,12 +328,13 @@ pre-game line is missing.
   the unused Rcpp and RcppParallel imports are gone.
 * The `xgboost` floor is now 3.1.0. Every booster in the `cfb_model_artifacts`
   bundle stores its `base_score` as a vector, which xgboost 1.7 through 3.0 read
-  as 0.5. Those versions scored every bundle model wrong without an error; for
-  one two-point input the probability came out 0.53 instead of 0.46. With an
-  older `xgboost` installed, cfbfastR now treats it as missing: play-by-play
-  scoring does not load the boosters and its fallback warning says to update
-  `xgboost`, and the `calculate_*()` functions and the bundle EP, FG and WP
-  scorers stop with that message
+  as 0.5. Those versions scored every bundle model wrong without an error: a
+  two-point probability of 0.53 instead of 0.46 on one play, and expected-points
+  class probabilities off by as much as 0.67. With an older `xgboost` installed,
+  cfbfastR now treats it as missing. Play-by-play scoring falls back to the
+  retired EP, FG and WP models with a warning that says to update `xgboost`,
+  and leaves the other model columns `NA`. The `calculate_*()` functions and
+  the bundle EP, FG and WP scorers stop with that message
   ([#239](https://github.com/sportsdataverse/cfbfastR/issues/239)).
 
 ## New: user-facing model calculators

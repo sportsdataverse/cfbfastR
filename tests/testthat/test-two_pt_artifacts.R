@@ -149,7 +149,7 @@ two_pt_row <- data.frame(pos_score_diff_start = 0, pass_td = 1, rush_td = 0,
                          pos_team = "H", home = "H")
 
 test_that("only a booster with an era feature needs a season", {
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   local_two_pt_booster(fake_two_pt_booster(.TWO_PT_BUILDABLE))
   expect_true(is.na(.pbp_add_two_pt_prob(two_pt_row, season = NULL)$prob_2pt))
   expect_false(is.na(.pbp_add_two_pt_prob(two_pt_row, season = 2021)$prob_2pt))
@@ -159,7 +159,7 @@ test_that("only a booster with an era feature needs a season", {
 })
 
 test_that("a nameless pre-#457 booster with no card is still scored, as before", {
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   local_two_pt_booster(fake_two_pt_booster(.TWO_PT_BUILDABLE))
   local_mocked_bindings(
     .booster_feature_names = function(model) character(),
@@ -170,7 +170,7 @@ test_that("a nameless pre-#457 booster with no card is still scored, as before",
 })
 
 test_that("a nameless pre-#457 booster ignores a newer card's shorter feature list", {
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   local_two_pt_booster(fake_two_pt_booster(.TWO_PT_BUILDABLE))
   named <- .pbp_add_two_pt_prob(two_pt_row, season = 2021)$prob_2pt
   local_mocked_bindings(
@@ -188,13 +188,13 @@ test_that("the booster's feature count reads xgboost 3's list and 1.7's JSON str
 })
 
 test_that("the booster's feature count reads the installed xgboost's real config", {
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   b <- fake_two_pt_booster(.TWO_PT_BUILDABLE)
   expect_identical(.xgb_config_num_feature(xgboost::xgb.config(b)), 4L)
 })
 
 test_that("a booster feature the scorer cannot build scores NA", {
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   local_two_pt_booster(fake_two_pt_booster(c("posteam_spread", "posteam_total", "pos_score_diff",
                                               "timeouts")))
   expect_true(is.na(.pbp_add_two_pt_prob(two_pt_row, season = 2021)$prob_2pt))
@@ -220,7 +220,7 @@ test_that("the published manifest agrees with the two-point contract", {
 test_that("prob_2pt is a probability, on scoring rows only", {
   skip_on_cran()
   skip_if_offline()
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_two_pt_model()), "bundled two_pt model unavailable")
 
   df <- data.frame(

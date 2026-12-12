@@ -60,7 +60,7 @@ test_that(".cfb_state_from_pbp returns NULL without a usable line or clock", {
 })
 
 test_that(".state_wp reads a positive spread as favouring the possessing team", {
-  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost")
+  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_wp_spread_model()), "wp_spread unavailable")
   skip_if(is.null(.cfb_ep_model_or_null()), "ep model unavailable")
   # The inverted form (-1 * spread) scores favourites as underdogs. Same state,
@@ -72,7 +72,7 @@ test_that(".state_wp reads a positive spread as favouring the possessing team", 
 })
 
 test_that("a try's points are added BEFORE the flip, not after", {
-  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost")
+  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_wp_spread_model()), "wp_spread unavailable")
   skip_if(is.null(.cfb_ep_model_or_null()), "ep model unavailable")
   # Scoring more points cannot lower your win probability. If the sign were
@@ -90,7 +90,7 @@ test_that("the decision chain matches sportsdataverse-py exactly", {
   # Regression lock. These values were produced by sdv-py's _wp_after_pts on
   # this state and agree to 8 decimals; drift here means the port has diverged
   # from the implementation that owns the models.
-  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost")
+  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_wp_spread_model()), "wp_spread unavailable")
   skip_if(is.null(.cfb_ep_model_or_null()), "ep model unavailable")
 
