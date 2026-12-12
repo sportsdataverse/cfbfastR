@@ -31,15 +31,26 @@ test_that("a too-old xgboost leaves the boosters unloaded and stops direct scori
 test_that(".has_xgboost() refuses xgboost 3.0.5 and accepts 3.1.0", {
   skip_if_not_installed("xgboost")
   local({
-    local_mocked_bindings(packageVersion = function(pkg, ...) package_version("3.0.5"),
-                          .package = "utils")
+    local_mocked_bindings(.xgb_version = function() package_version("3.0.5"))
     expect_false(.has_xgboost())
   })
   local({
-    local_mocked_bindings(packageVersion = function(pkg, ...) package_version("3.1.0"),
-                          .package = "utils")
+    local_mocked_bindings(.xgb_version = function() package_version("3.1.0"))
     expect_true(.has_xgboost())
   })
+})
+
+test_that("every direct booster scorer stops on a too-old xgboost", {
+  skip_if_not_installed("xgboost")
+  local_mocked_bindings(
+    .has_xgboost = function() FALSE,
+    .cfb_model_file = function(asset) stop("fetched before the version check")
+  )
+  stub <- structure(list(), class = "xgb.Booster")
+  expect_error(.wp_predict(stub, data.frame()), "3.1.0 or newer")
+  expect_error(.ep_predict(stub, data.frame()), "3.1.0 or newer")
+  expect_error(.fg_make_prob(stub, data.frame()), "3.1.0 or newer")
+  expect_error(.cfb_booster_for("xpass_model"), "3.1.0 or newer")
 })
 
 test_that("the fallback warning names the xgboost floor", {

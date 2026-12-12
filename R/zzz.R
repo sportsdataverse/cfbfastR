@@ -118,12 +118,16 @@
 # carries as 0.5, so it scores wrong values without an error (#239).
 .XGB_MIN <- "3.1.0"
 
+#' The installed xgboost's version (a seam for tests)
+#' @keywords internal
+#' @noRd
+.xgb_version <- function() utils::packageVersion("xgboost")
+
 #' Whether an xgboost that reads the bundle boosters correctly is installed
 #' @keywords internal
 #' @noRd
 .has_xgboost <- function() {
-  requireNamespace("xgboost", quietly = TRUE) &&
-    utils::packageVersion("xgboost") >= .XGB_MIN
+  requireNamespace("xgboost", quietly = TRUE) && .xgb_version() >= .XGB_MIN
 }
 
 #' Abort unless an xgboost that reads the bundle boosters correctly is installed
@@ -133,9 +137,9 @@
 .check_xgboost <- function(reason) {
   rlang::check_installed("xgboost", reason = reason)
   if (!.has_xgboost()) {
-    min <- .XGB_MIN
+    min_xgb <- .XGB_MIN
     cli::cli_abort(c(
-      "{.pkg xgboost} {min} or newer is needed {reason}",
+      "{.pkg xgboost} {min_xgb} or newer is needed {reason}",
       "i" = "Older versions misread the bundled boosters. Update with {.code install.packages(\"xgboost\")}."
     ))
   }

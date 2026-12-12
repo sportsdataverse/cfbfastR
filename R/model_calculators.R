@@ -135,6 +135,7 @@ cfb_add_era_columns <- function(df, model, season = NULL) {
 #' @keywords internal
 #' @noRd
 .cfb_booster_for <- function(model) {
+  .check_xgboost(paste0("to score the ", model, " model."))
   asset <- paste0(model, ".ubj")
   path <- .cfb_model_file(asset)
   if (is.null(path) || !file.exists(path)) {
