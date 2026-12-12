@@ -87,11 +87,15 @@ test_that("cfb_fourth_down_decisions() is the surface .pbp_add_fourth_down() app
   # season as a string is the same year
   expect_identical(cfb_fourth_down_decisions(o, season = "2023"),
                    .pbp_add_fourth_down(o, season = 2023))
+  # the season is passed on: another rule era scores differently
+  r10 <- cfb_fourth_down_decisions(o, season = 2010)
+  expect_identical(r10, .pbp_add_fourth_down(o, season = 2010))
+  expect_false(isTRUE(all.equal(r10$go_wp, res$go_wp)))
 })
 
 test_that("cfb_fourth_down_decisions() rejects a non-frame and a bad season", {
-  skip_on_cran()
-  o <- read_oracle()
+  # argument checks only: no models, no network
+  o <- data.frame(down = 4)
   expect_error(cfb_fourth_down_decisions(list(a = 1), season = 2023), "data frame")
   expect_error(cfb_fourth_down_decisions(o, season = c(2023, 2024)), "one year")
   expect_error(cfb_fourth_down_decisions(o, season = "x"), "one year")
@@ -99,4 +103,20 @@ test_that("cfb_fourth_down_decisions() rejects a non-frame and a bad season", {
   expect_error(cfb_fourth_down_decisions(o, season = TRUE), "one year")
   expect_error(cfb_fourth_down_decisions(o, season = 2023.5), "one year")
   expect_error(cfb_fourth_down_decisions(o), "required")
+  expect_error(cfb_fourth_down_decisions(o, season = Inf), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = 1e9), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = -1), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = 1800), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = list(2023)), "one year")
+})
+
+test_that("cfb_fourth_down_decisions() warns when the expected-points model is missing", {
+  local_mocked_bindings(
+    .cfb_ep_model_or_null = function() NULL,
+    .pbp_add_fourth_down = function(df, ...) df
+  )
+  expect_warning(cfb_fourth_down_decisions(data.frame(down = 4), season = 2023),
+                 "expected-points model")
+  # an empty frame loads nothing and does not warn
+  expect_no_warning(cfb_fourth_down_decisions(data.frame(down = numeric(0)), season = 2023))
 })

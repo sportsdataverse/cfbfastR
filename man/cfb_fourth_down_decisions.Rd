@@ -13,15 +13,16 @@ cfb_fourth_down_decisions(df, season)
 \code{over_under}, \code{period}, \code{TimeSecsRem}, \code{adj_TimeSecsRem}, \code{down},
 \code{distance}, \code{yards_to_goal}, \code{pos_score_diff_start},
 \code{pos_team_receives_2H_kickoff}, \code{pos_team_timeouts_rem_before} and
-\code{def_pos_team_timeouts_rem_before}. An \code{is_home} column, when present,
-is used in place of \code{pos_team == home}.}
+\code{def_pos_team_timeouts_rem_before}. \code{pos_team} and \code{home} are required:
+they orient the spread. An \code{is_home} column, when present, sets the home
+flag the win-probability and team-total features read.}
 
 \item{season}{The season of the plays, one year (e.g. \code{2024}). It sets the
 rule-era features of the fourth-down and field-goal models, so score one
 season at a time.}
 }
 \value{
-\code{df} with these columns appended:\tabular{lll}{
+\code{df} with these columns appended (replaced if already present):\tabular{lll}{
    col_name \tab types \tab description \cr
    go_wp \tab double \tab Win probability for the team in possession if it goes for it on fourth down (proportion 0-1). \cr
    first_down_prob \tab double \tab Modeled probability that going for it converts (first down or score). \cr
@@ -50,14 +51,22 @@ reads.
 Only real fourth downs are scored: \code{down == 4} in periods 1-4, with
 \code{yards_to_goal} between 1 and 99, a \code{distance}, a \code{TimeSecsRem}, and more
 than 30 seconds left in the game (\code{adj_TimeSecsRem > 30}). Every other row
-gets \code{NA}, and so does every row of a frame with no \code{spread} column, no
-non-missing \code{spread} at all, or no second-half kickoff flag. Within a frame
-that has lines, a row with a missing \code{spread} or \code{over_under} is still
-scored, with that input treated as missing. A model that cannot be loaded
-also leaves the columns \code{NA} rather than raising.
+gets \code{NA}, and so does every row of a frame with no \code{pos_team} or \code{home}
+column, no \code{spread} column, no non-missing \code{spread} at all, or no
+second-half kickoff flag. Within a frame that has lines, a row with a
+missing \code{spread} or \code{over_under} is still scored, with that input treated
+as missing.
 
-The models (the shared SportsDataverse fourth-down, field-goal and win
-probability boosters, and the punt distribution) are downloaded from a
+A model that cannot be loaded does not raise. The fourth-down, field-goal
+or punt model leaves the columns it feeds \code{NA}, and the recommendation is
+then chosen among the options still scored (without the fourth-down model,
+never \code{"go"}). The expected-points model is different: without it every
+win probability is computed with that feature missing and is not
+reliable, so the function warns.
+
+The models (the shared SportsDataverse fourth-down, field-goal,
+expected-points and win probability boosters, and the punt distribution)
+are downloaded from a
 GitHub release on first use and cached; see \code{\link[=cfb_clear_model_cache]{cfb_clear_model_cache()}}. They
 need the xgboost and arrow packages.
 }
