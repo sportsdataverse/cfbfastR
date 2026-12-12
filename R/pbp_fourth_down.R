@@ -44,7 +44,7 @@ NULL
     .cfb_model_env$unavailable[["fd_model"]] <- TRUE
     NULL
   }
-  if (!requireNamespace("xgboost", quietly = TRUE)) return(fail())
+  if (!.has_xgboost()) return(fail())
   f <- .cfb_model_file("fd_model.ubj")
   if (is.null(f)) return(fail())
   b <- try(xgboost::xgb.load(f), silent = TRUE)

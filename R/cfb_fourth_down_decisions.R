@@ -102,7 +102,7 @@ cfb_fourth_down_decisions <- function(df, season) {
   # ponytail: the state is built from the scorable rows only; a frame whose
   # lines are all missing on exactly those rows skips the warning.
   if (any(rows) &&
-      requireNamespace("xgboost", quietly = TRUE) &&
+      .has_xgboost() &&
       !is.null(.cfb_state_from_pbp(df[rows, , drop = FALSE], season = season_num)) &&
       !inherits(.cfb_ep_model_or_null(), "xgb.Booster")) {
     cli::cli_warn(c(

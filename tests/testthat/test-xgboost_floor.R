@@ -1,0 +1,53 @@
+# xgboost before 3.1.0 reads the vector `base_score` of every bundle booster as
+# 0.5 and scores wrong values without an error (#239).
+
+test_that(".XGB_MIN matches the DESCRIPTION floor", {
+  d <- read.dcf(system.file("DESCRIPTION", package = "cfbfastR"), fields = "Suggests")
+  floor <- regmatches(d, regexpr("xgboost \\(>= [0-9.]+\\)", d))
+  expect_identical(floor, paste0("xgboost (>= ", .XGB_MIN, ")"))
+})
+
+test_that("the installed xgboost reads the bundle's vector base_score, or is refused", {
+  skip_if_not_installed("xgboost")
+  if (utils::packageVersion("xgboost") < .XGB_MIN) {
+    expect_false(.has_xgboost())
+    return(invisible())
+  }
+  expect_true(.has_xgboost())
+  b <- xgboost::xgb.load(test_path("fixtures", "parity", "two_pt_model_457.ubj"))
+  x <- matrix(c(-7, 28.5, 6), 1,
+              dimnames = list(NULL, c("posteam_spread", "posteam_total", "pos_score_diff")))
+  # xgboost 3.2 scores -0.1661; 1.7 through 3.0 score +0.1183 (base_score read as 0.5)
+  expect_equal(stats::predict(b, x, outputmargin = TRUE), -0.1661038, tolerance = 1e-6)
+})
+
+test_that("a too-old xgboost leaves the boosters unloaded and stops direct scoring", {
+  local_mocked_bindings(.has_xgboost = function() FALSE)
+  expect_identical(.cfb_bundle_booster("ep_model.ubj"), "no_xgboost")
+  skip_if_not_installed("xgboost")
+  expect_error(.check_xgboost("to score the bundled EP model."), "3.1.0 or newer")
+})
+
+test_that(".has_xgboost() refuses xgboost 3.0.5 and accepts 3.1.0", {
+  skip_if_not_installed("xgboost")
+  local({
+    local_mocked_bindings(packageVersion = function(pkg, ...) package_version("3.0.5"),
+                          .package = "utils")
+    expect_false(.has_xgboost())
+  })
+  local({
+    local_mocked_bindings(packageVersion = function(pkg, ...) package_version("3.1.0"),
+                          .package = "utils")
+    expect_true(.has_xgboost())
+  })
+})
+
+test_that("the fallback warning names the xgboost floor", {
+  rm(list = ls(.cfb_fallback_warned), envir = .cfb_fallback_warned)
+  withr::defer(rm(list = ls(.cfb_fallback_warned), envir = .cfb_fallback_warned))
+  local_mocked_bindings(
+    .cfb_bundle_booster = function(asset) "no_xgboost",
+    .load_legacy_fg_model = function() structure(list(), class = "bam")
+  )
+  expect_warning(load_fg_model(), "3.1.0 or newer", class = "cfbfastR_legacy_model")
+})

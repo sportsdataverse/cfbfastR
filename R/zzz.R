@@ -114,6 +114,33 @@
   m
 }
 
+# xgboost before 3.1.0 reads the vector `base_score` that every bundle booster
+# carries as 0.5, so it scores wrong values without an error (#239).
+.XGB_MIN <- "3.1.0"
+
+#' Whether an xgboost that reads the bundle boosters correctly is installed
+#' @keywords internal
+#' @noRd
+.has_xgboost <- function() {
+  requireNamespace("xgboost", quietly = TRUE) &&
+    utils::packageVersion("xgboost") >= .XGB_MIN
+}
+
+#' Abort unless an xgboost that reads the bundle boosters correctly is installed
+#' @param reason What xgboost is needed for, as in [rlang::check_installed()].
+#' @keywords internal
+#' @noRd
+.check_xgboost <- function(reason) {
+  rlang::check_installed("xgboost", reason = reason)
+  if (!.has_xgboost()) {
+    min <- .XGB_MIN
+    cli::cli_abort(c(
+      "{.pkg xgboost} {min} or newer is needed {reason}",
+      "i" = "Older versions misread the bundled boosters. Update with {.code install.packages(\"xgboost\")}."
+    ))
+  }
+}
+
 #' Load a booster from the bundle, or say why it could not be
 #'
 #' @param asset File name in the `cfb_model_artifacts` release.
@@ -122,7 +149,7 @@
 #' @keywords internal
 #' @noRd
 .cfb_bundle_booster <- function(asset) {
-  if (!requireNamespace("xgboost", quietly = TRUE)) return("no_xgboost")
+  if (!.has_xgboost()) return("no_xgboost")
   f <- .cfb_model_file(asset)
   if (is.null(f)) return("download_failed")
   booster <- try(xgboost::xgb.load(f), silent = TRUE)
@@ -150,10 +177,11 @@
 .cfb_warn_legacy_model <- function(what, asset, legacy, reason) {
   if (isTRUE(.cfb_fallback_warned[[what]])) return(invisible(NULL))
   assign(what, TRUE, envir = .cfb_fallback_warned)
+  min_xgb <- .XGB_MIN
   why <- switch(reason,
     no_xgboost = c(
-      "x" = "The {.pkg xgboost} package is not installed.",
-      "i" = "Install it with {.code install.packages(\"xgboost\")} and restart R."
+      "x" = "{.pkg xgboost} {min_xgb} or newer is not installed; older versions misread the booster.",
+      "i" = "Install or update it with {.code install.packages(\"xgboost\")} and restart R."
     ),
     download_failed = c(
       "x" = "{.file {asset}} could not be downloaded from the {.val cfb_model_artifacts} release, and no copy is cached.",
