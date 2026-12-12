@@ -301,10 +301,12 @@ derived flag play for play everywhere else. `test-parity_qbr.R`.
 Re-capture: `python data-raw/parity_qbr_oracle.py`
 (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit the files.
 
-`sdvpy_two_pt_401762856.csv` and `two_pt_model_457.ubj` — captured 2026-12-12 from sportsdataverse-py
-`v0.2.0-3-g659e9b0513b` (main, with sportsdataverse-py #1637's refit two-point model), offline from the
-banked ESPN summary of game 401762856 in cfbfastR-cfb-raw (`cfb/json/raw/`). The CSV holds the ten
-offensive touchdowns sdv-py scores a two-point try on: the inputs under cfbfastR's names (`spread` is
+`sdvpy_two_pt_oracle.csv` and `two_pt_model_457.ubj` — captured 2026-12-12 from sportsdataverse-py
+`v0.2.0-3-g659e9b0513b` (main, with the two-point refit of sportsdataverse-py #457, merged as #1637),
+offline from the banked ESPN summaries of games 401762856 (home favored by 7.5) and 401858316 (home
+underdog by 7) in cfbfastR-cfb-raw (`cfb/json/raw/`). The CSV holds 19 rows, every offensive touchdown
+and every row sdv-py scores a two-point try on (`sdvpy_prob_2pt` is empty where it does not): the inputs
+under cfbfastR's names (`spread` is
 CFBD's sign, the negation of ESPN's `homeTeamSpread`; `home` / `pos_team` encode sdv-py's `is_home`) and
 sdv-py's `prob_2pt` / `two_pt_wp` as `sdvpy_*`. The `.ubj` is sdv-py's bundled `cfb/models/two_pt_model.ubj`
 (sha256 `503c8f177d902e7a…`), vendored so `test-parity_two_pt.R` runs offline; that test pins its md5.

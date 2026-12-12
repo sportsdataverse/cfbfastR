@@ -130,7 +130,7 @@ test_that(".pbp_add_two_pt_prob degrades to NA rather than raising", {
 
 # A tiny booster with the given feature names, standing in for a published one.
 fake_two_pt_booster <- function(feats) {
-  set.seed(237)
+  withr::local_seed(237)
   m <- matrix(stats::runif(200 * length(feats)), ncol = length(feats),
               dimnames = list(NULL, feats))
   d <- xgboost::xgb.DMatrix(m, label = stats::rbinom(200, 1, 0.43))

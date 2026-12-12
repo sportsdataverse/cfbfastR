@@ -1,9 +1,10 @@
 """Capture cfbfastR's two-point conversion parity oracle from sdv-py (offline).
 
-Runs ``CFBPlayProcess.run_processing_pipeline()`` on the banked ESPN summary of game 401762856 and
-writes one row per offensive touchdown sdv-py scores a two-point try on: the inputs under cfbfastR's
-play-by-play names (``spread`` is CFBD's sign, the negation of ESPN's ``homeTeamSpread``) and
-sdv-py's ``prob_2pt`` / ``two_pt_wp`` as ``sdvpy_*``. It also copies the two-point booster sdv-py
+Runs ``CFBPlayProcess.run_processing_pipeline()`` on the banked ESPN summaries of two games (one with
+the home team favored, one with it the underdog) and writes one row per offensive touchdown or per
+row sdv-py scores a two-point try on, so a row only one side scores is in the file: the inputs under
+cfbfastR's play-by-play names (``spread`` is CFBD's sign, the negation of ESPN's ``homeTeamSpread``) and
+sdv-py's ``prob_2pt`` / ``two_pt_wp`` as ``sdvpy_*`` (null where sdv-py does not score). It also copies the two-point booster sdv-py
 scored with, so ``test-parity_two_pt.R`` scores the same plays with the same model, offline.
 
     python data-raw/parity_two_pt_oracle.py
@@ -26,7 +27,7 @@ import polars as pl  # noqa: E402
 from sportsdataverse.cfb import CFBPlayProcess  # noqa: E402
 
 RAW = os.environ.get("CFB_RAW_JSON", "/mnt/sdv_repos/cfbfastR-cfb-raw/cfb/json/raw")
-GAME = 401762856
+GAMES = [401762856, 401858316]
 DEST = (
     pathlib.Path(__file__).resolve().parents[1]
     / "tests"
@@ -36,27 +37,34 @@ DEST = (
 )
 MODEL = pathlib.Path(SDV_PY) / "sportsdataverse" / "cfb" / "models" / "two_pt_model.ubj"
 
-p = CFBPlayProcess(gameId=GAME, path_to_json=RAW)
-p.cfb_pbp_disk()
-plays = pl.DataFrame(p.run_processing_pipeline()["plays"], infer_schema_length=None)
-oracle = plays.filter(pl.col("prob_2pt").is_not_null()).select(
-    pl.col("id").cast(pl.Utf8),
-    pl.col("pos_score_diff_start").cast(pl.Float64),
-    pl.col("pass_td").cast(pl.Int64),
-    pl.col("rush_td").cast(pl.Int64),
-    pl.col("offense_score_play").cast(pl.Int64),
-    (-pl.col("homeTeamSpread").cast(pl.Float64)).alias("spread"),
-    pl.col("overUnder").cast(pl.Float64).alias("over_under"),
-    pl.lit("HOME").alias("home"),
-    pl.when(pl.col("is_home").cast(pl.Boolean))
-    .then(pl.lit("HOME"))
-    .otherwise(pl.lit("AWAY"))
-    .alias("pos_team"),
-    pl.col("prob_2pt").cast(pl.Float64).alias("sdvpy_prob_2pt"),
-    pl.col("two_pt_wp").cast(pl.Float64).alias("sdvpy_two_pt_wp"),
-)
+
+
+def game_oracle(gid):
+    p = CFBPlayProcess(gameId=gid, path_to_json=RAW)
+    p.cfb_pbp_disk()
+    plays = pl.DataFrame(p.run_processing_pipeline()["plays"], infer_schema_length=None)
+    off_td = (pl.col("pass_td").cast(pl.Boolean) | pl.col("rush_td").cast(pl.Boolean)) & pl.col(
+        "offense_score_play"
+    ).cast(pl.Boolean)
+    return plays.filter(pl.col("prob_2pt").is_not_null() | off_td.fill_null(False)).select(
+        pl.lit(str(gid)).alias("game_id"),
+        pl.col("id").cast(pl.Utf8),
+        pl.col("pos_score_diff_start").cast(pl.Float64),
+        pl.col("pass_td").cast(pl.Int64),
+        pl.col("rush_td").cast(pl.Int64),
+        pl.col("offense_score_play").cast(pl.Int64),
+        (-pl.col("homeTeamSpread").cast(pl.Float64)).alias("spread"),
+        pl.col("overUnder").cast(pl.Float64).alias("over_under"),
+        pl.lit("HOME").alias("home"),
+        pl.when(pl.col("is_home").cast(pl.Boolean)).then(pl.lit("HOME")).otherwise(pl.lit("AWAY")).alias("pos_team"),
+        pl.col("prob_2pt").cast(pl.Float64).alias("sdvpy_prob_2pt"),
+        pl.col("two_pt_wp").cast(pl.Float64).alias("sdvpy_two_pt_wp"),
+    )
+
+
+oracle = pl.concat([game_oracle(g) for g in GAMES])
 assert oracle.height > 0, "no scored two-point rows"
-oracle.write_csv(DEST / "sdvpy_two_pt_401762856.csv", float_precision=10)
+oracle.write_csv(DEST / "sdvpy_two_pt_oracle.csv", float_precision=10)
 shutil.copyfile(MODEL, DEST / "two_pt_model_457.ubj")
 sha = hashlib.sha256(MODEL.read_bytes()).hexdigest()
 rev = subprocess.run(
