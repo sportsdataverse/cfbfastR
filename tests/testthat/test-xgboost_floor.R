@@ -9,7 +9,7 @@ test_that(".XGB_MIN matches the DESCRIPTION floor", {
 
 test_that("the installed xgboost reads the bundle's vector base_score, or is refused", {
   skip_if_not_installed("xgboost")
-  if (utils::packageVersion("xgboost") < .XGB_MIN) {
+  if (.xgb_version() < .XGB_MIN) {
     expect_false(.has_xgboost())
     return(invisible())
   }
@@ -77,4 +77,23 @@ test_that("every lazy booster loader returns NULL on a too-old xgboost, without 
   loaders <- list(.cfb_fd_model, .cfb_qbr_model, .cfb_xpass_model, .cfb_two_pt_model,
                   .cfb_wp_spread_model, .cfb_cp_model, .cfb_cp_air_yards_model)
   for (f in loaders) expect_null(f())
+})
+
+test_that("create_qbr() does not score a caller's booster on a too-old xgboost", {
+  skip_if_not_installed("xgboost", "3.1.0")
+  b <- xgboost::xgb.load(test_path("fixtures", "parity", "two_pt_model_457.ubj"))
+  agg <- data.frame(posteam_spread = -7, posteam_total = 28.5, pos_score_diff = 6)
+  expect_false(is.na(.qbr_predict(agg, qbr_model = b)))
+  local_mocked_bindings(.has_xgboost = function() FALSE)
+  expect_true(is.na(.qbr_predict(agg, qbr_model = b)))
+})
+
+test_that("cfb_fourth_down_decisions() warns when the installed xgboost is too old", {
+  skip_if_not_installed("xgboost")
+  local_mocked_bindings(
+    .has_xgboost = function() FALSE,
+    .fourth_down_decision_rows = function(df) rep(TRUE, nrow(df)),
+    .pbp_add_fourth_down = function(df, ...) df
+  )
+  expect_warning(cfb_fourth_down_decisions(data.frame(x = 1), season = 2024), "3.1.0 or newer")
 })

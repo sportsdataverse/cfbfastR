@@ -446,7 +446,7 @@ create_qbr <- function(play_df, qbr_model = NULL, season = NULL) {
   model <- if (is.null(qbr_model)) .cfb_qbr_model() else qbr_model
   # Anything that is not a booster -- an unavailable bundle, or a caller passing
   # the wrong object -- yields NA ratings rather than a partly-scored table.
-  if (!inherits(model, "xgb.Booster")) return(rep(NA_real_, n))
+  if (!inherits(model, "xgb.Booster") || !.has_xgboost()) return(rep(NA_real_, n))
   # Score the columns the booster itself declares, so a retrain that changes the
   # contract (the 2026-09 xQBR dropped `spread`) still scores instead of the
   # predict() below failing into an all-NA column.
