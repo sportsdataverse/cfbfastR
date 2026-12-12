@@ -60,9 +60,12 @@ as missing.
 A model that cannot be loaded does not raise. The fourth-down, field-goal
 or punt model leaves the columns it feeds \code{NA}, and the recommendation is
 then chosen among the options still scored (without the fourth-down model,
-never \code{"go"}). The expected-points model is different: without it every
-win probability is computed with that feature missing and is not
-reliable, so the function warns.
+never \code{"go"}). The expected-points model is different: without its
+booster (a failed download, or the retired fallback model, which cannot
+score these states) every win probability is computed with that feature
+missing and is not reliable, so the function warns when there are fourth
+downs to score and xgboost is installed. Without xgboost no option is
+scored and every column is \code{NA}.
 
 The models (the shared SportsDataverse fourth-down, field-goal,
 expected-points and win probability boosters, and the punt distribution)

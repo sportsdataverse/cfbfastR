@@ -42,7 +42,7 @@ outputs from the two releases.
   plays with the decision surface the play-by-play builders append (go,
   field goal and punt win probabilities, `go_boost` and
   `fourth_down_recommendation`). It returns exactly what the play-by-play
-  pipeline adds; so cfb4th can call it instead of the internal `.pbp_add_fourth_down()`.
+  pipeline adds, so cfb4th can call it instead of the internal `.pbp_add_fourth_down()`.
 
 ## New: player id crosswalk loader
 

@@ -18,9 +18,12 @@
 #' A model that cannot be loaded does not raise. The fourth-down, field-goal
 #' or punt model leaves the columns it feeds `NA`, and the recommendation is
 #' then chosen among the options still scored (without the fourth-down model,
-#' never `"go"`). The expected-points model is different: without it every
-#' win probability is computed with that feature missing and is not
-#' reliable, so the function warns.
+#' never `"go"`). The expected-points model is different: without its
+#' booster (a failed download, or the retired fallback model, which cannot
+#' score these states) every win probability is computed with that feature
+#' missing and is not reliable, so the function warns when there are fourth
+#' downs to score and xgboost is installed. Without xgboost no option is
+#' scored and every column is `NA`.
 #'
 #' The models (the shared SportsDataverse fourth-down, field-goal,
 #' expected-points and win probability boosters, and the punt distribution)
@@ -90,9 +93,13 @@ cfb_fourth_down_decisions <- function(df, season) {
       season_num < 1869 || season_num > latest) {
     cli::cli_abort("{.arg season} must be one year, e.g. {.code 2024}.")
   }
-  # Without the expected-points model the win probabilities are computed with
-  # that feature missing; say so instead of returning them silently.
-  if (nrow(df) > 0 && is.null(.cfb_ep_model_or_null())) {
+  # Without the expected-points booster the win probabilities are computed
+  # with that feature missing; say so instead of returning them silently.
+  # Only when something will be scored: no scorable rows, or no xgboost (every
+  # column NA), loads nothing.
+  if (any(.fourth_down_decision_rows(df)) &&
+      requireNamespace("xgboost", quietly = TRUE) &&
+      !inherits(.cfb_ep_model_or_null(), "xgb.Booster")) {
     cli::cli_warn(c(
       "The expected-points model could not be loaded.",
       "i" = "The win probabilities are computed without it and are not reliable."

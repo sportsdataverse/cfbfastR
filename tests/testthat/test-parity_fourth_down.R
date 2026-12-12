@@ -110,13 +110,30 @@ test_that("cfb_fourth_down_decisions() rejects a non-frame and a bad season", {
   expect_error(cfb_fourth_down_decisions(o, season = list(2023)), "one year")
 })
 
-test_that("cfb_fourth_down_decisions() warns when the expected-points model is missing", {
+test_that("cfb_fourth_down_decisions() warns when the expected-points booster is missing", {
+  skip_if_not_installed("xgboost")
+  ep_calls <- 0
+  ep_value <- NULL
   local_mocked_bindings(
-    .cfb_ep_model_or_null = function() NULL,
+    .cfb_ep_model_or_null = function() {
+      ep_calls <<- ep_calls + 1
+      ep_value
+    },
     .pbp_add_fourth_down = function(df, ...) df
   )
-  expect_warning(cfb_fourth_down_decisions(data.frame(down = 4), season = 2023),
+  play <- data.frame(down = 4, yards_to_goal = 40, distance = 3,
+                     TimeSecsRem = 600, adj_TimeSecsRem = 1500, period = 2)
+  expect_warning(cfb_fourth_down_decisions(play, season = 2023),
                  "expected-points model")
-  # an empty frame loads nothing and does not warn
+  # the retired fallback model cannot score these states either
+  ep_value <- structure(list(), class = "multinom")
+  expect_warning(cfb_fourth_down_decisions(play, season = 2023),
+                 "expected-points model")
+  # no scorable fourth down: nothing is loaded and nothing warns
+  ep_calls <- 0
+  third <- play
+  third$down <- 3
+  expect_no_warning(cfb_fourth_down_decisions(third, season = 2023))
   expect_no_warning(cfb_fourth_down_decisions(data.frame(down = numeric(0)), season = 2023))
+  expect_equal(ep_calls, 0)
 })
