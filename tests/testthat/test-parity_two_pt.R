@@ -38,8 +38,9 @@ local_oracle_booster <- function(env = parent.frame()) {
 test_that("the vendored booster is the refit the oracle was scored with", {
   expect_identical(unname(tools::md5sum(booster_path)), oracle_two_pt_md5)
   local_oracle_booster()
-  expect_identical(.booster_feature_names(.cfb_model_env$two_pt),
-                   c("posteam_spread", "posteam_total", "pos_score_diff"))
+  fn <- .booster_feature_names(.cfb_model_env$two_pt)
+  skip_if(!length(fn), "this xgboost loads no feature names; the card fallback test covers it")
+  expect_identical(fn, c("posteam_spread", "posteam_total", "pos_score_diff"))
 })
 
 test_that("the oracle's rows are offensive touchdowns with a line, in two games", {
@@ -53,6 +54,10 @@ test_that("the oracle's rows are offensive touchdowns with a line, in two games"
 
 test_that("prob_2pt matches sdv-py on every try of two real games", {
   local_oracle_booster()
+  # read only where xgboost loads no feature names (1.7): keeps this offline there
+  local_mocked_bindings(
+    cfb_card_features = function(model) c("posteam_spread", "posteam_total", "pos_score_diff")
+  )
   o <- read_oracle()
   # no season: the refit has no era feature, so none is needed
   out <- .pbp_add_two_pt_prob(o, season = NULL)
@@ -72,6 +77,7 @@ test_that("a booster without feature names (xgboost 1.7) is scored by its card's
   )
   expect_equal(.pbp_add_two_pt_prob(o)$prob_2pt, o$sdvpy_prob_2pt, tolerance = tol)
 
+  # no card either: the pre-#457 four, which this refit booster rejects, so NA
   local_mocked_bindings(cfb_card_features = function(model) stop("no card"))
   expect_true(all(is.na(.pbp_add_two_pt_prob(o)$prob_2pt)))
 })

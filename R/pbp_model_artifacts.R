@@ -1042,7 +1042,8 @@ cfb_clear_model_cache <- function() {
 #'
 #' The booster's own feature names pick and order the columns (sportsdataverse-py #457 refit the
 #' model on the first three and dropped `era`); xgboost 1.7 does not expose them on a loaded
-#' booster, so the model card's list stands in there. `era` is the ORDINAL era
+#' booster, so the model card's list stands in there, and without a card the pre-#457 four.
+#' `era` is the ORDINAL era
 #' ([.cfb_era_ordinal()], cuts 2006/2013/2020), still built for a pre-#457 booster.
 #'
 #' @keywords internal
@@ -1161,8 +1162,11 @@ cfb_clear_model_cache <- function() {
   model <- .cfb_two_pt_model()
   if (is.null(model)) return(df)
   feats <- .booster_feature_names(model)
-  # no card either: the try-error's text builds no column, so the scoring try below yields NA
-  if (!length(feats)) feats <- try(cfb_card_features("two_pt_model"), silent = TRUE)
+  if (!length(feats)) {
+    feats <- try(cfb_card_features("two_pt_model"), silent = TRUE)
+    # no card either (offline): the pre-#457 four, which a cached old booster was trained on
+    if (inherits(feats, "try-error")) feats <- .TWO_PT_BUILDABLE
+  }
   if ("era" %in% feats && (is.null(season) || all(is.na(season)))) return(df)
 
   p <- try({
