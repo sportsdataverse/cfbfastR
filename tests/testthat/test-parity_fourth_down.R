@@ -75,3 +75,22 @@ test_that("go / field-goal / punt win probabilities match sdv-py on real plays",
   skip_if(R.version$arch != "x86_64", "go_boost oracle is x86-64 (xgboost float32 output differs on arm64)")
   check("go_boost")
 })
+
+test_that("cfb_fourth_down_decisions() is the surface .pbp_add_fourth_down() appends", {
+  skip_if_no_models()
+  o <- read_oracle()
+  expect_identical(cfb_fourth_down_decisions(o, season = 2023),
+                   .pbp_add_fourth_down(o, season = 2023))
+  # season as a string is the same year
+  expect_identical(cfb_fourth_down_decisions(o, season = "2023"),
+                   .pbp_add_fourth_down(o, season = 2023))
+})
+
+test_that("cfb_fourth_down_decisions() rejects a non-frame and a bad season", {
+  skip_on_cran()
+  o <- read_oracle()
+  expect_error(cfb_fourth_down_decisions(list(a = 1), season = 2023), "data frame")
+  expect_error(cfb_fourth_down_decisions(o, season = c(2023, 2024)), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = "x"), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = NA), "one year")
+})

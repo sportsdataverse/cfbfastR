@@ -65,7 +65,8 @@ cfb_card_reset_cache()
 \seealso{
 Other CFB Model Calculators:
 \code{\link{calculate_cfb_models}},
-\code{\link[=cfb_clear_model_cache]{cfb_clear_model_cache()}}
+\code{\link[=cfb_clear_model_cache]{cfb_clear_model_cache()}},
+\code{\link[=cfb_fourth_down_decisions]{cfb_fourth_down_decisions()}}
 }
 \concept{CFB Model Calculators}
 \keyword{CFB}
