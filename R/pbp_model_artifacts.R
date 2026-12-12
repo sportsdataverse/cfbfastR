@@ -1041,8 +1041,9 @@ cfb_clear_model_cache <- function() {
 #' Two-point conversion features this scorer can build
 #'
 #' The booster's own feature names pick and order the columns (sportsdataverse-py #457 refit the
-#' model on the first three and dropped `era`). `era` is the ORDINAL era ([.cfb_era_ordinal()],
-#' cuts 2006/2013/2020), still built for a pre-#457 booster in a cache.
+#' model on the first three and dropped `era`); xgboost 1.7 does not expose them on a loaded
+#' booster, so the model card's list stands in there. `era` is the ORDINAL era
+#' ([.cfb_era_ordinal()], cuts 2006/2013/2020), still built for a pre-#457 booster.
 #'
 #' @keywords internal
 #' @noRd
@@ -1160,14 +1161,15 @@ cfb_clear_model_cache <- function() {
   model <- .cfb_two_pt_model()
   if (is.null(model)) return(df)
   feats <- .booster_feature_names(model)
-  # a feature this scorer cannot build would misalign the matrix: no score beats a wrong one
-  if (!length(feats) || !all(feats %in% .TWO_PT_BUILDABLE)) return(df)
+  # no card either: the try-error's text builds no column, so the scoring try below yields NA
+  if (!length(feats)) feats <- try(cfb_card_features("two_pt_model"), silent = TRUE)
   if ("era" %in% feats && (is.null(season) || all(is.na(season)))) return(df)
 
   p <- try({
     cols <- list(posteam_spread = spread, posteam_total = total,
                  pos_score_diff = .two_pt_score_diff(df))
     if ("era" %in% feats) cols$era <- .cfb_era_ordinal(season, nrow(df))
+    # a feature this scorer cannot build leaves fewer columns than names: the error, caught, is NA
     x <- do.call(cbind, cols[feats])
     colnames(x) <- feats
     as.numeric(stats::predict(model, x))

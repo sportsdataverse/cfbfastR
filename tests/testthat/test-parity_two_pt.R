@@ -62,3 +62,16 @@ test_that("prob_2pt matches sdv-py on every try of two real games", {
   expect_equal(out$prob_2pt, o$sdvpy_prob_2pt, tolerance = tol)
   expect_equal(.pbp_add_two_pt_prob(o, season = 2025)$prob_2pt, out$prob_2pt)
 })
+
+test_that("a booster without feature names (xgboost 1.7) is scored by its card's list", {
+  local_oracle_booster()
+  o <- read_oracle()
+  local_mocked_bindings(
+    .booster_feature_names = function(model) character(),
+    cfb_card_features = function(model) c("posteam_spread", "posteam_total", "pos_score_diff")
+  )
+  expect_equal(.pbp_add_two_pt_prob(o)$prob_2pt, o$sdvpy_prob_2pt, tolerance = tol)
+
+  local_mocked_bindings(cfb_card_features = function(model) stop("no card"))
+  expect_true(all(is.na(.pbp_add_two_pt_prob(o)$prob_2pt)))
+})

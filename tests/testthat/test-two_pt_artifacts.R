@@ -158,7 +158,7 @@ test_that("only a booster with an era feature needs a season", {
   expect_false(is.na(.pbp_add_two_pt_prob(two_pt_row, season = NULL)$prob_2pt))
 })
 
-test_that("a booster feature the scorer cannot build scores NA, not a shifted matrix", {
+test_that("a booster feature the scorer cannot build scores NA", {
   skip_if_not_installed("xgboost")
   local_two_pt_booster(fake_two_pt_booster(c("posteam_spread", "posteam_total", "pos_score_diff",
                                               "timeouts")))

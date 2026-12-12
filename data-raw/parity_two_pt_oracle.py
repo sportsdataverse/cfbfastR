@@ -46,7 +46,9 @@ def game_oracle(gid):
     off_td = (pl.col("pass_td").cast(pl.Boolean) | pl.col("rush_td").cast(pl.Boolean)) & pl.col(
         "offense_score_play"
     ).cast(pl.Boolean)
-    return plays.filter(pl.col("prob_2pt").is_not_null() | off_td.fill_null(False)).select(
+    rows = plays.filter(pl.col("prob_2pt").is_not_null() | off_td.fill_null(False))
+    assert rows["is_home"].null_count() == 0, "is_home is null on a scored row"
+    return rows.select(
         pl.lit(str(gid)).alias("game_id"),
         pl.col("id").cast(pl.Utf8),
         pl.col("pos_score_diff_start").cast(pl.Float64),
