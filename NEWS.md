@@ -36,6 +36,14 @@ outputs from the two releases.
   `calculate_*()` call that cannot fetch its model or card says why (the
   download's own message) and that the models come from GitHub.
 
+## New: fourth-down decisions as an exported function
+
+* `cfb_fourth_down_decisions(df, season)` scores each fourth down of
+  regulation with more than 30 seconds left in a frame of plays with the decision surface the play-by-play builders append (go,
+  field goal and punt win probabilities, `go_boost` and
+  `fourth_down_recommendation`). It returns exactly what the play-by-play
+  pipeline adds, so cfb4th can call it instead of the internal `.pbp_add_fourth_down()`.
+
 ## New: player id crosswalk loader
 
 * `load_cfb_players_crosswalk()` reads the per-season ESPN athlete to CBS
@@ -43,7 +51,7 @@ outputs from the two releases.
   `cfb_crosswalk` release, the same asset as sportsdataverse-py's
   `load_cfb_players_crosswalk()` (#234).
 
-## Changed: CFBD and ESPN request failures raise an error instead of returning nothing
+## Changed: CFBD, ESPN, Fox and Yahoo request failures raise an error instead of returning nothing
 
 * A failed `cfbd_*()` request used to print "Invalid arguments or no ... data
   available!" and return an empty frame, so a bad API key, a CFBD outage, a
@@ -68,7 +76,8 @@ outputs from the two releases.
   return a one-row all-NA frame for an empty response.
 * `cfbd_pbp_data()` and `cfbd_pbp_data_v2()`: a 204 or empty `/plays`
   response takes the existing empty-result path (`NULL` with a bye-week
-  warning, as before), and a failed `/plays` request raises a `cfbfastR_error`.
+  warning from `cfbd_pbp_data()` and a bye-week message from
+  `cfbd_pbp_data_v2()`, as before), and a failed `/plays` request raises a `cfbfastR_error`.
   The drives (and, for `cfbd_pbp_data_v2()`, the games) lookups are required
   to build the play-by-play, so a failed or empty one now raises instead of
   producing frames with missing drive results or wrong team attribution. The
@@ -124,6 +133,12 @@ outputs from the two releases.
   warns with the missing ids and returns the rest. The box score is the raw `playbookBoxscore` payload: each side's featured players
   with up to 12 headline stats, plus drives, play-by-play and win probability,
   but no team-stat rows. An unknown game id is a message and `NULL`.
+
+## Changed: `cfbd_metrics_ppa_players_games()` returns `game_id`
+
+* The CFBD API began returning each game's id in December 2026; the
+  function now returns it as `game_id` (integer), its first column. The
+  help page also lists `season_type`, which it already returned.
 
 ## Changed: smaller installed help
 
@@ -511,7 +526,7 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   `calculate_wpa()` and the decision surfaces. **`wp_before`, `wp_after`,
   `wpa`, `vegas_wp` and the decision-surface WP columns change.**
 * The fourth-down go branch toggled the 2H-kickoff flag twice on a failed
-  conversion or a touchdown, so the new offence always got 0 in the first
+  conversion or a touchdown, so the new offense always got 0 in the first
   half. It now toggles once (sportsdataverse-py #1449).
 * Decision-surface WP now goes through the same overtime correction as
   `wp_before`, and a state with no regulation time left is scored as decided
@@ -907,7 +922,7 @@ Two more read the provider alias tables in the same tag:
   247Sports and On3 use for each ESPN team, with the seasons each holds, for
   mapping a provider's team id or name onto the ESPN `team_id`.
 * `load_cfb_player_aliases()`: the player ids NCAA (stats.ncaa.org), CBS,
-  Yahoo and Fox use for each ESPN athlete, with the ESPN team, the seasons,
+  Yahoo, Fox, 247Sports and On3 (recruit rows) use for each ESPN athlete, with the ESPN team, the seasons,
   and how each was matched.
 
 The loaders read the tag's parquet files, not its csv copies, so ids stay

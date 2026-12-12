@@ -632,12 +632,14 @@ cfbd_metrics_ppa_games <- function(year,
 #' @param threshold (*Integer* optional): Minimum threshold of plays.
 #' @param excl_garbage_time (*Logical* default FALSE): Select whether to exclude Garbage Time (TRUE or FALSE)
 #'
-#' @return [cfbd_metrics_ppa_players_games()] - A data frame with 10 variables:
+#' @return [cfbd_metrics_ppa_players_games()] - A data frame with 12 variables:
 #'
 #'  |col_name     |types     |description                                                                       |
 #'  |:------------|:---------|:---------------------------------------------------------------------------------|
+#'  |game_id      |integer   |Referencing game id (returned by the API since December 2026).                    |
 #'  |season       |integer   |Season of the game.                                                               |
 #'  |week         |integer   |Game week of the season.                                                          |
+#'  |season_type  |character |Season type of the game.                                                          |
 #'  |athlete_id   |character |Athlete referencing id.                                                           |
 #'  |name         |character |Athlete name.                                                                     |
 #'  |position     |character |Athlete position.                                                                 |
@@ -721,7 +723,9 @@ cfbd_metrics_ppa_players_games <- function(year = NULL,
         jsonlite::fromJSON(flatten = TRUE) |>
         dplyr::rename(
           "season_type" = "seasonType",
-          "athlete_id" = "id"
+          "athlete_id" = "id",
+          # gameId arrived in the API in December 2026; older payloads lack it
+          dplyr::any_of(c("game_id" = "gameId"))
         )
       colnames(df) <- gsub("averagePPA.", "avg_PPA_", colnames(df))
 

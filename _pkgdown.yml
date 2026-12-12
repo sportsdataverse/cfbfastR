@@ -440,6 +440,7 @@ reference:
       - starts_with("calculate_")
       - '`cfb_model_card`'
       - '`cfb_clear_model_cache`'
+      - '`cfb_fourth_down_decisions`'
   - subtitle: Passing Data
     desc: Functions exported by cfbfastR sourced from the passing endpoints of the CollegeFootballData API (2025 onward)
     contents:

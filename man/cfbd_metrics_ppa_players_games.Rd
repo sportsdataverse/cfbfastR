@@ -41,10 +41,12 @@ Can be found using the \code{\link[=cfbd_player_info]{cfbd_player_info()}} funct
 \item{excl_garbage_time}{(\emph{Logical} default FALSE): Select whether to exclude Garbage Time (TRUE or FALSE)}
 }
 \value{
-\code{\link[=cfbd_metrics_ppa_players_games]{cfbd_metrics_ppa_players_games()}} - A data frame with 10 variables:\tabular{lll}{
+\code{\link[=cfbd_metrics_ppa_players_games]{cfbd_metrics_ppa_players_games()}} - A data frame with 12 variables:\tabular{lll}{
    col_name \tab types \tab description \cr
+   game_id \tab integer \tab Referencing game id (returned by the API since December 2026). \cr
    season \tab integer \tab Season of the game. \cr
    week \tab integer \tab Game week of the season. \cr
+   season_type \tab character \tab Season type of the game. \cr
    athlete_id \tab character \tab Athlete referencing id. \cr
    name \tab character \tab Athlete name. \cr
    position \tab character \tab Athlete position. \cr

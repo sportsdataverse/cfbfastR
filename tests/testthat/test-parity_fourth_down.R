@@ -75,3 +75,73 @@ test_that("go / field-goal / punt win probabilities match sdv-py on real plays",
   skip_if(R.version$arch != "x86_64", "go_boost oracle is x86-64 (xgboost float32 output differs on arm64)")
   check("go_boost")
 })
+
+test_that("cfb_fourth_down_decisions() is the surface .pbp_add_fourth_down() appends", {
+  skip_if_no_models()
+  o <- read_oracle()
+  res <- cfb_fourth_down_decisions(o, season = 2023)
+  expect_identical(res, .pbp_add_fourth_down(o, season = 2023))
+  expect_gt(sum(!is.na(res$go_wp)), 0)
+  # a factor season is the year, not its level code
+  expect_identical(cfb_fourth_down_decisions(o, season = factor("2023")), res)
+  # season as a string is the same year
+  expect_identical(cfb_fourth_down_decisions(o, season = "2023"),
+                   .pbp_add_fourth_down(o, season = 2023))
+  # the season is passed on: another rule era scores differently
+  r10 <- cfb_fourth_down_decisions(o, season = 2010)
+  expect_identical(r10, .pbp_add_fourth_down(o, season = 2010))
+  expect_false(isTRUE(all.equal(r10$go_wp, res$go_wp)))
+})
+
+test_that("cfb_fourth_down_decisions() rejects a non-frame and a bad season", {
+  # argument checks only: no models, no network
+  o <- data.frame(down = 4)
+  expect_error(cfb_fourth_down_decisions(list(a = 1), season = 2023), "data frame")
+  expect_error(cfb_fourth_down_decisions(o, season = c(2023, 2024)), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = "x"), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = NA), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = TRUE), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = 2023.5), "one year")
+  expect_error(cfb_fourth_down_decisions(o), "required")
+  expect_error(cfb_fourth_down_decisions(o, season = Inf), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = 1e9), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = -1), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = 1800), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = list(2023)), "one year")
+})
+
+test_that("cfb_fourth_down_decisions() warns when the expected-points booster is missing", {
+  skip_if_not_installed("xgboost")
+  ep_calls <- 0
+  ep_value <- NULL
+  local_mocked_bindings(
+    .cfb_ep_model_or_null = function() {
+      ep_calls <<- ep_calls + 1
+      ep_value
+    },
+    .pbp_add_fourth_down = function(df, ...) df
+  )
+  play <- data.frame(down = 4, yards_to_goal = 40, distance = 3,
+                     TimeSecsRem = 600, adj_TimeSecsRem = 1500, period = 2,
+                     pos_team = "A", home = "A", spread = -3, over_under = 50,
+                     pos_score_diff_start = 0, pos_team_receives_2H_kickoff = 1,
+                     pos_team_timeouts_rem_before = 3,
+                     def_pos_team_timeouts_rem_before = 3)
+  expect_warning(cfb_fourth_down_decisions(play, season = 2023),
+                 "expected-points model")
+  # the retired fallback model cannot score these states either
+  ep_value <- structure(list(), class = "multinom")
+  expect_warning(cfb_fourth_down_decisions(play, season = 2023),
+                 "expected-points model")
+  # no scorable fourth down: nothing is loaded and nothing warns
+  ep_calls <- 0
+  third <- play
+  third$down <- 3
+  expect_no_warning(cfb_fourth_down_decisions(third, season = 2023))
+  # a fourth down with no scoring state (no line): nothing is scored or loaded
+  no_line <- play
+  no_line$spread <- NULL
+  expect_no_warning(cfb_fourth_down_decisions(no_line, season = 2023))
+  expect_no_warning(cfb_fourth_down_decisions(data.frame(down = numeric(0)), season = 2023))
+  expect_equal(ep_calls, 0)
+})

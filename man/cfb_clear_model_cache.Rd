@@ -40,6 +40,7 @@ cfb_clear_model_cache()
 \seealso{
 Other CFB Model Calculators:
 \code{\link{calculate_cfb_models}},
+\code{\link[=cfb_fourth_down_decisions]{cfb_fourth_down_decisions()}},
 \code{\link[=cfb_model_card]{cfb_model_card()}}
 }
 \concept{CFB Model Calculators}
