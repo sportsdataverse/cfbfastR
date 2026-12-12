@@ -74,14 +74,14 @@ This is a minor release (3.0.0 -> 3.1.0). It:
 
 ## Test environments
 
-All on commit 95345bb9, which differs from the submitted commit only in this
-file.
+All but the offline check are on commit 95345bb9, which differs from the
+submitted commit only in this file.
 
 * local Windows 10 x64 (build 19045), R 4.6.0 ucrt, 2026-12-11 (US Eastern):
   `R CMD check --as-cran --run-donttest --timings` on the `R CMD build`
   tarball, with the PDF manual, `_R_CHECK_CRAN_INCOMING_REMOTE_=true`, and no
-  CollegeFootballData API key set (`R_ENVIRON_USER` pointing at an empty
-  file). `Status: OK`; testthat `[ FAIL 0 | WARN 0 | SKIP 436 | PASS 1971 ]`.
+  CollegeFootballData API key set (`R_ENVIRON_USER` set to an empty
+  value). `Status: OK`; testthat `[ FAIL 0 | WARN 0 | SKIP 436 | PASS 1971 ]`.
 * R-hub v2 (run
   https://github.com/sportsdataverse/cfbfastR/actions/runs/48926919845,
   2026-12-11 (US Eastern)): linux and windows, both R-devel, both
@@ -93,10 +93,11 @@ file.
   (its head e03aca8f8 has the same tree).
 * The offline check (`R CMD check --run-donttest --no-tests --no-manual` with
   the network blocked and no API key, `Status: OK`) was last run on
-  2026-11-09 and not re-run since. Of the two help pages added since,
-  `cfb_fourth_down_decisions()` runs its example only in an interactive
-  session, and `load_cfb_players_crosswalk()` wraps its download in `try()`
-  inside `\donttest`.
+  2026-11-09 and not re-run since. Of the three help pages with examples
+  added since, `cfb_game_story()` and `cfb_fourth_down_decisions()` run
+  their examples only in an interactive session, and
+  `load_cfb_players_crosswalk()` wraps its download in `try()` inside
+  `\donttest`.
 * win-builder was not used (unreachable since 2026-11-24).
 
 ## R CMD check results
@@ -113,7 +114,7 @@ before sending a request.
 
 An earlier check of this release listed three examples over 5 s. Two now
 parse faster: name cleaning in the ESPN participant and Yahoo stat parsers is
-memoised, with identical output. Whole-season downloads and examples that make
+memoized, with identical output. Whole-season downloads and examples that make
 one request per row now run only in an interactive session (listed below).
 Timed in that check (before) and in the check above (after):
 
@@ -142,7 +143,8 @@ Examples that would take much longer run only in an interactive session
 
 * `load_cfb_pbp()`, `update_cfb_db()`, `load_espn_cfb_pbp()` and
   `load_ncaa_mfb_pbp_cfbfastr()` download whole seasons of play-by-play, as
-  does `cfb_game_story()`'s example, which needs a season to pick a game from.
+  do the examples of `cfb_game_story()`, which needs a season to pick a
+  game from, and `cfb_fourth_down_decisions()`, which scores one.
 * `espn_cfb_seasons()`, `espn_cfb_coaches()`, `espn_cfb_team_roster()`,
   `espn_cfb_game_player_box()`, `espn_cfb_groups()`, `espn_cfb_awards()` and
   `espn_cfb_positions()` make one request per row (season, coach, player,
@@ -154,8 +156,9 @@ Examples that would take much longer run only in an interactive session
   on first use. `calculate_epa()` and `calculate_wpa()` run theirs offline,
   outside `\donttest`.
 
-With the network blocked, Status: OK; every network example fails inside
-`try()` with an informative message.
+With the network blocked (2026-11-09 offline check), Status: OK; every
+network example run under `R CMD check` fails inside `try()` with an
+informative message.
 
 Under `R CMD check` the model bundle that examples download is cached in
 `tempdir()`, so the check leaves nothing in the user's file space.
@@ -178,16 +181,17 @@ classed `cfbfastR_error` on a failed request (`cfbfastR_http_error`, carrying
 the `status`, for an HTTP error); when the resource answers but has no data
 they return an empty table (`yahoo_cfb_boxscore()`, which returns the raw JSON
 list, returns `NULL`). `yahoo_cfb_scoreboard()` also raises when Yahoo lists a
-week's games but then returns none of them. Every example that touches the network is wrapped in
-`try()`, and in `\donttest{}` or behind `interactive()` (listed above). Every
+week's games but then returns none of them. Every example that touches the
+network under `R CMD check` is wrapped in `try()` and in `\donttest{}`; the
+rest run only behind `interactive()` (listed above). Every
 `cfbd_*()` function needs a CollegeFootballData API key; when no
 key is set, its example stops with an informative error before sending any
 request.
 
 ## Reverse dependencies
 
-cfbseedR 0.2.0 (Suggests cfbfastR) is the only reverse dependency on CRAN
-(`tools::package_dependencies("cfbfastR", reverse = TRUE, which = "most")`,
-2026-11-29). Its `R CMD check` against cfbfastR 3.1.0 on 2026-11-06: Status:
-OK. That check predates the later code changes listed under Test
-environments; it will be re-run against the final commit at submission.
+None: `tools::package_dependencies("cfbfastR", reverse = TRUE, which =
+"most")` against CRAN on 2026-12-12 returns no packages (cfbseedR 0.3.0 no
+longer uses cfbfastR). cfb4th 0.3.0, not yet on CRAN, imports
+cfbfastR (>= 3.1.0); its `R CMD check --as-cran` against this cfbfastR
+gives only the "New submission" NOTE.
