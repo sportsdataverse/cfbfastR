@@ -169,6 +169,17 @@ test_that("a nameless pre-#457 booster with no card is still scored, as before",
   expect_true(is.na(.pbp_add_two_pt_prob(two_pt_row, season = NULL)$prob_2pt))
 })
 
+test_that("a nameless pre-#457 booster ignores a newer card's shorter feature list", {
+  skip_if_not_installed("xgboost")
+  local_two_pt_booster(fake_two_pt_booster(.TWO_PT_BUILDABLE))
+  named <- .pbp_add_two_pt_prob(two_pt_row, season = 2021)$prob_2pt
+  local_mocked_bindings(
+    .booster_feature_names = function(model) character(),
+    cfb_card_features = function(model) c("posteam_spread", "posteam_total", "pos_score_diff")
+  )
+  expect_equal(.pbp_add_two_pt_prob(two_pt_row, season = 2021)$prob_2pt, named)
+})
+
 test_that("a booster feature the scorer cannot build scores NA", {
   skip_if_not_installed("xgboost")
   local_two_pt_booster(fake_two_pt_booster(c("posteam_spread", "posteam_total", "pos_score_diff",

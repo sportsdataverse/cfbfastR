@@ -1042,7 +1042,8 @@ cfb_clear_model_cache <- function() {
 #'
 #' The booster's own feature names pick and order the columns (sportsdataverse-py #457 refit the
 #' model on the first three and dropped `era`); xgboost 1.7 does not expose them on a loaded
-#' booster, so the model card's list stands in there, and without a card the pre-#457 four.
+#' booster, so the model card's list stands in there when its length matches the booster's, and
+#' otherwise the pre-#457 four.
 #' `era` is the ORDINAL era
 #' ([.cfb_era_ordinal()], cuts 2006/2013/2020), still built for a pre-#457 booster.
 #'
@@ -1163,9 +1164,14 @@ cfb_clear_model_cache <- function() {
   if (is.null(model)) return(df)
   feats <- .booster_feature_names(model)
   if (!length(feats)) {
-    feats <- try(cfb_card_features("two_pt_model"), silent = TRUE)
-    # no card either (offline): the pre-#457 four, which a cached old booster was trained on
-    if (inherits(feats, "try-error")) feats <- .TWO_PT_BUILDABLE
+    card <- try(cfb_card_features("two_pt_model"), silent = TRUE)
+    nf <- try({
+      cfg <- xgboost::xgb.config(model)  # a list on xgboost 3, a JSON string on 1.7
+      if (is.character(cfg)) cfg <- jsonlite::fromJSON(cfg)
+      as.integer(cfg$learner$learner_model_param$num_feature)
+    }, silent = TRUE)
+    # no card, or one from a newer release than this cached booster: the pre-#457 four
+    feats <- if (!inherits(card, "try-error") && identical(length(card), nf)) card else .TWO_PT_BUILDABLE
   }
   if ("era" %in% feats && (is.null(season) || all(is.na(season)))) return(df)
 
