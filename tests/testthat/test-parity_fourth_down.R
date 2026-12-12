@@ -79,8 +79,11 @@ test_that("go / field-goal / punt win probabilities match sdv-py on real plays",
 test_that("cfb_fourth_down_decisions() is the surface .pbp_add_fourth_down() appends", {
   skip_if_no_models()
   o <- read_oracle()
-  expect_identical(cfb_fourth_down_decisions(o, season = 2023),
-                   .pbp_add_fourth_down(o, season = 2023))
+  res <- cfb_fourth_down_decisions(o, season = 2023)
+  expect_identical(res, .pbp_add_fourth_down(o, season = 2023))
+  expect_gt(sum(!is.na(res$go_wp)), 0)
+  # a factor season is the year, not its level code
+  expect_identical(cfb_fourth_down_decisions(o, season = factor("2023")), res)
   # season as a string is the same year
   expect_identical(cfb_fourth_down_decisions(o, season = "2023"),
                    .pbp_add_fourth_down(o, season = 2023))
@@ -93,4 +96,7 @@ test_that("cfb_fourth_down_decisions() rejects a non-frame and a bad season", {
   expect_error(cfb_fourth_down_decisions(o, season = c(2023, 2024)), "one year")
   expect_error(cfb_fourth_down_decisions(o, season = "x"), "one year")
   expect_error(cfb_fourth_down_decisions(o, season = NA), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = TRUE), "one year")
+  expect_error(cfb_fourth_down_decisions(o, season = 2023.5), "one year")
+  expect_error(cfb_fourth_down_decisions(o), "required")
 })

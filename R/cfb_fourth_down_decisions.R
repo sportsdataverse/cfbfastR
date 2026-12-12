@@ -7,11 +7,13 @@
 #' reads.
 #'
 #' Only real fourth downs are scored: `down == 4` in periods 1-4, with
-#' `yards_to_goal` between 1 and 99, a `distance`, and more than 30 seconds
-#' left in the game (`adj_TimeSecsRem > 30`). Every other row, and every row of
-#' a frame without a pre-game line (`spread`) or a second-half kickoff flag,
-#' gets `NA`. A model that cannot be loaded also leaves the columns `NA`
-#' rather than raising.
+#' `yards_to_goal` between 1 and 99, a `distance`, a `TimeSecsRem`, and more
+#' than 30 seconds left in the game (`adj_TimeSecsRem > 30`). Every other row
+#' gets `NA`, and so does every row of a frame with no `spread` column, no
+#' non-missing `spread` at all, or no second-half kickoff flag. Within a frame
+#' that has lines, a row with a missing `spread` or `over_under` is still
+#' scored, with that input treated as missing. A model that cannot be loaded
+#' also leaves the columns `NA` rather than raising.
 #'
 #' The models (the shared SportsDataverse fourth-down, field-goal and win
 #' probability boosters, and the punt distribution) are downloaded from a
@@ -24,7 +26,8 @@
 #'   `over_under`, `period`, `TimeSecsRem`, `adj_TimeSecsRem`, `down`,
 #'   `distance`, `yards_to_goal`, `pos_score_diff_start`,
 #'   `pos_team_receives_2H_kickoff`, `pos_team_timeouts_rem_before` and
-#'   `def_pos_team_timeouts_rem_before`.
+#'   `def_pos_team_timeouts_rem_before`. An `is_home` column, when present,
+#'   is used in place of `pos_team == home`.
 #' @param season The season of the plays, one year (e.g. `2024`). It sets the
 #'   rule-era features of the fourth-down and field-goal models, so score one
 #'   season at a time.
@@ -55,15 +58,20 @@
 #' # Downloads a season of play-by-play and the models on first use.
 #' try({
 #'   pbp <- load_cfb_pbp(2024)
-#'   fourth <- pbp[pbp$down == 4 & pbp$game_id == pbp$game_id[1], ]
+#'   fourth <- pbp[which(pbp$down == 4 & pbp$game_id == pbp$game_id[1]), ]
 #'   cfb_fourth_down_decisions(fourth, season = 2024)
 #' })
 cfb_fourth_down_decisions <- function(df, season) {
   if (!is.data.frame(df)) {
     cli::cli_abort("{.arg df} must be a data frame.")
   }
-  season_num <- suppressWarnings(as.numeric(season))
-  if (length(season) != 1L || is.na(season_num)) {
+  if (missing(season)) {
+    cli::cli_abort("{.arg season} is required: one year, e.g. {.code 2024}.")
+  }
+  # as.character() first so factor("2023") is 2023, not its level code
+  season_num <- suppressWarnings(as.numeric(as.character(season)))
+  if (length(season) != 1L || is.logical(season) || is.na(season_num) ||
+      season_num != round(season_num)) {
     cli::cli_abort("{.arg season} must be one year, e.g. {.code 2024}.")
   }
   .pbp_add_fourth_down(df, season = season_num)

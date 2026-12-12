@@ -13,7 +13,8 @@ cfb_fourth_down_decisions(df, season)
 \code{over_under}, \code{period}, \code{TimeSecsRem}, \code{adj_TimeSecsRem}, \code{down},
 \code{distance}, \code{yards_to_goal}, \code{pos_score_diff_start},
 \code{pos_team_receives_2H_kickoff}, \code{pos_team_timeouts_rem_before} and
-\code{def_pos_team_timeouts_rem_before}.}
+\code{def_pos_team_timeouts_rem_before}. An \code{is_home} column, when present,
+is used in place of \code{pos_team == home}.}
 
 \item{season}{The season of the plays, one year (e.g. \code{2024}). It sets the
 rule-era features of the fourth-down and field-goal models, so score one
@@ -47,11 +48,13 @@ reads.
 }
 \details{
 Only real fourth downs are scored: \code{down == 4} in periods 1-4, with
-\code{yards_to_goal} between 1 and 99, a \code{distance}, and more than 30 seconds
-left in the game (\code{adj_TimeSecsRem > 30}). Every other row, and every row of
-a frame without a pre-game line (\code{spread}) or a second-half kickoff flag,
-gets \code{NA}. A model that cannot be loaded also leaves the columns \code{NA}
-rather than raising.
+\code{yards_to_goal} between 1 and 99, a \code{distance}, a \code{TimeSecsRem}, and more
+than 30 seconds left in the game (\code{adj_TimeSecsRem > 30}). Every other row
+gets \code{NA}, and so does every row of a frame with no \code{spread} column, no
+non-missing \code{spread} at all, or no second-half kickoff flag. Within a frame
+that has lines, a row with a missing \code{spread} or \code{over_under} is still
+scored, with that input treated as missing. A model that cannot be loaded
+also leaves the columns \code{NA} rather than raising.
 
 The models (the shared SportsDataverse fourth-down, field-goal and win
 probability boosters, and the punt distribution) are downloaded from a
@@ -63,7 +66,7 @@ need the xgboost and arrow packages.
 # Downloads a season of play-by-play and the models on first use.
 try({
   pbp <- load_cfb_pbp(2024)
-  fourth <- pbp[pbp$down == 4 & pbp$game_id == pbp$game_id[1], ]
+  fourth <- pbp[which(pbp$down == 4 & pbp$game_id == pbp$game_id[1]), ]
   cfb_fourth_down_decisions(fourth, season = 2024)
 })
 \dontshow{\}) # examplesIf}
