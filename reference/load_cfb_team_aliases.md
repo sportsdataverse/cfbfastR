@@ -68,7 +68,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_team_aliases())
 #> ── college football provider team id and name aliases from the SportsDataverse d
-#> ℹ Data updated: 2026-12-12 05:47:45 UTC
+#> ℹ Data updated: 2026-12-12 12:59:46 UTC
 #> # A tibble: 6,777 × 12
 #>    league team_id team_id_source source source_id    id_kind name_kind    value 
 #>    <chr>  <chr>   <chr>          <chr>  <chr>        <chr>   <chr>        <chr> 
