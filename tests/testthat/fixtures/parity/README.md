@@ -221,6 +221,9 @@ the CFBD home line (`-homeTeamSpread`), `pos_team_receives_2H_kickoff` is sdv-py
 `python data-raw/parity_fourth_down_oracle.py` (env `SDV_PY_ROOT`); do not hand-edit the file.
 After a fourth-down or FG refit, re-capture and set `oracle_fd_md5` / `oracle_fg_md5` to the new
 models' md5.
+An FG refit also moves the calculator fixture's `fg_make_prob`: regenerate
+`fixtures/calculators/` (see its README) and update `fixture_model_md5` in
+`test-calculator_parity.R`.
 The tests read the cached release models, which are re-downloaded only once the cache is
 older than `cfbfastR.cache_duration` (default 24 hours, counted from the download). The md5
 pins read the cache whatever its age, so after a `cfb_model_artifacts` republish run
