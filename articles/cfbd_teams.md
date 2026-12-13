@@ -32,11 +32,10 @@ pak::pak(c("dplyr", "tidyr", "gt"))
 
     ## Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
 
-    ## Hit:6 https://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease
     ## Hit:2 http://azure.archive.ubuntu.com/ubuntu jammy InRelease
+    ## Hit:6 https://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease
 
     ## Hit:3 http://azure.archive.ubuntu.com/ubuntu jammy-updates InRelease
-
     ## Hit:4 http://azure.archive.ubuntu.com/ubuntu jammy-backports InRelease
 
     ## Hit:5 http://azure.archive.ubuntu.com/ubuntu jammy-security InRelease
@@ -62,7 +61,7 @@ pak::pak(c("dplyr", "tidyr", "gt"))
     ## libnode-dev is already the newest version (12.22.9~dfsg-1ubuntu3.6).
     ## 0 upgraded, 0 newly installed, 0 to remove and 75 not upgraded.
 
-    ## ✔ 3 pkgs + 56 deps: kept 59 [11.1s]
+    ## ✔ 3 pkgs + 56 deps: kept 59 [9.3s]
 
 ``` r
 
@@ -101,7 +100,7 @@ cfbd_team_info(conference = "SEC")
 
     ## ── Team information from CollegeFootballData.com ───────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-12 13:07:43 UTC
+    ## ℹ Data updated: 2026-12-13 03:55:50 UTC
 
     ## # A tibble: 16 × 43
     ##    team_id school   mascot abbreviation alt_name1 alt_name2 alt_name3 conference
@@ -136,7 +135,7 @@ cfbd_team_info(conference = "Ind")
 ```
 
     ## ── Team information from CollegeFootballData.com ───────────── cfbfastR 3.1.0 ──
-    ## ℹ Data updated: 2026-12-12 13:07:43 UTC
+    ## ℹ Data updated: 2026-12-13 03:55:50 UTC
 
     ## # A tibble: 2 × 43
     ##   team_id school    mascot abbreviation alt_name1 alt_name2 alt_name3 conference
@@ -157,7 +156,8 @@ cfbd_team_info(year = 2019)
 ```
 
     ## ── Team information from CollegeFootballData.com ───────────── cfbfastR 3.1.0 ──
-    ## ℹ Data updated: 2026-12-12 13:07:43 UTC
+
+    ## ℹ Data updated: 2026-12-13 03:55:51 UTC
 
     ## # A tibble: 130 × 43
     ##    team_id school   mascot abbreviation alt_name1 alt_name2 alt_name3 conference
@@ -189,7 +189,7 @@ cfbd_team_matchup_records("Texas", "Oklahoma")
 
     ## ── Team matchup record from CollegeFootballData.com ────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-12 13:07:43 UTC
+    ## ℹ Data updated: 2026-12-13 03:55:51 UTC
 
     ## # A tibble: 1 × 7
     ##   start_year end_year team1 team1_wins team2    team2_wins  ties
@@ -202,7 +202,7 @@ cfbd_team_matchup_records("Texas A&M", "TCU", min_year = 1975)
 ```
 
     ## ── Team matchup record from CollegeFootballData.com ────────── cfbfastR 3.1.0 ──
-    ## ℹ Data updated: 2026-12-12 13:07:43 UTC
+    ## ℹ Data updated: 2026-12-13 03:55:51 UTC
 
     ## # A tibble: 1 × 7
     ##   start_year end_year team1     team1_wins team2 team2_wins  ties
@@ -218,7 +218,7 @@ cfbd_team_matchup("Texas", "Oklahoma")
 
     ## ── Team matchup history from CollegeFootballData.com ───────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-12 13:07:44 UTC
+    ## ℹ Data updated: 2026-12-13 03:55:51 UTC
 
     ## # A tibble: 119 × 11
     ##    season  week season_type date         neutral_site venue home_team home_score
@@ -242,17 +242,18 @@ cfbd_team_matchup("Texas A&M", "TCU")
 ```
 
     ## ── Team matchup history from CollegeFootballData.com ───────── cfbfastR 3.1.0 ──
-    ## ℹ Data updated: 2026-12-12 13:07:44 UTC
+
+    ## ℹ Data updated: 2026-12-13 03:55:52 UTC
 
     ## # A tibble: 89 × 11
     ##    season  week season_type date         neutral_site venue home_team home_score
     ##     <int> <int> <chr>       <chr>        <lgl>        <lgl> <chr>          <int>
-    ##  1   1903     5 regular     1903-10-10T… FALSE        NA    Texas A&M         11
+    ##  1   1903    12 regular     1903-11-28T… FALSE        NA    Texas A&M         14
     ##  2   1903    10 regular     1903-11-14T… FALSE        NA    Texas A&M         16
-    ##  3   1903    12 regular     1903-11-28T… FALSE        NA    Texas A&M         14
+    ##  3   1903     5 regular     1903-10-10T… FALSE        NA    Texas A&M         11
     ##  4   1904     6 regular     1904-10-22T… FALSE        NA    Texas A&M         29
-    ##  5   1905     8 regular     1905-11-04T… FALSE        NA    Texas A&M         24
-    ##  6   1905     3 regular     1905-09-30T… FALSE        NA    Texas A&M         20
+    ##  5   1905     3 regular     1905-09-30T… FALSE        NA    Texas A&M         20
+    ##  6   1905     8 regular     1905-11-04T… FALSE        NA    Texas A&M         24
     ##  7   1906     8 regular     1906-11-10T… FALSE        NA    Texas A&M         22
     ##  8   1906     6 regular     1906-10-27T… FALSE        NA    Texas A&M         42
     ##  9   1907     8 regular     1907-11-05T… FALSE        NA    Texas A&M         32
@@ -266,7 +267,7 @@ cfbd_team_matchup("Texas A&M", "TCU", min_year = 1975)
 ```
 
     ## ── Team matchup history from CollegeFootballData.com ───────── cfbfastR 3.1.0 ──
-    ## ℹ Data updated: 2026-12-12 13:07:44 UTC
+    ## ℹ Data updated: 2026-12-13 03:55:52 UTC
 
     ## # A tibble: 22 × 11
     ##    season  week season_type date         neutral_site venue home_team home_score
@@ -290,8 +291,7 @@ cfbd_team_matchup("Florida State", "Florida", min_year = 1975)
 ```
 
     ## ── Team matchup history from CollegeFootballData.com ───────── cfbfastR 3.1.0 ──
-
-    ## ℹ Data updated: 2026-12-12 13:07:45 UTC
+    ## ℹ Data updated: 2026-12-13 03:55:52 UTC
 
     ## # A tibble: 53 × 11
     ##    season  week season_type date         neutral_site venue home_team home_score
@@ -318,7 +318,7 @@ cfbd_team_roster(year = 2013, team = "Florida State")
 
     ## ── Team roster data from CollegeFootballData.com ───────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-12 13:07:45 UTC
+    ## ℹ Data updated: 2026-12-13 03:55:53 UTC
 
     ## # A tibble: 134 × 18
     ##    athlete_id first_name last_name   team    weight height jersey  year position
@@ -347,7 +347,7 @@ cfbd_team_talent()
 
     ## ── 247sports team talent ratings from CollegeFootballData.com ──────────────────
 
-    ## ℹ Data updated: 2026-12-12 13:07:45 UTC
+    ## ℹ Data updated: 2026-12-13 03:55:53 UTC
 
     ## # A tibble: 138 × 3
     ##     year school     talent
@@ -370,7 +370,7 @@ cfbd_team_talent(year = 2018)
 ```
 
     ## ── 247sports team talent ratings from CollegeFootballData.com ──────────────────
-    ## ℹ Data updated: 2026-12-12 13:07:45 UTC
+    ## ℹ Data updated: 2026-12-13 03:55:53 UTC
 
     ## # A tibble: 236 × 3
     ##     year school        talent

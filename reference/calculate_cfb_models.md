@@ -209,7 +209,7 @@ try(calculate_xpass(data.frame(season = 2024, down = 3, distance = 8,
 # Downloads the model from GitHub on first use.
 try(calculate_field_goal_probability(data.frame(season = 2024, yards_to_goal = 25)))
 #>   season yards_to_goal era0 era1 era2 era3 fg_make_prob
-#> 1   2024            25    0    0    0    1    0.6683097
+#> 1   2024            25    0    0    0    1    0.6750833
 # Downloads the model from GitHub on first use.
 try(calculate_completion_probability(data.frame(season = 2024, down = 3,
   distance = 8, yards_to_goal = 55, score_diff = -4,
@@ -221,8 +221,8 @@ try(calculate_completion_probability(data.frame(season = 2024, down = 3,
 # Downloads the model from GitHub on first use.
 try(calculate_two_point_probability(data.frame(season = 2024,
   posteam_spread = -3, posteam_total = 28, pos_score_diff = -2)))
-#>   season posteam_spread posteam_total pos_score_diff era two_pt_prob
-#> 1   2024             -3            28             -2   3   0.5371549
+#>   season posteam_spread posteam_total pos_score_diff two_pt_prob
+#> 1   2024             -3            28             -2   0.4182474
 # Downloads the model from GitHub on first use.
 try(calculate_fourth_down(data.frame(season = 2024, down = 4, distance = 2,
   yards_to_goal = 45, posteam_total = 52, posteam_spread = -3)))
