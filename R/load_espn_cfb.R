@@ -488,7 +488,7 @@ NULL
 #'    |punt_block_player_id                    |integer   | |
 #'    |fg_return_player_id                     |integer   | |
 #'    |punt_block_return_player_id             |character | |
-#'    |go_wp                                   |double    |Win probability if the team goes for it on fourth down. The fourth-down columns (`go_wp` through `fourth_down_recommendation`) are NA off fourth downs, and on every row when xgboost is older than 3.1.0. |
+#'    |go_wp                                   |double    |Win probability if the team goes for it on fourth down. The fourth-down columns (`go_wp` through `fourth_down_recommendation`) are NA off fourth downs. They are read as published; the xgboost 3.1.0 floor applies only where cfbfastR scores them (`cfbd_pbp_data()`, `cfb_fourth_down_decisions()`). |
 #'    |first_down_prob                         |double    | |
 #'    |wp_succeed                              |double    | |
 #'    |wp_fail                                 |double    | |

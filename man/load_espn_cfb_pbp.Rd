@@ -480,7 +480,7 @@ Returns a \code{cfbfastR_data} tibble.\tabular{lll}{
    punt_block_player_id \tab integer \tab  \cr
    fg_return_player_id \tab integer \tab  \cr
    punt_block_return_player_id \tab character \tab  \cr
-   go_wp \tab double \tab Win probability if the team goes for it on fourth down. The fourth-down columns (\code{go_wp} through \code{fourth_down_recommendation}) are NA off fourth downs, and on every row when xgboost is older than 3.1.0. \cr
+   go_wp \tab double \tab Win probability if the team goes for it on fourth down. The fourth-down columns (\code{go_wp} through \code{fourth_down_recommendation}) are NA off fourth downs. They are read as published; the xgboost 3.1.0 floor applies only where cfbfastR scores them (\code{cfbd_pbp_data()}, \code{cfb_fourth_down_decisions()}). \cr
    first_down_prob \tab double \tab  \cr
    wp_succeed \tab double \tab  \cr
    wp_fail \tab double \tab  \cr
