@@ -74,7 +74,9 @@ different: without its booster (a failed download, or the retired
 fallback model, which cannot score these states) every win probability
 is computed with that feature missing and is not reliable, so the
 function warns when there are fourth downs to score and xgboost is
-installed. Without xgboost no option is scored and every column is `NA`.
+installed. Without xgboost 3.1.0 or newer no option is scored and every
+column is `NA`; an older xgboost also warns, since it misreads the
+boosters.
 
 The models (the shared SportsDataverse fourth-down, field-goal,
 expected-points and win probability boosters, and the punt distribution)
@@ -103,7 +105,7 @@ try({
   cfb_fourth_down_decisions(fourth, season = 2024)
 })
 #> ── PBP from data repo and CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-13 03:44:22 UTC
+#> ℹ Data updated: 2026-12-13 04:46:25 UTC
 #> # A tibble: 20 × 376
 #>     year  week id_play   game_id game_play_number half_play_number
 #>    <int> <int>   <dbl>     <int>            <dbl>            <dbl>

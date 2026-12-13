@@ -75,7 +75,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_drives(2004))
 #> ── ESPN college football drives from the SportsDataverse data repo ─────────────
-#> ℹ Data updated: 2026-12-13 03:49:34 UTC
+#> ℹ Data updated: 2026-12-13 04:51:51 UTC
 #> # A tibble: 16,414 × 20
 #>    drive_id team_id result display_result short_display_result description yards
 #>    <chr>      <int> <chr>  <chr>          <chr>                <chr>       <int>

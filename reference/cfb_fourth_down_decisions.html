@@ -231,8 +231,9 @@ never <code>"go"</code>). The expected-points model is different: without its
 booster (a failed download, or the retired fallback model, which cannot
 score these states) every win probability is computed with that feature
 missing and is not reliable, so the function warns when there are fourth
-downs to score and xgboost is installed. Without xgboost no option is
-scored and every column is <code>NA</code>.</p>
+downs to score and xgboost is installed. Without xgboost 3.1.0 or newer no
+option is scored and every column is <code>NA</code>; an older xgboost also warns, since
+it misreads the boosters.</p>
 <p>The models (the shared SportsDataverse fourth-down, field-goal,
 expected-points and win probability boosters, and the punt distribution)
 are downloaded from a
@@ -258,7 +259,7 @@ expected yards of one fourth-down model alone.</p>
 <span class="r-in"><span>  <span class="fu">cfb_fourth_down_decisions</span><span class="op">(</span><span class="va">fourth</span>, season <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── PBP from data repo and CollegeFootballData.com ──────────── <span style="font-style: italic;">cfbfastR 3.1.0</span> ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-13 03:44:22 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-13 04:46:25 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 20 × 376</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     year  week id_play   game_id game_play_number half_play_number</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>

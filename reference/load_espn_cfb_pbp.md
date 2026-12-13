@@ -509,7 +509,7 @@ Returns a `cfbfastR_data` tibble.
 | punt_block_player_id | integer |  |
 | fg_return_player_id | integer |  |
 | punt_block_return_player_id | character |  |
-| go_wp | double |  |
+| go_wp | double | Win probability if the team goes for it on fourth down. The fourth-down columns (`go_wp` through `fourth_down_recommendation`) are NA off fourth downs. They are read as published; the xgboost 3.1.0 floor applies only where cfbfastR scores them ([`cfbd_pbp_data()`](https://cfbfastR.sportsdataverse.org/reference/cfbd_pbp_data.md), [`cfb_fourth_down_decisions()`](https://cfbfastR.sportsdataverse.org/reference/cfb_fourth_down_decisions.md)). |
 | first_down_prob | double |  |
 | wp_succeed | double |  |
 | wp_fail | double |  |
@@ -539,7 +539,7 @@ Saiem Gilani
 # Downloads a whole season of play-by-play (about 500 columns).
 try(load_espn_cfb_pbp(2004))
 #> ── ESPN college football play-by-play from the SportsDataverse data repo ───────
-#> ℹ Data updated: 2026-12-13 03:49:42 UTC
+#> ℹ Data updated: 2026-12-13 04:51:58 UTC
 #> # A tibble: 87,214 × 608
 #>    season   game_id game_play_number pos_team_id pos_team        def_pos_team_id
 #>     <int>     <int>            <int>       <int> <chr>                     <int>
