@@ -97,3 +97,23 @@ test_that("cfb_fourth_down_decisions() warns when the installed xgboost is too o
   )
   expect_warning(cfb_fourth_down_decisions(data.frame(x = 1), season = 2024), "3.1.0 or newer")
 })
+
+test_that(".pbp_add_fourth_down() leaves every column NA on a too-old xgboost", {
+  scored <- function(st, ...) {
+    out <- as.data.frame(stats::setNames(
+      replicate(length(.FD_NUMERIC_COLS), rep(0.5, nrow(st)), simplify = FALSE),
+      .FD_NUMERIC_COLS
+    ))
+    out$fourth_down_recommendation <- rep("go", nrow(st))
+    out
+  }
+  local_mocked_bindings(
+    .has_xgboost = function() FALSE,
+    .fourth_down_decision_rows = function(df) rep(TRUE, nrow(df)),
+    .cfb_state_from_pbp = function(df, ...) df,
+    .fd_probs = scored
+  )
+  got <- .pbp_add_fourth_down(data.frame(x = 1:2), season = 2024)
+  expect_true(all(is.na(unlist(got[.FD_NUMERIC_COLS]))))
+  expect_true(all(is.na(got$fourth_down_recommendation)))
+})

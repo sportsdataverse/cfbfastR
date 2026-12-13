@@ -550,6 +550,10 @@ NULL
   for (nm in .FD_NUMERIC_COLS) df[[nm]] <- rep(NA_real_, nrow(df))
   df$fourth_down_recommendation <- rep(NA_character_, nrow(df))
   if (!nrow(df)) return(df)
+  # Below the xgboost floor every column stays NA, as the warning in
+  # cfb_fourth_down_decisions() says: the legacy mgcv FG fallback would
+  # otherwise still score a kick beside a missing go branch.
+  if (!.has_xgboost()) return(df)
 
   rows <- .fourth_down_decision_rows(df)
   if (!any(rows)) return(df)
