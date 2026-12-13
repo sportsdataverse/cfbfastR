@@ -116,4 +116,7 @@ test_that(".pbp_add_fourth_down() leaves every column NA on a too-old xgboost", 
   got <- .pbp_add_fourth_down(data.frame(x = 1:2), season = 2024)
   expect_true(all(is.na(unlist(got[.FD_NUMERIC_COLS]))))
   expect_true(all(is.na(got$fourth_down_recommendation)))
+  # the same columns as above the floor
+  expect_identical(names(got), c("x", .FD_NUMERIC_COLS, "fourth_down_recommendation"))
+  expect_identical(nrow(got), 2L)
 })

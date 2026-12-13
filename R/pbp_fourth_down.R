@@ -535,7 +535,8 @@ NULL
 #' probabilities and compares them. Adds [.FD_NUMERIC_COLS] plus
 #' `fourth_down_recommendation` (`"go"` / `"field_goal"` / `"punt"`).
 #'
-#' Never raises; missing models, a missing punt table, a game with no pre-game
+#' Never raises; an xgboost older than 3.1.0 (every column), missing models, a
+#' missing punt table, a game with no pre-game
 #' line, or an installation without `arrow` each leave the affected columns
 #' `NA` rather than aborting the play-by-play pipeline.
 #'

@@ -64,8 +64,9 @@ never \code{"go"}). The expected-points model is different: without its
 booster (a failed download, or the retired fallback model, which cannot
 score these states) every win probability is computed with that feature
 missing and is not reliable, so the function warns when there are fourth
-downs to score and xgboost is installed. Without xgboost no option is
-scored and every column is \code{NA}.
+downs to score and xgboost is installed. Without xgboost 3.1.0 or newer no
+option is scored and every column is \code{NA}; an older xgboost also warns, since
+it misreads the boosters.
 
 The models (the shared SportsDataverse fourth-down, field-goal,
 expected-points and win probability boosters, and the punt distribution)
