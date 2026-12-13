@@ -219,6 +219,8 @@ the CFBD home line (`-homeTeamSpread`), `pos_team_receives_2H_kickoff` is sdv-py
 `fg_wp`, `punt_wp`, `go_boost` and `fourth_down_recommendation`, as `sdvpy_*`.
 `test-parity_fourth_down.R` pins the fourth-down and field-goal models by md5. Re-capture:
 `python data-raw/parity_fourth_down_oracle.py` (env `SDV_PY_ROOT`); do not hand-edit the file.
+After a fourth-down or FG refit, re-capture and set `oracle_fd_md5` / `oracle_fg_md5` to the new
+models' md5.
 The tests read the cached release models, which are re-downloaded only once the cache is
 older than `cfbfastR.cache_duration` (default 24 hours, counted from the download). The md5
 pins read the cache whatever its age, so after a `cfb_model_artifacts` republish run

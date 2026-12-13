@@ -40,4 +40,6 @@ pins read the cache whatever its age, so after a `cfb_model_artifacts` republish
 `cfb_clear_model_cache()` first: otherwise a stale cache fails the md5 pins by name.
 
 To regenerate, run `python data-raw/calculator_parity_fixture.py` (env
-`SDV_PY_ROOT`); do not hand-edit the output.
+`SDV_PY_ROOT`); do not hand-edit the output. When a model the fixture reads was
+refit, set its md5 in `fixture_model_md5` (`test-calculator_parity.R`) to the
+new model's, or the pin fails against the regenerated fixture.
