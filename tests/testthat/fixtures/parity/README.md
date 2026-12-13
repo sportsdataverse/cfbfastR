@@ -209,19 +209,20 @@ field-goal make probability). Both captures ran `cfb_fourth_down.get_4th_down_pr
 bundled models (`fd_model.ubj` sha256
 `12b55633a46d956bd3aa5495c4015e81db06b767e8741d5a2358e40823035e88`; `fg_model.ubj` sha256
 `77518927703aafba116390e08ca79a5b436bfdf775730461082118fbff6ca463` since 2026-12-12, both
-md5-pinned in `test-parity_fourth_down.R`) on sdv-py's cfb4th oracle slice, `tests/cfb/fixtures/cfb4th_2023_slice.csv`: 302 real 2023 fourth
-downs drawn from `cfbfastR::load_cfb_pbp(2023)` (see that directory's README). One row per play,
+md5-pinned in `test-parity_fourth_down.R`) on sdv-py's cfb4th oracle slice,
+`tests/cfb/fixtures/cfb4th_2023_slice.csv`: 302 real 2023 fourth downs drawn from `cfbfastR::load_cfb_pbp(2023)` (see that directory's README). One row per play,
 keyed by `id` (character). Inputs under cfbfastR's play-by-play names: `home` / `away` / `pos_team`
 are labels built from `game_id` and `start.is_home` (all the models read of the teams), `spread` is
 the CFBD home line (`-homeTeamSpread`), `pos_team_receives_2H_kickoff` is sdv-py's published flag
 (first half only), and `sdvpy_pos_team_spread` checks the spread conversion. Outputs: sdv-py's
 `go_wp`, `first_down_prob`, `wp_succeed`, `wp_fail`, `fg_make_prob`, `make_fg_wp`, `miss_fg_wp`,
 `fg_wp`, `punt_wp`, `go_boost` and `fourth_down_recommendation`, as `sdvpy_*`.
-`test-parity_fourth_down.R` pins the fourth-down model by md5. Re-capture:
+`test-parity_fourth_down.R` pins the fourth-down and field-goal models by md5. Re-capture:
 `python data-raw/parity_fourth_down_oracle.py` (env `SDV_PY_ROOT`); do not hand-edit the file.
-A local run within 24 hours of an earlier one reads the cached release models: run
-`cfb_clear_model_cache()` first after a `cfb_model_artifacts` republish, or the parity
-tests compare the old models with this fixture.
+The tests read the cached release models, which are re-downloaded only once the cache is
+older than `cfbfastR.cache_duration` (default 24 hours, counted from the download). The md5
+pins read the cache whatever its age, so after a `cfb_model_artifacts` republish run
+`cfb_clear_model_cache()` first: otherwise a stale cache fails the md5 pins by name.
 
 `timeouts_oracle.csv.gz` — captured 2026-11-01 from sportsdataverse-py `4b78a45a3d` (`origin/main`,
 `CFBPlayProcess.run_processing_pipeline()` run offline on the ESPN summary payloads banked in

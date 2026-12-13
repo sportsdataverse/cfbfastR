@@ -33,6 +33,7 @@ skip_if_no_models <- function() {
   testthat::skip_if_not_installed("arrow")
   testthat::skip_if(is.null(.cfb_fd_model()), "fourth-down model unavailable")
   testthat::skip_if(is.null(.cfb_wp_spread_model()), "spread WP booster unavailable")
+  testthat::skip_if(is.null(.cfb_model_file("fg_model.ubj")), "field-goal model unavailable")
 }
 
 test_that("the fourth-down model is the one the oracle was scored with", {

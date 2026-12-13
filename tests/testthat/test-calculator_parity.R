@@ -8,7 +8,6 @@ fixture_model_md5 <- c(
 
 test_that("the FG and two-point models are the ones the fixture was scored with", {
   skip_on_cran()
-  skip_if_not_installed("xgboost")
   withr::local_options(cfbfastR.cache_duration = Inf)
   for (asset in names(fixture_model_md5)) {
     path <- tryCatch(.cfb_model_file(asset), error = function(e) NULL)
@@ -27,6 +26,12 @@ test_that("R and Python calculators agree on the committed fixture", {
   skip_on_cran()
   dir <- testthat::test_path("fixtures", "calculators")
   skip_if_not(file.exists(file.path(dir, "python_outputs.csv")))
+  skip_if_not_installed("xgboost")
+  for (model in c("fg_model", "xpass_model", "two_pt_model", "cfb_cp_model",
+                  "fd_model", "qbr_model", "ep_model")) {
+    path <- tryCatch(.cfb_model_file(paste0(model, ".ubj")), error = function(e) NULL)
+    skip_if(is.null(path), paste(model, "unavailable"))
+  }
 
   inputs <- utils::read.csv(file.path(dir, "inputs.csv"))
   expected <- utils::read.csv(file.path(dir, "python_outputs.csv"))

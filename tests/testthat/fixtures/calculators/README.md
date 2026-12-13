@@ -14,8 +14,8 @@ only `fg_make_prob` and `two_pt_prob` moved). `test-calculator_parity.R` pins
 the md5 of both refit models. Before that it was
 generated 2026-12-03 from `v0.1.4-1303-g3dcf687b6e7` and first from
 `e60c6df79`, with `qbr` regenerated 2026-10-12 from `10e20cfdd`. Regenerate
-only from that commit or later, and record the new SHA here: a fixture without
-provenance cannot be reproduced or trusted.
+only from sportsdataverse-py main at `c0db1914e23` or later, and record the new
+SHA here: a fixture without provenance cannot be reproduced or trusted.
 
 Both languages read the SAME published model cards from the `cfb_model_artifacts`
 bundle, so a divergence here means one of them derives features differently.
@@ -34,9 +34,10 @@ needs no translation table. The two languages genuinely order the classes
 differently and each applies the bundle's own permutation, which is why the
 values agree despite the naming.
 
-A local run within 24 hours of an earlier one reads the cached release models: run
-`cfb_clear_model_cache()` first after a `cfb_model_artifacts` republish, or the parity
-tests compare the old models with this fixture.
+The tests read the cached release models, which are re-downloaded only once the cache is
+older than `cfbfastR.cache_duration` (default 24 hours, counted from the download). The md5
+pins read the cache whatever its age, so after a `cfb_model_artifacts` republish run
+`cfb_clear_model_cache()` first: otherwise a stale cache fails the md5 pins by name.
 
 To regenerate, run `python data-raw/calculator_parity_fixture.py` (env
 `SDV_PY_ROOT`); do not hand-edit the output.
