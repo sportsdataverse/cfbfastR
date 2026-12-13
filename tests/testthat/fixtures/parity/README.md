@@ -200,12 +200,16 @@ published `cp`, `cp_model` and `cp_game_state`, and its published `wp_before_nai
 the file.
 
 `sdvpy_fourth_down_2023_slice.csv` — re-captured 2026-12-12 from sportsdataverse-py
-`2772fbcb828` (the head of sportsdataverse-py #1646, squash-merged as `c0db1914e23`, which ships the
-2026-12-12 FG refit: only
-`sdvpy_fg_make_prob`, `sdvpy_fg_wp` and `sdvpy_go_boost` moved; first captured 2026-12-03 from
-`v0.1.4-1305-g5842a446ecd`, main, with sportsdataverse-py #1468's float64 field-goal make probability; `cfb_fourth_down.get_4th_down_probs()` with its bundled models;
-`fd_model.ubj` sha256 `12b55633a46d956bd3aa5495c4015e81db06b767e8741d5a2358e40823035e88`) on
-sdv-py's cfb4th oracle slice, `tests/cfb/fixtures/cfb4th_2023_slice.csv`: 302 real 2023 fourth
+`2772fbcb828`, which ships the 2026-12-12 FG refit. That commit is on the branch of
+sportsdataverse-py #1646, one commit behind its head `e5580355f41` (which adds only
+`tests/cfb/test_cfb_fourth_down.py`); the PR was squash-merged as `c0db1914e23`, with the same
+bundled models. Only `sdvpy_fg_make_prob`, `sdvpy_fg_wp` and `sdvpy_go_boost` moved. It was first
+captured 2026-12-03 from `v0.1.4-1305-g5842a446ecd` (main, with sportsdataverse-py #1468's float64
+field-goal make probability). Both captures ran `cfb_fourth_down.get_4th_down_probs()` with its
+bundled models (`fd_model.ubj` sha256
+`12b55633a46d956bd3aa5495c4015e81db06b767e8741d5a2358e40823035e88`; `fg_model.ubj` sha256
+`77518927703aafba116390e08ca79a5b436bfdf775730461082118fbff6ca463` since 2026-12-12, both
+md5-pinned in `test-parity_fourth_down.R`) on sdv-py's cfb4th oracle slice, `tests/cfb/fixtures/cfb4th_2023_slice.csv`: 302 real 2023 fourth
 downs drawn from `cfbfastR::load_cfb_pbp(2023)` (see that directory's README). One row per play,
 keyed by `id` (character). Inputs under cfbfastR's play-by-play names: `home` / `away` / `pos_team`
 are labels built from `game_id` and `start.is_home` (all the models read of the teams), `spread` is
