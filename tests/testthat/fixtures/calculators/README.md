@@ -4,8 +4,8 @@
 2024) and carrying every column the calculators need. `python_outputs.csv` holds
 what `sportsdataverse-py` produces for it.
 
-**Generated 2026-12-12 from sportsdataverse-py `2772fbcb828`** (the bundle swap
-for sportsdataverse-py #1632 / #1634) by `data-raw/calculator_parity_fixture.py`,
+**Generated 2026-12-12 from sportsdataverse-py `2772fbcb828`**, the head of
+sportsdataverse-py #1646 (squash-merged as `c0db1914e23`; same bundled models) by `data-raw/calculator_parity_fixture.py`,
 for the `cfb_model_artifacts` bundle 2026.12.12 (the 2026-12-12 FG and two-point
 refits; only `fg_make_prob` and `two_pt_prob` moved). Before that it was
 generated 2026-12-03 from `v0.1.4-1303-g3dcf687b6e7` and first from
@@ -29,6 +29,10 @@ generator renames them so the fixture is directly comparable and the parity test
 needs no translation table. The two languages genuinely order the classes
 differently and each applies the bundle's own permutation, which is why the
 values agree despite the naming.
+
+A local run within 24 hours of an earlier one reads the cached release models: run
+`cfb_clear_model_cache()` first after a `cfb_model_artifacts` republish, or the parity
+tests compare the old models with this fixture.
 
 To regenerate, run `python data-raw/calculator_parity_fixture.py` (env
 `SDV_PY_ROOT`); do not hand-edit the output.

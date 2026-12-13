@@ -200,7 +200,8 @@ published `cp`, `cp_model` and `cp_game_state`, and its published `wp_before_nai
 the file.
 
 `sdvpy_fourth_down_2023_slice.csv` — re-captured 2026-12-12 from sportsdataverse-py
-`2772fbcb828` (the bundle swap for the 2026-12-12 FG refit, sportsdataverse-py #1632: only
+`2772fbcb828` (the head of sportsdataverse-py #1646, squash-merged as `c0db1914e23`, which ships the
+2026-12-12 FG refit: only
 `sdvpy_fg_make_prob`, `sdvpy_fg_wp` and `sdvpy_go_boost` moved; first captured 2026-12-03 from
 `v0.1.4-1305-g5842a446ecd`, main, with sportsdataverse-py #1468's float64 field-goal make probability; `cfb_fourth_down.get_4th_down_probs()` with its bundled models;
 `fd_model.ubj` sha256 `12b55633a46d956bd3aa5495c4015e81db06b767e8741d5a2358e40823035e88`) on
@@ -214,6 +215,9 @@ the CFBD home line (`-homeTeamSpread`), `pos_team_receives_2H_kickoff` is sdv-py
 `fg_wp`, `punt_wp`, `go_boost` and `fourth_down_recommendation`, as `sdvpy_*`.
 `test-parity_fourth_down.R` pins the fourth-down model by md5. Re-capture:
 `python data-raw/parity_fourth_down_oracle.py` (env `SDV_PY_ROOT`); do not hand-edit the file.
+A local run within 24 hours of an earlier one reads the cached release models: run
+`cfb_clear_model_cache()` first after a `cfb_model_artifacts` republish, or the parity
+tests compare the old models with this fixture.
 
 `timeouts_oracle.csv.gz` — captured 2026-11-01 from sportsdataverse-py `4b78a45a3d` (`origin/main`,
 `CFBPlayProcess.run_processing_pipeline()` run offline on the ESPN summary payloads banked in
