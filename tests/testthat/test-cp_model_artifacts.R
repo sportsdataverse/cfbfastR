@@ -95,7 +95,7 @@ test_that("the published manifest agrees with the in-package CP contract", {
 test_that("cp/cpoe are populated on pass plays only and on the right scale", {
   skip_on_cran()
   skip_if_offline()
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_cp_model()), "bundled CP model unavailable")
 
   df <- data.frame(

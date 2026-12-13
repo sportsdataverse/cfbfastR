@@ -100,7 +100,7 @@ test_that("a failed bundle load falls back to the legacy model with one warning 
     .load_legacy_ep_model = function() legacy,
     .load_legacy_wp_model = function() legacy
   )
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
 
   w <- expect_warning(m <- load_ep_model(), class = "cfbfastR_legacy_model")
   expect_identical(m, legacy)

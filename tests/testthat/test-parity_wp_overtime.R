@@ -17,7 +17,7 @@ tol <- 1e-5
 
 skip_if_no_ot_models <- function() {
   testthat::skip_on_cran()
-  testthat::skip_if_not_installed("xgboost")
+  testthat::skip_if_not_installed("xgboost", "3.1.0")
   testthat::skip_if_not(inherits(.cfb_model("wp_model"), "xgb.Booster"),
                         "WP booster unavailable (bundle not fetched)")
   testthat::skip_if(is.null(.cfb_wp_spread_model()), "spread WP booster unavailable")

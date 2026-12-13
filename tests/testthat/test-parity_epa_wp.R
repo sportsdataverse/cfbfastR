@@ -41,7 +41,7 @@ tol <- 1e-5
 skip_if_no_models <- function() {
   testthat::skip_on_cran()
   testthat::skip_if_not(file.exists(oracle_path), "EP/WP parity oracle not generated")
-  testthat::skip_if_not_installed("xgboost")
+  testthat::skip_if_not_installed("xgboost", "3.1.0")
   # The bundle download failed (offline, GitHub down): the loaders fell back to
   # the retired GAMs, or found nothing, and there is no booster to compare.
   testthat::skip_if_not(inherits(.cfb_model("wp_model"), "xgb.Booster"),

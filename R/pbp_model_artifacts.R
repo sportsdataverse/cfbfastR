@@ -438,7 +438,7 @@ cfb_clear_model_cache <- function() {
     return(as.vector(stats::predict(wp_model, newdata = newdata,
                                     type = "response")))
   }
-  rlang::check_installed("xgboost", reason = "to score the bundled WP model.")
+  .check_xgboost("to score the bundled WP model.")
   x <- .wp_feature_matrix(newdata)
   p <- as.numeric(stats::predict(wp_model, x))
   if (length(p) != nrow(x)) {
@@ -485,7 +485,7 @@ cfb_clear_model_cache <- function() {
     return(out)
   }
 
-  rlang::check_installed("xgboost", reason = "to score the bundled EP model.")
+  .check_xgboost("to score the bundled EP model.")
   x <- .ep_feature_matrix(newdata)
   p <- stats::predict(ep_model, x)
 
@@ -799,7 +799,7 @@ cfb_clear_model_cache <- function() {
     return(as.numeric(mgcv::predict.bam(fg_mod, newdata = newdata,
                                         type = "response")))
   }
-  rlang::check_installed("xgboost", reason = "to score the bundled FG model.")
+  .check_xgboost("to score the bundled FG model.")
   fnames <- .booster_feature_names(fg_mod)
   if (!length(fnames)) fnames <- "yards_to_goal"
 
@@ -841,7 +841,7 @@ cfb_clear_model_cache <- function() {
     .cfb_model_env$unavailable[["wp_spread"]] <- TRUE
     NULL
   }
-  if (!requireNamespace("xgboost", quietly = TRUE)) return(fail())
+  if (!.has_xgboost()) return(fail())
   f <- .cfb_model_file("wp_spread.ubj")
   if (is.null(f)) return(fail())
   b <- try(xgboost::xgb.load(f), silent = TRUE)
@@ -980,7 +980,7 @@ cfb_clear_model_cache <- function() {
     .cfb_model_env$unavailable[["xpass"]] <- TRUE
     NULL
   }
-  if (!requireNamespace("xgboost", quietly = TRUE)) return(fail())
+  if (!.has_xgboost()) return(fail())
   f <- .cfb_model_file("xpass_model.ubj")
   if (is.null(f)) return(fail())
   b <- try(xgboost::xgb.load(f), silent = TRUE)
@@ -1071,7 +1071,7 @@ cfb_clear_model_cache <- function() {
     .cfb_model_env$unavailable[["two_pt"]] <- TRUE
     NULL
   }
-  if (!requireNamespace("xgboost", quietly = TRUE)) return(fail())
+  if (!.has_xgboost()) return(fail())
   f <- .cfb_model_file("two_pt_model.ubj")
   if (is.null(f)) return(fail())
   b <- try(xgboost::xgb.load(f), silent = TRUE)

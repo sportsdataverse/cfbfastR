@@ -44,7 +44,7 @@ NULL
     .cfb_model_env$unavailable[["fd_model"]] <- TRUE
     NULL
   }
-  if (!requireNamespace("xgboost", quietly = TRUE)) return(fail())
+  if (!.has_xgboost()) return(fail())
   f <- .cfb_model_file("fd_model.ubj")
   if (is.null(f)) return(fail())
   b <- try(xgboost::xgb.load(f), silent = TRUE)
@@ -535,7 +535,8 @@ NULL
 #' probabilities and compares them. Adds [.FD_NUMERIC_COLS] plus
 #' `fourth_down_recommendation` (`"go"` / `"field_goal"` / `"punt"`).
 #'
-#' Never raises; missing models, a missing punt table, a game with no pre-game
+#' Never raises; an xgboost older than 3.1.0 (every column), missing models, a
+#' missing punt table, a game with no pre-game
 #' line, or an installation without `arrow` each leave the affected columns
 #' `NA` rather than aborting the play-by-play pipeline.
 #'
@@ -550,6 +551,10 @@ NULL
   for (nm in .FD_NUMERIC_COLS) df[[nm]] <- rep(NA_real_, nrow(df))
   df$fourth_down_recommendation <- rep(NA_character_, nrow(df))
   if (!nrow(df)) return(df)
+  # Below the xgboost floor every column stays NA, as the warning in
+  # cfb_fourth_down_decisions() says: the legacy mgcv FG fallback would
+  # otherwise still score a kick beside a missing go branch.
+  if (!.has_xgboost()) return(df)
 
   rows <- .fourth_down_decision_rows(df)
   if (!any(rows)) return(df)

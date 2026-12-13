@@ -420,7 +420,7 @@ NULL
 #'  |xp_wp |double |Win probability for the scoring team if it kicks the extra point; offensive-touchdown rows only. |
 #'  |two_pt_wp_diff |double |`two_pt_wp` minus `xp_wp`; positive favors going for two. |
 #'  |two_pt_recommendation |character |`go_for_2` when `two_pt_wp` exceeds `xp_wp`, otherwise `kick_xp`; NA off offensive-touchdown rows. Use `two_pt_wp_diff` to apply a threshold. |
-#'  |go_wp |double |Win probability for the team in possession if it goes for it on fourth down (proportion 0-1). The fourth-down columns are set only on fourth downs in periods 1-4 with more than 30 seconds left in the game; NA elsewhere. |
+#'  |go_wp |double |Win probability for the team in possession if it goes for it on fourth down (proportion 0-1). The fourth-down columns are set only on fourth downs in periods 1-4 with more than 30 seconds left in the game; NA elsewhere, and on every row when xgboost is older than 3.1.0. |
 #'  |first_down_prob |double |Modeled probability that going for it on fourth down converts (first down or score). |
 #'  |wp_succeed |double |Win probability if the fourth-down attempt converts; NA when that outcome has no probability. |
 #'  |wp_fail |double |Win probability if the fourth-down attempt fails; NA when that outcome has no probability. |

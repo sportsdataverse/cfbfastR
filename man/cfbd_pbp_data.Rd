@@ -446,7 +446,7 @@ refetches them, and \code{options(cfbfastR.cache = "off")} set before loading th
    xp_wp \tab double \tab Win probability for the scoring team if it kicks the extra point; offensive-touchdown rows only. \cr
    two_pt_wp_diff \tab double \tab \code{two_pt_wp} minus \code{xp_wp}; positive favors going for two. \cr
    two_pt_recommendation \tab character \tab \code{go_for_2} when \code{two_pt_wp} exceeds \code{xp_wp}, otherwise \code{kick_xp}; NA off offensive-touchdown rows. Use \code{two_pt_wp_diff} to apply a threshold. \cr
-   go_wp \tab double \tab Win probability for the team in possession if it goes for it on fourth down (proportion 0-1). The fourth-down columns are set only on fourth downs in periods 1-4 with more than 30 seconds left in the game; NA elsewhere. \cr
+   go_wp \tab double \tab Win probability for the team in possession if it goes for it on fourth down (proportion 0-1). The fourth-down columns are set only on fourth downs in periods 1-4 with more than 30 seconds left in the game; NA elsewhere, and on every row when xgboost is older than 3.1.0. \cr
    first_down_prob \tab double \tab Modeled probability that going for it on fourth down converts (first down or score). \cr
    wp_succeed \tab double \tab Win probability if the fourth-down attempt converts; NA when that outcome has no probability. \cr
    wp_fail \tab double \tab Win probability if the fourth-down attempt fails; NA when that outcome has no probability. \cr

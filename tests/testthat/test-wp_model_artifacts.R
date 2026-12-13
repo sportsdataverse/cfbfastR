@@ -96,7 +96,7 @@ test_that("the published manifest agrees with the in-package WP contract", {
 test_that(".wp_predict returns calibrated probabilities with sane ordering", {
   skip_on_cran()
   skip_if_offline()
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   wp_model <- load_wp_model()
   skip_if(!inherits(wp_model, "xgb.Booster"), "bundled WP model unavailable")
 

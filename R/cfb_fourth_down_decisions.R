@@ -22,8 +22,9 @@
 #' booster (a failed download, or the retired fallback model, which cannot
 #' score these states) every win probability is computed with that feature
 #' missing and is not reliable, so the function warns when there are fourth
-#' downs to score and xgboost is installed. Without xgboost no option is
-#' scored and every column is `NA`.
+#' downs to score and xgboost is installed. Without xgboost 3.1.0 or newer no
+#' option is scored and every column is `NA`; an older xgboost also warns, since
+#' it misreads the boosters.
 #'
 #' The models (the shared SportsDataverse fourth-down, field-goal,
 #' expected-points and win probability boosters, and the punt distribution)
@@ -99,10 +100,17 @@ cfb_fourth_down_decisions <- function(df, season) {
   # (no line, pos_team/home or kickoff flag), or no xgboost (every column NA)
   # loads nothing.
   rows <- .fourth_down_decision_rows(df)
+  if (any(rows) && requireNamespace("xgboost", quietly = TRUE) && !.has_xgboost()) {
+    min_xgb <- .XGB_MIN
+    cli::cli_warn(c(
+      "{.pkg xgboost} {min_xgb} or newer is needed to score fourth downs, so every column is {.code NA}.",
+      "i" = "Older versions misread the bundled boosters. Update with {.code install.packages(\"xgboost\")} and restart R."
+    ))
+  }
   # ponytail: the state is built from the scorable rows only; a frame whose
   # lines are all missing on exactly those rows skips the warning.
   if (any(rows) &&
-      requireNamespace("xgboost", quietly = TRUE) &&
+      .has_xgboost() &&
       !is.null(.cfb_state_from_pbp(df[rows, , drop = FALSE], season = season_num)) &&
       !inherits(.cfb_ep_model_or_null(), "xgb.Booster")) {
     cli::cli_warn(c(

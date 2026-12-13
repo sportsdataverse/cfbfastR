@@ -54,7 +54,7 @@ test_that(".fd_go_wp degrades when the season is unavailable", {
 })
 
 test_that("conversion probability tracks distance the way college football does", {
-  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost")
+  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_fd_model()), "bundled fd_model unavailable")
   skip_if(is.null(.cfb_wp_spread_model()), "wp_spread unavailable")
 
@@ -73,7 +73,7 @@ test_that("conversion probability tracks distance the way college football does"
 })
 
 test_that("go_wp is a probability-weighted average of its two outcomes", {
-  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost")
+  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_fd_model()), "bundled fd_model unavailable")
   skip_if(is.null(.cfb_wp_spread_model()), "wp_spread unavailable")
 
@@ -167,7 +167,7 @@ test_that("the punt distribution covers 31-99 and sums to one per yardline", {
 
 test_that("punting has no distribution inside the 31, and cfb4th leaves it NA", {
   skip_on_cran(); skip_if_offline(); skip_if_not_installed("arrow")
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_punt_distribution()), "punt_distribution unavailable")
   skip_if(is.null(.cfb_wp_spread_model()), "wp_spread unavailable")
   st <- do.call(rbind, lapply(c(10, 25, 30, 31, 50), function(y) {
@@ -181,7 +181,7 @@ test_that("punting has no distribution inside the 31, and cfb4th leaves it NA", 
 
 test_that("a punt while trailing late against a team that can kneel it out loses", {
   skip_on_cran(); skip_if_offline(); skip_if_not_installed("arrow")
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_punt_distribution()), "punt_distribution unavailable")
   skip_if(is.null(.cfb_wp_spread_model()), "wp_spread unavailable")
   # cfb4th reads end_game_fn off the RESULTING frame: the RECEIVING team leads
@@ -198,7 +198,7 @@ test_that("a punt while trailing late against a team that can kneel it out loses
 })
 
 test_that("turning it over on downs while LEADING is not an automatic loss", {
-  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost")
+  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_fd_model()), "bundled fd_model unavailable")
   skip_if(is.null(.cfb_wp_spread_model()), "wp_spread unavailable")
   # The clamp condition is read off the post-turnover frame, where the score
@@ -219,7 +219,7 @@ test_that("turning it over on downs while LEADING is not an automatic loss", {
 })
 
 test_that("field-goal probability carries cfb4th's two policy clamps", {
-  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost")
+  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_fg_model_or_null()), "fg model unavailable")
   st <- do.call(rbind, lapply(c(2, 20, 33, 34, 35, 42, 43, 60), function(y) {
     mk_late(yards_to_goal = y, period = 2, adj = 1800)
@@ -242,7 +242,7 @@ test_that("field-goal probability carries cfb4th's two policy clamps", {
 })
 
 test_that("a made field goal is worth more than a missed one", {
-  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost")
+  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_fg_model_or_null()), "fg model unavailable")
   skip_if(is.null(.cfb_wp_spread_model()), "wp_spread unavailable")
   st <- do.call(rbind, lapply(c(5, 15, 25, 35), function(y) {
@@ -258,7 +258,7 @@ test_that("a made field goal is worth more than a missed one", {
 })
 
 test_that("the recommendation is the argmax and the diffs are measured from it", {
-  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost")
+  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost", "3.1.0")
   skip_if_not_installed("arrow")
   skip_if(is.null(.cfb_fd_model()), "bundled fd_model unavailable")
   skip_if(is.null(.cfb_wp_spread_model()), "wp_spread unavailable")
@@ -302,7 +302,7 @@ test_that("the decision columns never overwrite a column the pbp frame ships", {
 })
 
 test_that("a goal-line gain is a touchdown even when distance exceeds it", {
-  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost")
+  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_fd_model()), "bundled fd_model unavailable")
   skip_if(is.null(.cfb_wp_spread_model()), "wp_spread unavailable")
   # CFBD ships ~0.12% of fourth downs with distance > yards_to_goal (32 rows in
@@ -339,7 +339,7 @@ test_that("a punt return touchdown clamps toward a win, not a loss", {
 })
 
 test_that(".fd_punt_wp itself routes return touchdowns to the winning clamp", {
-  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost")
+  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_wp_spread_model()), "wp_spread unavailable")
   # The helper-level test above pins the clamp's arithmetic but never runs the
   # `rtd` selector, so a regression to `value = 0` inside .fd_punt_wp() would

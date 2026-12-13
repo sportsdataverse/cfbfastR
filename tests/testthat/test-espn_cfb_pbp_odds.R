@@ -77,7 +77,7 @@ test_that("the resolved line matches sdv-py on all eight games (live)", {
 test_that("the v2 engine models the spread-based WP in both eras (live)", {
   skip_on_cran()
   skip_if_offline("site.api.espn.com")
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   o <- oracle()
   for (src in c("summary_pickcenter", "core_odds_api")) {
     g <- o[o$odds_source == src, ][1, ]

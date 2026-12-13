@@ -111,7 +111,7 @@ test_that("create_qbr degrades rather than fabricating a rating", {
 })
 
 test_that("create_qbr scores the bundled model onto a plausible scale", {
-  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost")
+  skip_on_cran(); skip_if_offline(); skip_if_not_installed("xgboost", "3.1.0")
   skip_if(is.null(.cfb_qbr_model()), "bundled qbr_model unavailable")
   out <- create_qbr(mk_pbp())
   expect_equal(nrow(out), 3L)
@@ -123,7 +123,7 @@ test_that("create_qbr scores the bundled model onto a plausible scale", {
 })
 
 test_that("create_qbr scores whichever QBR contract the booster declares", {
-  skip_if_not_installed("xgboost")
+  skip_if_not_installed("xgboost", "3.1.0")
   # The 2026-09 xQBR retrain dropped `spread` (10 -> 9 features). A hard-coded
   # column list made predict() fail and every rating silently NA.
   agg <- create_qbr(mk_pbp(), qbr_model = NA)
