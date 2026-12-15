@@ -22,7 +22,11 @@ writes the season data into a database.}
 \item{tablename}{The name of the data table within the database}
 }
 \value{
-Returns a \code{cfbfastR_data} tibble.\tabular{lll}{
+Returns a \code{cfbfastR_data} tibble.
+When both \code{dbConnection} and \code{tablename} are supplied, the rows are appended
+to that table and \code{NULL} is returned instead. In that mode, if a requested
+season's file cannot be read, the load stops and nothing is written; a
+default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    stat_1 \tab character \tab First value of ESPN's raw athlete stats array, written only when the category's key list does not line up with the stats list; on those rows the named per-category columns are all null. \cr
    stat_2 \tab character \tab Second value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. \cr

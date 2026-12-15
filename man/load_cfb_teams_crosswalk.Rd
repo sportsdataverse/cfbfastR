@@ -22,7 +22,11 @@ writes the season data into a database.}
 \item{tablename}{The name of the data table within the database}
 }
 \value{
-Returns a \code{cfbfastR_data} tibble.\tabular{lll}{
+Returns a \code{cfbfastR_data} tibble.
+When both \code{dbConnection} and \code{tablename} are supplied, the rows are appended
+to that table and \code{NULL} is returned instead. In that mode, if a requested
+season's file cannot be read, the load stops and nothing is written; a
+default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    norm_key \tab character \tab Shared join key across providers: the team name lowercased, ASCII-folded, stripped of punctuation, whitespace-collapsed, and alias-mapped. \cr
    espn_team_id \tab integer \tab ESPN team id for the crosswalk row. \cr

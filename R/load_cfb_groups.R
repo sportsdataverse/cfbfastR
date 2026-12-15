@@ -27,6 +27,9 @@ NULL
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble with one row per group lineage.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if the file cannot
+#'   be read, the load stops and nothing is written.
 #'
 #'    |col_name     |types     |description |
 #'    |-------------|----------|:-----------|
@@ -49,7 +52,8 @@ load_cfb_groups <- function(..., dbConnection = NULL, tablename = NULL) {
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
   url <- "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_groups.parquet"
-  out <- parquet_from_url(url)
+  # A database load writes nothing unless the file was read.
+  out <- .read_release_files(url, parquet_from_url, in_db = in_db, tablename = tablename)
   if (in_db) {
     DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
@@ -76,6 +80,9 @@ NULL
 #'   the `cfb_groups` release tag on the sportsdataverse-data repo.
 #' @inheritParams load_cfb_groups
 #' @return Returns a `cfbfastR_data` tibble with one row per group-season.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if the file cannot
+#'   be read, the load stops and nothing is written.
 #'
 #'    |col_name        |types     |description |
 #'    |----------------|----------|:-----------|
@@ -101,7 +108,8 @@ load_cfb_group_seasons <- function(..., dbConnection = NULL, tablename = NULL) {
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
   url <- "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_group_seasons.parquet"
-  out <- parquet_from_url(url)
+  # A database load writes nothing unless the file was read.
+  out <- .read_release_files(url, parquet_from_url, in_db = in_db, tablename = tablename)
   if (in_db) {
     DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
@@ -128,6 +136,9 @@ NULL
 #'   `cfb_groups` release tag on the sportsdataverse-data repo.
 #' @inheritParams load_cfb_groups
 #' @return Returns a `cfbfastR_data` tibble with one row per alias.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if the file cannot
+#'   be read, the load stops and nothing is written.
 #'
 #'    |col_name   |types     |description |
 #'    |-----------|----------|:-----------|
@@ -152,7 +163,8 @@ load_cfb_group_aliases <- function(..., dbConnection = NULL, tablename = NULL) {
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
   url <- "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_group_aliases.parquet"
-  out <- parquet_from_url(url)
+  # A database load writes nothing unless the file was read.
+  out <- .read_release_files(url, parquet_from_url, in_db = in_db, tablename = tablename)
   if (in_db) {
     DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
@@ -185,6 +197,12 @@ NULL
 #'   no file. Pass `seasons = TRUE` to read every published season from one file. (Min: 1869)
 #' @inheritParams load_cfb_groups
 #' @return Returns a `cfbfastR_data` tibble with one row per team-season.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if a requested
+#'   season's file cannot be read, the load stops and nothing is written; when
+#'   `seasons` is left at its default, the current season is skipped until its
+#'   file is published. `seasons = TRUE` reads one all-seasons file, which is
+#'   never skipped.
 #'
 #'    |col_name       |types     |description |
 #'    |---------------|----------|:-----------|
@@ -214,6 +232,7 @@ load_cfb_team_group_seasons <- function(seasons = most_recent_cfb_season(), ...,
 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
+  default <- missing(seasons) || isTRUE(seasons)
   if (isTRUE(seasons)) {
     # the release's single all-seasons file
     files <- "cfb_team_group_seasons"
@@ -221,19 +240,20 @@ load_cfb_team_group_seasons <- function(seasons = most_recent_cfb_season(), ...,
     stopifnot(is.numeric(seasons),
               all(seasons >= 1869),
               all(seasons == trunc(seasons)))
-    files <- paste0("cfb_team_group_seasons_", unique(seasons))
+    files <- paste0("cfb_team_group_seasons_", unique(seasons), recycle0 = TRUE)
   }
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_groups/", files, ".parquet")
+                 "cfb_groups/", files, ".parquet", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = urls)
-
-  out <- lapply(urls, progressively(loader, p))
-  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  # A database load writes nothing unless every season's file was read; the
+  # all-seasons file (`seasons = TRUE`) is one file, never skipped.
+  labels <- if (isTRUE(seasons)) NULL else unique(seasons)
+  out <- .read_release_files(urls, loader, labels, in_db = in_db, default = default,
+                             tablename = tablename)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -262,6 +282,7 @@ NULL
 #' @inheritParams load_cfb_groups
 #' @return Returns a `cfbfastR_data` tibble with one row per team alias, or `NULL` after
 #'   appending the rows to `tablename` when `dbConnection` and `tablename` are both given.
+#'   In that mode, if the file cannot be read, the load stops and nothing is written.
 #'
 #'    |col_name       |types     |description |
 #'    |---------------|----------|:-----------|
@@ -290,7 +311,8 @@ load_cfb_team_aliases <- function(..., dbConnection = NULL, tablename = NULL) {
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
   url <- "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_team_aliases.parquet"
-  out <- parquet_from_url(url)
+  # A database load writes nothing unless the file was read.
+  out <- .read_release_files(url, parquet_from_url, in_db = in_db, tablename = tablename)
   if (in_db) {
     DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
@@ -322,6 +344,7 @@ NULL
 #' @inheritParams load_cfb_groups
 #' @return Returns a `cfbfastR_data` tibble with one row per player alias, or `NULL` after
 #'   appending the rows to `tablename` when `dbConnection` and `tablename` are both given.
+#'   In that mode, if the file cannot be read, the load stops and nothing is written.
 #'
 #'    |col_name          |types     |description |
 #'    |------------------|----------|:-----------|
@@ -350,7 +373,8 @@ load_cfb_player_aliases <- function(..., dbConnection = NULL, tablename = NULL) 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
   url <- "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_groups/cfb_player_aliases.parquet"
-  out <- parquet_from_url(url)
+  # A database load writes nothing unless the file was read.
+  out <- .read_release_files(url, parquet_from_url, in_db = in_db, tablename = tablename)
   if (in_db) {
     DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL

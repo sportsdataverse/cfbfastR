@@ -31,6 +31,10 @@
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
 #' @param tablename The name of the play by play data table within the database
 #' @return Returns a tibble with play-by-play data
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if a requested
+#'   season's file cannot be read, the load stops and nothing is written; a
+#'   default load skips the current season until its file is published.
 #'
 #' @seealso Issues with this data should be filed here: <https://github.com/sportsdataverse/cfbfastR-data>
 #' @seealso [update_cfb_db()]
@@ -52,21 +56,21 @@ load_cfb_pbp <- function(seasons = most_recent_cfb_season(), ...,
 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
+  default <- missing(seasons) || isTRUE(seasons)
   if (isTRUE(seasons)) seasons <- 2014:most_recent_cfb_season()
 
   stopifnot(is.numeric(seasons),
             seasons >= 2014,
             seasons <= most_recent_cfb_season())
 
-  urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfbfastR_cfb_pbp/play_by_play_", seasons, ".rds")
+  urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfbfastR_cfb_pbp/play_by_play_", seasons, ".rds", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
-
-  out <- lapply(urls, progressively(loader, p))
-  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  # A database load writes nothing unless every season's file was read.
+  out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
+                             tablename = tablename)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data","tbl_df","tbl","data.frame")

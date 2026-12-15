@@ -26,6 +26,10 @@ the season data into a database (used by \code{\link[=update_cfb_db]{update_cfb_
 }
 \value{
 Returns a tibble with play-by-play data
+When both \code{dbConnection} and \code{tablename} are supplied, the rows are appended
+to that table and \code{NULL} is returned instead. In that mode, if a requested
+season's file cannot be read, the load stops and nothing is written; a
+default load skips the current season until its file is published.
 }
 \description{
 helper that loads multiple seasons from the data repo either into memory

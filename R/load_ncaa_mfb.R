@@ -28,6 +28,10 @@ NULL
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if a requested
+#'   season's file cannot be read, the load stops and nothing is written; a
+#'   default load skips the current season until its file is published.
 #'
 #'    |col_name         |types     |description |
 #'    |-----------------|----------|:-----------|
@@ -98,6 +102,7 @@ load_ncaa_mfb_pbp <- function(seasons = most_recent_cfb_season(), ...,
 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
+  default <- missing(seasons) || isTRUE(seasons)
   if (isTRUE(seasons)) seasons <- 2013:most_recent_cfb_season()
 
   stopifnot(is.numeric(seasons),
@@ -105,15 +110,14 @@ load_ncaa_mfb_pbp <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "ncaa_mfb_pbp/ncaa_mfb_pbp_", seasons, ".rds")
+                 "ncaa_mfb_pbp/ncaa_mfb_pbp_", seasons, ".rds", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
-
-  out <- lapply(urls, progressively(loader, p))
-  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  # A database load writes nothing unless every season's file was read.
+  out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
+                             tablename = tablename)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -142,6 +146,10 @@ NULL
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if a requested
+#'   season's file cannot be read, the load stops and nothing is written; a
+#'   default load skips the current season until its file is published.
 #'
 #'    |col_name                     |types     |description |
 #'    |-----------------------------|----------|:-----------|
@@ -265,6 +273,7 @@ load_ncaa_mfb_pbp_cfbfastr <- function(seasons = most_recent_cfb_season(), ...,
 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
+  default <- missing(seasons) || isTRUE(seasons)
   if (isTRUE(seasons)) seasons <- 2013:most_recent_cfb_season()
 
   stopifnot(is.numeric(seasons),
@@ -272,15 +281,14 @@ load_ncaa_mfb_pbp_cfbfastr <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "ncaa_mfb_pbp_cfbfastr/ncaa_mfb_pbp_cfbfastr_", seasons, ".rds")
+                 "ncaa_mfb_pbp_cfbfastr/ncaa_mfb_pbp_cfbfastr_", seasons, ".rds", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
-
-  out <- lapply(urls, progressively(loader, p))
-  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  # A database load writes nothing unless every season's file was read.
+  out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
+                             tablename = tablename)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -308,6 +316,10 @@ NULL
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if a requested
+#'   season's file cannot be read, the load stops and nothing is written; a
+#'   default load skips the current season until its file is published.
 #'
 #'    |col_name        |types     |description |
 #'    |----------------|----------|:-----------|
@@ -344,6 +356,7 @@ load_ncaa_mfb_drives <- function(seasons = most_recent_cfb_season(), ...,
 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
+  default <- missing(seasons) || isTRUE(seasons)
   if (isTRUE(seasons)) seasons <- 2013:most_recent_cfb_season()
 
   stopifnot(is.numeric(seasons),
@@ -351,15 +364,14 @@ load_ncaa_mfb_drives <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "ncaa_mfb_drives/ncaa_mfb_drives_", seasons, ".rds")
+                 "ncaa_mfb_drives/ncaa_mfb_drives_", seasons, ".rds", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
-
-  out <- lapply(urls, progressively(loader, p))
-  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  # A database load writes nothing unless every season's file was read.
+  out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
+                             tablename = tablename)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -387,6 +399,10 @@ NULL
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if a requested
+#'   season's file cannot be read, the load stops and nothing is written; a
+#'   default load skips the current season until its file is published.
 #'
 #'    |col_name     |types     |description |
 #'    |-------------|----------|:-----------|
@@ -417,6 +433,7 @@ load_ncaa_mfb_linescore <- function(seasons = most_recent_cfb_season(), ...,
 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
+  default <- missing(seasons) || isTRUE(seasons)
   if (isTRUE(seasons)) seasons <- 2013:most_recent_cfb_season()
 
   stopifnot(is.numeric(seasons),
@@ -424,15 +441,14 @@ load_ncaa_mfb_linescore <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "ncaa_mfb_linescore/ncaa_mfb_linescore_", seasons, ".rds")
+                 "ncaa_mfb_linescore/ncaa_mfb_linescore_", seasons, ".rds", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
-
-  out <- lapply(urls, progressively(loader, p))
-  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  # A database load writes nothing unless every season's file was read.
+  out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
+                             tablename = tablename)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -460,6 +476,10 @@ NULL
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if a requested
+#'   season's file cannot be read, the load stops and nothing is written; a
+#'   default load skips the current season until its file is published.
 #'
 #'    |col_name     |types     |description |
 #'    |-------------|----------|:-----------|
@@ -484,6 +504,7 @@ load_ncaa_mfb_officials <- function(seasons = most_recent_cfb_season(), ...,
 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
+  default <- missing(seasons) || isTRUE(seasons)
   if (isTRUE(seasons)) seasons <- 2013:most_recent_cfb_season()
 
   stopifnot(is.numeric(seasons),
@@ -491,15 +512,14 @@ load_ncaa_mfb_officials <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "ncaa_mfb_officials/ncaa_mfb_officials_", seasons, ".rds")
+                 "ncaa_mfb_officials/ncaa_mfb_officials_", seasons, ".rds", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
-
-  out <- lapply(urls, progressively(loader, p))
-  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  # A database load writes nothing unless every season's file was read.
+  out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
+                             tablename = tablename)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -527,6 +547,10 @@ NULL
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if a requested
+#'   season's file cannot be read, the load stops and nothing is written; a
+#'   default load skips the current season until its file is published.
 #'
 #'    |col_name            |types     |description |
 #'    |--------------------|----------|:-----------|
@@ -596,6 +620,7 @@ load_ncaa_mfb_player_stats <- function(seasons = most_recent_cfb_season(), ...,
 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
+  default <- missing(seasons) || isTRUE(seasons)
   if (isTRUE(seasons)) seasons <- 2013:most_recent_cfb_season()
 
   stopifnot(is.numeric(seasons),
@@ -603,15 +628,14 @@ load_ncaa_mfb_player_stats <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "ncaa_mfb_player_stats/ncaa_mfb_player_stats_", seasons, ".rds")
+                 "ncaa_mfb_player_stats/ncaa_mfb_player_stats_", seasons, ".rds", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
-
-  out <- lapply(urls, progressively(loader, p))
-  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  # A database load writes nothing unless every season's file was read.
+  out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
+                             tablename = tablename)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -639,6 +663,10 @@ NULL
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if a requested
+#'   season's file cannot be read, the load stops and nothing is written; a
+#'   default load skips the current season until its file is published.
 #'
 #'    |col_name        |types     |description |
 #'    |----------------|----------|:-----------|
@@ -674,6 +702,7 @@ load_ncaa_mfb_rosters <- function(seasons = most_recent_cfb_season(), ...,
 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
+  default <- missing(seasons) || isTRUE(seasons)
   if (isTRUE(seasons)) seasons <- 2013:most_recent_cfb_season()
 
   stopifnot(is.numeric(seasons),
@@ -681,15 +710,14 @@ load_ncaa_mfb_rosters <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "ncaa_mfb_rosters/ncaa_mfb_rosters_", seasons, ".rds")
+                 "ncaa_mfb_rosters/ncaa_mfb_rosters_", seasons, ".rds", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
-
-  out <- lapply(urls, progressively(loader, p))
-  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  # A database load writes nothing unless every season's file was read.
+  out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
+                             tablename = tablename)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -717,6 +745,10 @@ NULL
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if a requested
+#'   season's file cannot be read, the load stops and nothing is written; a
+#'   default load skips the current season until its file is published.
 #'
 #'    |col_name       |types     |description |
 #'    |---------------|----------|:-----------|
@@ -750,6 +782,7 @@ load_ncaa_mfb_schedule <- function(seasons = most_recent_cfb_season(), ...,
 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
+  default <- missing(seasons) || isTRUE(seasons)
   if (isTRUE(seasons)) seasons <- 2013:most_recent_cfb_season()
 
   stopifnot(is.numeric(seasons),
@@ -757,15 +790,14 @@ load_ncaa_mfb_schedule <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "ncaa_mfb_schedule/ncaa_mfb_schedule_", seasons, ".rds")
+                 "ncaa_mfb_schedule/ncaa_mfb_schedule_", seasons, ".rds", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
-
-  out <- lapply(urls, progressively(loader, p))
-  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  # A database load writes nothing unless every season's file was read.
+  out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
+                             tablename = tablename)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -793,6 +825,10 @@ NULL
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if a requested
+#'   season's file cannot be read, the load stops and nothing is written; a
+#'   default load skips the current season until its file is published.
 #'
 #'    |col_name     |types     |description |
 #'    |-------------|----------|:-----------|
@@ -822,6 +858,7 @@ load_ncaa_mfb_team_stats <- function(seasons = most_recent_cfb_season(), ...,
 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
+  default <- missing(seasons) || isTRUE(seasons)
   if (isTRUE(seasons)) seasons <- 2013:most_recent_cfb_season()
 
   stopifnot(is.numeric(seasons),
@@ -829,15 +866,14 @@ load_ncaa_mfb_team_stats <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "ncaa_mfb_team_stats/ncaa_mfb_team_stats_", seasons, ".rds")
+                 "ncaa_mfb_team_stats/ncaa_mfb_team_stats_", seasons, ".rds", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
-
-  out <- lapply(urls, progressively(loader, p))
-  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  # A database load writes nothing unless every season's file was read.
+  out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
+                             tablename = tablename)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -868,6 +904,10 @@ NULL
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble.
+#'   When both `dbConnection` and `tablename` are supplied, the rows are appended
+#'   to that table and `NULL` is returned instead. In that mode, if a requested
+#'   season's file cannot be read, the load stops and nothing is written; a
+#'   default load skips the current season until its file is published.
 #'
 #'    |col_name      |types     |description |
 #'    |--------------|----------|:-----------|
@@ -892,6 +932,7 @@ load_ncaa_mfb_teams <- function(seasons = most_recent_cfb_season(), ...,
 
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
+  default <- missing(seasons) || isTRUE(seasons)
   if (isTRUE(seasons)) seasons <- 2013:most_recent_cfb_season()
 
   stopifnot(is.numeric(seasons),
@@ -899,15 +940,14 @@ load_ncaa_mfb_teams <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "ncaa_mfb_teams/ncaa_mfb_teams_", seasons, ".rds")
+                 "ncaa_mfb_teams/ncaa_mfb_teams_", seasons, ".rds", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
-
-  out <- lapply(urls, progressively(loader, p))
-  out <- data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
+  # A database load writes nothing unless every season's file was read.
+  out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
+                             tablename = tablename)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")

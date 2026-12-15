@@ -26,39 +26,15 @@
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
                  tag, "/", sub("^espn_cfb_", "", tag), "_", seasons, ".parquet", recycle0 = TRUE)
 
-  p <- NULL
-  if (is_installed("progressr") && length(seasons)) p <- progressr::progressor(along = seasons)
-
-  # A failed read is a zero-column table (a published file always has columns),
-  # whatever the cause; a 404 in the read's warning marks a file not published.
-  # Match the quoted status ('404 Not Found'), not R's "HTTP status was" text,
-  # which a non-English session translates.
-  not_published <- logical(length(urls))
-  read_one <- function(i) {
-    withCallingHandlers(parquet_from_url(urls[[i]]), warning = function(w) {
-      if (grepl("'404[ ']", conditionMessage(w))) not_published[i] <<- TRUE
-    })
-  }
-  out <- lapply(seq_along(urls), progressively(read_one, p))
-  # Appending the other seasons would leave a partial batch that a retry
-  # duplicates, so a database load writes nothing unless every file was read.
-  failed <- seasons[!vapply(out, ncol, integer(1))]
-  # From Aug 15 most_recent_cfb_season() is the new season before its file is
-  # published, so a default load skips that season when its file is missing
-  # (404). Any other failure, or a season the caller named, stops the load.
-  if (in_db && default && current %in% failed && not_published[match(current, seasons)]) {
-    cli::cli_inform(c("i" = "Season {current} of the ESPN college football {label} release is not published yet; skipped."))
-    failed <- setdiff(failed, current)
-  }
-  if (in_db && length(failed)) {
-    cli::cli_abort(c(
-      "Could not read {ngettext(length(failed), 'season', 'seasons')} {paste(failed, collapse = ', ')} of the ESPN college football {label} release.",
-      "i" = "Nothing was written to {.val {tablename}}; retry once the files can be read."
-    ))
-  }
-  out <- post(data.table::rbindlist(out, use.names = TRUE, fill = TRUE))
+  # A database load writes nothing unless every season's file was read.
+  out <- .read_release_files(urls, parquet_from_url, seasons, in_db = in_db, default = default,
+                             tablename = tablename, release = paste("ESPN college football", label),
+                             call = rlang::caller_env())
+  read_any <- ncol(out) > 0L
+  out <- post(out)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (read_any) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
