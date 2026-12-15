@@ -13,13 +13,11 @@ db_loaders <- function(with_seasons) {
   sort(fns[keep])
 }
 
-# Serves one row per file; a url matching `bad` fails, warning `warn` first.
-local_release_reads <- function(bad = "^$", warn = NULL, env = parent.frame()) {
+# Serves one row per file; a url matching `bad` fails with the reason `warn`,
+# reported as the real .read_release_asset() reports it (helper-release.R).
+local_release_reads <- function(bad = "^$", warn = "Timeout was reached", env = parent.frame()) {
   read <- function(url) {
-    if (grepl(bad, url)) {
-      if (!is.null(warn)) warning("cannot open URL '", url, "': ", warn, call. = FALSE)
-      return(data.table::data.table())
-    }
+    if (grepl(bad, url)) return(fail_release_read(url, warn))
     data.table::data.table(season = 2024L, x = 1L)
   }
   local_mocked_bindings(most_recent_cfb_season = function() 2025,
@@ -69,7 +67,7 @@ test_that("a default database load skips the current season while its file is un
     fn <- getExportedValue("cfbfastR", f)
     local({
       local_release_reads(bad = "2025\\.(rds|parquet)$", warn = not_found)
-      expect_message(expect_null(suppressWarnings(fn(dbConnection = con, tablename = "t"))),
+      expect_message(expect_null(expect_no_warning(fn(dbConnection = con, tablename = "t"))),
                      "Season 2025 .* not published yet", info = f)
     })
     expect_false(DBI::dbExistsTable(con, "t"), info = f)
@@ -93,25 +91,47 @@ test_that("loading into memory still returns the seasons that were read", {
   expect_equal(nrow(out), 1)
 })
 
-test_that("a 404 in a non-English session is neither retried nor written", {
+test_that("a 404 in any session language is neither retried, written, nor warned about", {
   skip_if_not_installed("RSQLite")
   calls <- 0L
+  failure <- NULL
   local_mocked_bindings(
     most_recent_cfb_season = function() 2025,
     .read_rds_url = function(url) {
       if (!endsWith(url, "_2025.rds")) return(data.frame(season = 2024L, x = 1L))
       calls <<- calls + 1L
-      # R's text is translated, the quoted status is not
-      warning("impossible d'ouvrir l'URL '", url, "' : le statut HTTP était '404 Not Found'",
-              call. = FALSE)
-      stop("impossible d'ouvrir la connexion")
+      warning("cannot open URL '", url, "': ", failure, call. = FALSE)
+      stop("cannot open the connection")
     }
   )
   con <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
   on.exit(DBI::dbDisconnect(con), add = TRUE)
-  suppressWarnings(
-    expect_message(load_cfb_pbp(TRUE, dbConnection = con, tablename = "pbp"), "Season 2025")
+  # R's text is translated, the quoted status is not; an English UTF-8
+  # session (en@quot) curls the quotes.
+  for (failure in c("HTTP status was '404 Not Found'",
+                    "HTTP status was \u2018404 Not Found\u2019",
+                    "le statut HTTP \u00e9tait '404 Not Found'")) {
+    calls <- 0L
+    expect_no_warning(
+      expect_message(load_cfb_pbp(TRUE, dbConnection = con, tablename = "pbp"), "Season 2025")
+    )
+    expect_equal(calls, 1L, info = failure)
+  }
+  expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM pbp")$n, 3 * length(2014:2024))
+})
+
+test_that("an empty seasons vector reads no file in either mode", {
+  skip_if_not_installed("RSQLite")
+  local_mocked_bindings(
+    rds_from_url = function(url) stop("no read expected: ", url),
+    parquet_from_url = function(url) stop("no read expected: ", url)
   )
-  expect_equal(calls, 1L)
-  expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM pbp")$n, length(2014:2024))
+  con <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  for (f in db_loaders(TRUE)) {
+    fn <- getExportedValue("cfbfastR", f)
+    expect_equal(nrow(fn(numeric(0))), 0L, info = f)
+    expect_null(fn(numeric(0), dbConnection = con, tablename = "t"), info = f)
+    expect_false(DBI::dbExistsTable(con, "t"), info = f)
+  }
 })

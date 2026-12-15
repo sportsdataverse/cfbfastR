@@ -269,25 +269,29 @@ parquet_from_url <- function(url) {
     why <- unique(c(conditionMessage(attr(out, "condition")),
                     vapply(warns, conditionMessage, character(1))))
     # Match the quoted status ('404 Not Found'), not R's "HTTP status was" text,
-    # which a non-English session translates.
-    if (i == tries || inherits(attr(out, "condition"), "release_csv_partial") ||
-        any(grepl("'404[ ']", why))) break
+    # which a non-English session translates. The quotes are straight, or
+    # curly (U+2018/U+2019) in a UTF-8 session's English (en@quot) messages.
+    not_found <- any(grepl("['‘]404[ '’]", why))
+    if (i == tries || inherits(attr(out, "condition"), "release_csv_partial") || not_found) break
     Sys.sleep(i)
   }
   why <- paste(why, collapse = "; ")
+  # Classed, so a loader can tell an unpublished file from a failed read
+  # without matching the (wrapped, translated) message text.
   cli::cli_warn(c(
     "Failed to read {.url {url}} after {i} attempt{?s}.",
     "!" = "The result is incomplete: it is missing this file.",
     "x" = "{why}"
-  ))
+  ), class = if (not_found) "cfbfastR_release_not_found")
   out
 }
 
 # Read one release file per element of `urls` with `loader()` and stack them.
 #
 # A failed read is a zero-column table (rds_from_url() and parquet_from_url()
-# return one; a published file always has columns), whatever the cause; a 404
-# in the read's warning marks a file not published. In database mode
+# return one; a published file always has columns), whatever the cause; a
+# `cfbfastR_release_not_found` warning from .read_release_asset() (a 404)
+# marks a file not published. In database mode
 # (`in_db`) appending the files that did load would leave a partial batch that
 # a retry duplicates, so nothing is returned for writing unless every file was
 # read: the load stops instead. From Aug 15 most_recent_cfb_season() is the new
@@ -297,39 +301,42 @@ parquet_from_url <- function(url) {
 # load. Outside database mode a failed file only warns, as before.
 #
 # `seasons` labels the files in messages (one per url; file names without it),
-# `release` names the release (default: its tag, read from the first url).
+# `release` names the release (default: its tag, read from the first url),
+# `call` is the loader the error names.
 .read_release_files <- function(urls, loader, seasons = NULL, in_db = FALSE,
-                                default = FALSE, tablename = NULL, release = NULL) {
+                                default = FALSE, tablename = NULL, release = NULL,
+                                call = rlang::caller_env()) {
   ids <- if (is.null(seasons)) sub("\\.[a-z]+$", "", basename(urls)) else seasons
   release <- release %||% sub("^.*/releases/download/([^/]+)/.*$", "\\1", urls[1])
+  # the season a default database load may skip
+  skippable <- (in_db && isTRUE(default) && !is.null(seasons)) & ids %in% most_recent_cfb_season()
 
   p <- NULL
   if (is_installed("progressr") && length(urls)) p <- progressr::progressor(along = urls)
 
-  # Match the quoted status ('404 Not Found'), not R's "HTTP status was" text,
-  # which a non-English session translates.
   not_published <- logical(length(urls))
   read_one <- function(i) {
-    withCallingHandlers(loader(urls[[i]]), warning = function(w) {
-      if (grepl("'404[ ']", conditionMessage(w))) not_published[i] <<- TRUE
+    withCallingHandlers(loader(urls[[i]]), cfbfastR_release_not_found = function(w) {
+      not_published[i] <<- TRUE
+      # skipped below with its own message, so the "incomplete" warning is noise
+      if (skippable[i]) invokeRestart("muffleWarning")
     })
   }
   out <- lapply(seq_along(urls), progressively(read_one, p))
 
   if (in_db) {
     failed <- !vapply(out, ncol, integer(1))
-    current <- match(most_recent_cfb_season(), ids)
-    if (isTRUE(default) && !is.na(current) && failed[current] && not_published[current]) {
-      cli::cli_inform(c("i" = "Season {ids[current]} of the {release} release is not published yet; skipped."))
-      failed[current] <- FALSE
+    skip <- failed & not_published & skippable
+    for (s in ids[skip]) {
+      cli::cli_inform(c("i" = "Season {s} of the {release} release is not published yet; skipped."))
     }
+    failed <- failed & !skip
     if (any(failed)) {
-      n <- sum(failed)
       what <- if (is.null(seasons)) "file" else "season"
       cli::cli_abort(c(
-        "Could not read {what}{if (n > 1) 's'} {paste(ids[failed], collapse = ', ')} of the {release} release.",
+        "Could not read {cli::qty(sum(failed))}{what}{?s} {paste(ids[failed], collapse = ', ')} of the {release} release.",
         "i" = "Nothing was written to {.val {tablename}}; retry once the files can be read."
-      ), call = NULL)
+      ), call = call)
     }
   }
   data.table::rbindlist(out, use.names = TRUE, fill = TRUE)

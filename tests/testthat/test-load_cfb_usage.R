@@ -205,16 +205,13 @@ test_that("a database load writes nothing when one season's file cannot be read"
 test_that("a default database load skips the current season while its file is unpublished", {
   skip_if_not_installed("arrow")
   skip_if_not_installed("RSQLite")
-  # 2027 is the current season but has no file yet (the read warns with a 404,
-  # as .read_release_asset() does); 2026 is published.
+  # 2027 is the current season but has no file yet (the read fails with a 404,
+  # reported by the real .read_release_asset()); 2026 is published.
   failure <- "HTTP status was '404 Not Found'"
   local_mocked_bindings(
     most_recent_cfb_season = function() 2027,
     parquet_from_url = function(url) {
-      if (grepl("_2027\\.parquet$", url)) {
-        warning("cannot open URL '", url, "': ", failure, call. = FALSE)
-        return(data.table::data.table())
-      }
+      if (grepl("_2027\\.parquet$", url)) return(fail_release_read(url, failure))
       real_parquet_from_url(fixture_url("injuries_2026_head.parquet"))
     }
   )

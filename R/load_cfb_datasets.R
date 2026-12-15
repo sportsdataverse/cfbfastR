@@ -69,14 +69,14 @@ load_cfb_ratings <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_ratings/cfb_ratings_", seasons, ".rds")
+                 "cfb_ratings/cfb_ratings_", seasons, ".rds", recycle0 = TRUE)
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -151,14 +151,14 @@ load_cfb_ratings_weekly <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_ratings_weekly/cfb_ratings_weekly_", seasons, ".rds")
+                 "cfb_ratings_weekly/cfb_ratings_weekly_", seasons, ".rds", recycle0 = TRUE)
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -268,14 +268,14 @@ load_cfb_fpi_weekly <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_fpi_weekly/cfb_fpi_weekly_", seasons, ".rds")
+                 "cfb_fpi_weekly/cfb_fpi_weekly_", seasons, ".rds", recycle0 = TRUE)
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -311,14 +311,14 @@ load_cfb_team_summaries_weekly <- function(seasons = most_recent_cfb_season(), .
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_team_summaries_weekly/cfb_team_summaries_weekly_", seasons, ".rds")
+                 "cfb_team_summaries_weekly/cfb_team_summaries_weekly_", seasons, ".rds", recycle0 = TRUE)
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -384,14 +384,14 @@ load_cfb_team_talent <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_team_talent/cfb_team_talent_", seasons, ".parquet")
+                 "cfb_team_talent/cfb_team_talent_", seasons, ".parquet", recycle0 = TRUE)
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -459,14 +459,14 @@ load_cfb_recruits <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_recruits/cfb_recruits_", seasons, ".parquet")
+                 "cfb_recruits/cfb_recruits_", seasons, ".parquet", recycle0 = TRUE)
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -530,14 +530,14 @@ load_cfb_recruiting_proj <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_recruiting_proj/cfb_recruiting_proj_", seasons, ".parquet")
+                 "cfb_recruiting_proj/cfb_recruiting_proj_", seasons, ".parquet", recycle0 = TRUE)
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -604,14 +604,14 @@ load_cfb_returning_production <- function(seasons = most_recent_cfb_season(), ..
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_returning_production/cfb_returning_production_", seasons, ".parquet")
+                 "cfb_returning_production/cfb_returning_production_", seasons, ".parquet", recycle0 = TRUE)
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -686,14 +686,14 @@ load_cfb_schedule_crosswalk <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_crosswalk/cfb_schedule_crosswalk_", seasons, ".parquet")
+                 "cfb_crosswalk/cfb_schedule_crosswalk_", seasons, ".parquet", recycle0 = TRUE)
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -765,14 +765,14 @@ load_cfb_teams_crosswalk <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_crosswalk/cfb_teams_crosswalk_", seasons, ".parquet")
+                 "cfb_crosswalk/cfb_teams_crosswalk_", seasons, ".parquet", recycle0 = TRUE)
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
@@ -850,14 +850,14 @@ load_cfb_players_crosswalk <- function(seasons = most_recent_cfb_season(), ...,
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_crosswalk/cfb_players_crosswalk_", seasons, ".parquet")
+                 "cfb_crosswalk/cfb_players_crosswalk_", seasons, ".parquet", recycle0 = TRUE)
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")

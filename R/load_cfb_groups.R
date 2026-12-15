@@ -238,18 +238,20 @@ load_cfb_team_group_seasons <- function(seasons = most_recent_cfb_season(), ...,
     stopifnot(is.numeric(seasons),
               all(seasons >= 1869),
               all(seasons == trunc(seasons)))
-    files <- paste0("cfb_team_group_seasons_", unique(seasons))
+    files <- paste0("cfb_team_group_seasons_", unique(seasons), recycle0 = TRUE)
   }
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 "cfb_groups/", files, ".parquet")
+                 "cfb_groups/", files, ".parquet", recycle0 = TRUE)
 
-  # A database load writes nothing unless every season's file was read.
-  out <- .read_release_files(urls, loader, if (isTRUE(seasons)) NULL else unique(seasons), in_db = in_db, default = default,
+  # A database load writes nothing unless every season's file was read; the
+  # all-seasons file (`seasons = TRUE`) is one file, never skipped.
+  labels <- if (isTRUE(seasons)) NULL else unique(seasons)
+  out <- .read_release_files(urls, loader, labels, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")

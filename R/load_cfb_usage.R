@@ -28,7 +28,8 @@
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, parquet_from_url, seasons, in_db = in_db, default = default,
-                             tablename = tablename, release = paste("ESPN college football", label))
+                             tablename = tablename, release = paste("ESPN college football", label),
+                             call = rlang::caller_env())
   out <- post(out)
   if (in_db) {
     DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)

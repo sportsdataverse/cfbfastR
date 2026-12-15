@@ -63,14 +63,14 @@ load_cfb_pbp <- function(seasons = most_recent_cfb_season(), ...,
             seasons >= 2014,
             seasons <= most_recent_cfb_season())
 
-  urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfbfastR_cfb_pbp/play_by_play_", seasons, ".rds")
+  urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfbfastR_cfb_pbp/play_by_play_", seasons, ".rds", recycle0 = TRUE)
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, loader, seasons, in_db = in_db, default = default,
                              tablename = tablename)
   if (in_db) {
-    # nothing to write when the only season requested was skipped
-    if (ncol(out)) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (ncol(out) > 0L) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data","tbl_df","tbl","data.frame")

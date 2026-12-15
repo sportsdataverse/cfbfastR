@@ -74,13 +74,16 @@ outputs from the two releases.
   appended the seasons that did load, so a retry duplicated their rows. A
   load of the default season, or of `seasons = TRUE`, skips the current
   season while its file is not published yet (the read returns 404) and
-  writes the rest. Loading into memory is unchanged: a failed file warns and
-  the other seasons are returned. The injury and usage loaders already worked
-  this way.
+  writes the rest, with a message and no warning. Loading into memory is
+  unchanged: a failed file warns and the other seasons are returned. The
+  injury and usage loaders already worked this way. An empty `seasons`
+  vector now reads no file and returns an empty frame, instead of asking
+  for a file with no season in its name.
 * A release read that fails with a 404 is no longer retried in a
-  non-English R session either: the check matches the quoted
-  `'404 Not Found'` status, which R does not translate, instead of the
-  English "HTTP status was" text.
+  non-English R session, or in an English UTF-8 session that curls its
+  quotes: the check matches the quoted `'404 Not Found'` status, straight
+  or curly, which R does not translate, instead of the English
+  "HTTP status was" text.
 
 ## Changed: CFBD, ESPN, Fox and Yahoo request failures raise an error instead of returning nothing
 
