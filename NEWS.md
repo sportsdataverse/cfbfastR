@@ -291,13 +291,16 @@ pre-game line is missing.
   cannot build is scored `NA`. A parity test scores two real games against
   sportsdataverse-py
   ([#237](https://github.com/sportsdataverse/cfbfastR/issues/237)).
-* The expected-points, win-probability and spread-aware `vegas_wp` scorers take
-  their columns in the booster's own feature order, by name. `predict()` reads
-  a matrix by position, so a feature list in cfbfastR that drifted from the
-  booster's order would have scored silently wrong. A booster that wants a
-  column cfbfastR does not build stops EP and WP scoring with an error naming
-  both lists, and leaves `vegas_wp` `NA`. Today's bundled boosters match, so
-  no value changes.
+* Every bundled xgboost scorer now takes its columns in the booster's own
+  feature order, by name. That covers expected points, win probability,
+  `vegas_wp`, the fourth-down and two-point decision WP, fourth-down gain,
+  completion probability (both arms), expected pass, and the `calculate_*()`
+  calculators, which ordered by the model card. `predict()` reads a matrix by
+  position, so a feature list that drifted from the booster's order would have
+  scored silently wrong. A booster that wants a column cfbfastR does not build
+  now stops EP, WP and the calculators with an error naming both lists; the
+  play-by-play columns it feeds (`vegas_wp`, `cp`, `xpass`, the fourth-down
+  WPs) stay `NA`. Today's bundled boosters match, so no value changes.
 * **New: the fourth-down decision.** On fourth downs, `go_wp` / `punt_wp` /
   `fg_wp` and the comparison columns `go_boost`, `go_wp_diff`, `fg_wp_diff`,
   `punt_wp_diff` and `fourth_down_recommendation`. The go branch expands the

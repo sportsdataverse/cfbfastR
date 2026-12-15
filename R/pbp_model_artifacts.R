@@ -655,7 +655,7 @@ cfb_clear_model_cache <- function() {
   x <- NULL
   p <- try({
     x <- .cp_feature_matrix(df)
-    as.numeric(stats::predict(model, x))
+    as.numeric(stats::predict(model, .booster_order(model, x, "completion probability")))
   }, silent = TRUE)
   if (inherits(p, "try-error") || length(p) != nrow(df)) return(df)
 
@@ -677,7 +677,9 @@ cfb_clear_model_cache <- function() {
                                 as.numeric(df$pass_direction == "middle")),
         qb_hurry = suppressWarnings(as.numeric(df$qb_hurry))
       )
-      as.numeric(stats::predict(air_model, xa[, c(.CP_FEATURES, .CP_AIR_YARDS_EXTRA)]))
+      xa <- .booster_order(air_model, xa[, c(.CP_FEATURES, .CP_AIR_YARDS_EXTRA), drop = FALSE],
+                           "air-yards completion probability")
+      as.numeric(stats::predict(air_model, xa))
     }, silent = TRUE)
     if (!inherits(pa, "try-error") && length(pa) == nrow(df)) {
       has_air <- !is.na(air)
@@ -1055,7 +1057,7 @@ cfb_clear_model_cache <- function() {
       period = pick("period")
     )
     colnames(x) <- .XPASS_FEATURES
-    as.numeric(stats::predict(model, x))
+    as.numeric(stats::predict(model, .booster_order(model, x, "expected pass")))
   }, silent = TRUE)
   if (inherits(p, "try-error") || length(p) != nrow(df)) return(df)
 

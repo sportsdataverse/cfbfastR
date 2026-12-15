@@ -106,3 +106,50 @@ test_that("vegas_wp follows the spread booster's order and stays NA on a mismatc
   local_mocked_bindings(.cfb_wp_spread_model = function() bad)
   expect_true(all(is.na(.pbp_add_vegas_wp(nd)$vegas_wp)))
 })
+
+test_that("the decision-state WP (fourth down, two-point) follows the spread booster's order", {
+  skip_if_not_installed("xgboost")
+  st <- order_frame(c("pos_team_receives_2H_kickoff", "TimeSecsRem", "adj_TimeSecsRem",
+                      "pos_score_diff_start", "down", "distance", "yards_to_goal", "is_home",
+                      "pos_team_timeouts_rem_before", "def_pos_team_timeouts_rem_before",
+                      "pos_team_spread"))
+  st$period <- 1
+  st$season <- 2024
+  ep <- seq_len(nrow(st)) / 10
+  feats <- rev(.WP_SPREAD_FEATURES)
+  b <- order_booster(feats)
+  local_mocked_bindings(.cfb_wp_spread_model = function() b,
+                        .cfb_adjust_wp = function(p, ...) p,
+                        .cfb_wp_ot_model = function() NULL)
+  adj <- st$adj_TimeSecsRem
+  x <- cbind(
+    pos_team_receives_2H_kickoff = st$pos_team_receives_2H_kickoff,
+    spread_time = st$pos_team_spread * exp(-4 * pmax((3600 - adj) / 3600, 0)),
+    TimeSecsRem = st$TimeSecsRem, adj_TimeSecsRem = adj,
+    ExpScoreDiff_Time_Ratio = (st$pos_score_diff_start + ep) / (adj + 1),
+    pos_score_diff_start = st$pos_score_diff_start, down = st$down, distance = st$distance,
+    yards_to_goal = st$yards_to_goal, is_home = st$is_home,
+    pos_team_timeouts_rem_before = st$pos_team_timeouts_rem_before,
+    def_pos_team_timeouts_rem_before = st$def_pos_team_timeouts_rem_before, period = st$period
+  )
+  right <- as.numeric(stats::predict(b, x[, feats]))
+  expect_gt(max(abs(right - as.numeric(stats::predict(b, unname(x))))), 0.1)
+  expect_equal(.state_wp(st, ep), right)
+
+  bad <- order_booster(c(.WP_SPREAD_FEATURES[-1], "not_built"))
+  local_mocked_bindings(.cfb_wp_spread_model = function() bad)
+  expect_true(all(is.na(.state_wp(st, ep))))
+})
+
+test_that("the card-driven calculators follow the booster's order, not the card's", {
+  skip_if_not_installed("xgboost")
+  feats <- cfb_card_features("wp_spread")
+  df <- order_frame(feats)
+  b <- order_booster(rev(feats))
+  mat <- as.matrix(df[, feats])
+  right <- as.numeric(stats::predict(b, mat[, rev(feats)]))
+  expect_gt(max(abs(right - as.numeric(stats::predict(b, unname(mat))))), 0.1)
+  expect_equal(as.numeric(.cfb_predict_from_card(df, "wp_spread", b)), right)
+  expect_error(.cfb_predict_from_card(df, "wp_spread", order_booster(c(feats[-1], "not_built"))),
+               "features do not match")
+})

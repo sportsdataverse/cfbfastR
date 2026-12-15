@@ -72,7 +72,7 @@ NULL
     .cfb_era_onehot(st$season, nrow(st))
   )
   colnames(x) <- .FD_FEATURES
-  p <- try(stats::predict(model, x), silent = TRUE)
+  p <- try(stats::predict(model, .booster_order(model, x, "fourth-down gain")), silent = TRUE)
   if (inherits(p, "try-error")) return(NULL)
   if (!is.matrix(p) || ncol(p) != .FD_NUM_CLASS) {
     p <- matrix(as.numeric(p), ncol = .FD_NUM_CLASS, byrow = TRUE)
