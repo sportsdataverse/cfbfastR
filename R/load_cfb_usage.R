@@ -29,16 +29,23 @@
   p <- NULL
   if (is_installed("progressr") && length(seasons)) p <- progressr::progressor(along = seasons)
 
-  out <- lapply(urls, progressively(parquet_from_url, p))
-  # A failed read is a zero-column table (a published file always has columns).
+  # A failed read is a zero-column table (a published file always has columns),
+  # whatever the cause; a 404 in the read's warning marks a file not published.
+  not_published <- logical(length(urls))
+  read_one <- function(i) {
+    withCallingHandlers(parquet_from_url(urls[[i]]), warning = function(w) {
+      if (grepl("HTTP status was\\s+'404", conditionMessage(w))) not_published[i] <<- TRUE
+    })
+  }
+  out <- lapply(seq_along(urls), progressively(read_one, p))
   # Appending the other seasons would leave a partial batch that a retry
   # duplicates, so a database load writes nothing unless every file was read.
   failed <- seasons[!vapply(out, ncol, integer(1))]
   # From Aug 15 most_recent_cfb_season() is the new season before its file is
-  # published, so a default load skips that season instead of stopping. A
-  # season the caller named still stops the load.
-  if (in_db && default && current %in% failed) {
-    cli::cli_inform(c("i" = "Season {current} of the ESPN college football {label} release is not published yet (or could not be read); skipped."))
+  # published, so a default load skips that season when its file is missing
+  # (404). Any other failure, or a season the caller named, stops the load.
+  if (in_db && default && current %in% failed && not_published[match(current, seasons)]) {
+    cli::cli_inform(c("i" = "Season {current} of the ESPN college football {label} release is not published yet; skipped."))
     failed <- setdiff(failed, current)
   }
   if (in_db && length(failed)) {

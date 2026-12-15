@@ -205,28 +205,40 @@ test_that("a database load writes nothing when one season's file cannot be read"
 test_that("a default database load skips the current season while its file is unpublished", {
   skip_if_not_installed("arrow")
   skip_if_not_installed("RSQLite")
-  # 2027 is the current season but has no file yet; 2026 is published.
+  # 2027 is the current season but has no file yet (the read warns with a 404,
+  # as .read_release_asset() does); 2026 is published.
+  failure <- "HTTP status was '404 Not Found'"
   local_mocked_bindings(
     most_recent_cfb_season = function() 2027,
     parquet_from_url = function(url) {
-      if (grepl("_2027\\.parquet$", url)) return(data.table::data.table())
+      if (grepl("_2027\\.parquet$", url)) {
+        warning("cannot open URL '", url, "': ", failure, call. = FALSE)
+        return(data.table::data.table())
+      }
       real_parquet_from_url(fixture_url("injuries_2026_head.parquet"))
     }
   )
   con <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
   on.exit(DBI::dbDisconnect(con), add = TRUE)
 
-  expect_message(expect_null(load_cfb_injuries(TRUE, dbConnection = con, tablename = "inj")),
-                 "Season 2027 .* not published yet")
-  expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM inj")$n, 3)
+  suppressWarnings({
+    expect_message(expect_null(load_cfb_injuries(TRUE, dbConnection = con, tablename = "inj")),
+                   "Season 2027 .* not published yet")
+    expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM inj")$n, 3)
 
-  # the default season alone: skipped, nothing appended
-  expect_message(load_cfb_injuries(dbConnection = con, tablename = "inj"), "Season 2027")
-  expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM inj")$n, 3)
+    # the default season alone: skipped, nothing appended
+    expect_message(load_cfb_injuries(dbConnection = con, tablename = "inj"), "Season 2027")
+    expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM inj")$n, 3)
 
-  # a season the caller named still stops the load
-  expect_error(load_cfb_injuries(c(2026, 2027), dbConnection = con, tablename = "inj"), "season 2027")
-  expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM inj")$n, 3)
+    # a season the caller named still stops the load
+    expect_error(load_cfb_injuries(c(2026, 2027), dbConnection = con, tablename = "inj"), "season 2027")
+    expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM inj")$n, 3)
+
+    # a published current-season file that fails for another reason stops a default load too
+    failure <- "Timeout was reached"
+    expect_error(load_cfb_injuries(TRUE, dbConnection = con, tablename = "inj"), "season 2027")
+    expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM inj")$n, 3)
+  })
 })
 
 test_that("an empty seasons vector reads no file and returns the documented empty frame", {
