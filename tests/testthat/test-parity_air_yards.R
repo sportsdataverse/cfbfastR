@@ -329,6 +329,11 @@ test_that("the flags gate which direction column is filled", {
   out <- .pbp_add_pass_direction_cols(df)
   expect_equal(out$pass_direction, c("right", NA))
   expect_equal(out$rush_direction, c(NA, "left"))
+  # Text the rush pattern would read: only the flag keeps it out.
+  out <- .pbp_add_pass_direction_cols(data.frame(
+    play_text = "pass complete short left for 10 yards", pass = 1, rush = 0
+  ))
+  expect_true(is.na(out$rush_direction))
 })
 
 test_that("a direction at end-of-string does not match", {
@@ -413,7 +418,14 @@ test_that("rush_direction reads only the rush clause (sdv-py #1662 cases)", {
     c("J.Doe rush for 5 yards, lateralled to A.Brown, A.Brown right end for 10 yards.", NA),
     c("J.Doe rush for 1 yard for a TOUCHDOWN (2pt: J.Doe rush right, GOOD).", NA),
     c("J.Doe rush for 1 yard for a TOUCHDOWN. 2-point conversion: J.Doe rush right, good.", NA),
-    c(NA_character_, NA_character_)
+    c(NA_character_, NA_character_),
+    # Pins beyond sdv-py's table: the first marker ends the clause, not the last; the phrase is
+    # case-sensitive; both patterns need a word boundary at each end.
+    c("J.Doe rush for 3 yards. PENALTY on DAL-B.Roe, Holding, enforced at left end. 2-point conversion: J.Doe rush right, good.", NA),
+    c("J.Doe RUSH left.", NA),
+    c("J.Doe left fork for 3 yards.", NA),
+    c("J.Doe rush lefty for 3 yards.", NA),
+    c("J.Doe ran laterally, then left end for 4 yards.", "left")
   )
   txt <- vapply(cases, `[`, "", 1)
   want <- vapply(cases, `[`, "", 2)

@@ -203,7 +203,9 @@
 #' clause-end pattern is case-insensitive and spans line breaks; the phrase
 #' pattern is case-sensitive, so a team name ("MIDDLE TENN", "Middle Tenn.")
 #' never reads. A marker at the very start of the text ends nothing (group 1
-#' must hold a character).
+#' must hold a character). One known engine difference: ICU (stringr) ignores
+#' invisible format characters such as U+200B when it places a word boundary
+#' and Rust (polars) does not; no release play text carries one.
 #'
 #' @param txt (*character* required): play text.
 #' @return `"left"`, `"middle"`, `"right"` or `NA`; not gated on the play type.

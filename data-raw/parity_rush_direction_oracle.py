@@ -1,8 +1,8 @@
 """Re-capture cfbfastR's rush_direction parity oracles from sdv-py's football/espn_text.py.
 
-1. Refreshes `rush_direction__out` in `direction_oracle.parquet` (the 60-game offline corpus) with
-   sdv-py's clause-anchored `rush_direction` (sportsdataverse-py #1662), gated on `rush == True`,
-   the way `CFBPlayProcess` gates it. The file's other columns are left as they are.
+1. Checks `rush_direction__out` in `direction_oracle.parquet` (the 60-game offline corpus) against
+   sdv-py's clause-anchored `rush_direction` (sportsdataverse-py #1662), gated on `rush == True`, the
+   way `CFBPlayProcess` gates it, and prints how many rows would change (0 at 76420aa4935).
 2. Writes `rush_direction_oracle.parquet`: every rush-typed row of the espn_cfb_pbp release seasons
    below whose text names "left", "middle" or "right" in any case (the only rows that can read a
    direction), with the release's published (pre-#1662) value as `rush_direction__old`.
@@ -32,15 +32,11 @@ OUT = (
 SEASONS = [2012, 2024]  # the two seasons #1662 changed (3 + 2 rows)
 URL = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_{}.parquet"
 
-# 1. the offline corpus
+# 1. the offline corpus: a check only. Its values do not change under #1662, so it is not rewritten.
 d = pl.read_parquet(OUT / "direction_oracle.parquet")
-d = d.with_columns(
-    pl.when(pl.col("rush") == True)
-    .then(espn_text.rush_direction("text"))
-    .otherwise(None)
-    .alias("rush_direction__out")
-)
-d.write_parquet(OUT / "direction_oracle.parquet")
+new = pl.when(pl.col("rush") == True).then(espn_text.rush_direction("text")).otherwise(None)
+moved = d.filter(pl.col("rush_direction__out").ne_missing(new)).height
+print("direction_oracle rows whose rush_direction__out would change:", moved)
 
 # 2. release text
 frames = []
