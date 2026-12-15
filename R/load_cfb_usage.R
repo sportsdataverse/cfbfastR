@@ -31,10 +31,12 @@
 
   # A failed read is a zero-column table (a published file always has columns),
   # whatever the cause; a 404 in the read's warning marks a file not published.
+  # Match the quoted status ('404 Not Found'), not R's "HTTP status was" text,
+  # which a non-English session translates.
   not_published <- logical(length(urls))
   read_one <- function(i) {
     withCallingHandlers(parquet_from_url(urls[[i]]), warning = function(w) {
-      if (grepl("HTTP status was\\s+'404", conditionMessage(w))) not_published[i] <<- TRUE
+      if (grepl("'404[ ']", conditionMessage(w))) not_published[i] <<- TRUE
     })
   }
   out <- lapply(seq_along(urls), progressively(read_one, p))

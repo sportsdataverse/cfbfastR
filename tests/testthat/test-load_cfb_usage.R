@@ -234,10 +234,15 @@ test_that("a default database load skips the current season while its file is un
     expect_error(load_cfb_injuries(c(2026, 2027), dbConnection = con, tablename = "inj"), "season 2027")
     expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM inj")$n, 3)
 
+    # a French session translates R's text but not the quoted status
+    failure <- "le statut HTTP \u00e9tait '404 Not Found'"
+    expect_message(load_cfb_injuries(TRUE, dbConnection = con, tablename = "inj"), "Season 2027")
+    expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM inj")$n, 6)
+
     # a published current-season file that fails for another reason stops a default load too
     failure <- "Timeout was reached"
     expect_error(load_cfb_injuries(TRUE, dbConnection = con, tablename = "inj"), "season 2027")
-    expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM inj")$n, 3)
+    expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM inj")$n, 6)
   })
 })
 
