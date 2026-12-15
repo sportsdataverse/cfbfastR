@@ -22,7 +22,8 @@ writes the season data into a database.}
 \item{tablename}{The name of the data table within the database}
 }
 \value{
-Returns a \code{cfbfastR_data} tibble.\tabular{lll}{
+Returns a \code{cfbfastR_data} tibble. When both \code{dbConnection} and \code{tablename} are
+supplied, the rows are appended to that table and \code{NULL} is returned instead.\tabular{lll}{
    col_name \tab types \tab description \cr
    season \tab integer \tab Season the rows were summed over, keyed by the season's starting calendar year -- the same season stamp the released play-by-play carries. \cr
    pos_team_id \tab integer \tab ESPN team id of the returning team (the returner's own team); joins to the ESPN teams and schedule datasets on team_id. \cr

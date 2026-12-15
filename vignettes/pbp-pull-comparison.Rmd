@@ -18,7 +18,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 Play by play data comparisons
 
-### **`cfbfastR::cfbd_pbp_data()`** (1 season, \~6-7 minutes `r emo::ji("confused_face")`)
+### **`cfbfastR::cfbd_pbp_data()`** (1 season, \~6-7 minutes 😕)
 
 ```{r, cfbfastR_pbp_data, eval=FALSE}
 library(dplyr)
@@ -61,7 +61,7 @@ year_split <- lapply(year_split, function(x) {
 all_years <- dplyr::bind_rows(year_split)
 ```
 
-### **`cfbscrapR::cfb_pbp_data()`** (1 season, \~8-10 minutes `r emo::ji("old_man")`)
+### **`cfbscrapR::cfb_pbp_data()`** (1 season, \~8-10 minutes 👴)
 
 ```{r cfbcrapR_pbp_data, message=FALSE,warning=FALSE,eval=FALSE}
 week_vector = 1:15
@@ -94,7 +94,7 @@ year_split19 = lapply(year_split, function(x) {
 pbp_2019 = bind_rows(year_split19)
 ```
 
-## **The fastR way**: `load_cfb_pbp()` (7 seasons, \~1-1.5 minutes `r emo::ji("flame")`)
+## **The fastR way**: `load_cfb_pbp()` (7 seasons, \~1-1.5 minutes 🔥)
 
 We are going to load in data for seasons 2014-2020, it'll take between 45-90 seconds to run.
 

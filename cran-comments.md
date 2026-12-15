@@ -41,6 +41,10 @@ This is a minor release (3.0.0 -> 3.1.0). It:
 * Adds loaders for season-by-season conference and division membership, and
   `load_cfb_players_crosswalk()`, which maps ESPN athlete ids to CBS Sports,
   Fox Sports and Yahoo Sports player ids.
+* Adds `load_cfb_injuries()`, which reads ESPN's daily college football injury
+  list, and eleven `load_cfb_usage_*()` loaders for the season usage
+  leaderboards (players, position groups, tackles, teams, drive scripting and
+  special teams).
 * No longer downloads anything when the package is loaded: the models are fetched
   the first time a function scores a play.
 * Raises the httr2 floor to 1.1.0 and the purrr floor to 1.0.0 (the versions that

@@ -22,7 +22,8 @@ writes the season data into a database.}
 \item{tablename}{The name of the data table within the database}
 }
 \value{
-Returns a \code{cfbfastR_data} tibble.\tabular{lll}{
+Returns a \code{cfbfastR_data} tibble. When both \code{dbConnection} and \code{tablename} are
+supplied, the rows are appended to that table and \code{NULL} is returned instead.\tabular{lll}{
    col_name \tab types \tab description \cr
    as_of_date \tab Date \tab UTC date the snapshot was taken. ESPN reports current state only, so the file stacks one snapshot per day (a rerun replaces that day's rows). \cr
    league \tab character \tab League slug of the ESPN injuries endpoint (always cfb here). \cr
