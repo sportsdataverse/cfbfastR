@@ -307,17 +307,30 @@ test_that("pass depth, direction and the hurry flag match sdv-py", {
 test_that("depth and direction matching is case-sensitive on purpose", {
   testthat::skip_on_cran()
   # ESPN writes the charted-pass phrase in lowercase, and sdv-py's patterns
-  # are case-sensitive. The third row reads only if case is folded, so it
-  # fails if the pattern ever gains (?i).
+  # are case-sensitive. No release row tells the two apart, so this synthetic
+  # second row is the guard: it reads only if case is folded, so it fails if
+  # the pattern ever gains (?i).
   df <- data.frame(
     play_text = c("A. Smith pass complete deep left to B. Jones",
-                  "A. Smith pass complete to Deep Wright",
                   "A. Smith pass complete Deep Left to B. Jones"),
-    pass = c(1, 1, 1), rush = c(0, 0, 0), stringsAsFactors = FALSE
+    pass = c(1, 1), rush = c(0, 0), stringsAsFactors = FALSE
   )
   out <- .pbp_add_pass_direction_cols(df)
-  expect_equal(out$pass_depth, c("deep", NA, NA))
-  expect_equal(out$pass_direction, c("left", NA, NA))
+  expect_equal(out$pass_depth, c("deep", NA))
+  expect_equal(out$pass_direction, c("left", NA))
+})
+
+test_that("the phrase starts at the word pass and takes only complete or incomplete before the depth", {
+  testthat::skip_on_cran()
+  # Both read nothing under sdv-py's patterns: "bypass" has no word boundary
+  # before "pass", and "intercepted" is not one of the two outcomes the
+  # phrase allows.
+  df <- data.frame(play_text = c("A. Smith bypass short left to B. Jones",
+                                 "A. Smith pass intercepted short left by B. Jones"),
+                   pass = 1, rush = 0, stringsAsFactors = FALSE)
+  out <- .pbp_add_pass_direction_cols(df)
+  expect_equal(out$pass_depth, c(NA_character_, NA_character_))
+  expect_equal(out$pass_direction, c(NA_character_, NA_character_))
 })
 
 test_that("the flags gate which direction column is filled", {
@@ -341,7 +354,8 @@ test_that("a charted-pass phrase that ends the text still reads", {
   testthat::skip_on_cran()
   # sdv-py #1355 ends the phrase on a word boundary, not a trailing space: the
   # old whitespace-bounded pattern read no direction from an incompletion
-  # that ends on it (real 2025 college text).
+  # that ends on it. Both texts are from sdv-py's test_pass_depth_direction
+  # (tests/test_play_matrix_fields.py).
   df <- data.frame(play_text = c("(10:29) Shotgun #8 J.Sharman pass incomplete short right",
                                  "(10:28) No Huddle-Shotgun #12 D.DeShields pass incomplete short"),
                    pass = 1, rush = 0, stringsAsFactors = FALSE)
@@ -372,9 +386,10 @@ test_that("pass depth and direction match sdv-py on 2004, 2012 and 2025 release 
     bad <- differs(r[[nm]], o[[paste0(nm, "__out")]])
     expect_equal(sum(bad), 0L, info = paste(nm, paste(head(o$text[bad], 3), collapse = " | ")))
   }
-  # Not degenerate: every row sdv-py #1355 moves in these seasons is here.
-  # 2004's "pass incomplete across the middle." gains a direction; 2012's
-  # vendor "deep pass complete" / "middle pass complete" order loses both.
+  # Fixture sanity, not a check of the port: every row sdv-py #1355 moves in
+  # these seasons is here. 2004's "across the middle" incompletions gain a
+  # direction; 2012's vendor word order ("deep pass complete", "deep out pass",
+  # "middle pass complete") loses both.
   moved <- function(nm, season) {
     sum(differs(o[[paste0(nm, "__old")]], o[[paste0(nm, "__out")]])[o$season == season])
   }
@@ -383,11 +398,10 @@ test_that("pass depth and direction match sdv-py on 2004, 2012 and 2025 release 
   expect_equal(moved("pass_direction", 2012), 628L)
   expect_equal(moved("pass_depth", 2012), 444L)
   expect_gt(sum(!is.na(o$pass_direction__out)), 4000L)
-  # 2025 is the charted-pass era: depth and direction both read, so a port that
-  # never reads depth fails here
+  # 2025 is the charted-pass era, where the port reads both columns
   in_2025 <- o$season == 2025
-  expect_gt(sum(!is.na(o$pass_depth__out[in_2025])), 1000L)
-  expect_gt(sum(!is.na(o$pass_direction__out[in_2025])), 1000L)
+  expect_gt(sum(!is.na(r$pass_depth[in_2025])), 1000L)
+  expect_gt(sum(!is.na(r$pass_direction[in_2025])), 1000L)
   # the gate: non-pass rows and pass rows with no text read nothing
   gated_out <- !(o$pass %in% TRUE) | is.na(o$text)
   expect_gte(sum(!(o$pass %in% TRUE)), 600L)

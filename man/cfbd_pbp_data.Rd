@@ -181,8 +181,8 @@ refetches them, and \code{options(cfbfastR.cache = "off")} set before loading th
    air_yardsToEndzone \tab integer \tab Catch point in yards from the end zone, parsed from \verb{caught at} or \verb{thrown to} in the play text. NA when the play text names no catch spot, which is most plays. \cr
    air_yards \tab integer \tab Air yards: \code{yards_to_goal} minus \code{air_yardsToEndzone}; NA whenever \code{air_yardsToEndzone} is NA. \cr
    yards_after_catch \tab integer \tab Yards after the catch on completions: \code{yards_gained} minus \code{air_yards}; NA on other plays or when \code{air_yards} is NA. \cr
-   pass_depth \tab character \tab Pass depth stated in the text of a pass play (\code{short} or \code{deep}); NA when not stated or not a pass. \cr
-   pass_direction \tab character \tab Pass direction stated in the text of a pass play (\code{left}, \code{middle} or \code{right}); NA when not stated or not a pass. \cr
+   pass_depth \tab character \tab Pass depth (\code{short} or \code{deep}) read from ESPN's charted-pass phrase, as in "pass incomplete short right"; NA when the text has no such phrase or the play is not a pass. \cr
+   pass_direction \tab character \tab Pass direction (\code{left}, \code{middle} or \code{right}) read from ESPN's charted-pass phrase, as in "pass complete deep left" or "pass incomplete across the middle"; NA when the text has no such phrase or the play is not a pass. \cr
    rush_direction \tab character \tab Run direction stated in the text of a rushing play (\code{left}, \code{middle} or \code{right}); NA when not stated or not a rush. \cr
    qb_hurry \tab logical \tab TRUE when the play text says the passer was hurried ("hurried by"). \cr
    new_series \tab double \tab Binary flag for the start of a new series of downs. \cr

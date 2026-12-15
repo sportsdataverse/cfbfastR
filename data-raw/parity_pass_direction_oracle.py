@@ -29,7 +29,14 @@ package's heavy imports are skipped; the default is the droplet path, on Windows
 sportsdataverse-data `espn_cfb_pbp` release; missing seasons are downloaded there).
 """
 
-import datetime, hashlib, importlib.util, os, pathlib, subprocess, urllib.request
+import datetime
+import hashlib
+import importlib.util
+import os
+import pathlib
+import subprocess
+import urllib.request
+
 import polars as pl
 
 SDV_PY = os.environ.get("SDV_PY_ROOT", "/mnt/sdv_repos/sportsdataverse-py")
@@ -51,6 +58,11 @@ OUT = (
 SEASONS = [2004, 2012, 2025]
 KEEP_UNMOVED = 1500  # pass rows per season, sampled; every moved row is kept
 KEEP_NON_PASS = 200  # non-pass rows per season, sampled
+# Release rows whose final `pass` is FALSE but that carry a depth / direction: pass-typed snaps
+# ruled NO PLAY (accepted or offsetting fouls). sdv-py reads both columns in
+# `__add_play_category_flags` and clears `pass` later, in `_erase_no_play_snap` (called from
+# `_credit_to_spot_of_foul`). Pinned per season so a release built without the gate fails.
+NO_PLAY_WITH_VALUE = {2004: 0, 2012: 0, 2025: 43}
 URL = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_{}.parquet"
 OLD_DEPTH = r"\s(short|deep)\s"
 OLD_DIRECTION = r"\s(left|middle|right)\s"
@@ -70,7 +82,8 @@ def first_by_md5(df, n):
     return df.with_columns(key.alias("_k")).sort("_k").head(n).drop("_k")
 
 
-# 1. the offline corpus
+# 1. the offline corpus. A re-run after the 2026-12-15 capture prints 0 moved: the file already
+#    holds the anchored values (that capture moved 26 pass_direction__out rows).
 d = pl.read_parquet(OUT / "direction_oracle.parquet")
 new = d.with_columns(
     gated(espn_text.PASS_DEPTH_RE).alias("pass_depth__out"),
@@ -96,9 +109,12 @@ PBP.mkdir(parents=True, exist_ok=True)
 for season in SEASONS:
     f = PBP / f"play_by_play_{season}.parquet"
     if not f.exists():
-        urllib.request.urlretrieve(URL.format(season), f)
+        part = f.with_suffix(".part")  # a failed download never leaves a file that looks whole
+        urllib.request.urlretrieve(URL.format(season), part)
+        part.replace(f)
     raw = pl.read_parquet(
-        f, columns=["game_id", "id", "text", "pass", "pass_depth", "pass_direction"]
+        f,
+        columns=["game_id", "id", "text", "pass", "pass_depth", "pass_direction", "air_yards"],
     )
     df = raw.select(
         pl.lit(season, dtype=pl.Int32).alias("season"),
@@ -112,11 +128,11 @@ for season in SEASONS:
         gated(espn_text.PASS_DIRECTION_RE).alias("pass_direction__out"),
         pl.col("pass_depth").cast(pl.Utf8).alias("_release_depth"),
         pl.col("pass_direction").cast(pl.Utf8).alias("_release_direction"),
+        pl.col("air_yards").alias("_air_yards"),
     )
     # The release (sdv-py's real pipeline) must agree with the patterns: on every pass row,
-    # and wherever it set a value. It can set one on a row whose final `pass` is FALSE: on
-    # 43 accepted-penalty pass plays of 2025 sdv-py reads the phrase before the penalty
-    # clears `pass`. That is the gate's timing, not the pattern, so it is counted, not failed.
+    # and wherever it set a value. A value on a non-pass row must be one of the NO PLAY snaps
+    # above, and their count is pinned.
     for pattern, rel in (
         (espn_text.PASS_DEPTH_RE, "_release_depth"),
         (espn_text.PASS_DIRECTION_RE, "_release_direction"),
@@ -127,13 +143,14 @@ for season in SEASONS:
             & (IS_PASS.fill_null(False) | pl.col(rel).is_not_null())
         ).height
         assert bad == 0, f"{season}: {bad} rows where the release's {rel[9:]} differs"
-        print(
-            season,
-            rel[9:],
-            "set on non-pass rows:",
-            df.filter(~IS_PASS.fill_null(False) & pl.col(rel).is_not_null()).height,
+        off_gate = df.filter(~IS_PASS.fill_null(False) & pl.col(rel).is_not_null())
+        assert off_gate.height == NO_PLAY_WITH_VALUE[season], (
+            f"{season}: {off_gate.height} non-pass rows carry a {rel[9:]}"
         )
-    df = df.drop("_release_depth", "_release_direction")
+        assert off_gate["text"].str.contains("NO PLAY").all(), f"{season}: {rel[9:]} off the gate"
+    # cp / cpoe read pass_direction only where air_yards is present: count the moved rows that have it
+    print(season, "moved rows with air_yards:", df.filter(moved & pl.col("_air_yards").is_not_null()).height)
+    df = df.drop("_release_depth", "_release_direction", "_air_yards")
     words = pl.col("text").str.contains(WORDS).fill_null(False)
     passes = df.filter(IS_PASS & words)
     frames.append(passes.filter(moved))

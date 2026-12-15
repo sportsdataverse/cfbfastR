@@ -449,14 +449,16 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   A replay's "short of the line to gain", a touchdown note's "deep end zone"
   or a scramble's "scrambles right end" no longer sets them, and a phrase that
   ends the text ("pass incomplete short right.") now reads. On the 2004
-  `espn_cfb_pbp` release, 2,943 "pass incomplete across the middle." rows
-  gain a direction. On 2012, the vendor's "deep pass complete" / "middle pass
-  complete" word order no longer reads, which drops 444 depths and 628
-  directions, as in sportsdataverse-py. `cfbd_pbp_data()` text in that word
-  order reads nothing either. `pass_direction` feeds the completion
-  probability air-yards model (`pass_is_middle`) only on rows that carry
-  `air_yards`. None of the 2004 or 2012 rows that move has `air_yards`, so
-  `cp` and `cpoe` do not change there.
+  `espn_cfb_pbp` release, 2,943 "across the middle" incompletions gain a
+  direction. On 2012, the vendor's word order ("deep pass complete", "deep
+  out pass", "middle pass complete") no longer reads, which drops 444 depths
+  and 628 directions, as in sportsdataverse-py. On 2025, where ESPN charts
+  nearly every pass, one row moves: a sack whose replay note read "rush
+  right". `cfbd_pbp_data()` text in the vendor's word order reads nothing
+  either. `pass_direction` feeds the completion probability air-yards model
+  (`pass_is_middle`) only on rows that carry `air_yards`. None of the rows
+  that move in these three seasons has `air_yards`, so `cp` and `cpoe` do not
+  change there.
 - `load_cfb_pbp()` documents that it reads the CFBD-derived release while
   sportsdataverse-py's `load_cfb_pbp()` reads `espn_cfb_pbp`, which
   `load_espn_cfb_pbp()` reads; the two differ in rows, columns and types

@@ -37,8 +37,8 @@ game; play `id` is the ESPN play id):
 - `pass_direction_oracle.parquet` — 8,209 rows of the 2004, 2012 and 2025 `espn_cfb_pbp` release
   seasons whose text names short, deep, left, middle or right in any case. Per season it keeps every
   pass row sportsdataverse-py #1355 moves (2004: 2,943 directions gained; 2012: 628 directions and
-  444 depths dropped from the vendor's "middle pass complete" / "deep pass complete" order; 2025: 1
-  direction), 1,500 unmoved pass rows (all of 2012's 590), 200 non-pass rows, and every pass row with
+  444 depths dropped from the vendor's word order: "deep pass complete", "deep out pass", "middle
+  pass complete"; 2025: 1 direction), 1,500 unmoved pass rows (all of 2012's 590), 200 non-pass rows, and every pass row with
   no text (2004: 2, 2025: 1). Samples are the rows with the smallest md5 of their play id, so a
   polars upgrade keeps the same rows. 2025, the charted-pass era, is the season where depth reads
   (1,488 rows). `pass_depth__old` / `pass_direction__old` are recomputed from the text with the old
@@ -46,10 +46,14 @@ game; play `id` is the ESPN play id):
   is rebuilt still finds the moved rows. `__out` applies sdv-py's patterns to the text with polars
   (Rust regex) under the `pass == True` gate: the test pins that R's ICU engine reads them the same
   way. The generator also asserts that each season's release columns, which sdv-py's real pipeline
-  wrote, equal the patterns on every pass row and wherever the release set a value. The release sets
-  a value on 43 accepted-penalty pass plays of 2025 whose final `pass` is FALSE, because sdv-py
-  reads the phrase before the penalty clears `pass`; that is the gate's timing, not the pattern, so
-  the generator counts those rows instead of failing. Captured 2026-12-15 from sdv-py `ebb9d9fd88c`
+  wrote, equal the patterns on every pass row and wherever the release set a value, and that no
+  moved row has `air_yards`. The release sets a value on 43 rows of 2025 whose final `pass` is FALSE:
+  pass-typed snaps ruled NO PLAY (accepted or offsetting fouls). sdv-py reads both columns in
+  `__add_play_category_flags` and clears `pass` later, in `_erase_no_play_snap`; the generator pins
+  that count per season (0, 0, 43) and that each such row says "NO PLAY", so a release built without
+  the gate fails. The test feeds sdv-py's final `pass` to the R helper, so it checks the patterns
+  under sdv-py's gate, not cfbfastR's own `pass` flag: R sets `pass` from `play_type` and never
+  clears it on NO PLAY, a pre-existing difference this oracle does not cover. Captured 2026-12-15 from sdv-py `ebb9d9fd88c`
   with polars 2.2.0. `test-parity_air_yards.R`. Re-capture with
   `data-raw/parity_pass_direction_oracle.py` (env `SDV_PY_ROOT`, default the droplet's
   `/mnt/sdv_repos/sportsdataverse-py`, on Windows the local `sdv-py` checkout; `CFB_PBP_DIR`); do not
