@@ -64,7 +64,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_recruits(2002))
 #> ── college football recruiting rankings from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-15 03:08:36 UTC
+#> ℹ Data updated: 2026-12-15 09:30:39 UTC
 #> # A tibble: 2,058 × 9
 #>    season team_id team_id_247 team   recruit_id player_name stars grade position
 #>     <int> <chr>   <chr>       <chr>  <chr>      <chr>       <int> <dbl> <chr>   

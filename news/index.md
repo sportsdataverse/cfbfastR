@@ -65,6 +65,24 @@ model notes below before mixing outputs from the two releases.
   [`load_cfb_players_crosswalk()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_players_crosswalk.md)
   ([\#234](https://github.com/sportsdataverse/cfbfastR/issues/234)).
 
+### New: ESPN injury and usage loaders
+
+- [`load_cfb_injuries()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_injuries.md)
+  reads ESPN’s daily college football injury list (2026 on) and eleven
+  `load_cfb_usage_*()` loaders read the season usage leaderboards:
+  `players`, `position_groups`, `tackles`, `position_group_tackles`,
+  `teams`, `drive_scripting`, and the special-teams `st_kickers`,
+  `st_punters`, `st_returners`, `st_blocks` and `st_team`. Each reads
+  the same `espn_cfb_injuries` / `espn_cfb_usage_*` release asset as the
+  sportsdataverse-py loader of the same name and returns the same
+  columns.
+  [`load_cfb_usage_players()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_players.md)
+  and
+  [`load_cfb_usage_position_groups()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_position_groups.md)
+  add the rush / target EPA split columns as `NA` for a season published
+  before them. Seasons start where the files do: 2004, but 2014 for the
+  position-group and tackle tables and 2008 for `st_blocks`.
+
 ### Changed: CFBD, ESPN, Fox and Yahoo request failures raise an error instead of returning nothing
 
 - A failed `cfbd_*()` request used to print “Invalid arguments or no …
@@ -589,6 +607,28 @@ equivalents across all four rule eras — 20 output columns, agreeing to
 
 ### Fixed: play-by-play engine parity with sportsdataverse-py
 
+- `rush_direction` reads only the rush clause, as sportsdataverse-py
+  [\#1662](https://github.com/sportsdataverse/cfbfastR/issues/1662)
+  does: the play text is cut at the first penalty, two-point try or
+  lateral, then the direction comes from a gap phrase (“left end”, “up
+  the middle”, “rush left”, “left for”). A two-point try’s “rushes right
+  guard” or a pass phrase on a run-typed row no longer sets it, and
+  “rush middle.” and “rush right, fumbled” now read. On the 2004, 2012,
+  2024, 2025 and 2026 `espn_cfb_pbp` releases (284,335 rush rows) it
+  agrees with sportsdataverse-py on every row and changes five from the
+  old pattern (2012: 3, 2024: 2), all from `NA` to a direction.
+- [`load_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.md)
+  documents that it reads the CFBD-derived release while
+  sportsdataverse-py’s
+  [`load_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.md)
+  reads `espn_cfb_pbp`, which
+  [`load_espn_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.md)
+  reads; the two differ in rows, columns and types
+  ([\#212](https://github.com/sportsdataverse/cfbfastR/issues/212)).
+- The “PBP Pull Comparison” article is on the documentation site. It sat
+  in `vignettes/tutorials/`, a folder pkgdown skips, so it had never
+  been built; it now lives in `vignettes/` and is listed under Cookbooks
+  & Guides.
 - The v2 engine’s play-text tests for “fumble”, “sacked”, “pass
   complete”, “pass incomplete”, “pass intercepted” and “pass intercepted
   for a TD” ignore case, as sportsdataverse-py’s do. ESPN writes a

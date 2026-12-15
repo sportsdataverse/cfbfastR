@@ -374,7 +374,7 @@
 <li>
 <code><a href="reference/load_cfb_pbp.html">load_cfb_pbp()</a></code> — the classic cfbfastR pbp with the full EPA/WPA model columns; 2014+, FBS games plus FCS games from 2022 (filter on <code>home_team_division</code> / <code>away_team_division</code>). Existing code keeps working unchanged.</li>
 <li>
-<code><a href="reference/load_espn_cfb_pbp.html">load_espn_cfb_pbp()</a></code> — the ESPN-derived pbp (about 500 columns incl. EPA/WPA and participant ids) with deeper history, 2004+.</li>
+<code><a href="reference/load_espn_cfb_pbp.html">load_espn_cfb_pbp()</a></code> — the ESPN-derived pbp (about 500 columns incl. EPA/WPA and participant ids) with deeper history, 2004+. This is the release sportsdataverse-py’s <code><a href="reference/load_cfb_pbp.html">load_cfb_pbp()</a></code> reads, so use it when R and Python must agree on rows and columns (R keeps the play <code>id</code> as character, Python as an integer); the two <code><a href="reference/load_cfb_pbp.html">load_cfb_pbp()</a></code>s read different releases.</li>
 <li>
 <code><a href="reference/load_ncaa_mfb_pbp.html">load_ncaa_mfb_pbp()</a></code> — stats.ncaa.org pbp incl. FCS and lower divisions, 2013+; <code><a href="reference/load_ncaa_mfb_pbp_cfbfastr.html">load_ncaa_mfb_pbp_cfbfastr()</a></code> is the same data reshaped onto cfbfastR pbp column conventions for cross-source binds.</li>
 </ul>

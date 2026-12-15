@@ -12,6 +12,16 @@ Division II/III – 36-43% of 2022-2025 plays. Filter on
 `dplyr::filter(pbp, home_team_division == "fbs" | away_team_division == "fbs")`.
 A few games per season have `NA` divisions.
 
+This is not the release sportsdataverse-py reads: Python's
+`sportsdataverse.cfb.load_cfb_pbp()` reads the ESPN-derived
+`espn_cfb_pbp` release (the one
+[`load_espn_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.md)
+reads), so the two languages' default CFB pbp differ in rows, column set
+and column types. cfbfastR keeps the CFBD-derived release as its default
+([cfbfastR#212](https://github.com/sportsdataverse/cfbfastR/issues/212));
+to match Python, use that function. From Python,
+`sportsdataverse.cfb.load_cfb_pbp_r()` reads this function's release.
+
 For the ESPN-derived pbp with deeper history (2004+) see
 [`load_espn_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.md);
 for stats.ncaa.org pbp covering FCS and lower divisions (2013+) see
@@ -78,7 +88,7 @@ Other loaders:
 # One season is about 160,000 plays and 400 MB in memory.
 try(load_cfb_pbp(2024))
 #> ── PBP from data repo and CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-15 03:08:27 UTC
+#> ℹ Data updated: 2026-12-15 09:30:32 UTC
 #> # A tibble: 277,048 × 362
 #>     year  week id_play   game_id game_play_number half_play_number
 #>    <int> <int>   <dbl>     <int>            <dbl>            <dbl>

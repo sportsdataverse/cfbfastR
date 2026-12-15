@@ -137,6 +137,12 @@ Functions exported by cfbfastR which load full seasons of cfbfastR data
   **Load college football conference and division lineages from the
   SportsDataverse data repo**
 
+- [`load_cfb_injuries()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_injuries.md)
+  :
+
+  **Load ESPN college football injury reports from the SportsDataverse
+  data repo**
+
 - [`load_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.md)
   :
 
@@ -228,6 +234,72 @@ Functions exported by cfbfastR which load full seasons of cfbfastR data
 
   **Load college football team id crosswalk from the SportsDataverse
   data repo**
+
+- [`load_cfb_usage_drive_scripting()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_drive_scripting.md)
+  :
+
+  **Load ESPN college football drive scripting from the SportsDataverse
+  data repo**
+
+- [`load_cfb_usage_players()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_players.md)
+  :
+
+  **Load ESPN college football player usage from the SportsDataverse
+  data repo**
+
+- [`load_cfb_usage_position_group_tackles()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_position_group_tackles.md)
+  :
+
+  **Load ESPN college football position group tackles from the
+  SportsDataverse data repo**
+
+- [`load_cfb_usage_position_groups()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_position_groups.md)
+  :
+
+  **Load ESPN college football position group usage from the
+  SportsDataverse data repo**
+
+- [`load_cfb_usage_st_blocks()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_st_blocks.md)
+  :
+
+  **Load ESPN college football special teams blocks from the
+  SportsDataverse data repo**
+
+- [`load_cfb_usage_st_kickers()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_st_kickers.md)
+  :
+
+  **Load ESPN college football special teams kickers from the
+  SportsDataverse data repo**
+
+- [`load_cfb_usage_st_punters()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_st_punters.md)
+  :
+
+  **Load ESPN college football special teams punters from the
+  SportsDataverse data repo**
+
+- [`load_cfb_usage_st_returners()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_st_returners.md)
+  :
+
+  **Load ESPN college football special teams returners from the
+  SportsDataverse data repo**
+
+- [`load_cfb_usage_st_team()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_st_team.md)
+  :
+
+  **Load ESPN college football team special teams from the
+  SportsDataverse data repo**
+
+- [`load_cfb_usage_tackles()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_tackles.md)
+  :
+
+  **Load ESPN college football player tackles from the SportsDataverse
+  data repo**
+
+- [`load_cfb_usage_teams()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_teams.md)
+  :
+
+  **Load ESPN college football team usage from the SportsDataverse data
+  repo**
 
 - [`load_espn_cfb_team_summaries()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_team_summaries.md)
   [`load_cfb_team_summaries_weekly()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_team_summaries.md)

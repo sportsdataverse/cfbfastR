@@ -24,6 +24,7 @@
 <url><loc>https://cfbfastR.sportsdataverse.org/articles/intro.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/articles/map-tutorial.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/articles/nth-rated-recruit.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/articles/pbp-pull-comparison.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/articles/rolling-epa-graph.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/authors.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/index.html</loc></url>
@@ -242,6 +243,7 @@
 <url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_group_aliases.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_group_seasons.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_groups.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_injuries.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_player_aliases.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_players_crosswalk.html</loc></url>
@@ -259,6 +261,17 @@
 <url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_team_talent.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_teams.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_teams_crosswalk.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_drive_scripting.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_players.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_position_group_tackles.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_position_groups.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_st_blocks.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_st_kickers.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_st_punters.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_st_returners.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_st_team.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_tackles.html</loc></url>
+<url><loc>https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_teams.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_adv_defensive.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_adv_defensive_players.html</loc></url>
 <url><loc>https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_adv_drives.html</loc></url>

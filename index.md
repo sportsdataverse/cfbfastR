@@ -112,7 +112,13 @@ releases](https://github.com/sportsdataverse/sportsdataverse-data/releases)
   `away_team_division`). Existing code keeps working unchanged.
 - [`load_espn_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.md)
   — the ESPN-derived pbp (about 500 columns incl. EPA/WPA and
-  participant ids) with deeper history, 2004+.
+  participant ids) with deeper history, 2004+. This is the release
+  sportsdataverse-py’s
+  [`load_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.md)
+  reads, so use it when R and Python must agree on rows and columns (R
+  keeps the play `id` as character, Python as an integer); the two
+  [`load_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.md)s
+  read different releases.
 - [`load_ncaa_mfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_ncaa_mfb_pbp.md)
   — stats.ncaa.org pbp incl. FCS and lower divisions, 2013+;
   [`load_ncaa_mfb_pbp_cfbfastr()`](https://cfbfastR.sportsdataverse.org/reference/load_ncaa_mfb_pbp_cfbfastr.md)

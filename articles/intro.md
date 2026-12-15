@@ -119,7 +119,7 @@ data.frame(
 
 | prefix              | functions |
 |:--------------------|----------:|
-| load_cfb\_\*()      |        22 |
+| load_cfb\_\*()      |        34 |
 | load_espn_cfb\_\*() |        27 |
 | load_ncaa_mfb\_\*() |        10 |
 | cfbd\_\*()          |        97 |
@@ -499,7 +499,7 @@ comfortable with the example above.
 | [Visualizing Recruiting Geography](https://cfbfastR.sportsdataverse.org/articles/map-tutorial.md) | mapping where blue-chip recruits come from |
 | [Team Talent from Recruiting Rankings](https://cfbfastR.sportsdataverse.org/articles/nth-rated-recruit.md) | approximating each school’s recruited talent with `ggplot2` |
 | [Simulating a Season with cfbseedR](https://cfbfastR.sportsdataverse.org/articles/cfbseedR-season-simulation.md) | rebuilding conference standings and the playoff field, then simulating the rest of a season |
-| [PBP Pull Comparison](https://cfbfastR.sportsdataverse.org/articles/tutorials/pbp-pull-comparison.md) | play-by-play pulls compared across `cfbfastR` and the archived `cfbscrapR` |
+| [PBP Pull Comparison](https://cfbfastR.sportsdataverse.org/articles/pbp-pull-comparison.md) | play-by-play pulls compared across `cfbfastR` and the archived `cfbscrapR` |
 
 ## Where to go next
 

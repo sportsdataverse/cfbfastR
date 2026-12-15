@@ -158,6 +158,12 @@ End-to-end recipes and reference guides.
   A quick way to visually approximate how much talent each school
   recruited using `cfbfastR` and `ggplot2`.
 
+- [PBP Pull
+  Comparison](https://cfbfastR.sportsdataverse.org/articles/pbp-pull-comparison.md):
+
+  Play by play data comparisons using `cfbfastR` and the now archived
+  `cfbscrapR`.
+
 - [Rolling EPA
   Graph](https://cfbfastR.sportsdataverse.org/articles/rolling-epa-graph.md):
 
