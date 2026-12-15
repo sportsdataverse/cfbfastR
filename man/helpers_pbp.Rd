@@ -223,7 +223,7 @@ The original \code{play_df} with the following columns appended to it:
 \item{\code{yds_punted}}{.}
 \item{\code{yds_fumble_return}}{.}
 \item{\code{yds_sacked}}{.}
-\item{\code{yds_penalty}}{The enforced yards the text states, else the play's yards gained less its own yards.}
+\item{\code{yds_penalty}}{.}
 }
 
 The original \code{play_df} with the following columns appended/redefined:
@@ -289,7 +289,6 @@ The original \code{raw_df} with the following columns appended/redefined:
 \item{\code{down}: Defines kickoff downs and penalties on kickoffs and converts them from 5 (as from the API) to 1.}{.}
 \item{\code{play_type}: Defines \code{play_type}, "Penalty (Kickoff)", penalties on kickoffs with a repeat kick.}{.}
 \item{\code{half}: Defines the half variable (1, 2).}{.}
-\item{\code{yds_penalty}: The enforced yards the text states (numeric), as sportsdataverse-py reads them.}{.}
 }
 }
 \description{
@@ -383,7 +382,6 @@ Cleans CFB (D-I) Drive-By-Drive Data to create yardage column. Requires the foll
 \item{\code{punt_oob}}{.}
 \item{\code{punt_blocked}}{.}
 \item{\code{penalty_detail}}{.}
-\item{\code{yds_penalty}}{Optional: the enforced yards \code{\link[=penalty_detection]{penalty_detection()}} read from the text, kept when present.}
 }
 
 Requires the following columns to be present

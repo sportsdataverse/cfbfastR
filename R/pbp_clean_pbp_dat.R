@@ -177,6 +177,15 @@
           (.data$play_type == "Safety" & stringr::str_detect(.data$play_text, regex("sacked", ignore_case = TRUE)))) &
           !is.na(.data$play_text), 1, 0
       ),
+      # A row whose text holds two plays ("X run for 1 yard ... fumbled ... X
+      # pass intercepted", or a replay's "(Original Play: ...)") reads as both
+      # a rush and a pass. sdv-py's tie-break: unreviewed, it is the play its
+      # text names first; reviewed, the ruling decides (a pass only when it
+      # names no run). A sack stays a pass.
+      .both = .data$rush == 1 & .data$pass == 1 & .data$sack_vec == 0,
+      .pass_ruling = .pbp_pass_ruling(.data$play_text),
+      rush = ifelse(.data$.both & .data$.pass_ruling, 0, .data$rush),
+      pass = ifelse(.data$.both & !.data$.pass_ruling, 0, .data$pass),
       play_type = ifelse(stringr::str_detect(.data$play_text, regex(" coin toss ", ignore_case = TRUE)),
         "Coin Toss", .data$play_type
       ),
@@ -369,7 +378,7 @@
       completion = ifelse(.data$.pen_completion |
         .data$play_type %in% c("Pass Reception", "Pass Completion", "Passing Touchdown") |
         (.data$.fr_type & .data$.fumble_throw & !.data$.fr_pick) |
-        (.data$play_type %in% "Fumble" & .data$pass == 1 &
+        (.data$play_type %in% "Fumble" & .data$pass == 1 & !is.na(.data$play_text) &
           stringr::str_detect(.data$play_text, regex("pass complete", ignore_case = TRUE))), 1, 0),
       pass_attempt = ifelse(.data$.pen_completion | .data$play_type %in% c(
         "Pass Reception",
@@ -435,8 +444,30 @@
       lead_play_type2 = dplyr::lead(.data$play_type, 2),
       lead_play_type3 = dplyr::lead(.data$play_type, 3)
     )
-  play_df[c(".pen_completion", ".run_text", ".fr_type", ".fr_pick", ".fumble_throw")] <- NULL
+  play_df[c(".pen_completion", ".run_text", ".both", ".pass_ruling", ".fr_type", ".fr_pick", ".fumble_throw")] <- NULL
   return(play_df)
+}
+
+#' Whether a row read as both a rush and a pass is the pass
+#'
+#' sdv-py's `_pass_ruling` in `__add_rush_pass_flags`. Unreviewed (the ruling
+#' is the whole text), the pass when its "pass complete / incomplete /
+#' intercepted" comes before the run's text; reviewed, the pass when the
+#' ruling that stood names a pass and no run, scramble or kneel. The ruling
+#' drops a replay's account of the reversed call (`.QBR_REVIEW_TAIL_RE` /
+#' `.QBR_REVIEW_NOTE_RE`, sdv-py's `_ruling_text()`).
+#' @keywords internal
+#' @noRd
+.pbp_pass_ruling <- function(play_text) {
+  ruling <- stringr::str_remove(play_text, .QBR_REVIEW_TAIL_RE)
+  ruling <- stringr::str_remove(ruling, .QBR_REVIEW_NOTE_RE)
+  pass_re <- stringr::regex("pass (?:complete|incomplete|intercepted)", ignore_case = TRUE)
+  first_pass <- stringr::str_locate(play_text, pass_re)[, 1]
+  first_run <- stringr::str_locate(play_text, .RUSH_FUMBLE_TEXT_RE)[, 1]
+  reviewed <- stringr::str_detect(ruling, pass_re) &
+    !stringr::str_detect(ruling, stringr::regex("\\b(?:rush(?:es|ed)?|runs?|scrambles?|kneels?)\\b",
+                                                ignore_case = TRUE))
+  ifelse(ruling == play_text, first_pass < first_run, reviewed) %in% TRUE
 }
 
 # sdv-py's rush text on a fumble or safety type (`__add_rush_pass_flags`): the

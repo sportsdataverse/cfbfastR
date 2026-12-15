@@ -21,7 +21,6 @@
 #'  \item{`punt_oob`}{.}
 #'  \item{`punt_blocked`}{.}
 #'  \item{`penalty_detail`}{.}
-#'  \item{`yds_penalty`}{Optional: the enforced yards [penalty_detection()] read from the text, kept when present.}
 #' }
 #' @return The original `play_df` with the following columns appended to it:
 #' \describe{
@@ -33,7 +32,7 @@
 #' \item{`yds_punted`}{.}
 #' \item{`yds_fumble_return`}{.}
 #' \item{`yds_sacked`}{.}
-#' \item{`yds_penalty`}{The enforced yards the text states, else the play's yards gained less its own yards.}
+#' \item{`yds_penalty`}{.}
 #' }
 #' @keywords internal
 #' @importFrom rlang .data
@@ -56,9 +55,7 @@ add_yardage <- function(play_df, season = NULL) {
   play_df$yds_punted <- NA_real_
   play_df$yds_fumble_return <- NA_real_
   play_df$yds_sacked <- NA_real_
-  # penalty_detection() reads the enforced yards from the text; keep them (it
-  # was reset here, so only the yardage fallbacks below were ever used)
-  play_df$yds_penalty <- suppressWarnings(as.numeric(play_df[["yds_penalty"]] %||% rep(NA_real_, nrow(play_df))))
+  play_df$yds_penalty <- NA_real_
 
   if (!("cleaned_text" %in% colnames(play_df))) {
     play_df <- play_df |>
@@ -67,7 +64,10 @@ add_yardage <- function(play_df, season = NULL) {
   # A completion's text up to a lateral that follows the catch: the lateral's
   # yards ("... for 12 yards to the UTEP37 lateral to #6 K.Odom for 3 yards
   # loss") are the ball carrier's, not the receiver's (sdv-py's _catch_text)
-  play_df$.catch_text <- sub(.LATERAL_AFTER_CATCH_RE, "\\1", play_df$cleaned_text, perl = TRUE)
+  play_df$.catch_text <- play_df$cleaned_text
+  has_lateral <- grepl("lateral", play_df$cleaned_text, ignore.case = TRUE)
+  play_df$.catch_text[has_lateral] <- sub(.LATERAL_AFTER_CATCH_RE, "\\1",
+                                          play_df$cleaned_text[has_lateral], perl = TRUE)
 
   play_df <- play_df |>
     dplyr::mutate(
@@ -301,5 +301,5 @@ add_yardage <- function(play_df, season = NULL) {
 
 # A completion's text up to a lateral that follows the catch (group 1), as
 # sdv-py's `_LATERAL_AFTER_CATCH_RE`. PCRE here, Rust regex there: no
-# lookaround, so the two read alike.
-.LATERAL_AFTER_CATCH_RE <- "(?is)(complete\\b.*?)\\s*,?\\s*\\blateral(?:ed)?\\b.*"
+# lookaround, and (*UCP) makes PCRE's \b Unicode-aware as Rust's is.
+.LATERAL_AFTER_CATCH_RE <- "(*UCP)(?is)(complete\\b.*?)\\s*,?\\s*\\blateral(?:ed)?\\b.*"
