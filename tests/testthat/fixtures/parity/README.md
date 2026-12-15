@@ -30,11 +30,12 @@ game; play `id` is the ESPN play id):
   tell the old and new patterns apart.
 - `rush_direction_oracle.parquet` — 5,053 rows: every rush-typed row of the 2012 and 2024
   `espn_cfb_pbp` release seasons whose text names left / middle / right in any case, with the
-  release's published value (`rush_direction__old`) and sdv-py's clause-anchored one
+  pre-#1662 value (`rush_direction__old`) and sdv-py's clause-anchored one
   (`rush_direction__out`, captured 2026-12-14 from sportsdataverse-py `76420aa4935`, which includes
-  #1662). `rush_direction__old` is the release as published before #1662 reached it; five rows differ,
-  the five #1662 changed, so a re-capture after the release is rebuilt finds none and the test's
-  game-id pin must be updated. The oracle pins the gap-phrase pattern and its word boundaries; no
+  #1662). The generator recomputes `rush_direction__old` from the text with the old loose pattern
+  (`\s(left|middle|right)\s`) rather than reading the release column, which it equals on all 284,335
+  rush rows of the 2004/2012/2024/2025/2026 releases; so a re-capture after the release is rebuilt
+  still finds the five rows #1662 changed, and the test's game-id pin holds. The oracle pins the gap-phrase pattern and its word boundaries; no
   release rush row's answer depends on the clause cut, which only the hand-written cases pin.
   `test-parity_air_yards.R`. Re-capture with the same script (env `SDV_PY_ROOT`,
   `CFB_PBP_DIR`); do not hand-edit the parquet.
@@ -340,3 +341,13 @@ sdv-py's `prob_2pt` / `two_pt_wp` as `sdvpy_*`. The `.ubj` is sdv-py's bundled `
 (sha256 `503c8f177d902e7a…`), vendored so `test-parity_two_pt.R` runs offline; that test pins its md5.
 Re-capture: `python data-raw/parity_two_pt_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not
 hand-edit either file.
+
+`usage_players_{2025,2026}_slice.parquet`, `usage_position_groups_{2025,2026}_slice.parquet` and
+`injuries_2026_head.parquet` — copied 2026-12-14 unchanged from sportsdataverse-py `76420aa4935`
+(`tests/cfb/fixtures/` and `tests/fixtures/model_release_loaders/injuries_2026.parquet`); they drive
+`test-load_cfb_usage.R`. The usage slices are Alabama's three most-targeted players and its three
+position groups with the most targets, cut from the `espn_cfb_usage_players` and
+`espn_cfb_usage_position_groups` release assets: the 2025 files come from the 2026-12-04 rebuild, which
+carries `rush_epa`, `target_epa`, `epa_per_rush` and `epa_per_target`; the 2026 files from the asset
+published 2026-12-01, before that split, which has none of the four. The injuries file is the first 3
+rows of the published `espn_cfb_injuries` 2026 asset. Re-capture from sdv-py; do not hand-edit them.

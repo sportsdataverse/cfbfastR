@@ -1,0 +1,251 @@
+# ESPN college football injury and usage release loaders. The offline tests mock
+# the release read (real sdv-py slices, see fixtures/parity/README.md); the live
+# test reads each tag's first published season and 2024.
+
+# The unmocked reader, captured before any test mocks it (mocks stack within a test).
+real_parquet_from_url <- parquet_from_url
+
+fixture_url <- function(name) {
+  paste0("file:///", normalizePath(test_path("fixtures", "parity", name), winslash = "/"))
+}
+
+# Serve fixtures/parity/<stem>_<season>_slice.parquet for a ..._<season>.parquet URL.
+serve_slices <- function(stem, edit = function(df, season) df, env = parent.frame()) {
+  local_mocked_bindings(parquet_from_url = function(url) {
+    season <- sub(".*_(\\d{4})\\.parquet$", "\\1", url)
+    edit(real_parquet_from_url(fixture_url(paste0(stem, "_", season, "_slice.parquet"))), season)
+  }, .env = env)
+}
+
+split_cols <- c("rush_epa", "target_epa", "epa_per_rush", "epa_per_target")
+
+test_that("each loader reads its tag's files and enforces the published season floor", {
+  urls <- character()
+  local_mocked_bindings(parquet_from_url = function(url) {
+    urls <<- c(urls, url)
+    data.table::data.table(season = 1L)
+  })
+  floors <- c(load_cfb_injuries = 2026, load_cfb_usage_players = 2004,
+              load_cfb_usage_position_groups = 2014, load_cfb_usage_tackles = 2014,
+              load_cfb_usage_position_group_tackles = 2014, load_cfb_usage_teams = 2004,
+              load_cfb_usage_drive_scripting = 2004, load_cfb_usage_st_kickers = 2004,
+              load_cfb_usage_st_punters = 2004, load_cfb_usage_st_returners = 2004,
+              load_cfb_usage_st_blocks = 2008, load_cfb_usage_st_team = 2004)
+  for (fn in names(floors)) {
+    stem <- sub("^load_cfb_", "", fn)
+    urls <- character()
+    expect_s3_class(get(fn)(floors[[fn]]), "cfbfastR_data")
+    expect_equal(urls, paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
+                              "espn_cfb_", stem, "/", stem, "_", floors[[fn]], ".parquet"))
+    expect_error(get(fn)(floors[[fn]] - 1))
+    expect_error(get(fn)(most_recent_cfb_season() + 1))
+    urls <- character()
+    get(fn)(TRUE)
+    expect_equal(basename(urls), paste0(stem, "_", floors[[fn]]:most_recent_cfb_season(), ".parquet"))
+  }
+})
+
+test_that("a pre-split usage_players season alone still has the split columns, NA and double", {
+  skip_if_not_installed("arrow")
+  serve_slices("usage_players")
+  out <- load_cfb_usage_players(2026)
+  expect_equal(nrow(out), 3L)
+  for (col in split_cols) {
+    expect_type(out[[col]], "double")
+    expect_true(all(is.na(out[[col]])))
+  }
+  expect_named(out, names(.load_cfb_usage_players_cols))
+})
+
+test_that("a mixed usage_players load keeps the documented order whichever season comes first", {
+  skip_if_not_installed("arrow")
+  serve_slices("usage_players")
+  for (seasons in list(c(2025, 2026), c(2026, 2025))) {
+    out <- load_cfb_usage_players(seasons)
+    expect_named(out, names(.load_cfb_usage_players_cols))
+    expect_true(all(is.na(out$target_epa[out$season == 2026])))
+    # 2025's values pass through untouched: Germie Bernard's 102 targets, 42.46 target EPA
+    bernard <- out[out$season == 2025 & out$player_name == "Germie Bernard", ]
+    expect_equal(bernard$targets, 102L)
+    expect_equal(bernard$target_epa, 42.462035, tolerance = 1e-6)
+    expect_equal(bernard$epa_per_target, 42.462035 / 102, tolerance = 1e-6)
+  }
+})
+
+test_that("usage_position_groups gets the same split", {
+  skip_if_not_installed("arrow")
+  serve_slices("usage_position_groups")
+  out <- load_cfb_usage_position_groups(c(2026, 2025))
+  expect_named(out, names(.load_cfb_usage_position_groups_cols))
+  expect_true(all(is.na(out$rush_epa[out$season == 2026])))
+  expect_false(anyNA(out$rush_epa[out$season == 2025]))
+})
+
+test_that("the split hook types untyped columns, keeps dropped ones missing, puts extras last", {
+  skip_if_not_installed("arrow")
+  documented <- names(.load_cfb_usage_players_cols)
+
+  # 2004-2013's assets store position_group as an all-null column with no type
+  serve_slices("usage_players", function(df, season) {
+    data.table::set(df, j = "position_group", value = NA)
+    df
+  })
+  out <- load_cfb_usage_players(2026)
+  expect_type(out$position_group, "character")
+
+  # only the split columns are filled: a column a release drops stays missing
+  serve_slices("usage_players", function(df, season) df[, !"rz_touches"])
+  expect_named(load_cfb_usage_players(2026), setdiff(documented, "rz_touches"))
+
+  serve_slices("usage_players", function(df, season) {
+    if (season == "2026") data.table::set(df, j = "new_in_release", value = 1L)
+    df
+  })
+  expect_named(load_cfb_usage_players(c(2026, 2025)), c(documented, "new_in_release"))
+})
+
+test_that("a usage_players load with no file read is the documented empty frame", {
+  local_mocked_bindings(parquet_from_url = function(url) data.table::data.table())
+  out <- load_cfb_usage_players(2026)
+  expect_equal(nrow(out), 0L)
+  expect_named(out, names(.load_cfb_usage_players_cols))
+  expect_type(out$rush_epa, "double")
+  expect_type(out$player_name, "character")
+})
+
+test_that("load_cfb_injuries returns integer team and athlete ids, whatever the file stores", {
+  skip_if_not_installed("arrow")
+  local_mocked_bindings(parquet_from_url = function(url) real_parquet_from_url(fixture_url("injuries_2026_head.parquet")))
+  out <- load_cfb_injuries(2026)
+  expect_equal(dim(out), c(3L, 27L))
+  expect_type(out$team_id, "integer")
+  expect_type(out$athlete_id, "integer")
+  expect_s3_class(out$as_of_date, "Date")
+
+  local_mocked_bindings(parquet_from_url = function(url) {
+    df <- real_parquet_from_url(fixture_url("injuries_2026_head.parquet"))
+    data.table::set(df, j = "team_id", value = as.character(df$team_id))
+    data.table::set(df, j = "athlete_id", value = as.double(df$athlete_id))
+    df
+  })
+  as_str <- load_cfb_injuries(2026)
+  expect_type(as_str$team_id, "integer")
+  expect_type(as_str$athlete_id, "integer")
+  expect_identical(as_str$team_id, out$team_id)
+  expect_identical(as_str$athlete_id, out$athlete_id)
+})
+
+test_that("load_cfb_usage_players appends to a database", {
+  skip_if_not_installed("arrow")
+  skip_if_not_installed("RSQLite")
+  serve_slices("usage_players")
+  con <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  expect_null(load_cfb_usage_players(c(2025, 2026), dbConnection = con, tablename = "usage"))
+  expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM usage")$n, 6)
+})
+
+# Published 2026-12-14: rows in each tag's first season and in 2024, and the
+# column names every season carries.
+usage_expected <- list(
+  load_cfb_injuries = list(first = 2026, n_first = 294L, n_2024 = NA,
+    names = c("as_of_date", "league", "season", "team_id", "team_display_name", "injury_id", "athlete_id",
+      "athlete_display_name", "athlete_short_name", "athlete_position", "athlete_position_name",
+      "status", "injury_date", "type_id", "type_name", "type_abbreviation", "type_description",
+      "detail_type", "detail_location", "detail_detail", "detail_side", "detail_return_date",
+      "detail_fantasy_status", "short_comment", "long_comment", "source_id",
+      "source_description")),
+  load_cfb_usage_drive_scripting = list(first = 2004, n_first = 278L, n_2024 = 470L,
+    names = c("season", "pos_team_id", "pos_team", "script", "drives", "plays", "epa", "successes",
+      "yards", "points", "touchdowns", "scoring_opps", "games", "epa_per_play", "success_rate",
+      "yards_per_play", "points_per_drive", "touchdown_rate", "scoring_opp_rate")),
+  load_cfb_usage_players = list(first = 2004, n_first = 2282L, n_2024 = 4151L,
+    names = c("season", "pos_team_id", "pos_team", "player_id", "player_name", "position_group", "rushes",
+      "targets", "receptions", "touches", "opportunities", "rush_yards", "receiving_yards",
+      "first_downs", "touchdowns", "fd_or_td", "explosive_plays", "successful_plays", "epa",
+      "rush_epa", "target_epa", "rz_rushes", "rz_targets", "rz_touches", "rz_touchdowns",
+      "so_rushes", "so_targets", "so_touches", "so_touchdowns", "third_down_opportunities",
+      "third_down_conversions", "third_down_expected", "team_targets", "team_first_downs",
+      "team_touches", "games", "fd_td_rate", "explosive_rate", "success_rate",
+      "epa_per_opportunity", "rz_touchdown_rate", "so_touchdown_rate", "third_down_rate",
+      "third_down_over_expected", "epa_per_rush", "epa_per_target", "target_share",
+      "first_down_share", "touch_share")),
+  load_cfb_usage_position_group_tackles = list(first = 2014, n_first = 1107L, n_2024 = 1420L,
+    names = c("season", "def_pos_team_id", "def_pos_team", "position_group", "tackles", "assists",
+      "scrimmage_tackle_points", "tackle_points", "games", "team_tackle_points",
+      "team_scrimmage_tackle_points", "tackle_share")),
+  load_cfb_usage_position_groups = list(first = 2014, n_first = 984L, n_2024 = 1050L,
+    names = c("season", "pos_team_id", "pos_team", "position_group", "rushes", "targets", "receptions",
+      "touches", "opportunities", "rush_yards", "receiving_yards", "first_downs", "touchdowns",
+      "fd_or_td", "explosive_plays", "successful_plays", "epa", "rush_epa", "target_epa",
+      "rz_rushes", "rz_targets", "rz_touches", "rz_touchdowns", "so_rushes", "so_targets",
+      "so_touches", "so_touchdowns", "third_down_opportunities", "third_down_conversions",
+      "third_down_expected", "team_targets", "team_first_downs", "team_touches", "games",
+      "fd_td_rate", "explosive_rate", "success_rate", "epa_per_opportunity", "rz_touchdown_rate",
+      "so_touchdown_rate", "third_down_rate", "third_down_over_expected", "epa_per_rush",
+      "epa_per_target", "target_share", "first_down_share", "touch_share")),
+  load_cfb_usage_st_blocks = list(first = 2008, n_first = 57L, n_2024 = 80L,
+    names = c("season", "def_pos_team_id", "def_pos_team", "player_id", "player_name", "punt_blocks",
+      "fg_blocks", "blocks", "games")),
+  load_cfb_usage_st_kickers = list(first = 2004, n_first = 403L, n_2024 = 764L,
+    names = c("season", "pos_team_id", "pos_team", "player_id", "player_name", "kickoffs",
+      "kickoff_yards", "kickoff_touchbacks", "kickoff_onside", "kickoff_out_of_bounds",
+      "kickoff_returns_allowed", "kickoff_return_yards_allowed", "kickoff_return_tds_allowed",
+      "kickoff_epa", "fg_attempts", "fg_made", "fg_blocked", "fg_0_39_attempts", "fg_0_39_made",
+      "fg_40_49_attempts", "fg_40_49_made", "fg_50_plus_attempts", "fg_50_plus_made", "fg_epa",
+      "xp_attempts", "xp_made", "fg_long", "games", "kickoff_avg", "kickoff_touchback_rate",
+      "kickoff_return_avg_allowed", "fg_pct", "xp_pct")),
+  load_cfb_usage_st_punters = list(first = 2004, n_first = 460L, n_2024 = 332L,
+    names = c("season", "pos_team_id", "pos_team", "player_id", "player_name", "punts", "punt_yards",
+      "punt_touchbacks", "punt_inside_20", "punt_fair_catches", "punt_downed",
+      "punt_out_of_bounds", "punt_blocked", "punt_returns_allowed", "punt_return_yards_allowed",
+      "punt_return_tds_allowed", "punt_epa", "punt_long", "games", "punt_net_yards", "punt_avg",
+      "punt_net_avg", "punt_inside_20_rate", "punt_return_avg_allowed")),
+  load_cfb_usage_st_returners = list(first = 2004, n_first = 1045L, n_2024 = 1082L,
+    names = c("season", "pos_team_id", "pos_team", "player_id", "player_name", "kick_returns",
+      "kick_return_yards", "kick_return_tds", "kick_return_epa", "punt_returns",
+      "punt_return_yards", "punt_return_tds", "punt_return_epa", "kick_return_long",
+      "punt_return_long", "games", "kick_return_avg", "punt_return_avg")),
+  load_cfb_usage_st_team = list(first = 2004, n_first = 139L, n_2024 = 235L,
+    names = c("season", "pos_team_id", "pos_team", "kickoffs", "kickoff_touchbacks",
+      "kickoff_returns_allowed", "kickoff_return_yards_allowed", "kickoff_return_tds_allowed",
+      "kickoff_epa", "kick_returns", "kick_return_yards", "kick_return_tds", "kick_return_epa",
+      "punts", "punt_yards", "punt_touchbacks", "punts_blocked", "punt_returns_allowed",
+      "punt_return_yards_allowed", "punt_return_tds_allowed", "punt_epa", "punt_returns",
+      "punt_return_yards", "punt_return_tds", "punt_return_epa", "fg_attempts", "fg_made",
+      "fgs_blocked", "fg_epa", "punt_blocks_by", "fg_blocks_by", "games", "punt_net_yards",
+      "kickoff_touchback_rate", "kickoff_return_avg_allowed", "fg_pct", "punt_avg",
+      "punt_net_avg", "punt_return_avg_allowed", "kick_return_avg", "punt_return_avg")),
+  load_cfb_usage_tackles = list(first = 2014, n_first = 5831L, n_2024 = 8254L,
+    names = c("season", "def_pos_team_id", "def_pos_team", "player_id", "player_name", "position_group",
+      "tackles", "assists", "scrimmage_tackle_points", "tackle_points", "games",
+      "team_tackle_points", "team_scrimmage_tackle_points", "tackle_share")),
+  load_cfb_usage_teams = list(first = 2004, n_first = 139L, n_2024 = 235L,
+    names = c("season", "pos_team_id", "pos_team", "plays", "rushes", "targets", "completions",
+      "first_downs", "touchdowns", "explosive_plays", "successful_plays", "epa",
+      "third_down_opportunities", "third_down_conversions", "third_down_expected", "rz_plays",
+      "rz_successes", "rz_epa", "rz_touchdowns", "rz_targets", "rz_rushes", "rz_trips",
+      "rz_points", "so_plays", "so_successes", "so_epa", "so_touchdowns", "so_targets",
+      "so_rushes", "so_trips", "so_points", "games", "success_rate", "explosive_rate",
+      "epa_per_play", "third_down_rate", "third_down_over_expected", "rz_touchdown_rate",
+      "rz_points_per_trip", "rz_success_rate", "rz_epa_per_play", "so_touchdown_rate",
+      "so_points_per_trip", "so_success_rate", "so_epa_per_play")))
+
+test_that("the injury and usage loaders read the published files (live)", {
+  skip_on_cran()
+  skip_if_offline("github.com")
+  skip_if_not_installed("arrow")
+
+  for (fn in names(usage_expected)) {
+    e <- usage_expected[[fn]]
+    seasons <- c(first = e$first, `2024` = if (!is.na(e$n_2024)) 2024)
+    for (i in seq_along(seasons)) {
+      x <- get(fn)(seasons[[i]])
+      expect_s3_class(x, "cfbfastR_data")
+      expect_named(x, e$names)
+      n <- if (names(seasons)[i] == "first") e$n_first else e$n_2024
+      # the injury file gains a snapshot a day through the season
+      if (fn == "load_cfb_injuries") expect_gte(nrow(x), n) else expect_equal(nrow(x), n, label = paste(fn, seasons[[i]]))
+    }
+  }
+})

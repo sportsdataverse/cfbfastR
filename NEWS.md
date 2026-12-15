@@ -51,6 +51,20 @@ outputs from the two releases.
   `cfb_crosswalk` release, the same asset as sportsdataverse-py's
   `load_cfb_players_crosswalk()` (#234).
 
+## New: ESPN injury and usage loaders
+
+* `load_cfb_injuries()` reads ESPN's daily college football injury list
+  (2026 on) and eleven `load_cfb_usage_*()` loaders read the season usage
+  leaderboards: `players`, `position_groups`, `tackles`,
+  `position_group_tackles`, `teams`, `drive_scripting`, and the special-teams
+  `st_kickers`, `st_punters`, `st_returners`, `st_blocks` and `st_team`. Each
+  reads the same `espn_cfb_injuries` / `espn_cfb_usage_*` release asset as the
+  sportsdataverse-py loader of the same name and returns the same columns.
+  `load_cfb_usage_players()` and `load_cfb_usage_position_groups()` add the
+  rush / target EPA split columns as `NA` for a season published before them.
+  Seasons start where the files do: 2004, but 2014 for the position-group and
+  tackle tables and 2008 for `st_blocks`.
+
 ## Changed: CFBD, ESPN, Fox and Yahoo request failures raise an error instead of returning nothing
 
 * A failed `cfbd_*()` request used to print "Invalid arguments or no ... data
@@ -432,6 +446,9 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   sportsdataverse-py's `load_cfb_pbp()` reads `espn_cfb_pbp`, which
   `load_espn_cfb_pbp()` reads; the two differ in rows, columns and types
   ([#212](https://github.com/sportsdataverse/cfbfastR/issues/212)).
+- The "PBP Pull Comparison" article is on the documentation site. It sat in
+  `vignettes/tutorials/`, a folder pkgdown skips, so it had never been built;
+  it now lives in `vignettes/` and is listed under Cookbooks & Guides.
 - The v2 engine's play-text tests for "fumble", "sacked", "pass complete",
   "pass incomplete", "pass intercepted" and "pass intercepted for a TD" ignore
   case, as sportsdataverse-py's do. ESPN writes a fumble-return touchdown as
