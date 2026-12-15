@@ -12,6 +12,13 @@
 #' `dplyr::filter(pbp, home_team_division == "fbs" | away_team_division == "fbs")`.
 #' A few games per season have `NA` divisions.
 #'
+#' This is not the release sportsdataverse-py reads: Python's
+#' `sportsdataverse.cfb.load_cfb_pbp()` reads the ESPN-derived `espn_cfb_pbp`
+#' release (the one [load_espn_cfb_pbp()] reads), so the two languages' default
+#' CFB pbp differ in rows, column set and column types. cfbfastR keeps the
+#' CFBD-derived release as its default (cfbfastR#212); to match Python, use
+#' [load_espn_cfb_pbp()].
+#'
 #' For the ESPN-derived pbp with deeper history (2004+) see [load_espn_cfb_pbp()];
 #' for stats.ncaa.org pbp covering FCS and lower divisions (2013+) see
 #' [load_ncaa_mfb_pbp()].
