@@ -69,6 +69,22 @@ game; play `id` is the ESPN play id):
   polars 2.2.0 by
   `data-raw/parity_pass_flag_oracle.py` (env `CFB_PBP_DIR`), which asserts the four counts; do not
   hand-edit the parquet.
+- `fumble_pass_oracle.parquet` — 527 rows of the 2025 `espn_cfb_pbp` release, with sdv-py's own
+  flags, yards and final play type (`sdv_play_type`) and ESPN's own type (`orig_play_type`, the
+  test's input): every row ESPN typed "Fumble" (`fumble_type`, 76), every fumble recovery whose text
+  is a run in the 2025+ "rush right for" wording (`fumble_run`, 398), every strip-sack typed "Fumble
+  Recovery (Opponent) Touchdown" (`fumble_td_sack`, 9), every pass typed a fumble recovery whose text
+  says it was intercepted (`fumble_pick`, 8), every completion with a lateral after the catch
+  (`lateral_catch`, 16) and the Penalty-typed completions sdv-py books a pass (`penalty_completion`,
+  20). `test-parity_fumble_pass.R` runs cfbfastR's own `penalty_detection()`,
+  `.pbp_clean_pbp_dat()`, `add_yardage()` and NO PLAY erase on them. The release still holds sdv-py's
+  old completion / interception flags on the 8 picks and its old receiving yards on 4 lateral rows
+  (sdv-py changes both at the next reprocess); the test asserts the corrected values there. Release
+  names `text` / `scoringPlay` / `start.down` / `start.distance` / `start.yardsToEndzone` /
+  `statYardage` are stored as `play_text` / `scoring_play` / `down` / `distance` / `yards_to_goal` /
+  `yards_gained`. Captured 2026-12-15 (the `play_by_play_2025.parquet` asset as published on the
+  release that day) with polars 2.2.0 by `data-raw/parity_fumble_pass_oracle.py` (env
+  `CFB_PBP_DIR`), which asserts the six counts; do not hand-edit the parquet.
 - `rush_direction_oracle.parquet` — 5,053 rows: every rush-typed row of the 2012 and 2024
   `espn_cfb_pbp` release seasons whose text names left / middle / right in any case, with the
   pre-#1662 value (`rush_direction__old`) and sdv-py's clause-anchored one

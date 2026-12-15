@@ -21,6 +21,7 @@
 #' \item{`down`: Defines kickoff downs and penalties on kickoffs and converts them from 5 (as from the API) to 1.}{.}
 #' \item{`play_type`: Defines `play_type`, "Penalty (Kickoff)", penalties on kickoffs with a repeat kick.}{.}
 #' \item{`half`: Defines the half variable (1, 2).}{.}
+#' \item{`yds_penalty`: The enforced yards the text states (numeric), as sportsdataverse-py reads them.}{.}
 #' }
 #' @keywords internal
 #' @importFrom rlang .data
@@ -137,19 +138,26 @@ penalty_detection <- function(raw_df) {
         TRUE ~ NA_character_
       ),
       penalty_play_text = ifelse(.data$penalty_flag, stringr::str_extract(.data$play_text, regex("Penalty(.+)", ignore_case = TRUE)), NA_character_),
+      # The enforced yards as sdv-py reads them: an accepted foul's "N yards,
+      # accepted" first, else the first number written before "yards" after
+      # "Penalty" ("PENALTY SYR Face Mask 14 yards from SYR28 to SYR14"), else
+      # a parenthesized "(15 Yards)". The old fragment grab read only "N yards
+      # to the", which the 2014+ "N yards from X to Y" form never matches.
       yds_penalty = ifelse(.data$penalty_flag,
-        stringr::str_extract(.data$penalty_play_text, "(.{0,3})yards to the |(.{0,3})yds to the |(.{0,3})yd to the "), NA_real_
+        dplyr::coalesce(
+          stringr::str_match(.data$penalty_play_text, stringr::regex("\\b(\\d{1,3}) yards?, accepted\\b", ignore_case = TRUE))[, 2],
+          stringr::str_match(.data$penalty_play_text, "\\(?(-?\\d{1,3})\\)?\\s*(?i:yards?|yds?)\\b")[, 2]
+        ),
+        NA_character_
       ),
-      yds_penalty = stringr::str_remove(.data$yds_penalty, " yards to the | yds to the | yd to the "),
-      yds_penalty = ifelse(.data$penalty_flag & stringr::str_detect(.data$play_text, "ards\\)") & is.na(.data$yds_penalty),
-        stringr::str_extract(.data$play_text, "(.{0,4})yards\\)|(.{0,4})Yards\\)|(.{0,4})yds\\)|(.{0,4})Yds\\)"), .data$yds_penalty
-      ),
-      yds_penalty = stringr::str_remove(.data$yds_penalty, "yards\\)|Yards\\)|yds\\)|Yds\\)"),
-      yds_penalty = stringr::str_remove(.data$yds_penalty, "\\(")
+      yds_penalty = ifelse(.data$penalty_flag & is.na(.data$yds_penalty) &
+        stringr::str_detect(.data$play_text, stringr::regex("ards\\)", ignore_case = TRUE)),
+        stringr::str_match(.data$play_text, "\\((-?\\d{1,3})\\s*(?i:yards?|yds?)\\)")[, 2], .data$yds_penalty
+      )
     )
   suppressWarnings(
     raw_df <- raw_df |>
-      mutate(yds_penalty = stringr::str_trim(.data$yds_penalty))
+      mutate(yds_penalty = as.numeric(.data$yds_penalty))
   )
   ## -- Kickoff down adjustment ----
   raw_df <- raw_df |>

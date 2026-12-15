@@ -21,18 +21,19 @@
 #'  \item{`punt_oob`}{.}
 #'  \item{`punt_blocked`}{.}
 #'  \item{`penalty_detail`}{.}
+#'  \item{`yds_penalty`}{Optional: the enforced yards [penalty_detection()] read from the text, kept when present.}
 #' }
 #' @return The original `play_df` with the following columns appended to it:
 #' \describe{
 #' \item{`yds_rushed`}{.}
-#' \item{`yds_receiving`}{.}
+#' \item{`yds_receiving`}{The receiver's yards, read from the text up to a lateral after the catch.}
 #' \item{`yds_int_return`}{.}
 #' \item{`yds_kickoff`}{.}
 #' \item{`yds_kickoff_return`}{.}
 #' \item{`yds_punted`}{.}
 #' \item{`yds_fumble_return`}{.}
 #' \item{`yds_sacked`}{.}
-#' \item{`yds_penalty`}{.}
+#' \item{`yds_penalty`}{The enforced yards the text states, else the play's yards gained less its own yards.}
 #' }
 #' @keywords internal
 #' @importFrom rlang .data
@@ -55,12 +56,18 @@ add_yardage <- function(play_df, season = NULL) {
   play_df$yds_punted <- NA_real_
   play_df$yds_fumble_return <- NA_real_
   play_df$yds_sacked <- NA_real_
-  play_df$yds_penalty <- NA_real_
+  # penalty_detection() reads the enforced yards from the text; keep them (it
+  # was reset here, so only the yardage fallbacks below were ever used)
+  play_df$yds_penalty <- suppressWarnings(as.numeric(play_df[["yds_penalty"]] %||% rep(NA_real_, nrow(play_df))))
 
   if (!("cleaned_text" %in% colnames(play_df))) {
     play_df <- play_df |>
       clean_play_text()
   }
+  # A completion's text up to a lateral that follows the catch: the lateral's
+  # yards ("... for 12 yards to the UTEP37 lateral to #6 K.Odom for 3 yards
+  # loss") are the ball carrier's, not the receiver's (sdv-py's _catch_text)
+  play_df$.catch_text <- sub(.LATERAL_AFTER_CATCH_RE, "\\1", play_df$cleaned_text, perl = TRUE)
 
   play_df <- play_df |>
     dplyr::mutate(
@@ -118,72 +125,72 @@ add_yardage <- function(play_df, season = NULL) {
         TRUE ~ NA_real_
       ),
       yds_receiving = dplyr::case_when(
-        .data$pass == 1 & stringr::str_detect(.data$cleaned_text, regex("pass complete to", ignore_case = TRUE)) &
-          stringr::str_detect(.data$cleaned_text, regex("for no gain", ignore_case = TRUE)) ~ 0,
+        .data$pass == 1 & stringr::str_detect(.data$.catch_text, regex("pass complete to", ignore_case = TRUE)) &
+          stringr::str_detect(.data$.catch_text, regex("for no gain", ignore_case = TRUE)) ~ 0,
         .data$pass == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("pass complete to", ignore_case = TRUE)) &
-          stringr::str_detect(.data$cleaned_text, regex("for a loss of", ignore_case = TRUE)) ~
+          stringr::str_detect(.data$.catch_text, regex("pass complete to", ignore_case = TRUE)) &
+          stringr::str_detect(.data$.catch_text, regex("for a loss of", ignore_case = TRUE)) ~
         -1 * as.numeric(stringr::str_extract(
-          stringi::stri_extract_first_regex(.data$cleaned_text, "(?<=[\\s,]for a loss of)[^,]+"), "\\d+"
+          stringi::stri_extract_first_regex(.data$.catch_text, "(?<=[\\s,]for a loss of)[^,]+"), "\\d+"
         )),
         .data$pass == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("pass to", ignore_case = TRUE)) &
-          stringr::str_detect(.data$cleaned_text, regex("for a loss of", ignore_case = TRUE)) ~
+          stringr::str_detect(.data$.catch_text, regex("pass to", ignore_case = TRUE)) &
+          stringr::str_detect(.data$.catch_text, regex("for a loss of", ignore_case = TRUE)) ~
           -1 * as.numeric(stringr::str_extract(
-            stringi::stri_extract_first_regex(.data$cleaned_text, "(?<=[\\s,]for a loss of)[^,]+"), "\\d+"
+            stringi::stri_extract_first_regex(.data$.catch_text, "(?<=[\\s,]for a loss of)[^,]+"), "\\d+"
           )),
         .data$pass == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("pass complete to", ignore_case = TRUE)) &
-          stringr::str_detect(.data$cleaned_text, regex(" for \\d+ y\\w*ds? loss", ignore_case = TRUE)) ~
+          stringr::str_detect(.data$.catch_text, regex("pass complete to", ignore_case = TRUE)) &
+          stringr::str_detect(.data$.catch_text, regex(" for \\d+ y\\w*ds? loss", ignore_case = TRUE)) ~
           -1 * as.numeric(stringr::str_extract(
-            stringi::stri_extract_first_regex(.data$cleaned_text, "(?<=[\\s,]for)[^,]+"), "\\d+"
+            stringi::stri_extract_first_regex(.data$.catch_text, "(?<=[\\s,]for)[^,]+"), "\\d+"
           )),
         .data$pass == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("pass complete to", ignore_case = TRUE)) &
-          stringr::str_detect(.data$cleaned_text, regex(" for \\d+ y\\w*ds?", ignore_case = TRUE)) ~
+          stringr::str_detect(.data$.catch_text, regex("pass complete to", ignore_case = TRUE)) &
+          stringr::str_detect(.data$.catch_text, regex(" for \\d+ y\\w*ds?", ignore_case = TRUE)) ~
         as.numeric(stringr::str_extract(
-          stringi::stri_extract_first_regex(.data$cleaned_text, "(?<=[\\s,]for)[^,]+"), "\\d+"
+          stringi::stri_extract_first_regex(.data$.catch_text, "(?<=[\\s,]for)[^,]+"), "\\d+"
         )),
         .data$pass == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("pass to", ignore_case = TRUE)) &
-          stringr::str_detect(.data$cleaned_text, regex(" for \\d+ y\\w*ds?", ignore_case = TRUE)) ~
+          stringr::str_detect(.data$.catch_text, regex("pass to", ignore_case = TRUE)) &
+          stringr::str_detect(.data$.catch_text, regex(" for \\d+ y\\w*ds?", ignore_case = TRUE)) ~
           as.numeric(stringr::str_extract(
-            stringi::stri_extract_first_regex(.data$cleaned_text, "(?<=[\\s,]for)[^,]+"), "\\d+"
+            stringi::stri_extract_first_regex(.data$.catch_text, "(?<=[\\s,]for)[^,]+"), "\\d+"
           )),
         .data$pass == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("Yd pass", ignore_case = TRUE)) ~
+          stringr::str_detect(.data$.catch_text, regex("Yd pass", ignore_case = TRUE)) ~
           as.numeric(stringr::str_extract(
-            stringi::stri_extract_first_regex(.data$cleaned_text, "(\\d+)\\s+Yd\\s+pass"), "\\d+"
+            stringi::stri_extract_first_regex(.data$.catch_text, "(\\d+)\\s+Yd\\s+pass"), "\\d+"
           )),
         .data$pass == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("pass complete to", ignore_case = TRUE)) ~
+          stringr::str_detect(.data$.catch_text, regex("pass complete to", ignore_case = TRUE)) ~
           yards_gained, # 2024 has games that don't have yards in the PBP text but do have them in the yards_gained field.
 
         # 2025 has some plays list "PASSER pass" at the very end of the play_text
         .data$pass == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("pass \\(\\w", ignore_case = TRUE)) &
-          stringr::str_detect(.data$cleaned_text, regex("^to ", ignore_case = FALSE)) ~ as.numeric(stringr::str_extract(
-            stringi::stri_extract_first_regex(.data$cleaned_text, "(?<=[\\s,]for)[^,]+"), "\\d+"
+          stringr::str_detect(.data$.catch_text, regex("pass \\(\\w", ignore_case = TRUE)) &
+          stringr::str_detect(.data$.catch_text, regex("^to ", ignore_case = FALSE)) ~ as.numeric(stringr::str_extract(
+            stringi::stri_extract_first_regex(.data$.catch_text, "(?<=[\\s,]for)[^,]+"), "\\d+"
           )),
         .data$pass == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("pass$", ignore_case = TRUE)) &
-          stringr::str_detect(.data$cleaned_text, regex("^to ", ignore_case = FALSE)) ~ as.numeric(stringr::str_extract(
-            stringi::stri_extract_first_regex(.data$cleaned_text, "(?<=[\\s,]for)[^,]+"), "\\d+"
+          stringr::str_detect(.data$.catch_text, regex("pass$", ignore_case = TRUE)) &
+          stringr::str_detect(.data$.catch_text, regex("^to ", ignore_case = FALSE)) ~ as.numeric(stringr::str_extract(
+            stringi::stri_extract_first_regex(.data$.catch_text, "(?<=[\\s,]for)[^,]+"), "\\d+"
           )),
         # 2025 has some plays that have yards in the PBP but no listed passer. the format is the same though
         .data$pass == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("^to ", ignore_case = FALSE)) ~ as.numeric(stringr::str_extract(
-            stringi::stri_extract_first_regex(.data$cleaned_text, "(?<=[\\s,]for)[^,]+"), "\\d+"
+          stringr::str_detect(.data$.catch_text, regex("^to ", ignore_case = FALSE)) ~ as.numeric(stringr::str_extract(
+            stringi::stri_extract_first_regex(.data$.catch_text, "(?<=[\\s,]for)[^,]+"), "\\d+"
           )),
         .data$pass == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("^to ", ignore_case = FALSE)) &
-          stringr::str_detect(.data$cleaned_text, regex("for a loss of", ignore_case = TRUE)) ~
+          stringr::str_detect(.data$.catch_text, regex("^to ", ignore_case = FALSE)) &
+          stringr::str_detect(.data$.catch_text, regex("for a loss of", ignore_case = TRUE)) ~
           -1 * as.numeric(stringr::str_extract(
-            stringi::stri_extract_first_regex(.data$cleaned_text, "(?<=[\\s,]for a loss of)[^,]+"), "\\d+"
+            stringi::stri_extract_first_regex(.data$.catch_text, "(?<=[\\s,]for a loss of)[^,]+"), "\\d+"
           )),
         .data$pass == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("^to ", ignore_case = FALSE)) &
-          stringr::str_detect(.data$cleaned_text, regex("for no gain", ignore_case = TRUE)) ~ 0,
+          stringr::str_detect(.data$.catch_text, regex("^to ", ignore_case = FALSE)) &
+          stringr::str_detect(.data$.catch_text, regex("for no gain", ignore_case = TRUE)) ~ 0,
         TRUE ~ NA_real_
       )
     )
@@ -288,5 +295,11 @@ add_yardage <- function(play_df, season = NULL) {
         ))
       )
   )
+  play_df$.catch_text <- NULL
   return(play_df)
 }
+
+# A completion's text up to a lateral that follows the catch (group 1), as
+# sdv-py's `_LATERAL_AFTER_CATCH_RE`. PCRE here, Rust regex there: no
+# lookaround, so the two read alike.
+.LATERAL_AFTER_CATCH_RE <- "(?is)(complete\\b.*?)\\s*,?\\s*\\blateral(?:ed)?\\b.*"

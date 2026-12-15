@@ -503,6 +503,43 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   foul (15 now match sportsdataverse-py); and the running pass and rush EPA
   totals (`home_EPA_pass`, `total_home_EPA_pass`, ...) move from the first
   affected play of a game on.
+- Fumble plays get their `pass` and `rush` flags as sportsdataverse-py sets
+  them, and so do the completion, attempt, target, sack and interception
+  flags that follow:
+  - ESPN's 2025+ "Fumble" type (a fumble with no recovery, e.g. out of
+    bounds) is a pass or a run by its text. A completion fumbled out of bounds
+    is a completion, attempt and target; a pick whose returner fumbled out of
+    bounds is typed "Interception Return". 76 rows in 2025: 30 passes, 42 runs.
+  - A fumbled run in ESPN's 2025+ wording ("rush right for 6 yards gain ...
+    fumbled") or the stats crews' ("rush middle , fumble by") is a rush on
+    every fumble type, not only "run for": 398 more fumble recoveries in 2025.
+    The match is case-sensitive, as in sportsdataverse-py, so a defensive
+    score's appended "(X Run for Two-Point Conversion)" is not a run.
+  - A strip-sack ESPN types "Fumble Recovery (Opponent) Touchdown" is a pass
+    and a sack (9 in 2025).
+  - A pick whose returner fumbled, typed a fumble recovery, is an
+    interception and an attempt, not a completion (8 in 2025). sportsdataverse-py
+    makes the same change (its 2025 release still books them a completion).
+  - A run that fumbles on fourth down is no longer retyped a lost fumble (a
+    turnover on downs), and a pick whose returner fumbles is no longer
+    retyped a strip-sack, as in sportsdataverse-py.
+- `yds_receiving` stops at a lateral after the catch: "complete to X ... for
+  12 yards to the UTEP37 lateral to Y for 3 yards loss" is 12, not -12.
+  sportsdataverse-py read the lateral's loss on 6 rows of the 2025 release (-3
+  there) and makes the same change.
+- `yds_penalty` is the enforced yards the text states, as sportsdataverse-py
+  reads them ("Face Mask 14 yards from SYR28 to SYR14" is 14). `add_yardage()`
+  used to discard the value `penalty_detection()` read and fall back to the
+  yards gained less the play's own yards; the old text grab matched only
+  "N yards to the", which the 2014+ "N yards from X to Y" form never does.
+  This also changes `yds_penalty` from the legacy engine.
+
+  On the 51 2025 games holding these rows, against the 2025 release: `pass`
+  now differs on 0 rows (34 before), `rush` on 4 (50), `sack` on 0 (6),
+  `completion` on 2 (27) and `yds_penalty` on 10 (158). `wpa` does not change.
+  `EPA` changes on 2 rows, where the now-flagged fumble is retyped a lost
+  fumble because cfbfastR's `change_of_poss` says the ball changed hands and
+  sportsdataverse-py's does not.
 - `load_cfb_pbp()` documents that it reads the CFBD-derived release while
   sportsdataverse-py's `load_cfb_pbp()` reads `espn_cfb_pbp`, which
   `load_espn_cfb_pbp()` reads; the two differ in rows, columns and types
