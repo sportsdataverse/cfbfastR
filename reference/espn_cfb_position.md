@@ -54,7 +54,7 @@ lists every function in this family.
 # \donttest{
   try(espn_cfb_position(position_id = 8))
 #> ── Position detail from ESPN ───────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-15 16:18:52 UTC
+#> ℹ Data updated: 2026-12-15 22:18:16 UTC
 #> # A tibble: 1 × 7
 #>   position_id name        display_name abbreviation leaf  parent_id position_ref
 #>   <chr>       <chr>       <chr>        <chr>        <lgl> <chr>     <chr>       

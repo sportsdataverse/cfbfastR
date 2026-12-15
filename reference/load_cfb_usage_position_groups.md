@@ -112,7 +112,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_position_groups(2024))
 #> ── ESPN college football position group usage from the SportsDataverse data repo
-#> ℹ Data updated: 2026-12-15 16:21:24 UTC
+#> ℹ Data updated: 2026-12-15 22:19:58 UTC
 #> # A tibble: 1,050 × 47
 #>    season pos_team_id pos_team  position_group rushes targets receptions touches
 #>     <int>       <int> <chr>     <chr>           <int>   <int>      <int>   <int>

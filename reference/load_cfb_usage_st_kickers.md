@@ -93,7 +93,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_st_kickers(2024))
 #> ── ESPN college football special teams kickers from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-15 16:21:30 UTC
+#> ℹ Data updated: 2026-12-15 22:20:01 UTC
 #> # A tibble: 764 × 33
 #>    season pos_team_id pos_team      player_id player_name kickoffs kickoff_yards
 #>     <int>       <int> <chr>             <int> <chr>          <int>         <dbl>
