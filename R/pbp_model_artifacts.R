@@ -439,7 +439,7 @@ cfb_clear_model_cache <- function() {
                                     type = "response")))
   }
   .check_xgboost("to score the bundled WP model.")
-  x <- .wp_feature_matrix(newdata)
+  x <- .booster_order(wp_model, .wp_feature_matrix(newdata), "win probability")
   p <- as.numeric(stats::predict(wp_model, x))
   if (length(p) != nrow(x)) {
     cli::cli_abort(
@@ -486,7 +486,7 @@ cfb_clear_model_cache <- function() {
   }
 
   .check_xgboost("to score the bundled EP model.")
-  x <- .ep_feature_matrix(newdata)
+  x <- .booster_order(ep_model, .ep_feature_matrix(newdata), "expected points")
   p <- stats::predict(ep_model, x)
 
   # multi:softprob returns either an n x 7 matrix or a flat row-major vector
@@ -766,6 +766,34 @@ cfb_clear_model_cache <- function() {
   as.character(fn %||% character())
 }
 
+#' Put a scoring matrix in the booster's own feature order
+#'
+#' `predict()` on an `xgb.Booster` reads a matrix by position, so a hard-coded
+#' feature list that drifts from the booster's order scores silently wrong.
+#' When the booster carries feature names, the columns are taken by name in
+#' its order, and a booster that wants a column the scorer does not build (or
+#' does not want one it builds) aborts. A booster without names keeps the
+#' scorer's order.
+#'
+#' @param model An `xgb.Booster`.
+#' @param x Numeric matrix with column names.
+#' @param what Model label for the error message.
+#' @keywords internal
+#' @noRd
+.booster_order <- function(model, x, what) {
+  fnames <- .booster_feature_names(model)
+  if (!length(fnames)) return(x)
+  built <- colnames(x)
+  if (!setequal(fnames, built) || anyDuplicated(fnames) || length(fnames) != length(built)) {
+    cli::cli_abort(c(
+      "The {what} model's features do not match the columns cfbfastR builds.",
+      i = "Booster: {.field {fnames}}.",
+      i = "Built: {.field {built}}."
+    ))
+  }
+  x[, fnames, drop = FALSE]
+}
+
 #' One-hot CFB rule-era dummies from season
 #'
 #' @param season Scalar or length-`n` season; recycled to `n` rows.
@@ -914,7 +942,8 @@ cfb_clear_model_cache <- function() {
 
   p <- try({
     base <- .wp_feature_matrix(df)
-    x <- cbind(base, spread_time = spread_time)[, .WP_SPREAD_FEATURES, drop = FALSE]
+    x <- .booster_order(model, cbind(base, spread_time = spread_time)[, .WP_SPREAD_FEATURES, drop = FALSE],
+                        "spread-aware win probability")
     # The overtime stage, with the spread-aware tie value (sdv-py adjust_wp).
     .cfb_adjust_wp(as.numeric(stats::predict(model, x)), x,
                    spread_time = spread_time,
