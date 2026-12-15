@@ -231,7 +231,9 @@
 
 # ESPN's charted-pass phrase (sdv-py football/espn_text.py PASS_DEPTH_RE /
 # PASS_DIRECTION_RE, sportsdataverse-py #1355); group 1 is the depth or the
-# direction. Case-sensitive, as there.
+# direction. Case-sensitive, as there. ICU's \b (stringr) and Rust's \b
+# (polars) agree on ESPN text; they differ only next to invisible format
+# characters such as a zero-width space, which the release text does not carry.
 .pass_depth_re <- "\\bpass(?:\\s+(?:complete|incomplete))?\\s+(short|deep)\\b"
 .pass_direction_re <- paste0(
   "\\bpass(?:\\s+(?:complete|incomplete))?(?:\\s+(?:short|deep))?",

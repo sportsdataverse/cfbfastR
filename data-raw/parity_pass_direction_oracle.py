@@ -5,22 +5,31 @@ incomplete ][short | deep ][up the | to the | across the ]left|middle|right" (`P
 `PASS_DIRECTION_RE`), where the older patterns took any whitespace-bounded "short" / "deep" /
 "left" / "middle" / "right" in the text. `CFBPlayProcess` gates both on `pass == True`.
 
+This script applies sdv-py's two patterns to the text with polars (Rust regex); it does not run
+`CFBPlayProcess`. What the oracle pins is that R's ICU engine reads the patterns as Rust does, on
+real text, under the same `pass` gate. Step 2 also asserts that the release's own `pass_depth` /
+`pass_direction` columns (written by sdv-py's real pipeline) equal the gated patterns on every row
+of each season it reads, so the oracle matches the real code path too.
+
 1. Rewrites `pass_depth__out` and `pass_direction__out` in `direction_oracle.parquet` (the 60-game
-   offline corpus) with the anchored patterns, gated the same way, and prints how many rows moved.
-   No other column of that file is touched.
-2. Writes `pass_direction_oracle.parquet` from the espn_cfb_pbp release seasons below. Of the
-   pass-typed rows whose text names short, deep, left, middle or right in any case (the only rows
-   either pattern can read), it keeps every row #1355 moves and a seeded sample of the rest, with
-   the pre-#1355 values recomputed from the text with the old loose patterns as
-   `pass_depth__old` / `pass_direction__old` and sdv-py's as `__out`. Recomputing the old values
-   rather than reading the release columns keeps the moved rows findable after a rebuild.
+   offline corpus) with the gated patterns, and prints how many rows moved. No other column of
+   that file is touched.
+2. Writes `pass_direction_oracle.parquet` from the espn_cfb_pbp release seasons below. Of the rows
+   whose text names short, deep, left, middle or right in any case (the only rows either pattern
+   can read), it keeps every pass row #1355 moves, a sample of the unmoved pass rows, a sample of
+   non-pass rows, and every pass row with no text. The pre-#1355 values are recomputed from the
+   text with the old loose patterns as `pass_depth__old` / `pass_direction__old`, and sdv-py's
+   patterns give `__out`. Recomputing the old values rather than reading the release columns keeps
+   the moved rows findable after a rebuild. Samples are the rows with the smallest md5 of their
+   play id, so a polars upgrade does not change which rows are kept.
 
 Env: `SDV_PY_ROOT` (sdv-py checkout; only `sportsdataverse/football/espn_text.py` is loaded, so the
-package's heavy imports are skipped), `CFB_PBP_DIR` (folder of `play_by_play_<season>.parquet` from the
+package's heavy imports are skipped; the default is the droplet path, on Windows pass the local
+`sdv-py` checkout), `CFB_PBP_DIR` (folder of `play_by_play_<season>.parquet` from the
 sportsdataverse-data `espn_cfb_pbp` release; missing seasons are downloaded there).
 """
 
-import datetime, importlib.util, os, pathlib, subprocess, urllib.request
+import datetime, hashlib, importlib.util, os, pathlib, subprocess, urllib.request
 import polars as pl
 
 SDV_PY = os.environ.get("SDV_PY_ROOT", "/mnt/sdv_repos/sportsdataverse-py")
@@ -37,19 +46,28 @@ OUT = (
     / "fixtures"
     / "parity"
 )
-SEASONS = [2004, 2012]  # the two seasons with the most rows #1355 moves
-KEEP_UNMOVED = 1500  # per season, sampled; every moved row is kept
+# 2004 and 2012 have the most rows #1355 moves; 2025 is the charted-pass era, where
+# almost every pass names a depth and a direction.
+SEASONS = [2004, 2012, 2025]
+KEEP_UNMOVED = 1500  # pass rows per season, sampled; every moved row is kept
+KEEP_NON_PASS = 200  # non-pass rows per season, sampled
 URL = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_{}.parquet"
 OLD_DEPTH = r"\s(short|deep)\s"
 OLD_DIRECTION = r"\s(left|middle|right)\s"
+WORDS = r"(?i)short|deep|left|middle|right"
+IS_PASS = pl.col("pass").eq(True)
 
 
 def gated(pattern):
-    return (
-        pl.when(pl.col("pass") == True)
-        .then(pl.col("text").str.extract(pattern, 1))
-        .otherwise(None)
+    return pl.when(IS_PASS).then(pl.col("text").str.extract(pattern, 1)).otherwise(None)
+
+
+def first_by_md5(df, n):
+    """The n rows with the smallest md5 of their play id: stable across polars versions."""
+    key = df["id"].map_elements(
+        lambda s: hashlib.md5(s.encode()).hexdigest(), return_dtype=pl.Utf8
     )
+    return df.with_columns(key.alias("_k")).sort("_k").head(n).drop("_k")
 
 
 # 1. the offline corpus
@@ -79,27 +97,52 @@ for season in SEASONS:
     f = PBP / f"play_by_play_{season}.parquet"
     if not f.exists():
         urllib.request.urlretrieve(URL.format(season), f)
-    df = pl.read_parquet(f, columns=["game_id", "id", "text", "pass"])
-    df = df.filter(
-        (pl.col("pass") == True)
-        & pl.col("text").str.contains(r"(?i)short|deep|left|middle|right")
-    ).select(
+    raw = pl.read_parquet(
+        f, columns=["game_id", "id", "text", "pass", "pass_depth", "pass_direction"]
+    )
+    df = raw.select(
         pl.lit(season, dtype=pl.Int32).alias("season"),
         pl.col("game_id").cast(pl.Utf8),
         pl.col("id").cast(pl.Utf8),
         pl.col("text").cast(pl.Utf8),
         pl.col("pass").cast(pl.Boolean),
-        pl.col("text").str.extract(OLD_DEPTH, 1).alias("pass_depth__old"),
-        pl.col("text").str.extract(OLD_DIRECTION, 1).alias("pass_direction__old"),
-        pl.col("text").str.extract(espn_text.PASS_DEPTH_RE, 1).alias("pass_depth__out"),
-        pl.col("text")
-        .str.extract(espn_text.PASS_DIRECTION_RE, 1)
-        .alias("pass_direction__out"),
+        gated(OLD_DEPTH).alias("pass_depth__old"),
+        gated(OLD_DIRECTION).alias("pass_direction__old"),
+        gated(espn_text.PASS_DEPTH_RE).alias("pass_depth__out"),
+        gated(espn_text.PASS_DIRECTION_RE).alias("pass_direction__out"),
+        pl.col("pass_depth").cast(pl.Utf8).alias("_release_depth"),
+        pl.col("pass_direction").cast(pl.Utf8).alias("_release_direction"),
     )
-    rest = df.filter(~moved).sort("id")
-    frames.append(df.filter(moved))
-    frames.append(rest.sample(min(KEEP_UNMOVED, rest.height), seed=1355))
-oracle = pl.concat(frames).sort("season", "game_id", "id")
+    # The release (sdv-py's real pipeline) must agree with the patterns: on every pass row,
+    # and wherever it set a value. It can set one on a row whose final `pass` is FALSE: on
+    # 43 accepted-penalty pass plays of 2025 sdv-py reads the phrase before the penalty
+    # clears `pass`. That is the gate's timing, not the pattern, so it is counted, not failed.
+    for pattern, rel in (
+        (espn_text.PASS_DEPTH_RE, "_release_depth"),
+        (espn_text.PASS_DIRECTION_RE, "_release_direction"),
+    ):
+        read = pl.col("text").str.extract(pattern, 1)
+        bad = df.filter(
+            pl.col(rel).ne_missing(read)
+            & (IS_PASS.fill_null(False) | pl.col(rel).is_not_null())
+        ).height
+        assert bad == 0, f"{season}: {bad} rows where the release's {rel[9:]} differs"
+        print(
+            season,
+            rel[9:],
+            "set on non-pass rows:",
+            df.filter(~IS_PASS.fill_null(False) & pl.col(rel).is_not_null()).height,
+        )
+    df = df.drop("_release_depth", "_release_direction")
+    words = pl.col("text").str.contains(WORDS).fill_null(False)
+    passes = df.filter(IS_PASS & words)
+    frames.append(passes.filter(moved))
+    frames.append(first_by_md5(passes.filter(~moved), KEEP_UNMOVED))
+    frames.append(
+        first_by_md5(df.filter(~IS_PASS.fill_null(False) & words), KEEP_NON_PASS)
+    )
+    frames.append(df.filter(IS_PASS & pl.col("text").is_null()))
+oracle = pl.concat(frames).unique(maintain_order=True).sort("season", "game_id", "id")
 oracle.write_parquet(
     OUT / "pass_direction_oracle.parquet", compression="zstd", compression_level=22
 )
@@ -108,19 +151,30 @@ sha = (
     .decode()
     .strip()
 )
-print(datetime.date.today(), "sdv-py", sha, "| oracle rows", oracle.height)
 print(
-    oracle.group_by("season")
-    .agg(
-        rows=pl.len(),
-        moved=moved.sum(),
-        depth_moved=pl.col("pass_depth__old")
-        .ne_missing(pl.col("pass_depth__out"))
-        .sum(),
-        direction_moved=pl.col("pass_direction__old")
-        .ne_missing(pl.col("pass_direction__out"))
-        .sum(),
-        direction_read=pl.col("pass_direction__out").is_not_null().sum(),
-    )
-    .sort("season")
+    datetime.date.today(),
+    "sdv-py",
+    sha,
+    "polars",
+    pl.__version__,
+    "| oracle rows",
+    oracle.height,
 )
+with pl.Config(tbl_cols=-1, tbl_width_chars=200):
+    print(
+        oracle.group_by("season")
+        .agg(
+            rows=pl.len(),
+            non_pass=(~IS_PASS.fill_null(False)).sum(),
+            no_text=pl.col("text").is_null().sum(),
+            depth_moved=pl.col("pass_depth__old")
+            .ne_missing(pl.col("pass_depth__out"))
+            .sum(),
+            direction_moved=pl.col("pass_direction__old")
+            .ne_missing(pl.col("pass_direction__out"))
+            .sum(),
+            depth_read=pl.col("pass_depth__out").is_not_null().sum(),
+            direction_read=pl.col("pass_direction__out").is_not_null().sum(),
+        )
+        .sort("season")
+    )

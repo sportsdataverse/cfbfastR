@@ -29,19 +29,31 @@ game; play `id` is the ESPN play id):
   `rush_direction` (2026-12-14), its `rush_direction__out` values are unchanged: this corpus does not
   tell the old and new patterns apart. Its `pass_depth__out` and `pass_direction__out` were
   re-captured 2026-12-15 from sportsdataverse-py `ebb9d9fd88c` (which includes #1355's charted-pass
-  phrase) by `data-raw/parity_pass_direction_oracle.py`, which rewrites only those two columns: 26
-  `pass_direction__out` rows of the 2004 games ("pass incomplete across the middle.") gained a
-  direction; no `pass_depth__out` row moved.
-- `pass_direction_oracle.parquet` — 6,105 pass-typed rows of the 2004 and 2012 `espn_cfb_pbp`
-  release seasons whose text names short, deep, left, middle or right in any case: every row
-  sportsdataverse-py #1355 moves (2004: 2,943 directions gained; 2012: 628 directions and 444 depths
-  dropped from the vendor's "middle pass complete" / "deep pass complete" order) and a seeded sample
-  of 1,500 unmoved rows per season (all of 2012's 590). `pass_depth__old` / `pass_direction__old`
-  are recomputed from the text with the old loose patterns (`\s(short|deep)\s`,
-  `\s(left|middle|right)\s`), so a re-capture after the release is rebuilt still finds the moved
-  rows; `__out` is sdv-py's, captured 2026-12-15 from `ebb9d9fd88c`. `test-parity_air_yards.R`.
-  Re-capture with `data-raw/parity_pass_direction_oracle.py` (env `SDV_PY_ROOT`, `CFB_PBP_DIR`); do
-  not hand-edit the parquet.
+  phrase) by `data-raw/parity_pass_direction_oracle.py`, which rewrites only those two columns with
+  sdv-py's patterns applied to the text (so those two are no longer pipeline outputs): 26
+  `pass_direction__out` rows moved. 25 are 2004 "pass incomplete across the middle." rows that
+  gained a direction; one is a sack that lost a "right" read from the "rush right" of its replay
+  note's original play. No `pass_depth__out` row moved.
+- `pass_direction_oracle.parquet` — 8,209 rows of the 2004, 2012 and 2025 `espn_cfb_pbp` release
+  seasons whose text names short, deep, left, middle or right in any case. Per season it keeps every
+  pass row sportsdataverse-py #1355 moves (2004: 2,943 directions gained; 2012: 628 directions and
+  444 depths dropped from the vendor's "middle pass complete" / "deep pass complete" order; 2025: 1
+  direction), 1,500 unmoved pass rows (all of 2012's 590), 200 non-pass rows, and every pass row with
+  no text (2004: 2, 2025: 1). Samples are the rows with the smallest md5 of their play id, so a
+  polars upgrade keeps the same rows. 2025, the charted-pass era, is the season where depth reads
+  (1,488 rows). `pass_depth__old` / `pass_direction__old` are recomputed from the text with the old
+  loose patterns (`\s(short|deep)\s`, `\s(left|middle|right)\s`), so a re-capture after the release
+  is rebuilt still finds the moved rows. `__out` applies sdv-py's patterns to the text with polars
+  (Rust regex) under the `pass == True` gate: the test pins that R's ICU engine reads them the same
+  way. The generator also asserts that each season's release columns, which sdv-py's real pipeline
+  wrote, equal the patterns on every pass row and wherever the release set a value. The release sets
+  a value on 43 accepted-penalty pass plays of 2025 whose final `pass` is FALSE, because sdv-py
+  reads the phrase before the penalty clears `pass`; that is the gate's timing, not the pattern, so
+  the generator counts those rows instead of failing. Captured 2026-12-15 from sdv-py `ebb9d9fd88c`
+  with polars 2.2.0. `test-parity_air_yards.R`. Re-capture with
+  `data-raw/parity_pass_direction_oracle.py` (env `SDV_PY_ROOT`, default the droplet's
+  `/mnt/sdv_repos/sportsdataverse-py`, on Windows the local `sdv-py` checkout; `CFB_PBP_DIR`); do not
+  hand-edit the parquet.
 - `rush_direction_oracle.parquet` — 5,053 rows: every rush-typed row of the 2012 and 2024
   `espn_cfb_pbp` release seasons whose text names left / middle / right in any case, with the
   pre-#1662 value (`rush_direction__old`) and sdv-py's clause-anchored one

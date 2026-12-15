@@ -454,7 +454,9 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   complete" word order no longer reads, which drops 444 depths and 628
   directions, as in sportsdataverse-py. `cfbd_pbp_data()` text in that word
   order reads nothing either. `pass_direction` feeds the completion
-  probability model (`pass_is_middle`), so `cp` and `cpoe` move on those rows.
+  probability air-yards model (`pass_is_middle`) only on rows that carry
+  `air_yards`. None of the 2004 or 2012 rows that move has `air_yards`, so
+  `cp` and `cpoe` do not change there.
 - `load_cfb_pbp()` documents that it reads the CFBD-derived release while
   sportsdataverse-py's `load_cfb_pbp()` reads `espn_cfb_pbp`, which
   `load_espn_cfb_pbp()` reads; the two differ in rows, columns and types

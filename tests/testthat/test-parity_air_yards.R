@@ -306,17 +306,18 @@ test_that("pass depth, direction and the hurry flag match sdv-py", {
 
 test_that("depth and direction matching is case-sensitive on purpose", {
   testthat::skip_on_cran()
-  # ESPN writes these tokens lowercase mid-sentence. Folding case would let a
-  # capitalised player or team name match -- "Wright" contains no whitespace
-  # boundary issue, but " Deep " as a proper noun does.
+  # ESPN writes the charted-pass phrase in lowercase, and sdv-py's patterns
+  # are case-sensitive. The third row reads only if case is folded, so it
+  # fails if the pattern ever gains (?i).
   df <- data.frame(
     play_text = c("A. Smith pass complete deep left to B. Jones",
-                  "A. Smith pass complete to Deep Wright"),
-    pass = c(1, 1), rush = c(0, 0), stringsAsFactors = FALSE
+                  "A. Smith pass complete to Deep Wright",
+                  "A. Smith pass complete Deep Left to B. Jones"),
+    pass = c(1, 1, 1), rush = c(0, 0, 0), stringsAsFactors = FALSE
   )
   out <- .pbp_add_pass_direction_cols(df)
-  expect_equal(out$pass_depth, c("deep", NA))
-  expect_equal(out$pass_direction, c("left", NA))
+  expect_equal(out$pass_depth, c("deep", NA, NA))
+  expect_equal(out$pass_direction, c("left", NA, NA))
 })
 
 test_that("the flags gate which direction column is filled", {
@@ -361,7 +362,7 @@ test_that("qb_hurry is FALSE on null text, never NA", {
 
 pass_path <- testthat::test_path("fixtures", "parity", "pass_direction_oracle.parquet")
 
-test_that("pass depth and direction match sdv-py on 2004 and 2012 release pass rows", {
+test_that("pass depth and direction match sdv-py on 2004, 2012 and 2025 release rows", {
   testthat::skip_on_cran()
   skip_if_not(file.exists(pass_path), "pass_direction fixture not generated")
   skip_if_not_installed("arrow")
@@ -382,6 +383,16 @@ test_that("pass depth and direction match sdv-py on 2004 and 2012 release pass r
   expect_equal(moved("pass_direction", 2012), 628L)
   expect_equal(moved("pass_depth", 2012), 444L)
   expect_gt(sum(!is.na(o$pass_direction__out)), 4000L)
+  # 2025 is the charted-pass era: depth and direction both read, so a port that
+  # never reads depth fails here
+  in_2025 <- o$season == 2025
+  expect_gt(sum(!is.na(o$pass_depth__out[in_2025])), 1000L)
+  expect_gt(sum(!is.na(o$pass_direction__out[in_2025])), 1000L)
+  # the gate: non-pass rows and pass rows with no text read nothing
+  gated_out <- !(o$pass %in% TRUE) | is.na(o$text)
+  expect_gte(sum(!(o$pass %in% TRUE)), 600L)
+  expect_gt(sum(is.na(o$text)), 0L)
+  expect_true(all(is.na(r$pass_depth[gated_out]) & is.na(r$pass_direction[gated_out])))
 })
 
 test_that("pass depth and direction read only the charted-pass phrase (sdv-py #1355 cases)", {
