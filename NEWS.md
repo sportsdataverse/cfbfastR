@@ -431,8 +431,7 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
 - `load_cfb_pbp()` documents that it reads the CFBD-derived release while
   sportsdataverse-py's `load_cfb_pbp()` reads `espn_cfb_pbp`, which
   `load_espn_cfb_pbp()` reads; the two differ in rows, columns and types
-  ([#212](https://github.com/sportsdataverse/cfbfastR/issues/212)). The PBP
-  Pull Comparison tutorial is in the articles index.
+  ([#212](https://github.com/sportsdataverse/cfbfastR/issues/212)).
 - The v2 engine's play-text tests for "fumble", "sacked", "pass complete",
   "pass incomplete", "pass intercepted" and "pass intercepted for a TD" ignore
   case, as sportsdataverse-py's do. ESPN writes a fumble-return touchdown as
