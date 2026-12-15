@@ -203,6 +203,11 @@ run `cfb_clear_model_cache()`, which deletes the cache and the loaded
 models; do that with a working connection, since it also removes the
 offline fallback.
 
+If a build installed between 2026-11-04 and 2026-12-15 stops with
+"non-conformable arguments" on a game that reaches overtime, update the
+package and run `cfb_clear_model_cache()`: the bundle's overtime card gained
+a column that only builds from 2026-12-15 on read.
+
 ## **Documentation**
 
 - [Package site](https://cfbfastR.sportsdataverse.org/)

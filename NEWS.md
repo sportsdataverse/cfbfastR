@@ -6,6 +6,16 @@ bundle, the same files `sportsdataverse-py` scores with. EPA and WPA therefore
 differ from 3.0.0 for the same play. See the model notes below before mixing
 outputs from the two releases.
 
+## Overtime win probability on builds from before #248
+
+* A 3.1.0 build installed from R-universe or GitHub between 2026-11-04 and
+  2026-12-15 (before #248) stops with "non-conformable arguments" on games
+  that reach overtime when win probability is on (`espn_cfb_pbp(epa_wpa =
+  TRUE)` and friends), because the model bundle now serves the refit overtime
+  card with an eighth drive-model column. Update the package, then run
+  `cfb_clear_model_cache()` so the new card is loaded. CRAN 3.0.0 does not
+  download model cards and is not affected.
+
 ## New: game story
 
 * `cfb_game_story()` explains how the winner won one or many games, from the
