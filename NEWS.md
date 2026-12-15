@@ -442,6 +442,19 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   `espn_cfb_pbp` releases (284,335 rush rows) it agrees with
   sportsdataverse-py on every row and changes five from the old pattern
   (2012: 3, 2024: 2), all from `NA` to a direction.
+- `pass_depth` and `pass_direction` read only ESPN's charted-pass phrase,
+  "pass [complete|incomplete] [short|deep] [up the|to the|across the]
+  left|middle|right", as sportsdataverse-py #1355 does, instead of any
+  whitespace-bounded "short", "deep", "left", "middle" or "right" in the text.
+  A replay's "short of the line to gain", a touchdown note's "deep end zone"
+  or a scramble's "scrambles right end" no longer sets them, and a phrase that
+  ends the text ("pass incomplete short right.") now reads. On the 2004
+  `espn_cfb_pbp` release, 2,943 "pass incomplete across the middle." rows
+  gain a direction. On 2012, the vendor's "deep pass complete" / "middle pass
+  complete" word order no longer reads, which drops 444 depths and 628
+  directions, as in sportsdataverse-py. `cfbd_pbp_data()` text in that word
+  order reads nothing either. `pass_direction` feeds the completion
+  probability model (`pass_is_middle`), so `cp` and `cpoe` move on those rows.
 - `load_cfb_pbp()` documents that it reads the CFBD-derived release while
   sportsdataverse-py's `load_cfb_pbp()` reads `espn_cfb_pbp`, which
   `load_espn_cfb_pbp()` reads; the two differ in rows, columns and types

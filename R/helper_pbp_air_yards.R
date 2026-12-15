@@ -229,6 +229,15 @@
   stringr::str_extract(phrase, "left|middle|right")
 }
 
+# ESPN's charted-pass phrase (sdv-py football/espn_text.py PASS_DEPTH_RE /
+# PASS_DIRECTION_RE, sportsdataverse-py #1355); group 1 is the depth or the
+# direction. Case-sensitive, as there.
+.pass_depth_re <- "\\bpass(?:\\s+(?:complete|incomplete))?\\s+(short|deep)\\b"
+.pass_direction_re <- paste0(
+  "\\bpass(?:\\s+(?:complete|incomplete))?(?:\\s+(?:short|deep))?",
+  "\\s+(?:up\\s+the\\s+|to\\s+the\\s+|across\\s+the\\s+)?(left|middle|right)\\b"
+)
+
 #' @rdname helpers_pbp
 #'
 #' @description Extract the pass depth/direction, rush direction and
@@ -238,6 +247,17 @@
 #' @details Four cheap text reads that cfbfastR never surfaced, all `NA` where
 #'   ESPN omits the phrase (sacks, screens, and older seasons that do not
 #'   annotate depth or direction at all).
+#'
+#'   `pass_depth` and `pass_direction` read only ESPN's charted-pass phrase,
+#'   "pass [complete | incomplete ][short | deep ][up the | to the | across the
+#'   ]left|middle|right" (sdv-py `football/espn_text.py` `PASS_DEPTH_RE` /
+#'   `PASS_DIRECTION_RE`, sportsdataverse-py #1355). A "short" or "deep"
+#'   elsewhere in the text (a replay's "short of the line to gain", "5 yards
+#'   deep end zone") is not a depth, a scramble's "scrambles right end" is not
+#'   a pass direction, and the vendor's "deep pass complete" / "middle pass
+#'   complete" word order reads nothing. A word boundary rather than a
+#'   trailing space ends the phrase, so "pass incomplete short right." and a
+#'   phrase that ends the text read. ESPN's deep is 20+ air yards in college.
 #'
 #'   The depth/direction patterns are deliberately **case-sensitive**, matching
 #'   sdv-py: ESPN writes these tokens lowercase mid-sentence, and folding case
@@ -287,8 +307,8 @@
     ifelse(keep, hit, NA_character_)
   }
 
-  play_df$pass_depth <- grab("\\s(short|deep)\\s", is_pass)
-  play_df$pass_direction <- grab("\\s(left|middle|right)\\s", is_pass)
+  play_df$pass_depth <- grab(.pass_depth_re, is_pass)
+  play_df$pass_direction <- grab(.pass_direction_re, is_pass)
   play_df$rush_direction <- ifelse(is_rush, .rush_direction(txt), NA_character_)
   # Null text must read FALSE, not NA, so the flag stays a clean boolean for
   # downstream filters and models.
