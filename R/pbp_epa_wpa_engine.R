@@ -89,6 +89,8 @@
     .pbp_add_air_yards_cols() |>
     add_player_cols() |>
     .pbp_add_pass_direction_cols() |>
+    # after the direction read, as sdv-py: a NO PLAY snap keeps its depth / direction
+    .pbp_erase_no_play_snap() |>
     # ESPN's own participants[] names overwrite the regex captures BEFORE the
     # ids are resolved, not after: the whole point is to hand the roster matcher
     # a clean key ("Rod Smith 3 Yd" -> "Rod Smith") instead of asking it to

@@ -479,6 +479,19 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   (`pass_is_middle`) only on rows that carry `air_yards`. None of the rows
   that move in these three seasons has `air_yards`, so `cp` and `cpoe` do not
   change there.
+- The `pass` flag now books two kinds of play as sportsdataverse-py does.
+  A completion on a Penalty-typed play that stood ("pass complete ...
+  PENALTY ... declined") is a pass, a completion, an attempt and a target,
+  so it gets `pass_depth`, `pass_direction`, receiving yards and `cp`. A snap
+  ESPN ruled NO PLAY but typed as a play ("Pass Reception ... NO PLAY") is
+  erased after its depth and direction are read: no rush, pass, completion,
+  attempt, target, sack or fumble, no yards, and no `cp`. A "no play" that
+  belongs to a reversed call's replay note or to a try after a touchdown does
+  not count. On the 2025 `espn_cfb_pbp` release that is 21 completions that
+  gain a `cp` (within 0.006 of sportsdataverse-py's on the games checked) and
+  74 erased snaps: 44 pass-typed, which lose their `cp`, 18 rush-typed, which
+  lose their carry and rushing yards, and 12 kicks, returns and fumble
+  recoveries. `EPA` and `wpa` do not change on the 56 games checked.
 - `load_cfb_pbp()` documents that it reads the CFBD-derived release while
   sportsdataverse-py's `load_cfb_pbp()` reads `espn_cfb_pbp`, which
   `load_espn_cfb_pbp()` reads; the two differ in rows, columns and types

@@ -94,7 +94,11 @@
           (.data$play_type == "Fumble Return Touchdown" &
             stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)), 1, 0
       ),
+      # dropped at the end of this function
+      .pen_completion = .pbp_penalty_completion(.data$play_type, .data$play_text,
+                                                .data$penalty_no_play, .data$rush),
       pass = if_else(
+        .data$.pen_completion |
         .data$play_type == "Pass Reception" |
           .data$play_type == "Pass Completion" |
           .data$play_type == "Passing Touchdown" |
@@ -314,7 +318,8 @@
       int = ifelse(.data$play_type %in% c("Interception Return", "Interception Return Touchdown"), 1, 0),
       int_td = ifelse(.data$play_type %in% c("Interception Return Touchdown"), 1, 0),
       #--- Pass Completions, Attempts and Targets -------
-      completion = ifelse(.data$play_type %in% c("Pass Reception", "Pass Completion", "Passing Touchdown") |
+      completion = ifelse(.data$.pen_completion |
+        .data$play_type %in% c("Pass Reception", "Pass Completion", "Passing Touchdown") |
         ((.data$play_type %in% c(
           "Fumble Recovery (Own)",
           "Fumble Recovery (Own) Touchdown",
@@ -322,7 +327,7 @@
           "Fumble Recovery (Opponent) Touchdown"
         ) & .data$pass == 1 &
           !stringr::str_detect(.data$play_text, regex("sacked", ignore_case = TRUE)))), 1, 0),
-      pass_attempt = ifelse(.data$play_type %in% c(
+      pass_attempt = ifelse(.data$.pen_completion | .data$play_type %in% c(
         "Pass Reception",
         "Pass Completion",
         "Passing Touchdown",
@@ -337,7 +342,7 @@
           "Fumble Recovery (Opponent) Touchdown"
         ) & .data$pass == 1 &
           !stringr::str_detect(.data$play_text, regex("sacked", ignore_case = TRUE)))), 1, 0),
-      target = ifelse(.data$play_type %in% c(
+      target = ifelse(.data$.pen_completion | .data$play_type %in% c(
         "Pass Reception",
         "Pass Completion",
         "Passing Touchdown",
@@ -400,5 +405,65 @@
       lead_play_type2 = dplyr::lead(.data$play_type, 2),
       lead_play_type3 = dplyr::lead(.data$play_type, 3)
     )
+  play_df$.pen_completion <- NULL
   return(play_df)
+}
+
+#' A completion on a Penalty-typed play that stood
+#'
+#' sdv-py's `__add_play_category_flags`: such a play ("pass complete ... PENALTY
+#' ... declined") is a pass, a completion, an attempt and a target. A row
+#' flagged rush stays a rush, and a penalty that nullified the play
+#' (`penalty_no_play`, from `penalty_detection()`) leaves it a Penalty row.
+#' @keywords internal
+#' @noRd
+.pbp_penalty_completion <- function(play_type, play_text, penalty_no_play, rush) {
+  play_type %in% "Penalty" & !is.na(play_text) &
+    stringr::str_detect(play_text, stringr::regex("pass complete", ignore_case = TRUE)) &
+    penalty_no_play %in% FALSE & rush %in% c(0, FALSE)
+}
+
+#' The text of a row's own play, for its NO PLAY ruling
+#'
+#' sdv-py's `_ruling_head()`: the text without a replay review's account of the
+#' call it reversed (`.QBR_REVIEW_TAIL_RE` / `.QBR_REVIEW_NOTE_RE`, sdv-py's
+#' `_REVIEW_TAIL_RE` / `_REVIEW_NOTE_RE`), and on a scoring row only up to the
+#' touchdown's clock tail, after which the 2025+ feed appends the try.
+#' @keywords internal
+#' @noRd
+.pbp_ruling_head <- function(play_text, scoring_play) {
+  ruling <- stringr::str_remove(play_text, .QBR_REVIEW_TAIL_RE)
+  ruling <- stringr::str_remove(ruling, .QBR_REVIEW_NOTE_RE)
+  # PCRE's $ also matches before a final newline; Rust's does not, hence \z
+  head <- sub("(touchdown, clock \\d{1,2}:\\d{2}).*\\z", "\\1", ruling, ignore.case = TRUE, perl = TRUE)
+  ifelse(scoring_play %in% c(1, TRUE), head, ruling)
+}
+
+#' Erase a snap ESPN ruled NO PLAY but typed as a play
+#'
+#' sdv-py's `_erase_no_play_snap()`. ESPN types almost every NO PLAY snap
+#' "Penalty", and those carry no rush or pass flags. The rest keep their play
+#' type ("Pass Reception ... NO PLAY"), so a carry, a catch, a target or a sack
+#' that was erased would count. They take the Penalty-typed convention: no rush,
+#' pass, completion, attempt, target, sack or fumble, and no yards. Runs after
+#' `.pbp_add_pass_direction_cols()`, as sdv-py reads `pass_depth` /
+#' `pass_direction` before it erases the snap.
+#' @param play_df Play frame after `.pbp_add_pass_direction_cols()`.
+#' @return `play_df` with those flags 0 and the yards `NA` on erased snaps.
+#' @keywords internal
+#' @noRd
+.pbp_erase_no_play_snap <- function(play_df) {
+  if (!nrow(play_df) || !all(c("play_text", "play_type") %in% names(play_df))) return(play_df)
+  ruling <- .pbp_ruling_head(play_df$play_text, play_df$scoring_play)
+  erased <- !(play_df$play_type %in% "Penalty") &
+    grepl("\\bno play\\b", ruling, ignore.case = TRUE, perl = TRUE) & !is.na(ruling)
+  if (!any(erased)) return(play_df)
+  flags <- c("rush", "pass", "completion", "pass_attempt", "target", "sack", "sack_vec", "fumble_vec")
+  for (col in intersect(flags, names(play_df))) {
+    play_df[[col]][erased] <- if (is.logical(play_df[[col]])) FALSE else 0
+  }
+  for (col in intersect(c("yds_rushed", "yds_receiving", "yds_sacked"), names(play_df))) {
+    play_df[[col]][erased] <- NA
+  }
+  play_df
 }

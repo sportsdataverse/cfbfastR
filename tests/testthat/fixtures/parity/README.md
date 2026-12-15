@@ -52,11 +52,20 @@ game; play `id` is the ESPN play id):
   `__add_play_category_flags` and clears `pass` later, in `_erase_no_play_snap`; the generator pins
   that count per season (0, 0, 43) and that each such row says "NO PLAY", so a release built without
   the gate fails. The test feeds sdv-py's final `pass` to the R helper, so it checks the patterns
-  under sdv-py's gate, not cfbfastR's own `pass` flag: R sets `pass` from `play_type` and never
-  clears it on NO PLAY, a pre-existing difference this oracle does not cover. Captured 2026-12-15 from sdv-py `ebb9d9fd88c`
+  under sdv-py's gate, not cfbfastR's own `pass` flag; `pass_flag_oracle.parquet` covers that. Captured 2026-12-15 from sdv-py `ebb9d9fd88c`
   with polars 2.2.0. `test-parity_air_yards.R`. Re-capture with
   `data-raw/parity_pass_direction_oracle.py` (env `SDV_PY_ROOT`, default the droplet's
   `/mnt/sdv_repos/sportsdataverse-py`, on Windows the local `sdv-py` checkout; `CFB_PBP_DIR`); do not
+  hand-edit the parquet.
+- `pass_flag_oracle.parquet` — 834 rows of the 2025 `espn_cfb_pbp` release, with sdv-py's own flags:
+  every Penalty-typed row whose text says "pass complete" (`family = "penalty_completion"`, 742
+  rows; sdv-py passes the 21 whose penalty did not nullify the play) and every row not typed
+  Penalty whose text says "no play" (`family = "no_play_text"`, 92 rows; sdv-py erases 74, and keeps
+  the 18 whose marker sits in a reversed call's replay note or a try's tail). Release column names
+  `type.text` / `text` / `scoringPlay` are stored as `play_type` / `play_text` / `scoring_play`.
+  `test-parity_pass_flag.R` runs cfbfastR's own `penalty_detection()`, `.pbp_penalty_completion()`
+  and `.pbp_erase_no_play_snap()` on them. Captured 2026-12-15 with polars 2.2.0 by
+  `data-raw/parity_pass_flag_oracle.py` (env `CFB_PBP_DIR`), which asserts the four counts; do not
   hand-edit the parquet.
 - `rush_direction_oracle.parquet` — 5,053 rows: every rush-typed row of the 2012 and 2024
   `espn_cfb_pbp` release seasons whose text names left / middle / right in any case, with the
