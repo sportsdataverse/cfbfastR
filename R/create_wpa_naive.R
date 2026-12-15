@@ -201,7 +201,9 @@ wpa_calcs_naive <- function(df) {
       )
       )
       ),
-      wpa = ifelse(.data$end_of_half == 1 & .data$play_type != "Timeout",
+      # a Timeout row is a stoppage on the next snap's board (.wp_timeout_takes_next()): no WPA
+      wpa = ifelse(.data$play_type %in% "Timeout" & !is.na(.data$wp_before), 0,
+      ifelse(.data$end_of_half == 1 & .data$play_type != "Timeout",
         .data$wpa_half_end,
         ifelse((.data$lead_play_type %in% c("End Period", "End of Half")) & .data$change_of_pos_team == 0,
           .data$wpa_base_nxt,
@@ -210,7 +212,7 @@ wpa_calcs_naive <- function(df) {
             ifelse(.data$wpa_change_ind == 1, .data$wpa_change, .data$wpa_base)
           )
         )
-      ),
+      )),
       wp_after = .data$wp_before + .data$wpa,
       def_wp_after = 1 - .data$wp_after,
       home_wp_after = ifelse(.data$pos_team == .data$home,

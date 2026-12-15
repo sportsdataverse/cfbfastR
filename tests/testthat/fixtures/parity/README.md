@@ -276,26 +276,6 @@ test reads them as the boards a Timeout row takes). `test-parity_wp_overtime.R`.
 `python data-raw/parity_wp_overtime_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`, `CFB_PBP_ROOT`);
 do not hand-edit the file.
 
-`sdvpy_fourth_down_2023_slice.csv` in `test-parity_fourth_down.R`.
-
-`wp_overtime_oracle.csv.gz` — captured 2026-12-03 from sportsdataverse-py `v0.1.4-1303-g3dcf687b6e`
-(the 2026-12-01 boosters, scored on the published 2H-kickoff flag;
-`CFBPlayProcess.run_processing_pipeline()` run offline on the ESPN summary payloads banked in
-cfbfastR-cfb-raw `cfb/json/raw/`, `join_participants = False`). One row per play of two 2025 games
-with a pre-game line that reached overtime: 401760426 (two overtimes; from 2021 a touchdown in the
-second must be followed by a two-point try) and 401761665 (one). Keyed by `game_id` + `id_play`
-(character), in sdv-py's final order (`play_order`). Inputs: the WP start state (as
-`epa_wp_oracle.csv.gz`, plus `play_type` = `type.text`), sdv-py's per-row `ot_second` (`_ot_second`:
-is the possessing team second in its overtime period) and `ot_forced` (`_ot_forced`), and the CP
-inputs (`pass`, `rush`, `completion`, `passing_down`, `air_yards`, `pass_direction`, `qb_hurry`).
-Outputs: `wp_naive_raw` / `wp_spread_raw` (the boosters on the start state, as in
-`epa_wp_oracle.csv.gz`), `wp_naive_adj` / `wp_spread_adj` (those through
-`cfb_wp_overtime.adjust_wp` with `second` and `forced`, exactly as sdv-py's `_wp_predict`), sdv-py's
-published `cp`, `cp_model` and `cp_game_state`, and its published `wp_before_naive` / `wp_before`
-(which its shootout and end-state stages rewrite on top). `test-parity_wp_overtime.R`. Re-capture:
-`python data-raw/parity_wp_overtime_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit
-the file.
-
 `sdvpy_fourth_down_2023_slice.csv` — re-captured 2026-12-12 from sportsdataverse-py
 `2772fbcb828`, which ships the 2026-12-12 FG refit. That commit is on the branch of
 sportsdataverse-py #1646, one commit behind its head `e5580355f41` (which adds only

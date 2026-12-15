@@ -266,6 +266,7 @@ NULL
 #' @keywords internal
 #' @noRd
 .ot_after_td <- function(m, margin, tie, forced) {
+  forced <- rep_len(as.logical(forced), length(margin))
   kick <- m$p_xp * .ot_g(margin + 1, tie) + (1 - m$p_xp) * .ot_g(margin, tie)
   two <- m$p_2pt * .ot_g(margin + 2, tie) + (1 - m$p_2pt) * .ot_g(margin, tie)
   ifelse(forced, two, pmax(kick, two))
@@ -301,7 +302,7 @@ NULL
     (1 - m$p_xp) * miss
   two <- m$p_2pt * (1 - .ot_answer(m, -(margin + 8), 1 - tie, forced)) +
     (1 - m$p_2pt) * miss
-  first <- ifelse(forced, two, kick)
+  first <- ifelse(rep_len(as.logical(forced), length(kick)), two, kick)
   ifelse(second, .ot_after_td(m, margin + 6, tie, forced), first)
 }
 
@@ -404,8 +405,10 @@ NULL
 #' when that play is in the same overtime period or the same half of
 #' regulation, both teams are known and the play has a board. Otherwise (the
 #' newest row of a game in progress, a timeout before the second-half kickoff)
-#' it keeps its own value. With it the Timeout's WPA is 0 and the play before
-#' it hands its board to the next snap.
+#' it keeps its own value. The WPA stage gives a Timeout row no WPA, and the
+#' play before it hands its board to the next snap. `vegas_wp` has no kickoff
+#' touchback overlay in cfbfastR (sdv-py's spread board has one), so a Timeout
+#' before a kickoff takes the kickoff's raw `vegas_wp`, as that row shows it.
 #'
 #' @param df One game's plays, in play order (`play_type`, `pos_team`,
 #'   `period`, and `half` when present).
@@ -432,9 +435,12 @@ NULL
   same <- !is.na(nxt) & !is.na(period) & !is.na(np) &
     (np == period | (period < 5 & np < 5 & half[nxt] == half))
   team <- df$pos_team
-  take <- timeout & same & !is.na(team) & !is.na(team[nxt]) & !is.na(wp[nxt])
+  # the next real play's team, read past one with no team as sdv-py's back-filled _next() does
+  teamed <- which(!timeout & !is.na(team))
+  lead_team <- team[teamed[findInterval(seq_len(n), teamed) + 1L]]
+  take <- timeout & same & !is.na(team) & !is.na(lead_team) & !is.na(wp[nxt])
   take[is.na(take)] <- FALSE
   i <- which(take)
-  wp[i] <- ifelse(team[nxt[i]] == team[i], wp[nxt[i]], 1 - wp[nxt[i]])
+  wp[i] <- ifelse(lead_team[i] == team[i], wp[nxt[i]], 1 - wp[nxt[i]])
   wp
 }

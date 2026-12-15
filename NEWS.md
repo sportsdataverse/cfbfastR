@@ -1158,8 +1158,10 @@ stays in Suggests.
   period. ESPN files a Timeout with the start state of the play before, so the
   model valued a stale state: in the 404 overtime games of 2014-25, 44 of
   3,192 regulation and 27 of 281 overtime Timeout rows sat more than 0.10 off
-  the next snap. The Timeout's `wpa` is now 0, and the play before it is
-  differenced against the next snap.
+  the next snap. The Timeout's `wpa` (and `vegas_wpa`) is now 0, and the play
+  before it is differenced against the next snap. `vegas_wp` still has no
+  kickoff touchback overlay (sdv-py's spread board has one), so a Timeout before
+  a kickoff takes the kickoff's own `vegas_wp`.
 * `cp` uses the air-yards CP booster (`cfb_cp_model_air_yards.ubj`) wherever
   `air_yards` is known, as sdv-py does. Two new columns: `cp_model` says which
   booster scored the play (`"air_yards"` or `"game_state"`), and
