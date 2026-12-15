@@ -17,6 +17,7 @@
 #' \item{`penalty_offset`: TRUE/FALSE flag for 'off-setting' in penalty play types or penalty in play text plays.}{.}
 #' \item{`penalty_1st_conv`: TRUE/FALSE flag for 1st Down in penalty play types or penalty in play text plays.}{.}
 #' \item{`penalty_text`: TRUE/FALSE flag for penalty in text but not a penalty play type.}{.}
+#' \item{`yds_penalty`: The foul's stated yards, a number as printed (`NA` when none); `add_yardage()` fills and `.pbp_add_attribution_cols()` signs it.}{.}
 #' \item{`orig_play_type`: Copy of original play_type label prior to any changes by the proceeding functions}{.}
 #' \item{`down`: Defines kickoff downs and penalties on kickoffs and converts them from 5 (as from the API) to 1.}{.}
 #' \item{`play_type`: Defines `play_type`, "Penalty (Kickoff)", penalties on kickoffs with a repeat kick.}{.}
@@ -79,9 +80,7 @@ penalty_detection <- function(raw_df) {
   raw_df <- raw_df |>
     dplyr::mutate(
       penalty_detail = case_when(
-        .data$penalty_offset ~ "Off-Setting",
-        .data$penalty_declined ~ "Penalty Declined",
-        stringr::str_detect(.data$play_text, regex(" roughing passer ", ignore_case = TRUE)) ~ "Roughing the Passer",
+        stringr::str_detect(.data$play_text, regex("roughing (?:the )?passer", ignore_case = TRUE)) ~ "Roughing the Passer",
         stringr::str_detect(.data$play_text, regex(" offensive holding ", ignore_case = TRUE)) ~ "Offensive Holding",
         stringr::str_detect(.data$play_text, regex(" pass interference", ignore_case = TRUE)) ~ "Pass Interference",
         stringr::str_detect(.data$play_text, regex(" encroachment", ignore_case = TRUE)) ~ "Encroachment",
@@ -118,7 +117,7 @@ penalty_detection <- function(raw_df) {
         stringr::str_detect(.data$play_text, regex(" tripping ", ignore_case = TRUE)) ~ "Tripping",
         stringr::str_detect(.data$play_text, regex(" illegal shift ", ignore_case = TRUE)) ~ "Illegal Shift",
         stringr::str_detect(.data$play_text, regex(" illegal motion ", ignore_case = TRUE)) ~ "Illegal Motion",
-        stringr::str_detect(.data$play_text, regex(" roughing the kicker ", ignore_case = TRUE)) ~ "Roughing the Kicker",
+        stringr::str_detect(.data$play_text, regex("roughing (?:the )?kicker", ignore_case = TRUE)) ~ "Roughing the Kicker",
         stringr::str_detect(.data$play_text, regex(" delay of game ", ignore_case = TRUE)) ~ "Delay of Game",
         stringr::str_detect(.data$play_text, regex(" targeting ", ignore_case = TRUE)) ~ "Targeting",
         stringr::str_detect(.data$play_text, regex(" face mask ", ignore_case = TRUE)) ~ "Face Mask",
@@ -133,24 +132,16 @@ penalty_detection <- function(raw_df) {
         stringr::str_detect(.data$play_text, regex(" running into kicker ", ignore_case = TRUE)) ~ "Running Into Kicker",
         stringr::str_detect(.data$play_text, regex(" failure to wear required equipment ", ignore_case = TRUE)) ~ "Failure to Wear Required Equipment",
         stringr::str_detect(.data$play_text, regex(" player disqualification ", ignore_case = TRUE)) ~ "Player Disqualification",
+        # disposition-only labels last, as sdv-py: a declined foul keeps its name,
+        # which the penalized-team fallback (and so the yds_penalty sign) reads
+        .data$penalty_offset ~ "Off-Setting",
+        .data$penalty_declined ~ "Penalty Declined",
         .data$penalty_flag ~ "Missing",
         TRUE ~ NA_character_
       ),
       penalty_play_text = ifelse(.data$penalty_flag, stringr::str_extract(.data$play_text, regex("Penalty(.+)", ignore_case = TRUE)), NA_character_),
-      yds_penalty = ifelse(.data$penalty_flag,
-        stringr::str_extract(.data$penalty_play_text, "(.{0,3})yards to the |(.{0,3})yds to the |(.{0,3})yd to the "), NA_real_
-      ),
-      yds_penalty = stringr::str_remove(.data$yds_penalty, " yards to the | yds to the | yd to the "),
-      yds_penalty = ifelse(.data$penalty_flag & stringr::str_detect(.data$play_text, "ards\\)") & is.na(.data$yds_penalty),
-        stringr::str_extract(.data$play_text, "(.{0,4})yards\\)|(.{0,4})Yards\\)|(.{0,4})yds\\)|(.{0,4})Yds\\)"), .data$yds_penalty
-      ),
-      yds_penalty = stringr::str_remove(.data$yds_penalty, "yards\\)|Yards\\)|yds\\)|Yds\\)"),
-      yds_penalty = stringr::str_remove(.data$yds_penalty, "\\(")
+      yds_penalty = .pbp_penalty_text_yards(.data$play_text, .data$penalty_flag)
     )
-  suppressWarnings(
-    raw_df <- raw_df |>
-      mutate(yds_penalty = stringr::str_trim(.data$yds_penalty))
-  )
   ## -- Kickoff down adjustment ----
   raw_df <- raw_df |>
     dplyr::mutate(
@@ -166,4 +157,58 @@ penalty_detection <- function(raw_df) {
     ) |>
     dplyr::filter(!(.data$game_id == "302610012" & .data$down == 5 & .data$play_type == "Rush"))
   return(raw_df)
+}
+
+# A foul's yards as sportsdataverse-py reads them from the text (its #1544):
+# the accepted foul's "N yards, accepted" first (the nominal "(15 Yards)" sits
+# before a half-distance face mask's "4 yards, accepted"), else the first
+# "N yards" after "Penalty", else a parenthesized "(N Yards)". The stated
+# number is the enforced yards ("15 yards to the GT6"); its printed sign is
+# replaced by the fouling side in `.pbp_add_attribution_cols()`.
+# @noRd
+.pbp_penalty_text_yards <- function(text, flag) {
+  after <- stringr::str_match(text, "(?i)Penalty(.+)")[, 2]
+  y <- dplyr::coalesce(
+    stringr::str_match(after, "(?i)\\b(\\d{1,3}) yards?, accepted\\b")[, 2],
+    stringr::str_match(after, "\\(?(-?\\d{1,3})\\)?\\s*(?i:yards?|yds?)\\b")[, 2]
+  )
+  paren <- is.na(y) & stringr::str_detect(text, "(?i)ards\\)") %in% TRUE
+  y[paren] <- stringr::str_match(text[paren], "\\((-?\\d{1,3})\\s*(?i:yards?|yds?)\\)")[, 2]
+  y <- suppressWarnings(as.numeric(y))
+  y[!(flag %in% TRUE)] <- NA_real_
+  y
+}
+
+# sportsdataverse-py's `_penalty_enforced()`: whether a play with a declined /
+# offsetting foul also enforces one, so its yds_penalty is not 0. Read without
+# a review's "(Original Play: ...)" note. A foul is enforced when a "PENALTY"
+# clause states enforcement yards and is not itself declined or offsetting
+# (2014-24 lists the enforced foul first); when the text after the last
+# "declined" / "offsetting" does ("PENALTY COLO Holding declined COLO Holding
+# (#20 C.Thomas) 10 yards from TTU27 to TTU37"), less an offsetting foul's own
+# "(-13 Yards)"; or, in 2005-13, when a comma clause says "penalty N yard ...
+# accepted" ("0 yard ... off-setting accepted" does not count).
+# @noRd
+.penalty_enforced_re <- paste0(
+  "(?i)\\b\\d{1,3} (?:yards?|yds?) (?:from|to|after)\\b|\\(-?\\d{1,3} yards?\\)|",
+  "\\bpenalty \\d{1,3} (?:yards?|yds?)\\b|\\b\\d{1,3} yards?, accepted\\b"
+)
+.penalty_accepted_clause_re <- "(?i)\\bpenalty [1-9]\\d{0,2} (?:yards?|yds?)\\b[^,]*\\baccepted\\b"
+.not_enforced_re <- "(?i)declined|off-?setting"
+
+.pbp_penalty_enforced <- function(text) {
+  text <- stringr::str_remove(dplyr::coalesce(text, ""), "(?is)\\s*\\((?:Original|OVERTURNED) Play:.*$")
+  after_last <- stringr::str_remove(text, "(?is)^.*(?:declined|off-?setting)")
+  after_last <- stringr::str_remove(after_last, "(?i)^\\W*\\(-?\\d{1,3} yards?\\)")
+  any_clause <- function(parts, pattern) {
+    vapply(parts, function(p) {
+      any(stringr::str_detect(p, pattern) & !stringr::str_detect(p, .not_enforced_re))
+    }, logical(1), USE.NAMES = FALSE)
+  }
+  penalty_clause <- any_clause(
+    lapply(stringr::str_split(text, "(?i)\\bpenalty\\b"), function(p) p[-1]),
+    .penalty_enforced_re
+  )
+  accepted <- any_clause(stringr::str_split(text, ","), .penalty_accepted_clause_re)
+  stringr::str_detect(after_last, .penalty_enforced_re) | penalty_clause | accepted
 }

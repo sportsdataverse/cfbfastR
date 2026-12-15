@@ -24,6 +24,29 @@ attributed <- function() {
   list(r = do.call(rbind, out), o = o)
 }
 
+# The oracle predates the signed yds_penalty (2026-12-15) and its bound. The
+# expected penalty_yards_signed is the oracle's magnitude, signed by the oracle's
+# own penalized team in the offense's frame (positive when the defense was
+# flagged), and 0 above the 50-yard bound a frame without `season` gets.
+signed_expected <- function(o, rows = seq_len(nrow(o))) {
+  raw <- as.numeric(o$penalty_yards_signed__out[rows])
+  v <- abs(raw)
+  v[v > 50] <- 0
+  pen <- as.character(o$penalized_team__out[rows])
+  ifelse(!is.na(pen) & pen == as.character(o$def_pos_team[rows]), v,
+         ifelse(!is.na(pen) & pen == as.character(o$pos_team[rows]), -v, sign(raw) * v))
+}
+
+# The oracle also predates sdv-py's reading of the penalized team from 2004-13's
+# "TEAM penalty N yard ..." (sportsdataverse-py #769, 2026-10-11), which
+# cfbfastR now ports: on those rows it held the foul-label fallback. They are
+# checked for the sign only (the yds_penalty oracle checks the team against
+# sdv-py today).
+pre_2014_form <- function(o, rows = seq_len(nrow(o))) {
+  grepl("([A-Z(][\\w.&'()-]*(?:\\s+[A-Z(][\\w.&'()-]*){0,2})\\s+penalty\\s+-?\\d+\\s+yard",
+        o$text[rows], perl = TRUE)
+}
+
 # Team columns are Int32 in polars and character here; compare as character so a
 # dtype difference is not reported as a value difference.
 differs <- function(a, b) {
@@ -82,10 +105,21 @@ test_that("penalty attribution matches sdv-py", {
   skip_if_no_fixture()
   x <- attributed()
 
-  for (nm in c("penalized_team", "penalty_team_id", "penalty_yards_signed")) {
-    bad <- sum(differs(x$r[[nm]], x$o[[paste0(nm, "__out")]][x$r$.row]))
-    expect_equal(bad, 0L, info = paste0(nm, ": ", bad, " of ", nrow(x$r)))
+  form <- pre_2014_form(x$o, x$r$.row)
+  for (nm in c("penalized_team", "penalty_team_id")) {
+    d <- differs(x$r[[nm]], x$o[[paste0(nm, "__out")]][x$r$.row])
+    expect_equal(sum(d & !form), 0L, info = paste0(nm, ": ", sum(d & !form), " of ", nrow(x$r)))
+    # measured 2026-12-15: the 46 rows the 2004-13 form now resolves
+    expect_equal(sum(d & form), 46L)
   }
+  want <- signed_expected(x$o, x$r$.row)
+  expect_equal(sum(differs(x$r$penalty_yards_signed, want) & !form), 0L)
+  y <- x$r$penalty_yards_signed[form]
+  pen <- as.character(x$r$penalized_team[form])
+  expect_true(all(abs(y) == abs(want[form])))
+  expect_true(all(y == 0 | (y > 0) == (pen == as.character(x$r$def_pos_team_id[form]))))
+  # the sign moved on the offense's fouls, which the oracle printed positive
+  expect_gt(sum(want != x$o$penalty_yards_signed__out[x$r$.row]), 100L)
 })
 
 test_that("the oracle exercises every branch it claims to", {
@@ -132,12 +166,17 @@ test_that("the derived flags reproduce the oracle exactly", {
   })
   r <- do.call(rbind, out)
 
+  form <- pre_2014_form(o, r$.row)
   bad <- 0L
-  for (nm in setdiff(names(r), ".row")) {
+  for (nm in setdiff(names(r), c(".row", "penalty_yards_signed", "penalized_team", "penalty_team_id"))) {
     k <- paste0(nm, "__out")
     if (!k %in% names(o)) next
     bad <- bad + sum(differs(r[[nm]], o[[k]][r$.row]))
   }
+  for (nm in c("penalized_team", "penalty_team_id")) {
+    bad <- bad + sum(differs(r[[nm]], o[[paste0(nm, "__out")]][r$.row]) & !form)
+  }
+  bad <- bad + sum(differs(r$penalty_yards_signed, signed_expected(o, r$.row)) & !form)
   expect_equal(bad, 0L)
 })
 

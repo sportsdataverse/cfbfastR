@@ -122,7 +122,7 @@ refetches them, and \code{options(cfbfastR.cache = "off")} set before loading th
    def_wp_before \tab double \tab Win probability for the defensive team before the play (0-1). \cr
    def_wp_after \tab double \tab Win probability for the defensive team after the play (0-1). \cr
    penalty_detail \tab character \tab Parsed penalty description extracted from play text. \cr
-   yds_penalty \tab double \tab Yardage assessed on the penalty. \cr
+   yds_penalty \tab double \tab Enforced penalty yards, signed by the fouling side in the offense's frame: positive when \code{penalized_team} is the defense, negative when it is the offense. 0 when every foul on the play is declined or offsetting; NA above 25 yards (50 before 2014). \cr
    penalty_1st_conv \tab logical \tab TRUE when the penalty resulted in a first down conversion. \cr
    penalty_count \tab integer \tab Number of penalties on the play (count of "penalty" in the play text); 0 when none. \cr
    penalty_declined_count \tab integer \tab Number of declined penalties on the play (count of "declined" in the play text). \cr
@@ -177,7 +177,7 @@ refetches them, and \code{options(cfbfastR.cache = "off")} set before loading th
    is_blocked_fg_turnover \tab logical \tab TRUE on a blocked field goal returned for a touchdown or that changed possession; not counted in \code{is_turnover}. \cr
    penalized_team \tab character \tab Team id charged with the penalty; NA on plays without a penalty. \cr
    penalty_team_id \tab character \tab Copy of \code{penalized_team}. \cr
-   penalty_yards_signed \tab integer \tab Penalty yardage parsed from \code{yds_penalty} as an integer, 0 when none. The magnitude is reliable; the sign is not a dependable direction. \cr
+   penalty_yards_signed \tab integer \tab \code{yds_penalty} as an integer, 0 when none: positive when the defense was flagged, negative when the offense was. \cr
    air_yardsToEndzone \tab integer \tab Catch point in yards from the end zone, parsed from \verb{caught at} or \verb{thrown to} in the play text. NA when the play text names no catch spot, which is most plays. \cr
    air_yards \tab integer \tab Air yards: \code{yards_to_goal} minus \code{air_yardsToEndzone}; NA whenever \code{air_yardsToEndzone} is NA. \cr
    yards_after_catch \tab integer \tab Yards after the catch on completions: \code{yards_gained} minus \code{air_yards}; NA on other plays or when \code{air_yards} is NA. \cr

@@ -46,7 +46,7 @@ default load skips the current season until its file is published.\tabular{lll}{
    def_wp_before \tab double \tab  \cr
    def_wp_after \tab double \tab  \cr
    penalty_detail \tab character \tab  \cr
-   yds_penalty \tab character \tab  \cr
+   yds_penalty \tab integer \tab  \cr
    penalty_1st_conv \tab logical \tab  \cr
    def_EPA \tab double \tab  \cr
    rz_play \tab logical \tab  \cr

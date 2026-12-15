@@ -285,6 +285,7 @@ The original \code{raw_df} with the following columns appended/redefined:
 \item{\code{penalty_offset}: TRUE/FALSE flag for 'off-setting' in penalty play types or penalty in play text plays.}{.}
 \item{\code{penalty_1st_conv}: TRUE/FALSE flag for 1st Down in penalty play types or penalty in play text plays.}{.}
 \item{\code{penalty_text}: TRUE/FALSE flag for penalty in text but not a penalty play type.}{.}
+\item{\code{yds_penalty}: The foul's stated yards, a number as printed (\code{NA} when none); \code{add_yardage()} fills and \code{.pbp_add_attribution_cols()} signs it.}{.}
 \item{\code{orig_play_type}: Copy of original play_type label prior to any changes by the proceeding functions}{.}
 \item{\code{down}: Defines kickoff downs and penalties on kickoffs and converts them from 5 (as from the API) to 1.}{.}
 \item{\code{play_type}: Defines \code{play_type}, "Penalty (Kickoff)", penalties on kickoffs with a repeat kick.}{.}
