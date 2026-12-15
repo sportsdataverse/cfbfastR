@@ -120,7 +120,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_player_box(2004))
 #> ── ESPN college football player box scores from the SportsDataverse data repo ──
-#> ℹ Data updated: 2026-12-15 10:47:58 UTC
+#> ℹ Data updated: 2026-12-15 11:43:13 UTC
 #> # A tibble: 23,981 × 41
 #>    completions/passingAttem…¹ passingYards yardsPerPassAttempt passingTouchdowns
 #>    <chr>                      <chr>        <chr>               <chr>            

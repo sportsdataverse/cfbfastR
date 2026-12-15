@@ -638,6 +638,53 @@ equivalents across all four rule eras — 20 output columns, agreeing to
   2024, 2025 and 2026 `espn_cfb_pbp` releases (284,335 rush rows) it
   agrees with sportsdataverse-py on every row and changes five from the
   old pattern (2012: 3, 2024: 2), all from `NA` to a direction.
+- `pass_depth` and `pass_direction` read only ESPN’s charted-pass
+  phrase, “pass \[complete\|incomplete\] \[short\|deep\] \[up the\|to
+  the\|across the\] left\|middle\|right”, as sportsdataverse-py
+  [\#1355](https://github.com/sportsdataverse/cfbfastR/issues/1355)
+  does, instead of any whitespace-bounded “short”, “deep”, “left”,
+  “middle” or “right” in the text. A replay’s “short of the line to
+  gain”, a touchdown note’s “deep end zone” or a scramble’s “scrambles
+  right end” no longer sets them, and a phrase that ends the text (“pass
+  incomplete short right.”) now reads. On the 2004 `espn_cfb_pbp`
+  release, 2,943 “across the middle” incompletions gain a direction. On
+  2012, the vendor’s word order (“deep pass complete”, “deep out pass”,
+  “middle pass complete”) no longer reads, which drops 444 depths and
+  628 directions, as in sportsdataverse-py. On 2025, where ESPN charts
+  nearly every pass, one row moves: a sack whose replay note read “rush
+  right”.
+  [`cfbd_pbp_data()`](https://cfbfastR.sportsdataverse.org/reference/cfbd_pbp_data.md)
+  text in the vendor’s word order reads nothing either. `pass_direction`
+  feeds the completion probability air-yards model (`pass_is_middle`)
+  only on rows that carry `air_yards`. None of the rows that move in
+  these three seasons has `air_yards`, so `cp` and `cpoe` do not change
+  there.
+- The `pass` flag now books two kinds of play as sportsdataverse-py
+  does. A completion on a Penalty-typed play that stood (“pass complete
+  … for 12 yds … PENALTY … Roughing the Passer 15 yards”) is a pass, a
+  completion, an attempt and a target, so it gets `pass_depth`,
+  `pass_direction`, receiving yards and `cp`. A snap ESPN ruled NO PLAY
+  but typed as a play (“Pass Reception … NO PLAY”) is erased after its
+  depth and direction are read: no rush, pass, completion, attempt,
+  target, sack or fumble, no yards, and no scrimmage play for QBR or
+  turnover attribution. The columns those flags feed follow on both
+  kinds of play: `cp` / `cpoe`, `xpass` / `pass_oe`, the pass and rush
+  EPA splits, `stuffed_run` and the box-score counts. Player names stay,
+  as in sportsdataverse-py. A “no play” that belongs to a reversed
+  call’s replay note or to a try after a touchdown does not count. On
+  the 2025 `espn_cfb_pbp` release that is 21 completions that gain a
+  `cp` (within 0.006 of sportsdataverse-py’s on the games checked) and
+  74 erased snaps: 44 pass-typed and 18 rush-typed, which lose their
+  attempt or carry and its yards, and 12 kicks, returns and fumble
+  recoveries. Every erased pass loses its `cp` (45 rows in the 56 games
+  checked), and `EPA` and `wpa` do not change on those games. What does
+  change there: QBR leaves the erased snaps out, as sportsdataverse-py’s
+  does, which moves `exp_qbr` on 43 of 169 quarterback games (by up to
+  11.7 points); `xpass` / `pass_oe` go `NA` on 68 rows; `yds_penalty`
+  moves on the 18 Penalty-typed completions with an accepted foul (15
+  now match sportsdataverse-py); and the running pass and rush EPA
+  totals (`home_EPA_pass`, `total_home_EPA_pass`, …) move from the first
+  affected play of a game on.
 - [`load_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.md)
   documents that it reads the CFBD-derived release while
   sportsdataverse-py’s

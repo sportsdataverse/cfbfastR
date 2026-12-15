@@ -105,7 +105,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_model_pbp(2004))
 #> ── college football model-enriched play-by-play from the SportsDataverse data re
-#> ℹ Data updated: 2026-12-15 10:47:44 UTC
+#> ℹ Data updated: 2026-12-15 11:42:55 UTC
 #> # A tibble: 87,214 × 48
 #>      game_id id     sequenceNumber game_play_number drive.id season  week period
 #>        <int> <chr>           <int>            <int> <chr>     <int> <int>  <int>

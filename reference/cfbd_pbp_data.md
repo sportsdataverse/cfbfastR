@@ -234,8 +234,8 @@ the package disables it.
 | air_yardsToEndzone | integer | Catch point in yards from the end zone, parsed from `caught at` or `thrown to` in the play text. NA when the play text names no catch spot, which is most plays. |
 | air_yards | integer | Air yards: `yards_to_goal` minus `air_yardsToEndzone`; NA whenever `air_yardsToEndzone` is NA. |
 | yards_after_catch | integer | Yards after the catch on completions: `yards_gained` minus `air_yards`; NA on other plays or when `air_yards` is NA. |
-| pass_depth | character | Pass depth stated in the text of a pass play (`short` or `deep`); NA when not stated or not a pass. |
-| pass_direction | character | Pass direction stated in the text of a pass play (`left`, `middle` or `right`); NA when not stated or not a pass. |
+| pass_depth | character | Pass depth (`short` or `deep`) read from ESPN's charted-pass phrase, as in "pass incomplete short right"; NA when the text has no such phrase or the play is not a pass. |
+| pass_direction | character | Pass direction (`left`, `middle` or `right`) read from ESPN's charted-pass phrase, as in "pass complete deep left" or "pass incomplete across the middle"; NA when the text has no such phrase or the play is not a pass. |
 | rush_direction | character | Run direction stated in the text of a rushing play (`left`, `middle` or `right`); NA when not stated or not a rush. |
 | qb_hurry | logical | TRUE when the play text says the passer was hurried ("hurried by"). |
 | new_series | double | Binary flag for the start of a new series of downs. |
@@ -643,9 +643,9 @@ Other CFBD PBP:
 #>   player names, *_player_id columns and the `output` tier selector.
 #> • Drop `engine = "legacy"` (or `options(cfbfastR.pbp_engine = "legacy")`) to
 #>   get it back.
-#> • 10:40:55 | Start processing of 1 game...
+#> • 11:37:21 | Start processing of 1 game...
 #> ── Play-by-Play data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-15 10:40:58 UTC
+#> ℹ Data updated: 2026-12-15 11:37:23 UTC
 #> # A tibble: 162 × 364
 #>    season    wk id_play              game_id game_play_number half_play_number
 #>     <dbl> <dbl> <chr>                  <int>            <dbl>            <dbl>
