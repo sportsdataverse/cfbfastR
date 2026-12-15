@@ -23,7 +23,7 @@
                  tag, "/", sub("^espn_cfb_", "", tag), "_", seasons, ".parquet", recycle0 = TRUE)
 
   p <- NULL
-  if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
+  if (is_installed("progressr") && length(seasons)) p <- progressr::progressor(along = seasons)
 
   out <- lapply(urls, progressively(parquet_from_url, p))
   # A failed read is a zero-column table (a published file always has columns).
