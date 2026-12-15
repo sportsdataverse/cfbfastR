@@ -113,6 +113,41 @@ test_that("a usage_players load with no file read is the documented empty frame"
   expect_type(out$player_name, "character")
 })
 
+first_seasons <- c(
+  load_cfb_injuries = 2026, load_cfb_usage_tackles = 2014,
+  load_cfb_usage_position_group_tackles = 2014, load_cfb_usage_teams = 2004,
+  load_cfb_usage_drive_scripting = 2004, load_cfb_usage_st_kickers = 2004,
+  load_cfb_usage_st_punters = 2004, load_cfb_usage_st_returners = 2004,
+  load_cfb_usage_st_blocks = 2008, load_cfb_usage_st_team = 2004
+)
+
+test_that("every loader returns its documented columns, typed, when no file is read", {
+  expect_setequal(names(first_seasons), names(.cfb_espn_cols))
+  local_mocked_bindings(parquet_from_url = function(url) data.table::data.table())
+  for (fn in names(.cfb_espn_cols)) {
+    out <- get(fn)(first_seasons[[fn]])
+    expect_equal(nrow(out), 0L, label = fn)
+    expect_named(out, names(.cfb_espn_cols[[fn]]))
+    expect_identical(
+      vapply(out, function(x) class(x)[1], ""),
+      gsub("^double$", "numeric", .cfb_espn_cols[[fn]]),
+      label = fn
+    )
+  }
+})
+
+test_that("columns come back in the documented order whatever order a file lists them in", {
+  documented <- names(.cfb_espn_cols$load_cfb_usage_st_team)
+  local_mocked_bindings(parquet_from_url = function(url) {
+    df <- data.table::as.data.table(lapply(.cfb_espn_cols$load_cfb_usage_st_team, function(t) {
+      if (t == "character") "x" else if (t == "integer") 1L else 1
+    }))
+    data.table::setcolorder(df, rev(documented))
+    df
+  })
+  expect_named(load_cfb_usage_st_team(2013), documented)
+})
+
 test_that("load_cfb_injuries returns integer team and athlete ids, whatever the file stores", {
   skip_if_not_installed("arrow")
   local_mocked_bindings(parquet_from_url = function(url) real_parquet_from_url(fixture_url("injuries_2026_head.parquet")))
@@ -244,8 +279,17 @@ test_that("the injury and usage loaders read the published files (live)", {
       expect_s3_class(x, "cfbfastR_data")
       expect_named(x, e$names)
       n <- if (names(seasons)[i] == "first") e$n_first else e$n_2024
-      # the injury file gains a snapshot a day through the season
-      if (fn == "load_cfb_injuries") expect_gte(nrow(x), n) else expect_equal(nrow(x), n, label = paste(fn, seasons[[i]]))
+      # The injury file gains a snapshot a day through the season; a producer
+      # rebuild can move the others a little, so allow 10%.
+      lab <- paste(fn, seasons[[i]])
+      if (fn == "load_cfb_injuries") {
+        expect_gte(nrow(x), n)
+      } else {
+        expect_gte(nrow(x), floor(0.9 * n), label = lab)
+        expect_lte(nrow(x), ceiling(1.1 * n), label = lab)
+      }
     }
   }
+  # the 2013 and 2023 st_team files list columns 22-31 in another order
+  expect_named(load_cfb_usage_st_team(2013), usage_expected$load_cfb_usage_st_team$names)
 })

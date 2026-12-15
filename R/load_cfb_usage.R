@@ -41,7 +41,10 @@
 .cfb_injury_ids_to_integer <- function(df) {
   for (col in intersect(c("team_id", "athlete_id"), names(df))) {
     x <- df[[col]]
-    if (!is.integer(x)) data.table::set(df, j = col, value = suppressWarnings(as.integer(as.character(x))))
+    if (is.integer(x)) next
+    y <- suppressWarnings(as.integer(as.character(x)))
+    # Like sdv-py's _cast_ids_int64: leave the column alone unless every value casts.
+    if (!anyNA(y[!is.na(x)])) data.table::set(df, j = col, value = y)
   }
   df
 }
@@ -150,17 +153,288 @@
   touch_share = "double"
 )
 
-# Port of sdv-py's _with_split(): files built before the rush / target EPA split
-# lack its four columns, so add them as NA_real_; give an all-NA column (the
-# untyped position_group of 2004-2013) its documented type; put the documented
-# columns first, in order, and any undocumented column after them. Only the split
-# columns are filled: a documented column a release drops stays missing.
-.cfb_usage_split <- function(df, documented) {
+# Documented columns and R types of the other ten loaders, in the order their
+# roxygen tables list them (sdv-py loader_schemas). .cfb_conform() returns them
+# with zero rows when no season is read, and puts them first otherwise.
+.cfb_espn_cols <- list(
+  load_cfb_injuries = c(
+    as_of_date = "Date",
+    league = "character",
+    season = "integer",
+    team_id = "integer",
+    team_display_name = "character",
+    injury_id = "integer",
+    athlete_id = "integer",
+    athlete_display_name = "character",
+    athlete_short_name = "character",
+    athlete_position = "character",
+    athlete_position_name = "character",
+    status = "character",
+    injury_date = "character",
+    type_id = "integer",
+    type_name = "character",
+    type_abbreviation = "character",
+    type_description = "character",
+    detail_type = "character",
+    detail_location = "character",
+    detail_detail = "character",
+    detail_side = "character",
+    detail_return_date = "character",
+    detail_fantasy_status = "character",
+    short_comment = "character",
+    long_comment = "character",
+    source_id = "integer",
+    source_description = "character"
+  ),
+  load_cfb_usage_tackles = c(
+    season = "integer",
+    def_pos_team_id = "integer",
+    def_pos_team = "character",
+    player_id = "integer",
+    player_name = "character",
+    position_group = "character",
+    tackles = "integer",
+    assists = "integer",
+    scrimmage_tackle_points = "double",
+    tackle_points = "double",
+    games = "integer",
+    team_tackle_points = "double",
+    team_scrimmage_tackle_points = "double",
+    tackle_share = "double"
+  ),
+  load_cfb_usage_position_group_tackles = c(
+    season = "integer",
+    def_pos_team_id = "integer",
+    def_pos_team = "character",
+    position_group = "character",
+    tackles = "integer",
+    assists = "integer",
+    scrimmage_tackle_points = "double",
+    tackle_points = "double",
+    games = "integer",
+    team_tackle_points = "double",
+    team_scrimmage_tackle_points = "double",
+    tackle_share = "double"
+  ),
+  load_cfb_usage_teams = c(
+    season = "integer",
+    pos_team_id = "integer",
+    pos_team = "character",
+    plays = "integer",
+    rushes = "integer",
+    targets = "integer",
+    completions = "integer",
+    first_downs = "integer",
+    touchdowns = "integer",
+    explosive_plays = "integer",
+    successful_plays = "integer",
+    epa = "double",
+    third_down_opportunities = "integer",
+    third_down_conversions = "integer",
+    third_down_expected = "double",
+    rz_plays = "integer",
+    rz_successes = "integer",
+    rz_epa = "double",
+    rz_touchdowns = "integer",
+    rz_targets = "integer",
+    rz_rushes = "integer",
+    rz_trips = "integer",
+    rz_points = "double",
+    so_plays = "integer",
+    so_successes = "integer",
+    so_epa = "double",
+    so_touchdowns = "integer",
+    so_targets = "integer",
+    so_rushes = "integer",
+    so_trips = "integer",
+    so_points = "double",
+    games = "integer",
+    success_rate = "double",
+    explosive_rate = "double",
+    epa_per_play = "double",
+    third_down_rate = "double",
+    third_down_over_expected = "double",
+    rz_touchdown_rate = "double",
+    rz_points_per_trip = "double",
+    rz_success_rate = "double",
+    rz_epa_per_play = "double",
+    so_touchdown_rate = "double",
+    so_points_per_trip = "double",
+    so_success_rate = "double",
+    so_epa_per_play = "double"
+  ),
+  load_cfb_usage_drive_scripting = c(
+    season = "integer",
+    pos_team_id = "integer",
+    pos_team = "character",
+    script = "character",
+    drives = "integer",
+    plays = "integer",
+    epa = "double",
+    successes = "integer",
+    yards = "double",
+    points = "double",
+    touchdowns = "integer",
+    scoring_opps = "integer",
+    games = "integer",
+    epa_per_play = "double",
+    success_rate = "double",
+    yards_per_play = "double",
+    points_per_drive = "double",
+    touchdown_rate = "double",
+    scoring_opp_rate = "double"
+  ),
+  load_cfb_usage_st_kickers = c(
+    season = "integer",
+    pos_team_id = "integer",
+    pos_team = "character",
+    player_id = "integer",
+    player_name = "character",
+    kickoffs = "integer",
+    kickoff_yards = "double",
+    kickoff_touchbacks = "integer",
+    kickoff_onside = "integer",
+    kickoff_out_of_bounds = "integer",
+    kickoff_returns_allowed = "integer",
+    kickoff_return_yards_allowed = "double",
+    kickoff_return_tds_allowed = "integer",
+    kickoff_epa = "double",
+    fg_attempts = "integer",
+    fg_made = "integer",
+    fg_blocked = "integer",
+    fg_0_39_attempts = "integer",
+    fg_0_39_made = "integer",
+    fg_40_49_attempts = "integer",
+    fg_40_49_made = "integer",
+    fg_50_plus_attempts = "integer",
+    fg_50_plus_made = "integer",
+    fg_epa = "double",
+    xp_attempts = "integer",
+    xp_made = "integer",
+    fg_long = "double",
+    games = "integer",
+    kickoff_avg = "double",
+    kickoff_touchback_rate = "double",
+    kickoff_return_avg_allowed = "double",
+    fg_pct = "double",
+    xp_pct = "double"
+  ),
+  load_cfb_usage_st_punters = c(
+    season = "integer",
+    pos_team_id = "integer",
+    pos_team = "character",
+    player_id = "integer",
+    player_name = "character",
+    punts = "integer",
+    punt_yards = "double",
+    punt_touchbacks = "integer",
+    punt_inside_20 = "integer",
+    punt_fair_catches = "integer",
+    punt_downed = "integer",
+    punt_out_of_bounds = "integer",
+    punt_blocked = "integer",
+    punt_returns_allowed = "integer",
+    punt_return_yards_allowed = "double",
+    punt_return_tds_allowed = "integer",
+    punt_epa = "double",
+    punt_long = "double",
+    games = "integer",
+    punt_net_yards = "double",
+    punt_avg = "double",
+    punt_net_avg = "double",
+    punt_inside_20_rate = "double",
+    punt_return_avg_allowed = "double"
+  ),
+  load_cfb_usage_st_returners = c(
+    season = "integer",
+    pos_team_id = "integer",
+    pos_team = "character",
+    player_id = "integer",
+    player_name = "character",
+    kick_returns = "integer",
+    kick_return_yards = "double",
+    kick_return_tds = "integer",
+    kick_return_epa = "double",
+    punt_returns = "integer",
+    punt_return_yards = "double",
+    punt_return_tds = "integer",
+    punt_return_epa = "double",
+    kick_return_long = "double",
+    punt_return_long = "double",
+    games = "integer",
+    kick_return_avg = "double",
+    punt_return_avg = "double"
+  ),
+  load_cfb_usage_st_blocks = c(
+    season = "integer",
+    def_pos_team_id = "integer",
+    def_pos_team = "character",
+    player_id = "integer",
+    player_name = "character",
+    punt_blocks = "integer",
+    fg_blocks = "integer",
+    blocks = "integer",
+    games = "integer"
+  ),
+  load_cfb_usage_st_team = c(
+    season = "integer",
+    pos_team_id = "integer",
+    pos_team = "character",
+    kickoffs = "integer",
+    kickoff_touchbacks = "integer",
+    kickoff_returns_allowed = "integer",
+    kickoff_return_yards_allowed = "double",
+    kickoff_return_tds_allowed = "integer",
+    kickoff_epa = "double",
+    kick_returns = "integer",
+    kick_return_yards = "double",
+    kick_return_tds = "integer",
+    kick_return_epa = "double",
+    punts = "integer",
+    punt_yards = "double",
+    punt_touchbacks = "integer",
+    punts_blocked = "integer",
+    punt_returns_allowed = "integer",
+    punt_return_yards_allowed = "double",
+    punt_return_tds_allowed = "integer",
+    punt_epa = "double",
+    punt_returns = "integer",
+    punt_return_yards = "double",
+    punt_return_tds = "integer",
+    punt_return_epa = "double",
+    fg_attempts = "integer",
+    fg_made = "integer",
+    fgs_blocked = "integer",
+    fg_epa = "double",
+    punt_blocks_by = "integer",
+    fg_blocks_by = "integer",
+    games = "integer",
+    punt_net_yards = "double",
+    kickoff_touchback_rate = "double",
+    kickoff_return_avg_allowed = "double",
+    fg_pct = "double",
+    punt_avg = "double",
+    punt_net_avg = "double",
+    punt_return_avg_allowed = "double",
+    kick_return_avg = "double",
+    punt_return_avg = "double"
+  )
+)
+
+# A zero-length vector of a documented type.
+.cfb_empty_col <- function(type) {
+  if (identical(type, "Date")) as.Date(character()) else vector(type, 0L)
+}
+
+# Shape a loaded frame like sdv-py's loaders: a load that read no file returns
+# the documented columns with zero rows; an all-NA logical column (a column a
+# season published untyped) takes its documented type; the documented columns
+# come first, in order, and any undocumented column after them. Seasons whose
+# files list the same columns in another order (st_team 2013 and 2023) come
+# back in one order.
+.cfb_conform <- function(df, documented) {
   if (!ncol(df)) {
-    return(data.table::as.data.table(lapply(documented, vector, length = 0L)))
-  }
-  for (col in setdiff(c("rush_epa", "target_epa", "epa_per_rush", "epa_per_target"), names(df))) {
-    data.table::set(df, j = col, value = rep(NA_real_, nrow(df)))
+    return(data.table::as.data.table(lapply(documented, .cfb_empty_col)))
   }
   for (col in intersect(names(documented), names(df))) {
     x <- df[[col]]
@@ -168,8 +442,23 @@
       data.table::set(df, j = col, value = match.fun(paste0("as.", documented[[col]]))(x))
     }
   }
-  data.table::setcolorder(df, intersect(names(documented), names(df)))
+  keep <- intersect(names(documented), names(df))
+  data.table::setcolorder(df, c(keep, setdiff(names(df), keep)))
   df
+}
+
+# Port of sdv-py's _with_split(): files built before the rush / target EPA split
+# lack its four columns, so add them as NA_real_; give an all-NA column (the
+# untyped position_group of 2004-2013) its documented type; put the documented
+# columns first, in order, and any undocumented column after them. Only the split
+# columns are filled: a documented column a release drops stays missing.
+.cfb_usage_split <- function(df, documented) {
+  if (ncol(df)) {
+    for (col in setdiff(c("rush_epa", "target_epa", "epa_per_rush", "epa_per_target"), names(df))) {
+      data.table::set(df, j = col, value = rep(NA_real_, nrow(df)))
+    }
+  }
+  .cfb_conform(df, documented)
 }
 
 #' **Load ESPN college football injury reports from the SportsDataverse data repo**
@@ -232,7 +521,7 @@ load_cfb_injuries <- function(seasons = most_recent_cfb_season(), ...,
                               dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_injuries", seasons, 2026, "injury reports", ...,
                          dbConnection = dbConnection, tablename = tablename,
-                         post = .cfb_injury_ids_to_integer)
+                         post = function(df) .cfb_conform(.cfb_injury_ids_to_integer(df), .cfb_espn_cols$load_cfb_injuries))
 }
 
 
@@ -349,7 +638,7 @@ NULL
 #'    |season                   |integer   |Season the rows were summed over, keyed by the season's starting calendar year -- the same season stamp the released play-by-play carries. |
 #'    |pos_team_id              |integer   |ESPN team id of the possession team (offense); joins to the ESPN teams and schedule datasets on team_id. |
 #'    |pos_team                 |character |Display name of the possession team (offense), as carried on the released play-by-play (e.g. "Kansas City Chiefs", "Georgia Bulldogs"). |
-#'    |position_group           |character |Position group of the player (QB, RB, WR, TE, OL, DL, LB, DB, K, P, ...) resolved from the play participants' ESPN position ids; null when no participant row carried a position for the player. |
+#'    |position_group           |character |Position group the row sums (QB, RB, WR, TE, OL, DL, LB, DB, K, P, ...), resolved from the play participants' ESPN position ids; null collects the players whose participant rows carried no position. |
 #'    |rushes                   |integer   |Rushing attempts on which the position group was the rusher, on standing scrimmage plays (plays nullified by penalty are excluded). |
 #'    |targets                  |integer   |Pass targets on which the position group was the receiver, complete or not, on standing scrimmage plays. |
 #'    |receptions               |integer   |Targets the position group caught (completed passes). |
@@ -452,7 +741,8 @@ NULL
 load_cfb_usage_tackles <- function(seasons = most_recent_cfb_season(), ...,
                                    dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_tackles", seasons, 2014, "player tackles", ...,
-                         dbConnection = dbConnection, tablename = tablename)
+                         dbConnection = dbConnection, tablename = tablename,
+                         post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_tackles))
 }
 
 
@@ -480,7 +770,7 @@ NULL
 #'    |season                       |integer   |Season the rows were summed over, keyed by the season's starting calendar year -- the same season stamp the released play-by-play carries. |
 #'    |def_pos_team_id              |integer   |ESPN team id of the tackler's own team (his game-roster team, else the play's defense); joins to the ESPN teams dataset on team_id. |
 #'    |def_pos_team                 |character |Display name of the tackler's own team -- the team the game roster lists him under (a punt-coverage tackle or a tackle after a turnover belongs to the play's offense), else the play's defense. |
-#'    |position_group               |character |Position group of the player (QB, RB, WR, TE, OL, DL, LB, DB, K, P, ...) resolved from the play participants' ESPN position ids; null when no participant row carried a position for the player. |
+#'    |position_group               |character |Position group the row sums (QB, RB, WR, TE, OL, DL, LB, DB, K, P, ...), resolved from the play participants' ESPN position ids; null collects the players whose participant rows carried no position. |
 #'    |tackles                      |integer   |Solo tackles credited to the position group in the play participants (tackler_player_ids). |
 #'    |assists                      |integer   |Assisted tackles credited to the position group in the play participants (assisted_by_player_ids). |
 #'    |scrimmage_tackle_points      |double    |tackle_points (tackles plus 0.5 times assists) earned by the position group on the defense's own standing scrimmage snaps only -- kickoff, punt and field-goal coverage, plays a penalty wiped out and tackles after a turnover are excluded; tackle_share's numerator. |
@@ -498,7 +788,8 @@ NULL
 load_cfb_usage_position_group_tackles <- function(seasons = most_recent_cfb_season(), ...,
                                                   dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_position_group_tackles", seasons, 2014, "position group tackles", ...,
-                         dbConnection = dbConnection, tablename = tablename)
+                         dbConnection = dbConnection, tablename = tablename,
+                         post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_position_group_tackles))
 }
 
 
@@ -576,7 +867,8 @@ NULL
 load_cfb_usage_teams <- function(seasons = most_recent_cfb_season(), ...,
                                  dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_teams", seasons, 2004, "team usage", ...,
-                         dbConnection = dbConnection, tablename = tablename)
+                         dbConnection = dbConnection, tablename = tablename,
+                         post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_teams))
 }
 
 
@@ -629,7 +921,8 @@ NULL
 load_cfb_usage_drive_scripting <- function(seasons = most_recent_cfb_season(), ...,
                                            dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_drive_scripting", seasons, 2004, "drive scripting", ...,
-                         dbConnection = dbConnection, tablename = tablename)
+                         dbConnection = dbConnection, tablename = tablename,
+                         post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_drive_scripting))
 }
 
 
@@ -695,7 +988,8 @@ NULL
 load_cfb_usage_st_kickers <- function(seasons = most_recent_cfb_season(), ...,
                                       dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_st_kickers", seasons, 2004, "special teams kickers", ...,
-                         dbConnection = dbConnection, tablename = tablename)
+                         dbConnection = dbConnection, tablename = tablename,
+                         post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_st_kickers))
 }
 
 
@@ -752,7 +1046,8 @@ NULL
 load_cfb_usage_st_punters <- function(seasons = most_recent_cfb_season(), ...,
                                       dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_st_punters", seasons, 2004, "special teams punters", ...,
-                         dbConnection = dbConnection, tablename = tablename)
+                         dbConnection = dbConnection, tablename = tablename,
+                         post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_st_punters))
 }
 
 
@@ -803,7 +1098,8 @@ NULL
 load_cfb_usage_st_returners <- function(seasons = most_recent_cfb_season(), ...,
                                         dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_st_returners", seasons, 2004, "special teams returners", ...,
-                         dbConnection = dbConnection, tablename = tablename)
+                         dbConnection = dbConnection, tablename = tablename,
+                         post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_st_returners))
 }
 
 
@@ -845,7 +1141,8 @@ NULL
 load_cfb_usage_st_blocks <- function(seasons = most_recent_cfb_season(), ...,
                                      dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_st_blocks", seasons, 2008, "special teams blocks", ...,
-                         dbConnection = dbConnection, tablename = tablename)
+                         dbConnection = dbConnection, tablename = tablename,
+                         post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_st_blocks))
 }
 
 
@@ -919,5 +1216,6 @@ NULL
 load_cfb_usage_st_team <- function(seasons = most_recent_cfb_season(), ...,
                                    dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_st_team", seasons, 2004, "team special teams", ...,
-                         dbConnection = dbConnection, tablename = tablename)
+                         dbConnection = dbConnection, tablename = tablename,
+                         post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_st_team))
 }

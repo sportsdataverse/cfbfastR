@@ -27,7 +27,7 @@ Returns a \code{cfbfastR_data} tibble.\tabular{lll}{
    season \tab integer \tab Season the rows were summed over, keyed by the season's starting calendar year -- the same season stamp the released play-by-play carries. \cr
    pos_team_id \tab integer \tab ESPN team id of the possession team (offense); joins to the ESPN teams and schedule datasets on team_id. \cr
    pos_team \tab character \tab Display name of the possession team (offense), as carried on the released play-by-play (e.g. "Kansas City Chiefs", "Georgia Bulldogs"). \cr
-   position_group \tab character \tab Position group of the player (QB, RB, WR, TE, OL, DL, LB, DB, K, P, ...) resolved from the play participants' ESPN position ids; null when no participant row carried a position for the player. \cr
+   position_group \tab character \tab Position group the row sums (QB, RB, WR, TE, OL, DL, LB, DB, K, P, ...), resolved from the play participants' ESPN position ids; null collects the players whose participant rows carried no position. \cr
    rushes \tab integer \tab Rushing attempts on which the position group was the rusher, on standing scrimmage plays (plays nullified by penalty are excluded). \cr
    targets \tab integer \tab Pass targets on which the position group was the receiver, complete or not, on standing scrimmage plays. \cr
    receptions \tab integer \tab Targets the position group caught (completed passes). \cr

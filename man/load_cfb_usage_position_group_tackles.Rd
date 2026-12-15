@@ -27,7 +27,7 @@ Returns a \code{cfbfastR_data} tibble.\tabular{lll}{
    season \tab integer \tab Season the rows were summed over, keyed by the season's starting calendar year -- the same season stamp the released play-by-play carries. \cr
    def_pos_team_id \tab integer \tab ESPN team id of the tackler's own team (his game-roster team, else the play's defense); joins to the ESPN teams dataset on team_id. \cr
    def_pos_team \tab character \tab Display name of the tackler's own team -- the team the game roster lists him under (a punt-coverage tackle or a tackle after a turnover belongs to the play's offense), else the play's defense. \cr
-   position_group \tab character \tab Position group of the player (QB, RB, WR, TE, OL, DL, LB, DB, K, P, ...) resolved from the play participants' ESPN position ids; null when no participant row carried a position for the player. \cr
+   position_group \tab character \tab Position group the row sums (QB, RB, WR, TE, OL, DL, LB, DB, K, P, ...), resolved from the play participants' ESPN position ids; null collects the players whose participant rows carried no position. \cr
    tackles \tab integer \tab Solo tackles credited to the position group in the play participants (tackler_player_ids). \cr
    assists \tab integer \tab Assisted tackles credited to the position group in the play participants (assisted_by_player_ids). \cr
    scrimmage_tackle_points \tab double \tab tackle_points (tackles plus 0.5 times assists) earned by the position group on the defense's own standing scrimmage snaps only -- kickoff, punt and field-goal coverage, plays a penalty wiped out and tackles after a turnover are excluded; tackle_share's numerator. \cr
