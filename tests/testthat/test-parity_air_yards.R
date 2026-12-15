@@ -306,17 +306,31 @@ test_that("pass depth, direction and the hurry flag match sdv-py", {
 
 test_that("depth and direction matching is case-sensitive on purpose", {
   testthat::skip_on_cran()
-  # ESPN writes these tokens lowercase mid-sentence. Folding case would let a
-  # capitalised player or team name match -- "Wright" contains no whitespace
-  # boundary issue, but " Deep " as a proper noun does.
+  # ESPN writes the charted-pass phrase in lowercase, and sdv-py's patterns
+  # are case-sensitive. No release row tells the two apart, so this synthetic
+  # second row is the guard: it reads only if case is folded, so it fails if
+  # the pattern ever gains (?i).
   df <- data.frame(
     play_text = c("A. Smith pass complete deep left to B. Jones",
-                  "A. Smith pass complete to Deep Wright"),
+                  "A. Smith pass complete Deep Left to B. Jones"),
     pass = c(1, 1), rush = c(0, 0), stringsAsFactors = FALSE
   )
   out <- .pbp_add_pass_direction_cols(df)
   expect_equal(out$pass_depth, c("deep", NA))
   expect_equal(out$pass_direction, c("left", NA))
+})
+
+test_that("the phrase starts at the word pass and takes only complete or incomplete before the depth", {
+  testthat::skip_on_cran()
+  # Both read nothing under sdv-py's patterns: "bypass" has no word boundary
+  # before "pass", and "intercepted" is not one of the two outcomes the
+  # phrase allows.
+  df <- data.frame(play_text = c("A. Smith bypass short left to B. Jones",
+                                 "A. Smith pass intercepted short left by B. Jones"),
+                   pass = 1, rush = 0, stringsAsFactors = FALSE)
+  out <- .pbp_add_pass_direction_cols(df)
+  expect_equal(out$pass_depth, c(NA_character_, NA_character_))
+  expect_equal(out$pass_direction, c(NA_character_, NA_character_))
 })
 
 test_that("the flags gate which direction column is filled", {
@@ -336,17 +350,18 @@ test_that("the flags gate which direction column is filled", {
   expect_true(is.na(out$rush_direction))
 })
 
-test_that("a direction at end-of-string does not match", {
+test_that("a charted-pass phrase that ends the text still reads", {
   testthat::skip_on_cran()
-  # The pattern requires whitespace on BOTH sides, so a truncated description
-  # ending in the direction word yields NA. That is sdv-py's behaviour and it is
-  # pinned here because it looks like an off-by-one and is not: real ESPN text
-  # always continues past the direction ("short right to B. Jones").
-  df <- data.frame(play_text = "pass complete short right",
+  # sdv-py #1355 ends the phrase on a word boundary, not a trailing space: the
+  # old whitespace-bounded pattern read no direction from an incompletion
+  # that ends on it. Both texts are from sdv-py's test_pass_depth_direction
+  # (tests/test_play_matrix_fields.py).
+  df <- data.frame(play_text = c("(10:29) Shotgun #8 J.Sharman pass incomplete short right",
+                                 "(10:28) No Huddle-Shotgun #12 D.DeShields pass incomplete short"),
                    pass = 1, rush = 0, stringsAsFactors = FALSE)
   out <- .pbp_add_pass_direction_cols(df)
-  expect_true(is.na(out$pass_direction))
-  expect_equal(out$pass_depth, "short")
+  expect_equal(out$pass_direction, c("right", NA))
+  expect_equal(out$pass_depth, c("short", "short"))
 })
 
 test_that("qb_hurry is FALSE on null text, never NA", {
@@ -357,6 +372,76 @@ test_that("qb_hurry is FALSE on null text, never NA", {
                    pass = c(1, 0, 0), rush = c(0, 1, 0), stringsAsFactors = FALSE)
   out <- .pbp_add_pass_direction_cols(df)
   expect_equal(out$qb_hurry, c(TRUE, FALSE, FALSE))
+})
+
+pass_path <- testthat::test_path("fixtures", "parity", "pass_direction_oracle.parquet")
+
+test_that("pass depth and direction match sdv-py on 2004, 2012 and 2025 release rows", {
+  testthat::skip_on_cran()
+  skip_if_not(file.exists(pass_path), "pass_direction fixture not generated")
+  skip_if_not_installed("arrow")
+  o <- as.data.frame(arrow::read_parquet(pass_path))
+  r <- .pbp_add_pass_direction_cols(data.frame(text = o$text, pass = o$pass, rush = FALSE))
+  for (nm in c("pass_depth", "pass_direction")) {
+    bad <- differs(r[[nm]], o[[paste0(nm, "__out")]])
+    expect_equal(sum(bad), 0L, info = paste(nm, paste(head(o$text[bad], 3), collapse = " | ")))
+  }
+  # Fixture sanity, not a check of the port: every row sdv-py #1355 moves in
+  # these seasons is here. 2004's "across the middle" incompletions gain a
+  # direction; 2012's vendor word order ("deep pass complete", "deep out pass",
+  # "middle pass complete") loses both.
+  moved <- function(nm, season) {
+    sum(differs(o[[paste0(nm, "__old")]], o[[paste0(nm, "__out")]])[o$season == season])
+  }
+  expect_equal(moved("pass_direction", 2004), 2943L)
+  expect_equal(moved("pass_depth", 2004), 0L)
+  expect_equal(moved("pass_direction", 2012), 628L)
+  expect_equal(moved("pass_depth", 2012), 444L)
+  expect_gt(sum(!is.na(o$pass_direction__out)), 4000L)
+  # 2025 is the charted-pass era, where the port reads both columns
+  in_2025 <- o$season == 2025
+  expect_gt(sum(!is.na(r$pass_depth[in_2025])), 1000L)
+  expect_gt(sum(!is.na(r$pass_direction[in_2025])), 1000L)
+  # the gate: non-pass rows and pass rows with no text read nothing
+  gated_out <- !(o$pass %in% TRUE) | is.na(o$text)
+  expect_gte(sum(!(o$pass %in% TRUE)), 600L)
+  expect_gt(sum(is.na(o$text)), 0L)
+  expect_true(all(is.na(r$pass_depth[gated_out]) & is.na(r$pass_direction[gated_out])))
+})
+
+test_that("pass depth and direction read only the charted-pass phrase (sdv-py #1355 cases)", {
+  testthat::skip_on_cran()
+  # Verbatim from sportsdataverse-py tests/test_play_matrix_fields.py::test_pass_depth_direction
+  # (real ESPN play text, college and NFL).
+  cases <- list(
+    c("(00:24) No Huddle-Shotgun #1 T.Castellanos pass incomplete deep right to #0 D.Robinson thrown to CLE30 broken up by #23 A.Hampton", "deep", "right"),
+    c("(10:05) No Huddle-Shotgun #4 L.Fife pass complete short left to #5 D.Faupel caught at NMSU29, for 3 yards to the NMSU29 (#8 C.Hood)", "short", "left"),
+    c("(10:29) Shotgun #8 J.Sharman pass incomplete short right", "short", "right"),
+    c("(10:28) No Huddle-Shotgun #12 D.DeShields pass incomplete short", "short", NA),
+    c("(7:25) Shotgun JENNINGS, Kevin pass up the middle complete for 14 yards to PITTMAN JR., Randy to the BC0, 1ST DOWN, TOUCHDOWN SMU, clock 07:25 (Scoring play confirmed).", NA, "middle"),
+    c("(14:18) (Shotgun) K.Murray pass short left to T.McBride pushed ob at ARI 36 for 11 yards (I.Yiadom).", "short", "left"),
+    c("(15:00) (Shotgun) G.Minshew pass incomplete short right.", "short", "right"),
+    c("(14:09) J.Allen pass incomplete deep right. thrown away from outside the pocket", "deep", "right"),
+    c("(5:29) (Shotgun) M.Stafford scrambles right end ran ob at MIN 12 for 5 yards (H.Smith).", NA, NA),
+    c("(1:49) (Shotgun) G.Minshew scrambles right end ran ob at MIA 9 for 5 yards (J.Holland). The Replay Official reviewed the short of the line to gain ruling, and the play was REVERSED.", NA, NA),
+    c("(13:24) J.Cutler scrambles up the middle to MIN 11 for 2 yards. J.Cutler pass incomplete short left to E.Bennett.", "short", "left"),
+    c("(4:22) J.Kitna pass to M.Furrey for 13 yards, TOUCHDOWN. Pass thrown right corner 5 yards deep end zone.", NA, NA),
+    c("Brian Griese (DEN) pass incomplete to the right side.", NA, "right"),
+    c("Brian Griese (DEN) pass incomplete to the left side.", NA, "left"),
+    c("Brian Griese (DEN) pass across the middle complete to Rod Smith (DEN) for 8 yards.", NA, "middle"),
+    c("Brian Griese (DEN) pass incomplete across the middle.", NA, "middle"),
+    c("Kerry Collins (NYG) pass across the middle intercepted by Tony Parrish (SFO). Returned for 6 yards.", NA, "middle"),
+    c("pass complete to RB for 4 yards", NA, NA),
+    c("sacked for a loss of 5 yards", NA, NA)
+  )
+  txt <- vapply(cases, `[[`, "", 1)
+  out <- .pbp_add_pass_direction_cols(data.frame(text = txt, pass = TRUE, rush = FALSE))
+  expect_equal(out$pass_depth, vapply(cases, `[[`, "", 2), ignore_attr = TRUE)
+  expect_equal(out$pass_direction, vapply(cases, `[[`, "", 3), ignore_attr = TRUE)
+  # test_pass_fields_null_for_non_pass: a rush gets neither
+  out <- .pbp_add_pass_direction_cols(data.frame(text = "run short left for 5 yards", pass = FALSE, rush = TRUE))
+  expect_true(is.na(out$pass_depth))
+  expect_true(is.na(out$pass_direction))
 })
 
 rush_path <- testthat::test_path("fixtures", "parity", "rush_direction_oracle.parquet")
