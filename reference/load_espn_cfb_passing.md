@@ -101,20 +101,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_passing(2004))
 #> ── college football passing EPA splits from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-13 04:51:56 UTC
+#> ℹ Data updated: 2026-12-15 03:09:13 UTC
 #> # A tibble: 373 × 98
 #>    team_id pos_team      division conference season player_id passer_player_name
 #>      <int> <chr>         <chr>    <chr>       <int>     <int> <chr>             
-#>  1    2132 Cincinnati    fbs      Conferenc…   2004    109626 Collin Carey      
-#>  2    2305 Kansas        fbs      Big 12       2004    145353 Adam Barmann      
-#>  3    2309 Kent State    fbs      Mid-Ameri…   2004    135519 Antwan Smith      
-#>  4      84 Indiana       fbs      Big Ten      2004    145985 Blake Powers      
-#>  5      62 Hawai'i       fbs      Western A…   2004    128898 Jeffrey Rhode     
-#>  6     251 Texas         fbs      Big 12       2004    135107 Vince Young       
-#>  7     254 Utah          fbs      Mountain …   2004    154097 John Madsen       
-#>  8       2 Auburn        fbs      SEC          2004    134972 Brandon Cox       
-#>  9      99 LSU           fbs      SEC          2004    107723 Marcus Randall    
-#> 10    2711 Western Mich… fbs      Mid-Ameri…   2004    115823 Ryan Cubit        
+#>  1     228 Clemson       fbs      ACC          2004    116343 Charlie Whitehurst
+#>  2    2628 TCU           fbs      Conferenc…   2004    104785 Brandon Hassell   
+#>  3     344 Mississippi … fbs      SEC          2004    122208 Kyle York         
+#>  4    2653 Troy          fbs      Sun Belt     2004    164451 D.T. McDowell     
+#>  5     195 Ohio          fbs      Mid-Ameri…   2004    162712 Brooks Rossman    
+#>  6      57 Florida       fbs      SEC          2004    134551 DeShawn Wynn      
+#>  7      25 California    fbs      Pac-10       2004    144994 Aaron Rodgers     
+#>  8     277 West Virginia fbs      Big East     2004    134842 Dwayne Thompson   
+#>  9    2711 Western Mich… fbs      Mid-Ameri…   2004    115462 Blayne Baggett    
+#> 10     264 Washington    fbs      Pac-10       2004    145195 Sean Douglas      
 #> # ℹ 363 more rows
 #> # ℹ 91 more variables: plays <int>, games <int>, team_games <int>, TEPA <dbl>,
 #> #   EPAplay <dbl>, yards <dbl>, success <dbl>, comp <dbl>, att <dbl>,

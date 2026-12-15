@@ -105,7 +105,7 @@ try({
   cfb_fourth_down_decisions(fourth, season = 2024)
 })
 #> ── PBP from data repo and CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-13 04:46:25 UTC
+#> ℹ Data updated: 2026-12-15 03:02:58 UTC
 #> # A tibble: 20 × 376
 #>     year  week id_play   game_id game_play_number half_play_number
 #>    <int> <int>   <dbl>     <int>            <dbl>            <dbl>

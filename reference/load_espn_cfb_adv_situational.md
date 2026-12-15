@@ -130,7 +130,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_situational(2004))
 #> ── college football advanced situational from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-13 04:51:44 UTC
+#> ℹ Data updated: 2026-12-15 03:08:59 UTC
 #> # A tibble: 926 × 74
 #>    pos_team_id pos_team            EPA_success EPA_success_rate EPA_success_pass
 #>          <int> <chr>                     <int>            <dbl>            <int>
@@ -140,8 +140,8 @@ Saiem Gilani
 #>  4         245 Texas A&M Aggies             26            0.356               13
 #>  5        2050 Ball State Cardina…          17            0.254                9
 #>  6         103 Boston College Eag…          26            0.356               10
-#>  7        2628 TCU Horned Frogs             38            0.494               20
-#>  8          77 Northwestern Wildc…          48            0.5                 31
+#>  7        2628 TCU Horned Frogs             33            0.429               17
+#>  8          77 Northwestern Wildc…          46            0.479               30
 #>  9           9 Arizona State Sun …          32            0.356               18
 #> 10        2638 UTEP Miners                  22            0.289               13
 #> # ℹ 916 more rows

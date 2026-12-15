@@ -84,20 +84,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_rushing(2004))
 #> ── college football rushing EPA splits from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-13 04:52:06 UTC
+#> ℹ Data updated: 2026-12-15 03:09:24 UTC
 #> # A tibble: 1,122 × 78
-#>    team_id pos_team      division conference season player_id rusher_player_name
-#>      <int> <chr>         <chr>    <chr>       <int>     <int> <chr>             
-#>  1     154 Wake Forest   fbs      ACC          2004    146025 Micah Andrews     
-#>  2      52 Florida State fbs      ACC          2004    166665 Lamar Lewis       
-#>  3      97 Louisville    fbs      Conferenc…   2004    149840 Reggie Bradshaw   
-#>  4    2199 Eastern Mich… fbs      Mid-Ameri…   2004    140472 Nelson Drew       
-#>  5     103 Boston Colle… fbs      Big East     2004    160230 A.J. Brooks       
-#>  6      87 Notre Dame    fbs      FBS Indep…   2004    107215 Carlyle Holiday   
-#>  7     259 Virginia Tech fbs      ACC          2004    116157 Vinnie Burns      
-#>  8    2305 Kansas        fbs      Big 12       2004    117125 Brian Luke        
-#>  9      52 Florida State fbs      ACC          2004    136676 Leon Washington   
-#> 10     164 Rutgers       fbs      Big East     2004    135377 Ryan Hart         
+#>    team_id pos_team    division conference   season player_id rusher_player_name
+#>      <int> <chr>       <chr>    <chr>         <int>     <int> <chr>             
+#>  1      99 LSU         fbs      SEC            2004    116954 Joseph Addai      
+#>  2    2628 TCU         fbs      Conference …   2004    113659 Tye Gunn          
+#>  3      25 California  fbs      Pac-10         2004    163355 Justin Forsett    
+#>  4      97 Louisville  fbs      Conference …   2004    164609 Brian Brohm       
+#>  5    2483 Oregon      fbs      Pac-10         2004    120705 Jared Siegel      
+#>  6      61 Georgia     fbs      SEC            2004    146671 Danny Ware        
+#>  7     264 Washington  fbs      Pac-10         2004    119026 Chris Singleton   
+#>  8      68 Boise State fbs      Western Ath…   2004    134779 Legedu Naanee     
+#>  9     264 Washington  fbs      Pac-10         2004    154149 Carl Bonnell      
+#> 10     245 Texas A&M   fbs      Big 12         2004    138583 Reggie McNeal     
 #> # ℹ 1,112 more rows
 #> # ℹ 71 more variables: plays <int>, games <int>, team_games <int>, TEPA <dbl>,
 #> #   EPAplay <dbl>, yards <int>, success <dbl>, rushing_td <dbl>, fumbles <dbl>,

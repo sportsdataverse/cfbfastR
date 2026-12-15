@@ -453,8 +453,8 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_team_summaries(2004))
 #> ── college football team season summaries from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-13 04:52:10 UTC
-#> # A tibble: 118 × 789
+#> ℹ Data updated: 2026-12-15 03:09:27 UTC
+#> # A tibble: 118 × 804
 #>    team_id pos_team     division conference season passrate_off_n rushrate_off_n
 #>      <int> <chr>        <chr>    <chr>       <int>          <int>          <int>
 #>  1     103 Boston Coll… fbs      Big East     2004            785            785
@@ -468,7 +468,7 @@ Saiem Gilani
 #>  9     150 Duke         fbs      ACC          2004            559            559
 #> 10     151 East Caroli… fbs      Conferenc…   2004            280            280
 #> # ℹ 108 more rows
-#> # ℹ 782 more variables: havoc_off_n <int>, explosive_off_n <int>,
+#> # ℹ 797 more variables: havoc_off_n <int>, explosive_off_n <int>,
 #> #   EPAplay_off_n <int>, yardsplay_off_n <int>, play_stuffed_off_n <int>,
 #> #   success_off_n <int>, red_zone_success_off_n <int>,
 #> #   third_down_success_off_n <int>, third_down_distance_off_n <int>,
@@ -478,8 +478,8 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_team_summaries_weekly(2004))
 #> ── college football weekly team summaries from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-13 04:52:10 UTC
-#> # A tibble: 1,585 × 790
+#> ℹ Data updated: 2026-12-15 03:09:28 UTC
+#> # A tibble: 1,585 × 805
 #>    team_id pos_team     division conference season passrate_off_n rushrate_off_n
 #>      <int> <chr>        <chr>    <chr>       <int>          <int>          <int>
 #>  1     259 Virginia Te… fbs      ACC          2004             63             63
@@ -493,7 +493,7 @@ Saiem Gilani
 #>  9     145 Ole Miss     fbs      SEC          2004             61             61
 #> 10     150 Duke         fbs      ACC          2004             61             61
 #> # ℹ 1,575 more rows
-#> # ℹ 783 more variables: havoc_off_n <int>, explosive_off_n <int>,
+#> # ℹ 798 more variables: havoc_off_n <int>, explosive_off_n <int>,
 #> #   EPAplay_off_n <int>, yardsplay_off_n <int>, play_stuffed_off_n <int>,
 #> #   success_off_n <int>, red_zone_success_off_n <int>,
 #> #   third_down_success_off_n <int>, third_down_distance_off_n <int>,

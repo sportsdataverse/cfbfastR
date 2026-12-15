@@ -163,8 +163,8 @@ Saiem Gilani
 # Downloads and parses a whole season of play-by-play.
 try(load_ncaa_mfb_pbp_cfbfastr(2013))
 #> ── NCAA men's football play-by-play, cfbfastR-shaped from the SportsDataverse da
-#> ℹ Data updated: 2026-12-13 04:52:20 UTC
-#> # A tibble: 304,132 × 105
+#> ℹ Data updated: 2026-12-15 03:09:40 UTC
+#> # A tibble: 303,880 × 158
 #>    game_id id_play  drive_id game_play_number half_play_number drive_play_number
 #>      <int> <chr>       <int>            <int>            <int>             <int>
 #>  1  688871 6888710… 68887101                1                1                 1
@@ -177,8 +177,8 @@ try(load_ncaa_mfb_pbp_cfbfastr(2013))
 #>  8  688871 6888710… 68887102                8                8                 4
 #>  9  688871 6888710… 68887102                9                9                 5
 #> 10  688871 6888710… 68887102               10               10                 6
-#> # ℹ 304,122 more rows
-#> # ℹ 99 more variables: drive_number <int>, season <int>, year <int>,
+#> # ℹ 303,870 more rows
+#> # ℹ 152 more variables: drive_number <int>, season <int>, year <int>,
 #> #   week <int>, period <int>, half <int>, clock.minutes <int>,
 #> #   clock.seconds <int>, TimeSecsRem <int>, Under_two <lgl>, pos_team <chr>,
 #> #   def_pos_team <chr>, offense_play <chr>, defense_play <chr>, home <chr>,

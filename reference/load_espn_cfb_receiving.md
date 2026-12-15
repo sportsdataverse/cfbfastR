@@ -87,20 +87,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_receiving(2004))
 #> ── college football receiving EPA splits from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-13 04:52:05 UTC
+#> ℹ Data updated: 2026-12-15 03:09:22 UTC
 #> # A tibble: 1,418 × 77
 #>    team_id pos_team    division conference season player_id receiver_player_name
 #>      <int> <chr>       <chr>    <chr>       <int>     <int> <chr>               
-#>  1     275 Wisconsin   fbs      Big Ten      2004    113759 Matt Bernstein      
-#>  2     194 Ohio State  fbs      Big Ten      2004    160722 Antonio Pittman     
-#>  3    2567 SMU         fbs      Western A…   2004    108563 Foy Munlin          
-#>  4    2572 Southern M… fbs      Conferenc…   2004    116116 DaRon Lawrence      
-#>  5    2348 Louisiana … fbs      Western A…   2004    100931 Aaron Capps         
-#>  6       2 Auburn      fbs      SEC          2004    134967 Devin Aromashodu    
-#>  7      57 Florida     fbs      SEC          2004    134516 Ciatrick Fason      
-#>  8     193 Miami (OH)  fbs      Mid-Ameri…   2004     19707 Korey Kirkpatrick   
-#>  9    2633 Tennessee   fbs      SEC          2004    128426 Cory Anderson       
-#> 10     275 Wisconsin   fbs      Big Ten      2004    133686 Brandon Williams    
+#>  1      25 California  fbs      Pac-10       2004    138327 Chris Manderino     
+#>  2    2459 Northern I… fbs      Mid-Ameri…   2004    138231 Shatone Powers      
+#>  3    2305 Kansas      fbs      Big 12       2004    165700 Marcus Henry        
+#>  4      25 California  fbs      Pac-10       2004    116589 Terrell Williams    
+#>  5      25 California  fbs      Pac-10       2004    130676 Burl Toler          
+#>  6       2 Auburn      fbs      SEC          2004    134996 Courtney Taylor     
+#>  7      26 UCLA        fbs      Pac-10       2004    105269 Tab Perry           
+#>  8    2116 UCF         fbs      Mid-Ameri…   2004    157893 Curtis Francis      
+#>  9     259 Virginia T… fbs      ACC          2004    116180 Justin Hamilton     
+#> 10    2483 Oregon      fbs      Pac-10       2004    105395 Keith Allen         
 #> # ℹ 1,408 more rows
 #> # ℹ 70 more variables: plays <int>, games <int>, team_games <int>, TEPA <dbl>,
 #> #   EPAplay <dbl>, yards <int>, success <dbl>, comp <int>, targets <int>,

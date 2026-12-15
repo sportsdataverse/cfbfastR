@@ -263,24 +263,33 @@ Unique variables when there are completed games
 # \donttest{
   try(espn_cfb_scoreboard())
 #> ── Live Scoreboard Data from ESPN ──────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-13 04:50:17 UTC
-#> # A tibble: 1 × 60
-#>   matchup           matchup_short season type  slug  game_id game_uid game_date 
-#>   <chr>             <chr>          <int> <chr> <chr> <chr>   <chr>    <date>    
-#> 1 Navy Midshipmen … NAVY VS ARMY    2026 regu… regu… 401862… s:20~l:… 2026-12-12
-#> # ℹ 52 more variables: attendance <int>, date_valid <lgl>,
+#> ℹ Data updated: 2026-12-15 03:07:22 UTC
+#> # A tibble: 47 × 59
+#>    matchup          matchup_short season type  slug  game_id game_uid game_date 
+#>    <chr>            <chr>          <int> <chr> <chr> <chr>   <chr>    <date>    
+#>  1 Kennesaw State … KENN VS TLSA    2026 post… post… 401874… s:20~l:… 2026-12-15
+#>  2 Buffalo Bulls a… BUFF VS UNT     2026 post… post… 401874… s:20~l:… 2026-12-15
+#>  3 South Alabama J… USA VS FRES     2026 post… post… 401932… s:20~l:… 2026-12-16
+#>  4 UConn Huskies a… CONN @ FAU      2026 post… post… 401874… s:20~l:… 2026-12-18
+#>  5 Cincinnati Bear… CIN VS ALA      2026 post… post… 401874… s:20~l:… 2026-12-18
+#>  6 Indiana Hoosier… IU @ BYU        2026 post… post… 401874… s:20~l:… 2026-12-18
+#>  7 Iowa Hawkeyes a… IOWA @ TENN     2026 post… post… 401874… s:20~l:… 2026-12-19
+#>  8 Boise State Bro… BOIS @ TEX      2026 post… post… 401874… s:20~l:… 2026-12-19
+#>  9 Texas Tech Red … TTU @ MIA       2026 post… post… 401874… s:20~l:… 2026-12-19
+#> 10 App State Mount… APP VS MTSU     2026 post… post… 401874… s:20~l:… 2026-12-21
+#> # ℹ 37 more rows
+#> # ℹ 51 more variables: attendance <int>, date_valid <lgl>,
 #> #   play_by_play_available <lgl>, home_team_name <chr>, home_team_logo <chr>,
 #> #   home_team_abb <chr>, home_team_id <chr>, home_team_location <chr>,
 #> #   home_team_full <chr>, home_team_color <chr>, home_score <int>,
 #> #   home_win <int>, home_record <chr>, away_team_name <chr>,
-#> #   away_team_logo <chr>, away_team_abb <chr>, away_team_id <chr>,
-#> #   away_team_location <chr>, away_team_full <chr>, away_team_color <chr>, …
+#> #   away_team_logo <chr>, away_team_abb <chr>, away_team_id <chr>, …
 # }
 
 # \donttest{
   try(espn_cfb_schedule(2021, week = 8))
 #> ── Schedule Data from ESPN ─────────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-13 04:50:17 UTC
+#> ℹ Data updated: 2026-12-15 03:07:22 UTC
 #> # A tibble: 54 × 62
 #>    season_type week    matchup matchup_short season type  slug  game_id game_uid
 #>    <chr>       <chr>   <chr>   <chr>          <int> <chr> <chr> <chr>   <chr>   

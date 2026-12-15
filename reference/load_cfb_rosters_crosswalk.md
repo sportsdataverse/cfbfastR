@@ -60,21 +60,21 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_rosters_crosswalk())
 #> ── college football roster id crosswalk from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-13 04:51:31 UTC
-#> # A tibble: 47,931 × 14
-#>    espn_team_id fox_team_id person_key     espn_athlete_id fox_athlete_id
-#>           <int> <chr>       <chr>                    <int> <chr>         
-#>  1          221 12          amah agwu              5228044 227780        
-#>  2          221 12          ryan baer              4819223 195394        
-#>  3          221 12          ty banco               5160115 216880        
-#>  4          221 12          jaylin brown           5198312 238470        
-#>  5          221 12          truitt brown           5228043 227783        
-#>  6          221 12          ryan carretta          4921230 216160        
-#>  7          221 12          torian chester         5222246 240630        
-#>  8          221 12          justin cook            5296232 233502        
-#>  9          221 12          jiavani cooley         5079393 221004        
-#> 10          221 12          john curran            5290336 249485        
-#> # ℹ 47,921 more rows
+#> ℹ Data updated: 2026-12-15 03:08:42 UTC
+#> # A tibble: 47,905 × 14
+#>    espn_team_id fox_team_id person_key      espn_athlete_id fox_athlete_id
+#>           <int> <chr>       <chr>                     <int> <chr>         
+#>  1          344 106         canon boone             4688755 187323        
+#>  2          344 106         fluff bothwell          5220197 222396        
+#>  3          344 106         camden capehart         5246589 251305        
+#>  4          344 106         dj chester              4923054 212007        
+#>  5          344 106         zayion cotton           5273782 251301        
+#>  6          344 106         jayden cration          5274314 251322        
+#>  7          344 106         cooper crosby           5280784 251315        
+#>  8          344 106         zion crumpton           5245413 251310        
+#>  9          344 106         wesley davis            5085239 206416        
+#> 10          344 106         isaiah dent             5218765 222855        
+#> # ℹ 47,895 more rows
 #> # ℹ 9 more variables: yahoo_athlete_id <chr>, name <chr>, espn_jersey <chr>,
 #> #   fox_jersey <chr>, espn_position <chr>, fox_position <chr>,
 #> #   yahoo_position <chr>, match_method <chr>, matched_sources <chr>

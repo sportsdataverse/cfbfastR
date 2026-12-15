@@ -193,9 +193,9 @@ head(story$edges, 3)
 #> # A tibble: 3 × 10
 #>     game_id winner_team_id loser_team_id edge         kind  unit   winner_value
 #>       <int>          <int>         <int> <chr>        <chr> <chr>         <dbl>
-#> 1 401628333            238           259 red_zone     split points       12.5  
-#> 2 401628333            238           259 turnovers    split points        0    
-#> 3 401628333            238           259 success_rate split points        0.516
+#> 1 401628333            238           259 red_zone     split points         10.1
+#> 2 401628333            238           259 success_rate split points          0.5
+#> 3 401628333            238           259 turnovers    split points          0  
 #> # ℹ 3 more variables: loser_value <dbl>, points_worth <dbl>, rank <int>
 story$moment[, c("text", "winner_wpa")]
 #> # A tibble: 1 × 2

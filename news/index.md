@@ -410,6 +410,21 @@ table, `arrow`, or a pre-game line is missing.
   cfbfastR cannot build is scored `NA`. A parity test scores two real
   games against sportsdataverse-py
   ([\#237](https://github.com/sportsdataverse/cfbfastR/issues/237)).
+- Every bundled xgboost scorer that built its matrix from a hard-coded
+  list or a model card now takes its columns in the booster’s own
+  feature order, by name. That covers expected points, win probability,
+  `vegas_wp`, the overtime reach model, the fourth-down and two-point
+  decision WP, fourth-down gain, completion probability (both arms),
+  expected pass, and the `calculate_*()` calculators.
+  [`predict()`](https://rdrr.io/r/stats/predict.html) reads a matrix by
+  position, so a list that drifted from the booster’s order would have
+  scored silently wrong. A booster that wants a column cfbfastR does not
+  build now stops `calculate_*()` and direct EP/WP scoring with an error
+  naming both lists. Inside play-by-play the affected column is left
+  `NA` instead (`vegas_wp`, `cp`, `xpass`, the fourth-down WPs, decision
+  EP/WP), or falls back: a bad air-yards booster leaves the game-state
+  `cp`, a bad overtime booster the regulation WP. Today’s bundled
+  boosters match, so no value changes.
 - **New: the fourth-down decision.** On fourth downs, `go_wp` /
   `punt_wp` / `fg_wp` and the comparison columns `go_boost`,
   `go_wp_diff`, `fg_wp_diff`, `punt_wp_diff` and

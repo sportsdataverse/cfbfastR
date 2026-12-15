@@ -92,7 +92,7 @@ lists every function in this family.
 # \donttest{
   try(espn_cfb_team_powerindex(team_id = 61, year = 2024))
 #> ── Team Power Index data from ESPN ─────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-13 04:50:36 UTC
+#> ℹ Data updated: 2026-12-15 03:07:42 UTC
 #> # A tibble: 43 × 21
 #>    season team_id team_name team_abbreviation team_location team_display_name
 #>     <int> <chr>   <chr>     <chr>             <chr>         <chr>            
@@ -115,20 +115,20 @@ lists every function in this family.
   try(espn_cfb_team_powerindex(team_id = 61, year = 2024,
                                team_detail = FALSE))
 #> ── Team Power Index data from ESPN ─────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-13 04:50:36 UTC
+#> ℹ Data updated: 2026-12-15 03:07:42 UTC
 #> # A tibble: 43 × 11
 #>    season team_id team_ref      last_updated metric_group stat_name abbreviation
 #>     <int> <chr>   <chr>         <chr>        <chr>        <chr>     <chr>       
-#>  1   2024 61      http://sport… 2024-12-15T… predictive   fpi       FPI         
-#>  2   2024 61      http://sport… 2024-12-15T… predictive   fpirank   FPI         
-#>  3   2024 61      http://sport… 2024-12-15T… predictive   projecte… PROJ W      
-#>  4   2024 61      http://sport… 2024-12-15T… predictive   projecte… PROJ L      
-#>  5   2024 61      http://sport… 2024-12-15T… predictive   projecte… PROJ TIE    
-#>  6   2024 61      http://sport… 2024-12-15T… predictive   projecte… PROJ WIN% R…
-#>  7   2024 61      http://sport… 2024-12-15T… predictive   probwino… WIN OUT%    
-#>  8   2024 61      http://sport… 2024-12-15T… predictive   probwinc… WIN CONF%   
-#>  9   2024 61      http://sport… 2024-12-15T… predictive   sosremai… REM SOS RNK 
-#> 10   2024 61      http://sport… 2024-12-15T… predictive   accompli… SOR         
+#>  1   2024 61      http://sport… 2025-01-21T… predictive   fpi       FPI         
+#>  2   2024 61      http://sport… 2025-01-21T… predictive   fpirank   FPI         
+#>  3   2024 61      http://sport… 2025-01-21T… predictive   projecte… PROJ W      
+#>  4   2024 61      http://sport… 2025-01-21T… predictive   projecte… PROJ L      
+#>  5   2024 61      http://sport… 2025-01-21T… predictive   projecte… PROJ TIE    
+#>  6   2024 61      http://sport… 2025-01-21T… predictive   projecte… PROJ WIN% R…
+#>  7   2024 61      http://sport… 2025-01-21T… predictive   probwino… WIN OUT%    
+#>  8   2024 61      http://sport… 2025-01-21T… predictive   probwinc… WIN CONF%   
+#>  9   2024 61      http://sport… 2025-01-21T… predictive   sosremai… REM SOS RNK 
+#> 10   2024 61      http://sport… 2025-01-21T… predictive   accompli… SOR         
 #> # ℹ 33 more rows
 #> # ℹ 4 more variables: display_name <chr>, value <dbl>, display_value <chr>,
 #> #   description <chr>
