@@ -431,7 +431,8 @@ create_qbr <- function(play_df, qbr_model = NULL, season = NULL) {
     )
     !sp & !admin & !.qbr_flag(df, "pass") & (said | (late & team_loss))
   }
-  !sp & !kneel & !admin & !untyped
+  # a snap ruled NO PLAY is no scrimmage play, as sdv-py's _erase_no_play_snap
+  !sp & !kneel & !admin & !untyped & !.pbp_no_play_snap(df)
 }
 
 #' Score the bundled QBR model on an aggregate frame

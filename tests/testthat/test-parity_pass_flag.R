@@ -71,3 +71,55 @@ test_that("the NO PLAY ruling ignores a reversed call's account and a try's tail
   out <- .pbp_erase_no_play_snap(df)
   expect_equal(out$pass, c(0, 1, 1, 1))
 })
+
+# The oracle rows through cfbfastR's own penalty_detection() and
+# .pbp_clean_pbp_dat(), then the erase: R's flags, not the helpers' inputs.
+clean_oracle_rows <- function(o) {
+  df <- data.frame(
+    game_id = o$game_id, season = 2025L, id_play = o$id, period = 1,
+    play_type = o$play_type, play_text = o$play_text,
+    change_of_poss = 0, change_of_pos_team = 0,
+    down = 1, distance = 10, yards_to_goal = 75, yards_gained = 0,
+    penalty_1st_conv = FALSE, stringsAsFactors = FALSE
+  )
+  .pbp_clean_pbp_dat(penalty_detection(df))
+}
+
+test_that(".pbp_clean_pbp_dat() books the 21 Penalty-typed completions as sdv-py (2025 release)", {
+  o <- read_flag_oracle("penalty_completion")
+  out <- clean_oracle_rows(o)
+  expect_equal(nrow(out), nrow(o))
+  expect_identical(out$id_play, o$id)
+  for (f in c("pass", "completion", "pass_attempt", "target")) {
+    bad <- (out[[f]] == 1) != o[[f]]
+    expect_equal(sum(bad), 0L, info = paste(f, paste(head(o$play_text[bad], 2), collapse = " | ")))
+  }
+  expect_equal(sum(out$pass), 21)
+  expect_false(".pen_completion" %in% names(out))
+})
+
+test_that("cleaned, then erased, the NO PLAY snaps carry sdv-py's flags (2025 release)", {
+  o <- read_flag_oracle("no_play_text")
+  cleaned <- clean_oracle_rows(o)
+  out <- .pbp_erase_no_play_snap(cleaned)
+  expect_identical(out$id_play, o$id)
+  erased <- !(o$pass %in% TRUE) & !(o$rush %in% TRUE)
+  flags <- c("pass", "rush", "completion", "pass_attempt", "target", "sack")
+  for (f in flags) expect_true(all(out[[f]][erased] == 0), info = f)
+  # R had flagged pass-typed ones among them, so the erase did something
+  expect_gt(sum(cleaned$pass[erased]), 40)
+  # the 18 that sdv-py keeps are left as R's own rules booked them
+  for (f in flags) expect_identical(out[[f]][!erased], cleaned[[f]][!erased], info = f)
+})
+
+test_that("the engine erases a NO PLAY snap after the depth / direction read and before cp", {
+  skip_on_cran()
+  # deparse() writes a |> chain as nested calls, outermost first: a later
+  # step sits earlier in the text
+  steps <- paste(deparse(body(.run_epa_wpa)), collapse = "\n")
+  at <- function(f) regexpr(f, steps, fixed = TRUE)[[1]]
+  expect_gt(at(".pbp_add_pass_direction_cols("), 0L)
+  expect_gt(at(".pbp_erase_no_play_snap("), 0L)
+  expect_lt(at(".pbp_erase_no_play_snap("), at(".pbp_add_pass_direction_cols("))
+  expect_gt(at(".pbp_erase_no_play_snap("), at(".pbp_add_cp_cpoe("))
+})
