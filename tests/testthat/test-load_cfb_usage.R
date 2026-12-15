@@ -191,6 +191,24 @@ test_that("load_cfb_usage_players appends to a database", {
   expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM usage")$n, 6)
 })
 
+test_that("a database load writes nothing when one season's file cannot be read", {
+  skip_if_not_installed("arrow")
+  skip_if_not_installed("RSQLite")
+  serve_slices("usage_players", edit = function(df, season) if (season == "2026") data.table::data.table() else df)
+  con <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  expect_error(load_cfb_usage_players(c(2025, 2026), dbConnection = con, tablename = "usage"),
+               "season 2026")
+  expect_false(DBI::dbExistsTable(con, "usage"))
+})
+
+test_that("an empty seasons vector reads no file and returns the documented empty frame", {
+  local_mocked_bindings(parquet_from_url = function(url) stop("no read expected: ", url))
+  out <- load_cfb_usage_teams(integer())
+  expect_equal(nrow(out), 0L)
+  expect_named(out, names(.cfb_espn_cols$load_cfb_usage_teams))
+})
+
 # Published 2026-12-14: rows in each tag's first season and in 2024, and the
 # column names every season carries.
 usage_expected <- list(

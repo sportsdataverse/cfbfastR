@@ -18,13 +18,24 @@
             all(seasons >= first_season),
             all(seasons <= most_recent_cfb_season()))
 
+  # No seasons, no URLs: paste0() would otherwise build one file name with no season.
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
-                 tag, "/", sub("^espn_cfb_", "", tag), "_", seasons, ".parquet")
+                 tag, "/", sub("^espn_cfb_", "", tag), "_", seasons, ".parquet", recycle0 = TRUE)
 
   p <- NULL
   if (is_installed("progressr")) p <- progressr::progressor(along = seasons)
 
   out <- lapply(urls, progressively(parquet_from_url, p))
+  # A failed read is a zero-column table (a published file always has columns).
+  # Appending the other seasons would leave a partial batch that a retry
+  # duplicates, so a database load writes nothing unless every file was read.
+  failed <- seasons[!vapply(out, ncol, integer(1))]
+  if (in_db && length(failed)) {
+    cli::cli_abort(c(
+      "Could not read {ngettext(length(failed), 'season', 'seasons')} {paste(failed, collapse = ', ')} of the ESPN college football {label} release.",
+      "i" = "Nothing was written to {.val {tablename}}; retry once the files can be read."
+    ))
+  }
   out <- post(data.table::rbindlist(out, use.names = TRUE, fill = TRUE))
   if (in_db) {
     DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
