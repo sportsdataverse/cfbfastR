@@ -140,7 +140,7 @@
               ignore_case = TRUE
             )) & !is.na(.data$play_text)) |
           (.data$play_type == "Fumble Recovery (Opponent) Touchdown" &
-            stringr::str_detect(.data$play_text, regex("pass complete|pass incomplete",
+            stringr::str_detect(.data$play_text, regex("pass complete|pass incomplete|pass intercepted",
               ignore_case = TRUE
             )) & !is.na(.data$play_text)) |
           # a strip-sack returned for a score is a pass play (a dropback and a
@@ -149,6 +149,14 @@
             stringr::str_detect(.data$play_text, regex("sacked",
               ignore_case = TRUE
             )) & !is.na(.data$play_text)) |
+          # An interception is a pass attempt on every interception type, as
+          # sdv-py books it: ESPN's "Pass Interception" and "Interception
+          # Return" (2004-2013 feeds) were neither pass nor anything else here
+          (.data$play_type %in% c(
+            "Interception Return", "Interception Return Touchdown",
+            "Pass Interception", "Pass Interception Return"
+          ) & stringr::str_detect(.data$play_text, regex("intercept", ignore_case = TRUE)) &
+            !is.na(.data$play_text)) |
           # ESPN's 2025+ "Fumble" type (no recovery, e.g. out of bounds): a
           # completion, an incompletion or a pick fumbled away is a pass, as
           # sdv-py books it
@@ -181,7 +189,9 @@
       # pass intercepted", or a replay's "(Original Play: ...)") reads as both
       # a rush and a pass. sdv-py's tie-break: unreviewed, it is the play its
       # text names first; reviewed, the ruling decides (a pass only when it
-      # names no run). A sack stays a pass.
+      # names no run). A sack stays a pass. (R's sack_vec also counts a
+      # Safety whose text says "sacked", sdv-py's does not; no release row
+      # 2004-2026 is such a safety with run text too.)
       .both = .data$rush == 1 & .data$pass == 1 & .data$sack_vec == 0,
       .pass_ruling = .pbp_pass_ruling(.data$play_text),
       rush = ifelse(.data$.both & .data$.pass_ruling, 0, .data$rush),

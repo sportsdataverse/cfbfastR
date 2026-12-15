@@ -503,19 +503,25 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   foul (15 now match sportsdataverse-py); and the running pass and rush EPA
   totals (`home_EPA_pass`, `total_home_EPA_pass`, ...) move from the first
   affected play of a game on.
-- Fumble plays get their `pass` and `rush` flags as sportsdataverse-py sets
-  them, and so do the completion, attempt, target, sack and interception
-  flags that follow. Counts are from the 2025 `espn_cfb_pbp` release:
+- Fumble and interception plays get their `pass` and `rush` flags as
+  sportsdataverse-py sets them, and so do the completion, attempt, target,
+  sack and interception flags that follow. This is the v2 engine, the
+  default; the pinned legacy engine (`engine = "legacy"`, `clean_pbp_dat()`)
+  is unchanged. Counts are from the 2025 `espn_cfb_pbp` release unless noted:
   - ESPN's 2025+ "Fumble" type (a fumble with no recovery, e.g. out of
     bounds) is a pass or a run by its text: 30 passes and 42 runs of 76 rows.
     A completion fumbled out of bounds is a completion, attempt and target; a
     pick whose returner fumbled out of bounds is typed "Interception Return".
   - A fumbled run in ESPN's 2025+ wording ("rush right for 6 yards gain ...
     fumbled") or the stats crews' ("rush middle , fumble by") is a rush on
-    every fumble type, not only "run for": 397 more fumble recoveries (a 398th
-    is a NO PLAY snap, which is erased). The match is case-sensitive, as in
+    every fumble type and on a safety, not only "run for": 401 more rows (397
+    fumble recoveries, 2 fumble-return touchdowns, 2 safeties; a 402nd is a
+    NO PLAY snap, which is erased). The match is case-sensitive, as in
     sportsdataverse-py, so a defensive score's appended "(X Run for Two-Point
     Conversion)" is not a run.
+  - An interception is a pass on every interception type. ESPN's summary feed
+    types the 2004-2013 picks "Pass Interception" (1,533 in 2010), which was
+    no pass here.
   - A strip-sack ESPN's core-v2 feed types "Fumble Recovery (Opponent)
     Touchdown" is a pass and a sack (6 rows; the summary feed types them
     otherwise).
@@ -528,16 +534,19 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
     replay review, the play the ruling names, as in sportsdataverse-py.
   - A run that fumbles on fourth down is no longer retyped a lost fumble (a
     turnover on downs), and a pick whose returner fumbles is no longer
-    retyped a strip-sack, as in sportsdataverse-py. A fumbled pass with no
-    `down` keeps its type; its `play_type` was `NA`.
-- `yds_receiving` stops at a lateral after the catch: "complete to X ... for
-  12 yards to the UTEP37 lateral to Y for 3 yards loss" is 12, not -12.
-  sportsdataverse-py read the lateral's loss on 6 rows of the 2025 release (-3
-  on that one) and makes the same change.
-- On the 51 games from 2025 that hold these rows, `wpa` does not change and
-  `EPA` changes on 2 of 9,372 rows: a fumble now flagged a run or pass is
-  retyped a lost fumble because cfbfastR's `change_of_poss` says the ball
-  changed hands and sportsdataverse-py's does not.
+    retyped a strip-sack, as in sportsdataverse-py.
+  - `yds_penalty` keeps the value it had: a run flagged only by its 2025+
+    wording gets no yardage fallback. Reading the enforced yards from the
+    text, as sportsdataverse-py does, is a separate change.
+- `yds_receiving` stops at a lateral after the catch ("lateral to" or "lat.
+  to"): "complete to X ... for 12 yards to the UTEP37 lateral to Y for 3
+  yards loss" is 12, not -12. sportsdataverse-py read the lateral's yards on 9
+  rows of the 2025 release (-3 on that one) and makes the same change.
+- On 51 of the 296 games from 2025 that hold these rows (87 of the 514
+  fixture rows, all 9 strip-sack touchdowns), `wpa` and `yds_penalty` do not
+  change and `EPA` changes on 2 of 9,372 rows: a fumble now flagged a run or pass is retyped a lost
+  fumble because cfbfastR's `change_of_poss` says the ball changed hands and
+  sportsdataverse-py's does not.
 - `load_cfb_pbp()` documents that it reads the CFBD-derived release while
   sportsdataverse-py's `load_cfb_pbp()` reads `espn_cfb_pbp`, which
   `load_espn_cfb_pbp()` reads; the two differ in rows, columns and types

@@ -5,8 +5,9 @@ differently from sportsdataverse-py (ACC-2026-0344):
 
 * `family = "fumble_type"`: every row ESPN typed "Fumble" (2025+: a fumble with no recovery, e.g. out of
   bounds). sdv-py reads the pass or run in its text; cfbfastR had no "Fumble" arm, so neither flag.
-* `family = "fumble_run"`: every row typed a fumble recovery whose text is a run in ESPN's 2025+ form
-  ("rush right for 6 yards gain") and not the older "run for". cfbfastR's rush rule read "run for" only.
+* `family = "fumble_run"`: every row typed a fumble recovery, "Fumble Return Touchdown" or "Safety" whose
+  text is a run in ESPN's 2025+ form ("rush right for 6 yards gain") and not the older "run for".
+  cfbfastR's rush rule read "run for" only.
 * `family = "fumble_td_sack"`: every strip-sack sdv-py types "Fumble Recovery (Opponent) Touchdown". ESPN's
   summary endpoint (sdv-py's input, `orig_play_type`) types none of them so, but its core-v2 feed (cfbfastR's
   input) types six of the nine so, and cfbfastR's pass rule had no "sacked" arm for that type. The core-v2 type
@@ -16,7 +17,7 @@ differently from sportsdataverse-py (ACC-2026-0344):
   returner fumbled). Both libraries booked it a completion; sdv-py now books it an interception and an
   attempt, not a completion. The release still holds the old flags until the next reprocess, so the R
   test asserts the corrected flags itself.
-* `family = "lateral_catch"`: every completion with a lateral after the catch. Both libraries read the
+* `family = "lateral_catch"`: every completion with a lateral after the catch ("lateral to" or "lat. to"). Both libraries read the
   lateral's "N yards loss" as the receiver's; the release still holds sdv-py's old value on the rows
   that moved, and the R test reads the expected value from the catch's own text.
 
@@ -54,10 +55,10 @@ FR = [
 RUSH_RE = r"\brush (?:(?:left|right|middle) )?(?:for\b|,)"
 EXPECTED = {
     "fumble_type": 76,
-    "fumble_run": 398,
+    "fumble_run": 402,
     "fumble_td_sack": 9,
     "fumble_pick": 8,
-    "lateral_catch": 16,
+    "lateral_catch": 19,
 }
 # ESPN core-v2's own type for the fumble_td_sack rows (espn_cfb_pbp_v2(<game>)$orig_play_type, 2026-12-15)
 CORE_V2 = {
@@ -109,7 +110,11 @@ ot = pl.col("orig_play_type")
 fam = (
     pl.when(ot == "Fumble")
     .then(pl.lit("fumble_type"))
-    .when(ot.is_in(FR) & t.str.contains(RUSH_RE) & ~t.str.contains("run for"))
+    .when(
+        ot.is_in([*FR, "Safety", "Fumble Return Touchdown"])
+        & t.str.contains(RUSH_RE)
+        & ~t.str.contains("run for")
+    )
     .then(pl.lit("fumble_run"))
     .when(
         (pl.col("type.text") == "Fumble Recovery (Opponent) Touchdown")
@@ -120,7 +125,10 @@ fam = (
         ot.is_in(FR) & (pl.col("pass") == True) & t.str.contains("(?i)pass intercepted")
     )
     .then(pl.lit("fumble_pick"))
-    .when((pl.col("pass") == True) & t.str.contains(r"(?i)\bcomplete\b.*\blateral"))
+    .when(
+        (pl.col("pass") == True)
+        & t.str.contains(r"(?i)\bcomplete\b.*\b(?:lateral|lat\.)")
+    )
     .then(pl.lit("lateral_catch"))
     .otherwise(None)
     .alias("family")
@@ -154,7 +162,9 @@ oracle = (
 got = dict(oracle.group_by("family").len().iter_rows())
 assert got == EXPECTED, f"counts {got}, expected {EXPECTED}"
 sacks = oracle.filter(pl.col("family") == "fumble_td_sack")["id"].to_list()
-assert sorted(sacks) == sorted(CORE_V2), "fumble_td_sack ids moved; re-read their core-v2 types"
+assert sorted(sacks) == sorted(CORE_V2), (
+    "fumble_td_sack ids moved; re-read their core-v2 types"
+)
 oracle.write_parquet(
     OUT / "fumble_pass_oracle.parquet", compression="zstd", compression_level=22
 )

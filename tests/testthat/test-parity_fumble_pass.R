@@ -37,8 +37,8 @@ test_that("the fixture holds the rows it was written against", {
   expect_equal(
     as.list(table(o$family)[c("fumble_type", "fumble_run", "fumble_td_sack", "fumble_pick",
                               "lateral_catch")]),
-    list(fumble_type = 76L, fumble_run = 398L, fumble_td_sack = 9L, fumble_pick = 8L,
-         lateral_catch = 16L)
+    list(fumble_type = 76L, fumble_run = 402L, fumble_td_sack = 9L, fumble_pick = 8L,
+         lateral_catch = 19L)
   )
 })
 
@@ -105,11 +105,13 @@ test_that("a lateral after the catch is not the receiver's yards", {
   o <- fumble_oracle()
   r <- run_fumble_rule(o)
   k <- o$family == "lateral_catch"
-  # the four where the release read the lateral's loss as the catch's; sdv-py
-  # reads the catch from the next reprocess (12 is the UTEP row of #246's body)
-  moved <- c("401754577814" = 15, "401757309896" = 12, "401762512767" = 5, "401762515377" = 1)
+  # the seven where the release read the lateral's yards as the catch's
+  # ("lateral to" and "lat. to"); sdv-py reads the catch from the next
+  # reprocess (12 is the UTEP row of #246's body)
+  moved <- c("401754577814" = 15, "401757309896" = 12, "401762512767" = 5, "401762515377" = 1,
+             "401752707104999901" = 7, "401754371104999901" = 4, "401769073104999901" = 2)
   expect_equal(r$yds_receiving[match(names(moved), o$id)], unname(moved))
-  expect_equal(o$yds_receiving[match(names(moved), o$id)], c(-7, -3, -8, -2))
+  expect_equal(o$yds_receiving[match(names(moved), o$id)], c(-7, -3, -8, -2, -1, -4, 0))
   same <- k & !(o$id %in% names(moved))
   expect_equal(sum(same), 12L)
   expect_equal(r$yds_receiving[same], o$yds_receiving[same])
@@ -144,4 +146,69 @@ test_that("a row read as both a rush and a pass is the play its text names first
   expect_equal(out$rush, rep(1, 4))
   expect_equal(out$pass, rep(0, 4))
   expect_false(.pbp_pass_ruling(NA_character_))
+  # Reviewed rows of the 2026 release: the run stood, the pass is only the
+  # reversed call's ("(Original Play: ... pass incomplete ...)"). sdv-py books
+  # each a rush only. No release row 2004-2026 that reads as both names the
+  # pass first, so the pass side of the rule has no real row to test.
+  rev <- data.frame(
+    game_id = c("401856787", "401858428", "401856851"), season = 2026L,
+    id_play = c("401856787121", "401858428100", "401856851730"),
+    play_type = c("Fumble Recovery (Opponent)", "Fumble Recovery (Own)", "Fumble Recovery (Opponent)"),
+    play_text = c(
+      "(06:12) Shotgun #10 C.Johnson rush right for 8 yards loss to the SU22 lateral to #6 T.Holly for 0 yards to the SU22 fumbled by #6 T.Holly at SU22 recovered by HOU #12 S.Fotu at SU22, End Of Play. The previous play is under automatic review - \"Backwards pass\". CALL OVERTURNED. (Original Play: (06:12) Shotgun #10 C.Johnson pass incomplete short right to #6 T.Holly thrown to SU22 QB hurried by #1 J.Yates PENALTY SU Chop Block declined)",
+      "(07:04) Shotgun #12 B.Lowry rush left for 7 yards loss to the UOM44 fumbled by #12 B.Lowry at UOM44 recovered by WMU #24 O.Mataele at UOM44, End Of Play. The previous play is under automatic review - \"Fumble\". CALL OVERTURNED. (Original Play: (07:04) Shotgun #12 B.Lowry pass incomplete short left to #24 O.Mataele thrown to UOM43)",
+      "(02:13) Shotgun #4 J.French IV rush left for 6 yards loss to the HOU42 lateral to #7 Z.Perry for 0 yards to the HOU42 fumbled by #7 Z.Perry at HOU42 recovered by HOU #17 C.Brathwaite at HOU39, End Of Play. The previous play is under automatic review - \"Backwards pass\". CALL OVERTURNED. (Original Play: (02:13) Shotgun #4 J.French IV pass incomplete short left to #7 Z.Perry thrown to HOU41)"
+    ),
+    period = 1, down = 2, distance = 10, yards_to_goal = 60, yards_gained = 0,
+    change_of_poss = 0L, change_of_pos_team = 0
+  )
+  ruling <- stringr::str_remove(stringr::str_remove(rev$play_text, .QBR_REVIEW_TAIL_RE), .QBR_REVIEW_NOTE_RE)
+  expect_true(all(ruling != rev$play_text))
+  expect_false(any(.pbp_pass_ruling(rev$play_text)))
+  out <- .pbp_clean_pbp_dat(penalty_detection(rev), season = 2026L)
+  expect_equal(out$rush, rep(1, 3))
+  expect_equal(out$pass, rep(0, 3))
+})
+
+test_that("a pick-six whose returner fumbled stays an interception touchdown, as sdv-py", {
+  skip_on_cran()
+  # 400934555104956001 (2017), ESPN type "Pass Interception Return": a pass,
+  # a fumble and a change of possession on a touchdown, which the strip-sack
+  # touchdown retype would read as a lost fumble without its interception guard
+  df <- data.frame(
+    game_id = "400934555", season = 2017L, id_play = "400934555104956001",
+    play_type = "Pass Interception Return",
+    play_text = "Nic Shimonek pass intercepted for a TD Jeff Gladney return for 93 yds for a TD Jeff Gladney fumbled, recovered by TCU Jeff Gladney for a TD, (Cole Bunce KICK)",
+    period = 1, down = 1, distance = 10, yards_to_goal = 75, yards_gained = 0,
+    change_of_poss = 1L, change_of_pos_team = 1
+  )
+  out <- .pbp_clean_pbp_dat(penalty_detection(df), season = 2017L)
+  # the release (sdv-py) types it "Interception Return Touchdown"
+  expect_equal(out$play_type, "Interception Return Touchdown")
+  expect_equal(c(out$pass, out$int), c(1, 1))
+  # 262802084136 (2006), ESPN type "Pass Interception", no "for a TD" phrase
+  # to retype it back: without the guard it becomes a lost fumble, no pick
+  df2 <- data.frame(
+    game_id = "262802084", season = 2006L, id_play = "262802084136", play_type = "Pass Interception",
+    play_text = "Nate Davis pass intercepted by Kareem Byrom at the BalSt 43, returned for 42 yards, fumbled in the endzone, recovered by Ronald Hilaire for a TOUCHDOWN.",
+    period = 1, down = 3, distance = 10, yards_to_goal = 57, yards_gained = 0,
+    change_of_poss = 1L, change_of_pos_team = 1
+  )
+  out2 <- .pbp_clean_pbp_dat(penalty_detection(df2), season = 2006L)
+  expect_equal(c(out2$pass, out2$int, out2$pass_attempt, out2$completion), c(1, 1, 1, 0))
+  expect_true(out2$play_type %in% c("Interception Return", "Interception Return Touchdown"))
+})
+
+test_that("an interception is a pass on every interception type, as sdv-py books it", {
+  skip_on_cran()
+  # ESPN's summary feed types every 2010 pick "Pass Interception" (1,533
+  # rows); the release (sdv-py) books each a pass. 302450005108 (2010):
+  df <- data.frame(
+    game_id = "302450005", season = 2010L, id_play = "302450005108", play_type = "Pass Interception",
+    play_text = "David Isabelle pass intercepted by Brentley Harstad at the UAB 38, returned for 38 yards for a TOUCHDOWN.",
+    period = 1, down = 2, distance = 10, yards_to_goal = 62, yards_gained = 0,
+    change_of_poss = 1L, change_of_pos_team = 1
+  )
+  out <- .pbp_clean_pbp_dat(penalty_detection(df), season = 2010L)
+  expect_equal(c(out$pass, out$int, out$pass_attempt, out$completion), c(1, 1, 1, 0))
 })

@@ -69,18 +69,19 @@ game; play `id` is the ESPN play id):
   polars 2.2.0 by
   `data-raw/parity_pass_flag_oracle.py` (env `CFB_PBP_DIR`), which asserts the four counts; do not
   hand-edit the parquet.
-- `fumble_pass_oracle.parquet` — 507 rows of the 2025 `espn_cfb_pbp` release, with sdv-py's own
+- `fumble_pass_oracle.parquet` — 514 rows of the 2025 `espn_cfb_pbp` release, with sdv-py's own
   flags, yards and final play type (`sdv_play_type`) and ESPN's own summary-feed type
   (`orig_play_type`, the test's input): every row ESPN typed "Fumble" (`fumble_type`, 76), every fumble
-  recovery whose text is a run in the 2025+ "rush right for" wording (`fumble_run`, 398), every
+  recovery, fumble-return touchdown or safety whose text is a run in the 2025+ "rush right for" wording
+  (`fumble_run`, 402), every
   strip-sack sdv-py types "Fumble Recovery (Opponent) Touchdown" (`fumble_td_sack`, 9; their ESPN
   core-v2 type, cfbfastR's own input, is stored as `core_v2_play_type`, read from
   `espn_cfb_pbp_v2()` on 2026-12-15), every pass typed a fumble recovery whose text says it was
-  intercepted (`fumble_pick`, 8) and every completion with a lateral after the catch
-  (`lateral_catch`, 16). `test-parity_fumble_pass.R` runs cfbfastR's own `penalty_detection()`,
+  intercepted (`fumble_pick`, 8) and every completion with a lateral after the catch, "lateral to" or "lat. to"
+  (`lateral_catch`, 19). `test-parity_fumble_pass.R` runs cfbfastR's own `penalty_detection()`,
   `.pbp_clean_pbp_dat()`, `add_yardage()` and NO PLAY erase on them. The release still holds sdv-py's
-  old completion / interception flags on the 8 picks and its old receiving yards on 6 rows with a
-  lateral after the catch (4 in `lateral_catch`, 2 in `fumble_type`); sdv-py changes both at the
+  old completion / interception flags on the 8 picks and its old receiving yards on 9 rows with a
+  lateral after the catch (7 in `lateral_catch`, 2 in `fumble_type`); sdv-py changes both at the
   next reprocess, and the test asserts the corrected values there. Release names `text` /
   `scoringPlay` / `start.down` / `start.distance` / `start.yardsToEndzone` / `statYardage` are stored
   as `play_text` / `scoring_play` / `down` / `distance` / `yards_to_goal` / `yards_gained`. Captured

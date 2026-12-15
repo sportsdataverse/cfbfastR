@@ -62,10 +62,10 @@ add_yardage <- function(play_df, season = NULL) {
       clean_play_text()
   }
   # A completion's text up to a lateral that follows the catch: the lateral's
-  # yards ("... for 12 yards to the UTEP37 lateral to #6 K.Odom for 3 yards
+  # or "lat. to" yards ("... for 12 yards to the UTEP37 lateral to #6 K.Odom for 3 yards
   # loss") are the ball carrier's, not the receiver's (sdv-py's _catch_text)
   play_df$.catch_text <- play_df$cleaned_text
-  has_lateral <- grepl("lateral", play_df$cleaned_text, ignore.case = TRUE)
+  has_lateral <- grepl("lat", play_df$cleaned_text, ignore.case = TRUE)
   play_df$.catch_text[has_lateral] <- sub(.LATERAL_AFTER_CATCH_RE, "\\1",
                                           play_df$cleaned_text[has_lateral], perl = TRUE)
 
@@ -277,13 +277,22 @@ add_yardage <- function(play_df, season = NULL) {
         TRUE ~ NA_real_
       )
     )
+  rush_by_new_text <- play_df$play_type %in% c(
+    "Safety", "Fumble Recovery (Opponent)", "Fumble Recovery (Opponent) Touchdown",
+    "Fumble Recovery (Own)", "Fumble Recovery (Own) Touchdown", "Fumble Return Touchdown", "Fumble"
+  ) & !stringr::str_detect(dplyr::coalesce(play_df$play_text, ""), stringr::regex("run for", ignore_case = TRUE))
+  rush_fallback_ok <- !rush_by_new_text
   suppressWarnings(
     play_df <- play_df |>
       dplyr::mutate(
         yds_penalty = as.numeric(dplyr::case_when(
           .data$penalty_detail %in% c("Penalty Declined", "Penalty Offset") ~ 0,
           !is.na(.data$yds_penalty) ~ as.numeric(.data$yds_penalty),
-          !is.na(.data$penalty_detail) & is.na(.data$yds_penalty) & .data$rush == 1 ~ as.numeric(.data$yards_gained) - as.numeric(.data$yds_rushed),
+          # a fumbled run flagged by its 2025+ text alone ("rush right for ...")
+          # keeps the NA it had before that flag; sdv-py reads these yards from
+          # the text, a port still to come
+          !is.na(.data$penalty_detail) & is.na(.data$yds_penalty) & .data$rush == 1 &
+            rush_fallback_ok ~ as.numeric(.data$yards_gained) - as.numeric(.data$yds_rushed),
           !is.na(.data$penalty_detail) & is.na(.data$yds_penalty) & .data$int == 1 ~ as.numeric(.data$yards_gained) - as.numeric(.data$yds_int_return),
           !is.na(.data$penalty_detail) & is.na(.data$yds_penalty) & .data$pass == 1 & .data$sack == 0 &
             .data$play_type != "Pass Incompletion" ~ as.numeric(.data$yards_gained) - as.numeric(.data$yds_receiving),
@@ -301,5 +310,6 @@ add_yardage <- function(play_df, season = NULL) {
 
 # A completion's text up to a lateral that follows the catch (group 1), as
 # sdv-py's `_LATERAL_AFTER_CATCH_RE`. PCRE here, Rust regex there: no
-# lookaround, and (*UCP) makes PCRE's \b Unicode-aware as Rust's is.
-.LATERAL_AFTER_CATCH_RE <- "(*UCP)(?is)(complete\\b.*?)\\s*,?\\s*\\blateral(?:ed)?\\b.*"
+# lookaround, and (*UCP) makes PCRE's \b Unicode-aware as Rust's is. ESPN
+# also writes "lat. to" (2014+).
+.LATERAL_AFTER_CATCH_RE <- "(*UCP)(?is)(complete\\b.*?)\\s*,?\\s*\\b(?:lateral(?:s|l?ed)?\\b|lat\\.).*"
