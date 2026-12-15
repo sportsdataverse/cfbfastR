@@ -23,7 +23,8 @@
   # .wp_predict() handles either model generation and derives `is_home`, the
   # one bundle feature the frame does not already carry.
   df$wp_before <- .wp_predict(wp_model, df, season = season,
-                              second = .ot_second_possession(df))
+                              second = .ot_second_possession(df),
+                              first_scored = .ot_first_scored(df))
   # Kickoff plays
   # Calculate EP before at kickoff as what happens if it was a touchback
   # 25 yard line in 2012 and onwards, the 20 through 2011
@@ -44,10 +45,25 @@
     function(x) {
       df |>
         dplyr::filter(.data$game_id == x) |>
+        .pbp_timeouts_take_next() |>
         .pbp_wpa_calcs_naive()
     }
   ))
   return(df2)
+}
+
+#' Timeout rows take the next real play's `wp_before` / `vegas_wp`
+#'
+#' [.wp_timeout_takes_next()] on one game, after the kickoff overlay and before
+#' the WPA overlays, as sdv-py's `_apply_wp_derivation` does.
+#'
+#' @param df One game's plays, ordered.
+#' @keywords internal
+#' @noRd
+.pbp_timeouts_take_next <- function(df) {
+  df$wp_before <- .wp_timeout_takes_next(df, df$wp_before)
+  if ("vegas_wp" %in% names(df)) df$vegas_wp <- .wp_timeout_takes_next(df, df$vegas_wp)
+  df
 }
 
 #' Modular PBP -- WPA overlays for an arbitrary win-probability column
@@ -89,6 +105,7 @@
     df$play_type == "Timeout", wpa_base,
   ifelse(wpa_change_ind == 1, wpa_change, wpa_base))))
 
+  ifelse(df$play_type %in% "Timeout" & !is.na(wp), 0,
   ifelse(df$end_of_half == 1 & df$play_type != "Timeout",
     wpa_half_end,
     ifelse((df$lead_play_type %in% c("End Period", "End of Half")) & df$change_of_pos_team == 0,
@@ -98,7 +115,7 @@
         ifelse(wpa_change_ind == 1, wpa_change, wpa_base)
       )
     )
-  )
+  ))
 }
 
 #' Modular PBP -- per-game WPA calculations
@@ -148,7 +165,9 @@
       )
       )
       ),
-      wpa = ifelse(.data$end_of_half == 1 & .data$play_type != "Timeout",
+      # a Timeout row is a stoppage on the next snap's board (.wp_timeout_takes_next()): no WPA
+      wpa = ifelse(.data$play_type %in% "Timeout" & !is.na(.data$wp_before), 0,
+      ifelse(.data$end_of_half == 1 & .data$play_type != "Timeout",
         .data$wpa_half_end,
         ifelse((.data$lead_play_type %in% c("End Period", "End of Half")) & .data$change_of_pos_team == 0,
           .data$wpa_base_nxt,
@@ -157,7 +176,7 @@
             ifelse(.data$wpa_change_ind == 1, .data$wpa_change, .data$wpa_base)
           )
         )
-      ),
+      )),
       wp_after = .data$wp_before + .data$wpa,
       def_wp_after = 1 - .data$wp_after,
       home_wp_after = ifelse(.data$pos_team == .data$home,

@@ -254,23 +254,27 @@ state (the published `EP_start` / `EP_end` are that value after the pipeline's p
 scoring rules). `pos_team_won` is for calibration metrics. Re-capture: `python
 data-raw/parity_epa_wp_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit the file. `test-parity_epa_wp.R` pins the SHA-256 of the three boosters the oracle was scored with (`oracle_booster_sha256`: `ep_model.ubj`, `wp_naive.ubj`, `wp_spread.ubj`). The generator does not update them: after a re-capture against new boosters, set them by hand to each asset's `digest` on the `cfb_model_artifacts` release, without its `sha256:` prefix (the test compares the bare hex) (`gh api repos/sportsdataverse/sportsdataverse-data/releases/tags/cfb_model_artifacts`). The `wp_*_raw` columns are the generator's own booster calls on sdv-py's states, not values read from sdv-py's pipeline, so the WP check confirms R scores those states the same way. Decision-surface WP is compared against `sdvpy_fourth_down_2023_slice.csv` in `test-parity_fourth_down.R`.
 
-`wp_overtime_oracle.csv.gz` — captured 2026-12-03 from sportsdataverse-py `v0.1.4-1303-g3dcf687b6e`
-(the 2026-12-01 boosters, scored on the published 2H-kickoff flag;
+`wp_overtime_oracle.csv.gz` — re-captured 2026-12-15 from sportsdataverse-py `7ec42e9e685`
+(branch `fix/cfb-ot-first-team`: the 2026-12-15 overtime WP refit card, the first-team rule that
+reads a period's first play whatever its down, and Timeout rows on the next snap's board in
+regulation too; the 2026-12-01 boosters, scored on the published 2H-kickoff flag;
 `CFBPlayProcess.run_processing_pipeline()` run offline on the ESPN summary payloads banked in
-cfbfastR-cfb-raw `cfb/json/raw/`, `join_participants = False`). One row per play of two 2025 games
-with a pre-game line that reached overtime: 401760426 (two overtimes; from 2021 a touchdown in the
-second must be followed by a two-point try) and 401761665 (one). Keyed by `game_id` + `id_play`
-(character), in sdv-py's final order (`play_order`). Inputs: the WP start state (as
-`epa_wp_oracle.csv.gz`, plus `play_type` = `type.text`), sdv-py's per-row `ot_second` (`_ot_second`:
-is the possessing team second in its overtime period) and `ot_forced` (`_ot_forced`), and the CP
-inputs (`pass`, `rush`, `completion`, `passing_down`, `air_yards`, `pass_direction`, `qb_hurry`).
-Outputs: `wp_naive_raw` / `wp_spread_raw` (the boosters on the start state, as in
-`epa_wp_oracle.csv.gz`), `wp_naive_adj` / `wp_spread_adj` (those through
-`cfb_wp_overtime.adjust_wp` with `second` and `forced`, exactly as sdv-py's `_wp_predict`), sdv-py's
-published `cp`, `cp_model` and `cp_game_state`, and its published `wp_before_naive` / `wp_before`
-(which its shootout and end-state stages rewrite on top). `test-parity_wp_overtime.R`. Re-capture:
-`python data-raw/parity_wp_overtime_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit
-the file.
+cfbfastR-cfb-raw `cfb/json/raw/`, `join_participants = False`). Every 2023-2025 game that reached
+overtime (`period >= 5` in the published play-by-play: 117 games, 3,168 rows): per game every
+overtime row (1,039), every regulation Timeout row (1,084) and the next row that is not a Timeout.
+Keyed by `game_id` + `id_play` (character), in sdv-py's final order (`play_order`, the position in
+the game's full frame). Inputs: the WP start state (as `epa_wp_oracle.csv.gz`, plus `play_type` =
+`type.text` and `half`), sdv-py's per-row `ot_second` (`_ot_second`), `ot_first_scored`
+(`_ot_first_scored`: has the period's first team scored on an earlier row) and `ot_forced`
+(`_ot_forced`), and the CP inputs (`pass`, `rush`, `completion`, `passing_down`, `air_yards`,
+`pass_direction`, `qb_hurry`). Outputs: `wp_naive_raw` / `wp_spread_raw` (the boosters on the start
+state, as in `epa_wp_oracle.csv.gz`), `wp_naive_adj` / `wp_spread_adj` (those through
+`cfb_wp_overtime.adjust_wp` with `second`, `forced` and `first_scored`, exactly as sdv-py's
+`_wp_predict`), sdv-py's published `cp`, `cp_model` and `cp_game_state`, and its published
+`wp_before_naive` / `wp_before` (its Timeout, shootout and end-state stages on top; the Timeout
+test reads them as the boards a Timeout row takes). `test-parity_wp_overtime.R`. Re-capture:
+`python data-raw/parity_wp_overtime_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`, `CFB_PBP_ROOT`);
+do not hand-edit the file.
 
 `sdvpy_fourth_down_2023_slice.csv` — re-captured 2026-12-12 from sportsdataverse-py
 `2772fbcb828`, which ships the 2026-12-12 FG refit. That commit is on the branch of

@@ -427,12 +427,14 @@ cfb_clear_model_cache <- function() {
 #'   `newdata` wins.
 #' @param second Optional per-row "second possession of the overtime period"
 #'   ([.ot_second_possession()]).
+#' @param first_scored Optional per-row "the period's first team has already
+#'   scored" ([.ot_first_scored()]).
 #' @param adjust `FALSE` returns the regulation booster's raw output.
 #' @return Numeric vector of offense win probabilities, `nrow(newdata)` long.
 #' @keywords internal
 #' @noRd
 .wp_predict <- function(wp_model, newdata, season = NULL, second = NULL,
-                        adjust = TRUE) {
+                        first_scored = NULL, adjust = TRUE) {
   .require_model(wp_model, "win probability")
   if (!inherits(wp_model, "xgb.Booster")) {
     return(as.vector(stats::predict(wp_model, newdata = newdata,
@@ -448,7 +450,8 @@ cfb_clear_model_cache <- function() {
   }
   if (!adjust) return(p)
   .cfb_adjust_wp(p, x, second = second,
-                 forced = .wp_ot_forced(newdata, season))
+                 forced = .wp_ot_forced(newdata, season),
+                 first_scored = first_scored)
 }
 
 #' Per-play forced-two-point flag, or `NULL` when the season is unknown
@@ -950,7 +953,8 @@ cfb_clear_model_cache <- function() {
     .cfb_adjust_wp(as.numeric(stats::predict(model, x)), x,
                    spread_time = spread_time,
                    second = .ot_second_possession(df),
-                   forced = .wp_ot_forced(df, season))
+                   forced = .wp_ot_forced(df, season),
+                   first_scored = .ot_first_scored(df))
   }, silent = TRUE)
   if (inherits(p, "try-error") || length(p) != nrow(df)) return(df)
 
