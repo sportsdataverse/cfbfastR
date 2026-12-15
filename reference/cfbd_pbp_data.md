@@ -175,7 +175,7 @@ the package disables it.
 | def_wp_before | double | Win probability for the defensive team before the play (0-1). |
 | def_wp_after | double | Win probability for the defensive team after the play (0-1). |
 | penalty_detail | character | Parsed penalty description extracted from play text. |
-| yds_penalty | double | Yardage assessed on the penalty. |
+| yds_penalty | double | Enforced penalty yards, signed by the fouling side in the offense's frame: positive when `penalized_team` is the defense, negative when it is the offense. 0 when every foul on the play is declined or offsetting; NA above 25 yards (50 before 2014). |
 | penalty_1st_conv | logical | TRUE when the penalty resulted in a first down conversion. |
 | penalty_count | integer | Number of penalties on the play (count of "penalty" in the play text); 0 when none. |
 | penalty_declined_count | integer | Number of declined penalties on the play (count of "declined" in the play text). |
@@ -230,7 +230,7 @@ the package disables it.
 | is_blocked_fg_turnover | logical | TRUE on a blocked field goal returned for a touchdown or that changed possession; not counted in `is_turnover`. |
 | penalized_team | character | Team id charged with the penalty; NA on plays without a penalty. |
 | penalty_team_id | character | Copy of `penalized_team`. |
-| penalty_yards_signed | integer | Penalty yardage parsed from `yds_penalty` as an integer, 0 when none. The magnitude is reliable; the sign is not a dependable direction. |
+| penalty_yards_signed | integer | `yds_penalty` as an integer, 0 when none: positive when the defense was flagged, negative when the offense was. |
 | air_yardsToEndzone | integer | Catch point in yards from the end zone, parsed from `caught at` or `thrown to` in the play text. NA when the play text names no catch spot, which is most plays. |
 | air_yards | integer | Air yards: `yards_to_goal` minus `air_yardsToEndzone`; NA whenever `air_yardsToEndzone` is NA. |
 | yards_after_catch | integer | Yards after the catch on completions: `yards_gained` minus `air_yards`; NA on other plays or when `air_yards` is NA. |
@@ -643,9 +643,9 @@ Other CFBD PBP:
 #>   player names, *_player_id columns and the `output` tier selector.
 #> • Drop `engine = "legacy"` (or `options(cfbfastR.pbp_engine = "legacy")`) to
 #>   get it back.
-#> • 22:13:47 | Start processing of 1 game...
+#> • 23:37:58 | Start processing of 1 game...
 #> ── Play-by-Play data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-15 22:13:48 UTC
+#> ℹ Data updated: 2026-12-15 23:38:00 UTC
 #> # A tibble: 162 × 364
 #>    season    wk id_play              game_id game_play_number half_play_number
 #>     <dbl> <dbl> <chr>                  <int>            <dbl>            <dbl>

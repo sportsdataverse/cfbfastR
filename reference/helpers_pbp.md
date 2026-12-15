@@ -673,6 +673,12 @@ The original `raw_df` with the following columns appended/redefined:
 
   .
 
+- `yds_penalty`: The foul's stated yards, a number as printed (`NA` when
+  none); `add_yardage()` fills and `.pbp_add_attribution_cols()` signs
+  it.:
+
+  .
+
 - `orig_play_type`: Copy of original play_type label prior to any
   changes by the proceeding functions:
 

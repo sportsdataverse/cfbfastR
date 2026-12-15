@@ -216,6 +216,13 @@ run
 which deletes the cache and the loaded models; do that with a working
 connection, since it also removes the offline fallback.
 
+If a 3.1.0 build installed from R-universe or GitHub since 2026-11-04
+stops with “non-conformable arguments” on a game that reaches overtime,
+update the package and restart R: the bundle’s 2026-12-15 overtime card
+has a column that builds from before
+[\#248](https://github.com/sportsdataverse/cfbfastR/issues/248) cannot
+read. CRAN 3.0.0 is not affected.
+
 ## **Documentation**
 
 - [Package site](https://cfbfastR.sportsdataverse.org/)
