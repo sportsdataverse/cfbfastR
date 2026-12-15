@@ -6,17 +6,21 @@
 
 # One loader body for every tag here: the file is <tag>/<tag minus espn_cfb_>_<season>.parquet.
 .load_cfb_espn_release <- function(tag, seasons, first_season, label, ...,
-                                   dbConnection = NULL, tablename = NULL, post = identity) {
+                                   dbConnection = NULL, tablename = NULL, post = identity,
+                                   default = FALSE) {
   old <- options(list(stringsAsFactors = FALSE, scipen = 999))
   on.exit(options(old), add = TRUE)
 
   in_db <- !is.null(dbConnection) && !is.null(tablename)
 
-  if (isTRUE(seasons)) seasons <- first_season:most_recent_cfb_season()
+  current <- most_recent_cfb_season()
+  # `seasons = TRUE` or the loader's default season (`default = missing(seasons)`).
+  default <- isTRUE(default) || isTRUE(seasons)
+  if (isTRUE(seasons)) seasons <- first_season:current
 
   stopifnot(is.numeric(seasons),
             all(seasons >= first_season),
-            all(seasons <= most_recent_cfb_season()))
+            all(seasons <= current))
 
   # No seasons, no URLs: paste0() would otherwise build one file name with no season.
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
@@ -30,6 +34,13 @@
   # Appending the other seasons would leave a partial batch that a retry
   # duplicates, so a database load writes nothing unless every file was read.
   failed <- seasons[!vapply(out, ncol, integer(1))]
+  # From Aug 15 most_recent_cfb_season() is the new season before its file is
+  # published, so a default load skips that season instead of stopping. A
+  # season the caller named still stops the load.
+  if (in_db && default && current %in% failed) {
+    cli::cli_inform(c("i" = "Season {current} of the ESPN college football {label} release is not published yet (or could not be read); skipped."))
+    failed <- setdiff(failed, current)
+  }
   if (in_db && length(failed)) {
     cli::cli_abort(c(
       "Could not read {ngettext(length(failed), 'season', 'seasons')} {paste(failed, collapse = ', ')} of the ESPN college football {label} release.",
@@ -496,6 +507,8 @@ NULL
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble. When both `dbConnection` and `tablename` are
 #'   supplied, the rows are appended to that table and `NULL` is returned instead.
+#'   In that mode, if a requested season's file cannot be read, the load stops and
+#'   nothing is written; a default load skips the current season until its file is published.
 #'
 #'    |col_name              |types     |description |
 #'    |----------------------|----------|:-----------|
@@ -535,7 +548,7 @@ NULL
 load_cfb_injuries <- function(seasons = most_recent_cfb_season(), ...,
                               dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_injuries", seasons, 2026, "injury reports", ...,
-                         dbConnection = dbConnection, tablename = tablename,
+                         dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
                          post = function(df) .cfb_conform(.cfb_injury_ids_to_integer(df), .cfb_espn_cols$load_cfb_injuries))
 }
 
@@ -562,6 +575,8 @@ NULL
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble. When both `dbConnection` and `tablename` are
 #'   supplied, the rows are appended to that table and `NULL` is returned instead.
+#'   In that mode, if a requested season's file cannot be read, the load stops and
+#'   nothing is written; a default load skips the current season until its file is published.
 #'
 #'    |col_name                 |types     |description |
 #'    |-------------------------|----------|:-----------|
@@ -623,7 +638,7 @@ NULL
 load_cfb_usage_players <- function(seasons = most_recent_cfb_season(), ...,
                                    dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_players", seasons, 2004, "player usage", ...,
-                         dbConnection = dbConnection, tablename = tablename,
+                         dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
                          post = function(df) .cfb_usage_split(df, .load_cfb_usage_players_cols))
 }
 
@@ -649,6 +664,8 @@ NULL
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble. When both `dbConnection` and `tablename` are
 #'   supplied, the rows are appended to that table and `NULL` is returned instead.
+#'   In that mode, if a requested season's file cannot be read, the load stops and
+#'   nothing is written; a default load skips the current season until its file is published.
 #'
 #'    |col_name                 |types     |description |
 #'    |-------------------------|----------|:-----------|
@@ -708,7 +725,7 @@ NULL
 load_cfb_usage_position_groups <- function(seasons = most_recent_cfb_season(), ...,
                                            dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_position_groups", seasons, 2014, "position group usage", ...,
-                         dbConnection = dbConnection, tablename = tablename,
+                         dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
                          post = function(df) .cfb_usage_split(df, .load_cfb_usage_position_groups_cols))
 }
 
@@ -733,6 +750,8 @@ NULL
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble. When both `dbConnection` and `tablename` are
 #'   supplied, the rows are appended to that table and `NULL` is returned instead.
+#'   In that mode, if a requested season's file cannot be read, the load stops and
+#'   nothing is written; a default load skips the current season until its file is published.
 #'
 #'    |col_name                     |types     |description |
 #'    |-----------------------------|----------|:-----------|
@@ -759,7 +778,7 @@ NULL
 load_cfb_usage_tackles <- function(seasons = most_recent_cfb_season(), ...,
                                    dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_tackles", seasons, 2014, "player tackles", ...,
-                         dbConnection = dbConnection, tablename = tablename,
+                         dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
                          post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_tackles))
 }
 
@@ -783,6 +802,8 @@ NULL
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble. When both `dbConnection` and `tablename` are
 #'   supplied, the rows are appended to that table and `NULL` is returned instead.
+#'   In that mode, if a requested season's file cannot be read, the load stops and
+#'   nothing is written; a default load skips the current season until its file is published.
 #'
 #'    |col_name                     |types     |description |
 #'    |-----------------------------|----------|:-----------|
@@ -807,7 +828,7 @@ NULL
 load_cfb_usage_position_group_tackles <- function(seasons = most_recent_cfb_season(), ...,
                                                   dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_position_group_tackles", seasons, 2014, "position group tackles", ...,
-                         dbConnection = dbConnection, tablename = tablename,
+                         dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
                          post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_position_group_tackles))
 }
 
@@ -830,6 +851,8 @@ NULL
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble. When both `dbConnection` and `tablename` are
 #'   supplied, the rows are appended to that table and `NULL` is returned instead.
+#'   In that mode, if a requested season's file cannot be read, the load stops and
+#'   nothing is written; a default load skips the current season until its file is published.
 #'
 #'    |col_name                 |types     |description |
 #'    |-------------------------|----------|:-----------|
@@ -887,7 +910,7 @@ NULL
 load_cfb_usage_teams <- function(seasons = most_recent_cfb_season(), ...,
                                  dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_teams", seasons, 2004, "team usage", ...,
-                         dbConnection = dbConnection, tablename = tablename,
+                         dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
                          post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_teams))
 }
 
@@ -911,6 +934,8 @@ NULL
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble. When both `dbConnection` and `tablename` are
 #'   supplied, the rows are appended to that table and `NULL` is returned instead.
+#'   In that mode, if a requested season's file cannot be read, the load stops and
+#'   nothing is written; a default load skips the current season until its file is published.
 #'
 #'    |col_name         |types     |description |
 #'    |-----------------|----------|:-----------|
@@ -942,7 +967,7 @@ NULL
 load_cfb_usage_drive_scripting <- function(seasons = most_recent_cfb_season(), ...,
                                            dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_drive_scripting", seasons, 2004, "drive scripting", ...,
-                         dbConnection = dbConnection, tablename = tablename,
+                         dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
                          post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_drive_scripting))
 }
 
@@ -965,6 +990,8 @@ NULL
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble. When both `dbConnection` and `tablename` are
 #'   supplied, the rows are appended to that table and `NULL` is returned instead.
+#'   In that mode, if a requested season's file cannot be read, the load stops and
+#'   nothing is written; a default load skips the current season until its file is published.
 #'
 #'    |col_name                     |types     |description |
 #'    |-----------------------------|----------|:-----------|
@@ -1010,7 +1037,7 @@ NULL
 load_cfb_usage_st_kickers <- function(seasons = most_recent_cfb_season(), ...,
                                       dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_st_kickers", seasons, 2004, "special teams kickers", ...,
-                         dbConnection = dbConnection, tablename = tablename,
+                         dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
                          post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_st_kickers))
 }
 
@@ -1033,6 +1060,8 @@ NULL
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble. When both `dbConnection` and `tablename` are
 #'   supplied, the rows are appended to that table and `NULL` is returned instead.
+#'   In that mode, if a requested season's file cannot be read, the load stops and
+#'   nothing is written; a default load skips the current season until its file is published.
 #'
 #'    |col_name                  |types     |description |
 #'    |--------------------------|----------|:-----------|
@@ -1069,7 +1098,7 @@ NULL
 load_cfb_usage_st_punters <- function(seasons = most_recent_cfb_season(), ...,
                                       dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_st_punters", seasons, 2004, "special teams punters", ...,
-                         dbConnection = dbConnection, tablename = tablename,
+                         dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
                          post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_st_punters))
 }
 
@@ -1092,6 +1121,8 @@ NULL
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble. When both `dbConnection` and `tablename` are
 #'   supplied, the rows are appended to that table and `NULL` is returned instead.
+#'   In that mode, if a requested season's file cannot be read, the load stops and
+#'   nothing is written; a default load skips the current season until its file is published.
 #'
 #'    |col_name          |types     |description |
 #'    |------------------|----------|:-----------|
@@ -1122,7 +1153,7 @@ NULL
 load_cfb_usage_st_returners <- function(seasons = most_recent_cfb_season(), ...,
                                         dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_st_returners", seasons, 2004, "special teams returners", ...,
-                         dbConnection = dbConnection, tablename = tablename,
+                         dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
                          post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_st_returners))
 }
 
@@ -1145,6 +1176,8 @@ NULL
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble. When both `dbConnection` and `tablename` are
 #'   supplied, the rows are appended to that table and `NULL` is returned instead.
+#'   In that mode, if a requested season's file cannot be read, the load stops and
+#'   nothing is written; a default load skips the current season until its file is published.
 #'
 #'    |col_name        |types     |description |
 #'    |----------------|----------|:-----------|
@@ -1166,7 +1199,7 @@ NULL
 load_cfb_usage_st_blocks <- function(seasons = most_recent_cfb_season(), ...,
                                      dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_st_blocks", seasons, 2008, "special teams blocks", ...,
-                         dbConnection = dbConnection, tablename = tablename,
+                         dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
                          post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_st_blocks))
 }
 
@@ -1189,6 +1222,8 @@ NULL
 #' @param tablename The name of the data table within the database
 #' @return Returns a `cfbfastR_data` tibble. When both `dbConnection` and `tablename` are
 #'   supplied, the rows are appended to that table and `NULL` is returned instead.
+#'   In that mode, if a requested season's file cannot be read, the load stops and
+#'   nothing is written; a default load skips the current season until its file is published.
 #'
 #'    |col_name                     |types     |description |
 #'    |-----------------------------|----------|:-----------|
@@ -1242,6 +1277,6 @@ NULL
 load_cfb_usage_st_team <- function(seasons = most_recent_cfb_season(), ...,
                                    dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_st_team", seasons, 2004, "team special teams", ...,
-                         dbConnection = dbConnection, tablename = tablename,
+                         dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
                          post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_st_team))
 }

@@ -23,7 +23,9 @@ writes the season data into a database.}
 }
 \value{
 Returns a \code{cfbfastR_data} tibble. When both \code{dbConnection} and \code{tablename} are
-supplied, the rows are appended to that table and \code{NULL} is returned instead.\tabular{lll}{
+supplied, the rows are appended to that table and \code{NULL} is returned instead.
+In that mode, if a requested season's file cannot be read, the load stops and
+nothing is written; a default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    season \tab integer \tab Season the rows were summed over, keyed by the season's starting calendar year -- the same season stamp the released play-by-play carries. \cr
    pos_team_id \tab integer \tab ESPN team id of the possession team (offense); joins to the ESPN teams and schedule datasets on team_id. \cr
