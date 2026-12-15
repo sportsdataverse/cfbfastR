@@ -34,10 +34,19 @@
 #' @noRd
 NULL
 
-#' Snaps that do not say who has the ball (sdv-py `NOT_A_SNAP`)
+#' Rows that do not say who has the ball (sdv-py `NOT_A_SNAP`, plus the
+#' period markers and coin toss sdv-py drops before scoring WP but cfbfastR
+#' keeps: ESPN files some with a team, ahead of an overtime period's first snap)
 #' @keywords internal
 #' @noRd
-.OT_NOT_A_SNAP <- c("Timeout", "End Period", "Penalty")
+.OT_NOT_A_SNAP <- c("Timeout", "End Period", "Penalty", "End of Half", "End of Game",
+                    "End of Regulation", "Coin Toss")
+
+#' Period markers a Timeout row reads past to the next real play (sdv-py drops
+#' them before scoring WP)
+#' @keywords internal
+#' @noRd
+.WP_PERIOD_MARKERS <- c("End Period", "End of Half", "End of Game", "End of Regulation")
 
 #' `(first season, first overtime period)` from which a touchdown must be
 #' followed by a two-point try (sdv-py `OT_TWO_POINT_FORCED_FROM`)
@@ -399,9 +408,10 @@ NULL
 #' ESPN files a Timeout under whichever team called it, with the start state of
 #' the play before, so the boosters (and in overtime the overtime rules) value
 #' a stale, often impossible state: in the 404 reprocessed 2014-25 overtime
-#' games 27 of 281 overtime and 44 of 3,192 regulation Timeout rows sat more
-#' than 0.10 off the next snap's board. The row is a stoppage: it takes the
-#' board of the next play that is not a Timeout, restated for its own team,
+#' games 27 of 281 overtime Timeout rows, and 44 of the 3,192 regulation ones
+#' with a next snap in the same quarter, sat more than 0.10 off that board. The row is a stoppage: it takes the
+#' board of the next play that is not a Timeout or a period marker (sdv-py
+#' drops the markers before scoring WP), restated for its own team,
 #' when that play is in the same overtime period or the same half of
 #' regulation, both teams are known and the play has a board. Otherwise (the
 #' newest row of a game in progress, a timeout before the second-half kickoff)
@@ -421,8 +431,8 @@ NULL
   if (!n || !all(c("play_type", "pos_team", "period") %in% names(df))) return(wp)
   timeout <- df$play_type %in% "Timeout"
   if (!any(timeout)) return(wp)
-  # index of the next row that is not a Timeout (NA past the last)
-  real <- which(!timeout)
+  # index of the next row that is neither a Timeout nor a period marker (NA past the last)
+  real <- which(!timeout & !(df$play_type %in% .WP_PERIOD_MARKERS))
   nxt <- real[findInterval(seq_len(n), real) + 1L]
   nxt[!timeout] <- NA_integer_
   period <- suppressWarnings(as.numeric(as.character(df$period)))
@@ -436,7 +446,7 @@ NULL
     (np == period | (period < 5 & np < 5 & half[nxt] == half))
   team <- df$pos_team
   # the next real play's team, read past one with no team as sdv-py's back-filled _next() does
-  teamed <- which(!timeout & !is.na(team))
+  teamed <- real[!is.na(team[real])]
   lead_team <- team[teamed[findInterval(seq_len(n), teamed) + 1L]]
   take <- timeout & same & !is.na(team) & !is.na(lead_team) & !is.na(wp[nxt])
   take[is.na(take)] <- FALSE

@@ -182,16 +182,31 @@ test_that("in the WPA stage a Timeout row has no WPA and the play before it read
   df$lead_pos_team2 <- dplyr::lead(df$pos_team, 2)
   df$lead_play_type <- dplyr::lead(df$play_type)
   out <- .pbp_wpa_calcs_naive(.pbp_timeouts_take_next(df))
-  # B's Timeout takes the next real play's board (the End Period marker) restated for B
-  expect_equal(out$wp_before[2], 1 - 0.62)
-  expect_equal(out$vegas_wp[2], 1 - 0.58)
+  # B's Timeout reads past the End Period marker to A's next snap, restated for B
+  expect_equal(out$wp_before[2], 1 - 0.63)
+  expect_equal(out$vegas_wp[2], 1 - 0.59)
   # A's Timeout takes B's next snap restated for A
   expect_equal(out$wp_before[5], 1 - 0.30)
   expect_equal(out$wpa[c(2, 5)], c(0, 0))
   expect_equal(out$vegas_wpa[c(2, 5)], c(0, 0))
   expect_equal(out$wp_after[c(2, 5)], out$wp_before[c(2, 5)])
   # the run before B's Timeout is differenced against the next snap's board, not the stale 0.10
-  expect_equal(out$wpa[1], 0.62 - 0.60)
+  expect_equal(out$wpa[1], 0.63 - 0.60)
+})
+
+test_that("a Timeout reads past a play with no team, keeps its value with no next play, and never ends a period's first team", {
+  df <- data.frame(
+    game_id = "1", period = 2, half = 1,
+    play_type = c("Timeout", "Rush", "Rush", "Timeout", "End of Half"),
+    pos_team = c("B", NA, "A", "A", "A"),
+    stringsAsFactors = FALSE
+  )
+  # the next play has no team: its board is restated for the team of the play after it (sdv-py's _next)
+  expect_equal(.wp_timeout_takes_next(df, c(0.9, 0.3, 0.35, 0.8, 0.5)), c(0.7, 0.3, 0.35, 0.8, 0.5))
+  # an overtime period opened by an "End of Game" marker filed under the other team
+  ot <- data.frame(game_id = "1", period = 5, play_type = c("End of Game", "Rush"),
+                   pos_team = c("183", "153"), stringsAsFactors = FALSE)
+  expect_identical(.ot_first_team(ot), c("153", "153"))
 })
 
 test_that("the bundle's card is the 2026-12-15 refit (spread drive column, fitted bound)", {
