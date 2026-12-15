@@ -39,7 +39,11 @@ load_ncaa_mfb_team_stats(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |              |           |             |
 |--------------|-----------|-------------|
@@ -65,7 +69,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_team_stats(2013))
 #> ── NCAA men's football team stats (stats.ncaa.org) from the SportsDataverse data
-#> ℹ Data updated: 2026-12-15 09:31:46 UTC
+#> ℹ Data updated: 2026-12-15 10:48:40 UTC
 #> # A tibble: 207,164 × 10
 #>    contest_id category stat     period away_team away_value home_team home_value
 #>    <chr>      <chr>    <chr>    <chr>  <chr>     <chr>      <chr>     <chr>     

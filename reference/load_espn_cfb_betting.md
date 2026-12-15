@@ -40,7 +40,11 @@ load_espn_cfb_betting(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |                       |           |             |
 |-----------------------|-----------|-------------|
@@ -65,7 +69,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_betting(2004))
 #> ── ESPN college football betting lines from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-15 09:31:14 UTC
+#> ℹ Data updated: 2026-12-15 10:47:32 UTC
 #> # A tibble: 712 × 9
 #>      game_id season  week game_spread over_under home_favorite home_team_spread
 #>        <int>  <int> <int>       <dbl>      <dbl> <lgl>                    <dbl>

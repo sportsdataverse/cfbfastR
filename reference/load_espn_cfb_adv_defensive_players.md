@@ -40,7 +40,11 @@ load_espn_cfb_adv_defensive_players(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |  |  |  |
 |----|----|----|
@@ -70,7 +74,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_defensive_players(2004))
 #> ── college football advanced defensive players from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-15 09:31:04 UTC
+#> ℹ Data updated: 2026-12-15 10:46:59 UTC
 #> # A tibble: 1,744 × 10
 #>    def_pos_team_id def_pos_team    player_name interceptions interceptions_yards
 #>              <int> <chr>           <chr>               <int>               <int>

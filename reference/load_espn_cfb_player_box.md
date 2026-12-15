@@ -39,7 +39,11 @@ load_espn_cfb_player_box(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |  |  |  |
 |----|----|----|
@@ -116,7 +120,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_player_box(2004))
 #> ── ESPN college football player box scores from the SportsDataverse data repo ──
-#> ℹ Data updated: 2026-12-15 09:31:26 UTC
+#> ℹ Data updated: 2026-12-15 10:47:58 UTC
 #> # A tibble: 23,981 × 41
 #>    completions/passingAttem…¹ passingYards yardsPerPassAttempt passingTouchdowns
 #>    <chr>                      <chr>        <chr>               <chr>            

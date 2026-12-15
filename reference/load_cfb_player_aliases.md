@@ -40,7 +40,8 @@ load_cfb_player_aliases(..., dbConnection = NULL, tablename = NULL)
 
 Returns a `cfbfastR_data` tibble with one row per player alias, or
 `NULL` after appending the rows to `tablename` when `dbConnection` and
-`tablename` are both given.
+`tablename` are both given. In that mode, if the file cannot be read,
+the load stops and nothing is written.
 
 |  |  |  |
 |----|----|----|
@@ -68,7 +69,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_player_aliases())
 #> ── college football provider player id aliases from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-15 09:30:34 UTC
+#> ℹ Data updated: 2026-12-15 10:45:49 UTC
 #> # A tibble: 575,951 × 12
 #>    league athlete_id athlete_id_source source    source_player_id team_id
 #>    <chr>  <chr>      <chr>             <chr>     <chr>            <chr>  

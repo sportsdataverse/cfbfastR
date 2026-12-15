@@ -39,7 +39,10 @@ load_cfb_groups(..., dbConnection = NULL, tablename = NULL)
 
 ## Value
 
-Returns a `cfbfastR_data` tibble with one row per group lineage.
+Returns a `cfbfastR_data` tibble with one row per group lineage. When
+both `dbConnection` and `tablename` are supplied, the rows are appended
+to that table and `NULL` is returned instead. In that mode, if the file
+cannot be read, the load stops and nothing is written.
 
 |  |  |  |
 |----|----|----|
@@ -61,7 +64,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_groups())
 #> ── college football conference and division lineages from the SportsDataverse da
-#> ℹ Data updated: 2026-12-15 09:30:23 UTC
+#> ℹ Data updated: 2026-12-15 10:45:32 UTC
 #> # A tibble: 237 × 6
 #>    league group_id                     level      first_season last_season notes
 #>    <chr>  <chr>                        <chr>             <int>       <int> <chr>

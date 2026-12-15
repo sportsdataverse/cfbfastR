@@ -39,7 +39,11 @@ load_ncaa_mfb_rosters(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |                 |           |             |
 |-----------------|-----------|-------------|
@@ -71,7 +75,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_rosters(2013))
 #> ── NCAA men's football rosters (stats.ncaa.org) from the SportsDataverse data re
-#> ℹ Data updated: 2026-12-15 09:31:44 UTC
+#> ℹ Data updated: 2026-12-15 10:48:35 UTC
 #> # A tibble: 25,041 × 16
 #>    team_id team_name  player_id player_name  jersey statcrew_jersey player_class
 #>    <chr>   <chr>      <chr>     <chr>        <chr>  <chr>           <chr>       

@@ -39,7 +39,11 @@ load_cfb_recruiting_proj(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |  |  |  |
 |----|----|----|
@@ -60,7 +64,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_recruiting_proj(2016))
 #> ── college football recruiting projections from the SportsDataverse data repo ──
-#> ℹ Data updated: 2026-12-15 09:30:38 UTC
+#> ℹ Data updated: 2026-12-15 10:46:03 UTC
 #> # A tibble: 201 × 5
 #>    season team_id pred_wins pred_margin pred_net_epa
 #>     <int> <chr>       <dbl>       <dbl>        <dbl>

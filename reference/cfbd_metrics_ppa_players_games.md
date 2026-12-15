@@ -106,7 +106,7 @@ Other CFBD Metrics:
 # \donttest{
   try(cfbd_metrics_ppa_players_games(year = 2019, week = 3, team = "TCU"))
 #> ── Player PPA data from CollegeFootballData.com ────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-15 09:26:47 UTC
+#> ℹ Data updated: 2026-12-15 10:40:37 UTC
 #> # A tibble: 8 × 12
 #>     game_id season  week season_type athlete_id name     position team  opponent
 #>       <int>  <int> <int> <chr>       <chr>      <chr>    <chr>    <chr> <chr>   

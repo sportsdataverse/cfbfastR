@@ -40,7 +40,11 @@ load_cfb_ratings(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |  |  |  |
 |----|----|----|
@@ -71,7 +75,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_ratings(2004))
 #> ── college football season power ratings from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-15 09:30:36 UTC
+#> ℹ Data updated: 2026-12-15 10:45:55 UTC
 #> # A tibble: 118 × 18
 #>    season team_id adj_off_epa adj_def_epa adj_st_epa  adj_net fei_off fei_def
 #>     <int> <chr>         <dbl>       <dbl>      <dbl>    <dbl>   <dbl>   <dbl>

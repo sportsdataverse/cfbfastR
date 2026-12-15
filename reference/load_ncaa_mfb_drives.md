@@ -39,7 +39,11 @@ load_ncaa_mfb_drives(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |                 |           |             |
 |-----------------|-----------|-------------|
@@ -72,7 +76,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_drives(2013))
 #> ── NCAA men's football drives (stats.ncaa.org) from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-15 09:31:34 UTC
+#> ℹ Data updated: 2026-12-15 10:48:16 UTC
 #> # A tibble: 42,185 × 17
 #>    contest_id drive_number quarter period team  start_period start_how
 #>    <chr>             <int>   <int>  <int> <chr>        <int> <chr>    

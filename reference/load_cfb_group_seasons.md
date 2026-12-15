@@ -29,7 +29,10 @@ load_cfb_group_seasons(..., dbConnection = NULL, tablename = NULL)
 
 ## Value
 
-Returns a `cfbfastR_data` tibble with one row per group-season.
+Returns a `cfbfastR_data` tibble with one row per group-season. When
+both `dbConnection` and `tablename` are supplied, the rows are appended
+to that table and `NULL` is returned instead. In that mode, if the file
+cannot be read, the load stops and nothing is written.
 
 |  |  |  |
 |----|----|----|
@@ -54,7 +57,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_group_seasons())
 #> ── college football conference and division names by season from the SportsDatav
-#> ℹ Data updated: 2026-12-15 09:30:22 UTC
+#> ℹ Data updated: 2026-12-15 10:45:27 UTC
 #> # A tibble: 5,550 × 9
 #>    league group_id season level    name  short_name abbreviation parent_group_id
 #>    <chr>  <chr>     <int> <chr>    <chr> <chr>      <chr>        <chr>          

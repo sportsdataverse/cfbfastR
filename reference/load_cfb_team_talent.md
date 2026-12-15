@@ -39,7 +39,11 @@ load_cfb_team_talent(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |                  |           |             |
 |------------------|-----------|-------------|
@@ -62,7 +66,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_team_talent(2005))
 #> ── college football team talent composite from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-15 09:30:49 UTC
+#> ℹ Data updated: 2026-12-15 10:46:28 UTC
 #> # A tibble: 121 × 7
 #>    season team_id team   talent_composite talent_rank blue_chip_ratio n_recruits
 #>     <int>   <int> <chr>             <dbl>       <int>           <dbl>      <int>

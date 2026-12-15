@@ -91,8 +91,8 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_injuries(2026))
 #> ── ESPN college football injury reports from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-15 09:30:24 UTC
-#> # A tibble: 294 × 27
+#> ℹ Data updated: 2026-12-15 10:45:35 UTC
+#> # A tibble: 297 × 27
 #>    as_of_date league season team_id team_display_name  injury_id athlete_id
 #>    <date>     <chr>   <int>   <int> <chr>                  <int>      <int>
 #>  1 2026-09-03 cfb      2026      57 Florida Gators        139830    4693740
@@ -105,7 +105,7 @@ Saiem Gilani
 #>  8 2026-09-05 cfb      2026     242 Rice Owls             169675    4869581
 #>  9 2026-09-05 cfb      2026     258 Virginia Cavaliers    167600    4871220
 #> 10 2026-09-06 cfb      2026      57 Florida Gators        139830    4693740
-#> # ℹ 284 more rows
+#> # ℹ 287 more rows
 #> # ℹ 20 more variables: athlete_display_name <chr>, athlete_short_name <chr>,
 #> #   athlete_position <chr>, athlete_position_name <chr>, status <chr>,
 #> #   injury_date <chr>, type_id <int>, type_name <chr>, type_abbreviation <chr>,

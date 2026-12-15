@@ -39,7 +39,11 @@ load_ncaa_mfb_linescore(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |              |           |             |
 |--------------|-----------|-------------|
@@ -66,7 +70,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_linescore(2013))
 #> ── NCAA men's football linescores (stats.ncaa.org) from the SportsDataverse data
-#> ℹ Data updated: 2026-12-15 09:31:35 UTC
+#> ℹ Data updated: 2026-12-15 10:48:18 UTC
 #> # A tibble: 12,496 × 11
 #>    contest_id team      home_away period points final game_date venue attendance
 #>    <chr>      <chr>     <chr>     <chr>   <int> <int> <chr>     <chr>      <int>

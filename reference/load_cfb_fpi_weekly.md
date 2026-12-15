@@ -39,7 +39,11 @@ load_cfb_fpi_weekly(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |  |  |  |
 |----|----|----|
@@ -106,7 +110,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_fpi_weekly(2005))
 #> ── college football weekly ESPN FPI ratings from the SportsDataverse data repo ─
-#> ℹ Data updated: 2026-12-15 09:30:20 UTC
+#> ℹ Data updated: 2026-12-15 10:45:20 UTC
 #> # A tibble: 2,023 × 51
 #>    season season_type  week team_id last_updated      run_date_time_key
 #>     <int>       <int> <int>   <int> <chr>                         <dbl>

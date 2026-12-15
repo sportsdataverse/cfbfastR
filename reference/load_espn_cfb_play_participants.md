@@ -40,7 +40,11 @@ load_espn_cfb_play_participants(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |  |  |  |
 |----|----|----|
@@ -128,7 +132,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_play_participants(2014))
 #> ── ESPN college football play participants from the SportsDataverse data repo ──
-#> ℹ Data updated: 2026-12-15 09:31:25 UTC
+#> ℹ Data updated: 2026-12-15 10:47:56 UTC
 #> # A tibble: 148,402 × 68
 #>      game_id play_id  kicker_player_name returner_player_name passer_player_name
 #>        <int> <chr>    <chr>              <chr>                <chr>             

@@ -30,7 +30,10 @@ load_cfb_rosters_crosswalk(..., dbConnection = NULL, tablename = NULL)
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if the file cannot be read, the load
+stops and nothing is written.
 
 |                  |           |             |
 |------------------|-----------|-------------|
@@ -60,7 +63,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_rosters_crosswalk())
 #> ── college football roster id crosswalk from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-15 09:30:44 UTC
+#> ℹ Data updated: 2026-12-15 10:46:18 UTC
 #> # A tibble: 47,905 × 14
 #>    espn_team_id fox_team_id person_key      espn_athlete_id fox_athlete_id
 #>           <int> <chr>       <chr>                     <int> <chr>         

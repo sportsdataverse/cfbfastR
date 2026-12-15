@@ -41,7 +41,11 @@ load_espn_cfb_schedules(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |                        |           |             |
 |------------------------|-----------|-------------|
@@ -77,7 +81,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_schedules(2004))
 #> ── ESPN college football schedules from the SportsDataverse data repo ──────────
-#> ℹ Data updated: 2026-12-15 09:31:30 UTC
+#> ℹ Data updated: 2026-12-15 10:48:07 UTC
 #> # A tibble: 712 × 20
 #>      game_id season  week season_type game_date         neutral_site
 #>        <int>  <int> <int>       <int> <chr>             <lgl>       

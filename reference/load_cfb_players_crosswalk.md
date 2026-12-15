@@ -49,7 +49,10 @@ load_cfb_players_crosswalk(
 ## Value
 
 Returns a `cfbfastR_data` tibble, or `NULL` after appending the rows to
-`tablename` when `dbConnection` and `tablename` are both given.
+`tablename` when `dbConnection` and `tablename` are both given. In that
+mode, if a requested season's file cannot be read, the load stops and
+nothing is written; a default load skips the current season until its
+file is published.
 
 |  |  |  |
 |----|----|----|
@@ -75,7 +78,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_players_crosswalk(2024))
 #> ── college football player id crosswalk from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-15 09:30:35 UTC
+#> ℹ Data updated: 2026-12-15 10:45:52 UTC
 #> # A tibble: 13,905 × 10
 #>    season espn_team_id espn_athlete_id espn_player_name      cbs_player_id
 #>     <int>        <int> <chr>           <chr>                 <chr>        

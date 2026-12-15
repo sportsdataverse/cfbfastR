@@ -30,7 +30,10 @@ load_cfb_group_aliases(..., dbConnection = NULL, tablename = NULL)
 
 ## Value
 
-Returns a `cfbfastR_data` tibble with one row per alias.
+Returns a `cfbfastR_data` tibble with one row per alias. When both
+`dbConnection` and `tablename` are supplied, the rows are appended to
+that table and `NULL` is returned instead. In that mode, if the file
+cannot be read, the load stops and nothing is written.
 
 |  |  |  |
 |----|----|----|
@@ -54,7 +57,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_group_aliases())
 #> ── college football conference and division aliases from the SportsDataverse dat
-#> ℹ Data updated: 2026-12-15 09:30:21 UTC
+#> ℹ Data updated: 2026-12-15 10:45:23 UTC
 #> # A tibble: 2,009 × 8
 #>    league group_id source source_id name_kind    value       valid_from valid_to
 #>    <chr>  <chr>    <chr>  <chr>     <chr>        <chr>            <int>    <int>

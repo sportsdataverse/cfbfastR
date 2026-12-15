@@ -44,7 +44,13 @@ load_cfb_team_group_seasons(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble with one row per team-season.
+Returns a `cfbfastR_data` tibble with one row per team-season. When both
+`dbConnection` and `tablename` are supplied, the rows are appended to
+that table and `NULL` is returned instead. In that mode, if a requested
+season's file cannot be read, the load stops and nothing is written;
+when `seasons` is left at its default, the current season is skipped
+until its file is published. `seasons = TRUE` reads one all-seasons
+file, which is never skipped.
 
 |  |  |  |
 |----|----|----|
@@ -71,7 +77,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_team_group_seasons(2024))
 #> ── college football team conference membership by season from the SportsDatavers
-#> ℹ Data updated: 2026-12-15 09:30:48 UTC
+#> ℹ Data updated: 2026-12-15 10:46:26 UTC
 #> # A tibble: 677 × 11
 #>    league season team_id team_id_source team_name   subdivision_id conference_id
 #>    <chr>   <int> <chr>   <chr>          <chr>       <chr>          <chr>        

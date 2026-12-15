@@ -48,7 +48,11 @@ load_espn_cfb_pbp(
 
 ## Value
 
-Returns a `cfbfastR_data` tibble.
+Returns a `cfbfastR_data` tibble. When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 |  |  |  |
 |----|----|----|
@@ -539,7 +543,7 @@ Saiem Gilani
 # Downloads a whole season of play-by-play (about 500 columns).
 try(load_espn_cfb_pbp(2004))
 #> ── ESPN college football play-by-play from the SportsDataverse data repo ───────
-#> ℹ Data updated: 2026-12-15 09:31:23 UTC
+#> ℹ Data updated: 2026-12-15 10:47:50 UTC
 #> # A tibble: 87,214 × 631
 #>    season   game_id game_play_number pos_team_id pos_team        def_pos_team_id
 #>     <int>     <int>            <int>       <int> <chr>                     <int>

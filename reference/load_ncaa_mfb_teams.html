@@ -220,7 +220,11 @@ writes the season data into a database.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Returns a <code>cfbfastR_data</code> tibble.</p><table class="table table"><tr><td>col_name</td><td>types</td><td>description</td></tr><tr><td>team_id</td><td>character</td><td>stats.ncaa.org team id. It is issued per season, so a school's id changes from year to year.</td></tr><tr><td>team_name</td><td>character</td><td>School name as stats.ncaa.org lists it, without the mascot.</td></tr><tr><td>academic_year</td><td>integer</td><td>Academic year the record covers, the ENDING year (<code>season + 1</code>).</td></tr><tr><td>division</td><td>integer</td><td>stats.ncaa.org division code: <code>11</code> = FBS, <code>12</code> = FCS.</td></tr><tr><td>season</td><td>integer</td><td>Season (fall year; 2025 = fall 2025).</td></tr></table></div>
+    <p>Returns a <code>cfbfastR_data</code> tibble.
+When both <code>dbConnection</code> and <code>tablename</code> are supplied, the rows are appended
+to that table and <code>NULL</code> is returned instead. In that mode, if a requested
+season's file cannot be read, the load stops and nothing is written; a
+default load skips the current season until its file is published.</p><table class="table table"><tr><td>col_name</td><td>types</td><td>description</td></tr><tr><td>team_id</td><td>character</td><td>stats.ncaa.org team id. It is issued per season, so a school's id changes from year to year.</td></tr><tr><td>team_name</td><td>character</td><td>School name as stats.ncaa.org lists it, without the mascot.</td></tr><tr><td>academic_year</td><td>integer</td><td>Academic year the record covers, the ENDING year (<code>season + 1</code>).</td></tr><tr><td>division</td><td>integer</td><td>stats.ncaa.org division code: <code>11</code> = FBS, <code>12</code> = FCS.</td></tr><tr><td>season</td><td>integer</td><td>Season (fall year; 2025 = fall 2025).</td></tr></table></div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
     <p>Saiem Gilani</p>
@@ -231,7 +235,7 @@ writes the season data into a database.</p></dd>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span>  <span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">load_ncaa_mfb_teams</span><span class="op">(</span><span class="fl">2013</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── NCAA men's football teams (stats.ncaa.org) from the SportsDataverse data repo</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-15 09:31:48 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-15 10:48:42 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 252 × 5</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    team_id team_name       academic_year division season</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>

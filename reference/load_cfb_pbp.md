@@ -67,7 +67,11 @@ CFB Play-by-Play Data releases can be found here:
 
 ## Value
 
-Returns a tibble with play-by-play data
+Returns a tibble with play-by-play data When both `dbConnection` and
+`tablename` are supplied, the rows are appended to that table and `NULL`
+is returned instead. In that mode, if a requested season's file cannot
+be read, the load stops and nothing is written; a default load skips the
+current season until its file is published.
 
 ## See also
 
@@ -88,7 +92,7 @@ Other loaders:
 # One season is about 160,000 plays and 400 MB in memory.
 try(load_cfb_pbp(2024))
 #> ── PBP from data repo and CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-15 09:30:32 UTC
+#> ℹ Data updated: 2026-12-15 10:45:44 UTC
 #> # A tibble: 277,048 × 362
 #>     year  week id_play   game_id game_play_number half_play_number
 #>    <int> <int>   <dbl>     <int>            <dbl>            <dbl>
