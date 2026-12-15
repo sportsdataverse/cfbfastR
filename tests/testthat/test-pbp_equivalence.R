@@ -259,6 +259,19 @@
   wp_keep <- same_to & next_same
   # the exemption must stay an exception, not swallow the comparison
   expect_gte(mean(wp_keep), 0.9, label = paste0(sample_label, ": share of rows with WP compared"))
+  # v2 books two kinds of play as sdv-py does and the legacy engine does not: a
+  # snap ruled NO PLAY but typed as a play is erased (no rush / pass / attempt /
+  # sack flags, no yards, no cp), and a Penalty-typed completion that stood is a
+  # pass, completion, attempt and target. On those rows the columns those flags
+  # feed are not compared; the state, EPA and WP columns still are.
+  v2o <- v2[ord_v, , drop = FALSE]
+  pass_flag_rows <- .pbp_no_play_snap(v2o) |
+    (v2o$play_type %in% "Penalty" & suppressWarnings(as.numeric(v2o$pass)) %in% 1)
+  expect_lte(mean(pass_flag_rows), 0.02, label = paste0(sample_label, ": share of NO PLAY / Penalty-pass rows"))
+  pass_flag_cols <- c("pass", "rush", "completion", "pass_attempt", "target", "sack", "sack_vec",
+                      "fumble_vec", "yds_rushed", "yds_receiving", "yds_sacked", "yards_after_catch",
+                      "cp", "cpoe", "cp_game_state", "cp_model", "xpass", "pass_oe", "stuffed_run",
+                      "pass_depth", "pass_direction", "rush_direction", "air_yards")
   for (col in cols_to_check) {
     keep <- if (col %in% c("offense_score_play", "defense_score_play")) {
       !kick_td
@@ -268,6 +281,7 @@
       rep(TRUE, length(ord_v))
     }
     if (col %in% wp_cols) keep <- keep & wp_keep
+    if (col %in% pass_flag_cols || grepl("_EPA_(pass|rush)$", col)) keep <- keep & !pass_flag_rows
     expect_equal(
       v2[[col]][ord_v][keep],
       legacy[[col]][ord_l][keep],

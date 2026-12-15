@@ -246,8 +246,9 @@
     # NOTE: not sdv-py's full `scrimmage_play` (no kneel-down or try
     # exclusion); `.qbr_scrimmage_play()` in pbp_qbr.R is. Unifying the two
     # is a follow-up.
+    # A snap ruled NO PLAY is not one either (sdv-py's _erase_no_play_snap).
     !sp & !in_types(c(tt$penalty, "End Period", "End of Half", "End of Game",
-                      "Timeout", "Coin Toss"))
+                      "Timeout", "Coin Toss")) & !.pbp_no_play_snap(play_df)
   }
 
   ci <- function(p) stringr::regex(p, ignore_case = TRUE)
