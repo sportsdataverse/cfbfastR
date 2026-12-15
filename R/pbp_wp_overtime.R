@@ -240,8 +240,9 @@ NULL
   }
   # A republished card naming a feature the WP frame lacks must not abort
   # scoring: WP then stays the regulation booster's.
-  q <- try(as.numeric(stats::predict(m$q_model, x[, m$features, drop = FALSE])),
-           silent = TRUE)
+  q <- try(as.numeric(stats::predict(
+    m$q_model, .booster_order(m$q_model, x[, m$features, drop = FALSE], "overtime-reach")
+  )), silent = TRUE)
   if (inherits(q, "try-error") || length(q) != length(wp)) return(wp)
   out <- (1 - q) * wp + q * tie
   ot <- !is.na(col("period")) & col("period") >= 5

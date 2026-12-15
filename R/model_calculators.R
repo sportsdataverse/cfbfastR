@@ -14,6 +14,7 @@
   # position, so frame order would silently score against the wrong columns.
   mat <- as.matrix(df[, feats, drop = FALSE])
   storage.mode(mat) <- "double"
+  mat <- .booster_order(booster, mat, model) # the booster's names win if they ever drift from the card
   stats::predict(booster, xgboost::xgb.DMatrix(mat))
 }
 

@@ -170,7 +170,8 @@ NULL
     period = st$period
   )
   colnames(x) <- .WP_SPREAD_FEATURES
-  p <- try(as.numeric(stats::predict(model, x)), silent = TRUE)
+  p <- try(as.numeric(stats::predict(model, .booster_order(model, x, "spread-aware win probability"))),
+           silent = TRUE)
   if (inherits(p, "try-error") || length(p) != nrow(st)) {
     return(rep(NA_real_, nrow(st)))
   }
