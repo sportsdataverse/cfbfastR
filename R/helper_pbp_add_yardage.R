@@ -55,7 +55,9 @@ add_yardage <- function(play_df, season = NULL) {
   play_df$yds_punted <- NA_real_
   play_df$yds_fumble_return <- NA_real_
   play_df$yds_sacked <- NA_real_
-  play_df$yds_penalty <- NA_real_
+  # penalty_detection() reads the foul's yards from the text, as sdv-py does;
+  # resetting them here left only the statYardage fallbacks below
+  if (!"yds_penalty" %in% names(play_df)) play_df$yds_penalty <- NA_real_
 
   if (!("cleaned_text" %in% colnames(play_df))) {
     play_df <- play_df |>
@@ -277,22 +279,21 @@ add_yardage <- function(play_df, season = NULL) {
         TRUE ~ NA_real_
       )
     )
-  rush_by_new_text <- play_df$play_type %in% c(
-    "Safety", "Fumble Recovery (Opponent)", "Fumble Recovery (Opponent) Touchdown",
-    "Fumble Recovery (Own)", "Fumble Recovery (Own) Touchdown", "Fumble Return Touchdown", "Fumble"
-  ) & !stringr::str_detect(dplyr::coalesce(play_df$play_text, ""), stringr::regex("run for", ignore_case = TRUE))
-  rush_fallback_ok <- !rush_by_new_text
+  # A declined / offsetting foul moves no yards unless the text then enforces
+  # another, as sdv-py reads it. The old test read penalty_detail labels
+  # ("Penalty Offset" is never written: it is "Off-Setting"), and zeroed every
+  # declined foul, enforced or not.
+  on <- function(x) if (is.null(x)) rep(FALSE, nrow(play_df)) else x %in% c(TRUE, 1)
+  not_enforced <- on(play_df$penalty_declined) | on(play_df$penalty_offset)
+  not_enforced[not_enforced] <- !.pbp_penalty_enforced(play_df$play_text[not_enforced])
   suppressWarnings(
     play_df <- play_df |>
       dplyr::mutate(
         yds_penalty = as.numeric(dplyr::case_when(
-          .data$penalty_detail %in% c("Penalty Declined", "Penalty Offset") ~ 0,
+          not_enforced ~ 0,
           !is.na(.data$yds_penalty) ~ as.numeric(.data$yds_penalty),
-          # a fumbled run flagged by its 2025+ text alone ("rush right for ...")
-          # keeps the NA it had before that flag; sdv-py reads these yards from
-          # the text, a port still to come
-          !is.na(.data$penalty_detail) & is.na(.data$yds_penalty) & .data$rush == 1 &
-            rush_fallback_ok ~ as.numeric(.data$yards_gained) - as.numeric(.data$yds_rushed),
+          !is.na(.data$penalty_detail) & is.na(.data$yds_penalty) & .data$rush == 1 ~
+            as.numeric(.data$yards_gained) - as.numeric(.data$yds_rushed),
           !is.na(.data$penalty_detail) & is.na(.data$yds_penalty) & .data$int == 1 ~ as.numeric(.data$yards_gained) - as.numeric(.data$yds_int_return),
           !is.na(.data$penalty_detail) & is.na(.data$yds_penalty) & .data$pass == 1 & .data$sack == 0 &
             .data$play_type != "Pass Incompletion" ~ as.numeric(.data$yards_gained) - as.numeric(.data$yds_receiving),

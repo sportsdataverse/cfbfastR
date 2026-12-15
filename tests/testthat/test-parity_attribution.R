@@ -24,6 +24,19 @@ attributed <- function() {
   list(r = do.call(rbind, out), o = o)
 }
 
+# The oracle predates the signed yds_penalty (2026-12-15) and its bound. The
+# expected penalty_yards_signed is the oracle's magnitude, signed by the oracle's
+# own penalized team in the offense's frame (positive when the defense was
+# flagged), and 0 above the 50-yard bound a frame without `season` gets.
+signed_expected <- function(o, rows = seq_len(nrow(o))) {
+  raw <- as.numeric(o$penalty_yards_signed__out[rows])
+  v <- abs(raw)
+  v[v > 50] <- 0
+  pen <- as.character(o$penalized_team__out[rows])
+  ifelse(!is.na(pen) & pen == as.character(o$def_pos_team[rows]), v,
+         ifelse(!is.na(pen) & pen == as.character(o$pos_team[rows]), -v, sign(raw) * v))
+}
+
 # Team columns are Int32 in polars and character here; compare as character so a
 # dtype difference is not reported as a value difference.
 differs <- function(a, b) {
@@ -82,10 +95,14 @@ test_that("penalty attribution matches sdv-py", {
   skip_if_no_fixture()
   x <- attributed()
 
-  for (nm in c("penalized_team", "penalty_team_id", "penalty_yards_signed")) {
+  for (nm in c("penalized_team", "penalty_team_id")) {
     bad <- sum(differs(x$r[[nm]], x$o[[paste0(nm, "__out")]][x$r$.row]))
     expect_equal(bad, 0L, info = paste0(nm, ": ", bad, " of ", nrow(x$r)))
   }
+  want <- signed_expected(x$o, x$r$.row)
+  expect_equal(sum(differs(x$r$penalty_yards_signed, want)), 0L)
+  # the sign moved on the offense's fouls, which the oracle printed positive
+  expect_gt(sum(want != x$o$penalty_yards_signed__out[x$r$.row]), 100L)
 })
 
 test_that("the oracle exercises every branch it claims to", {
@@ -133,11 +150,12 @@ test_that("the derived flags reproduce the oracle exactly", {
   r <- do.call(rbind, out)
 
   bad <- 0L
-  for (nm in setdiff(names(r), ".row")) {
+  for (nm in setdiff(names(r), c(".row", "penalty_yards_signed"))) {
     k <- paste0(nm, "__out")
     if (!k %in% names(o)) next
     bad <- bad + sum(differs(r[[nm]], o[[k]][r$.row]))
   }
+  bad <- bad + sum(differs(r$penalty_yards_signed, signed_expected(o, r$.row)))
   expect_equal(bad, 0L)
 })
 

@@ -535,9 +535,7 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   - A run that fumbles on fourth down is no longer retyped a lost fumble (a
     turnover on downs), and a pick whose returner fumbles is no longer
     retyped a strip-sack, as in sportsdataverse-py.
-  - `yds_penalty` keeps the value it had: a run flagged only by its 2025+
-    wording gets no yardage fallback. Reading the enforced yards from the
-    text, as sportsdataverse-py does, is a separate change.
+  - `yds_penalty` on these rows follows the change below.
 - `yds_receiving` stops at a lateral after the catch ("lateral to" or "lat.
   to"): "complete to X ... for 12 yards to the UTEP37 lateral to Y for 3
   yards loss" is 12, not -12. sportsdataverse-py read the lateral's yards on 9
@@ -610,6 +608,43 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   "punt for no gain to the BC 20" has no distance rather than 20 (the
   sportsdataverse-py yardage stage still takes the first later number there). The punt-distance model was trained on the unsigned values, so
   it is a retrain candidate when the punt columns are republished. (#156)
+
+## Changed: `yds_penalty` is the enforced yards, signed by the fouling side
+
+- `yds_penalty` (and `penalty_yards_signed`, its integer copy) is the foul's
+  enforced yards, signed in the offense's frame by the side that fouled:
+  positive when `penalized_team` is the defense, negative when it is the
+  offense. It reads the yards as sportsdataverse-py does: the stated yards
+  ("15 yards to the GT6", "penalty 5 yard false start", "(15 Yards)"), else
+  `yards_gained` less the play's own gain; 0 when every foul on the play is
+  declined or offsetting; `NA` above 25 yards (50 before 2014), where the
+  text's number is not an enforcement. The side is `penalized_team`'s, not
+  the observed field-position change (sportsdataverse-py measures them
+  agreeing on about 9 of 10 no-play rows).
+- Before, `add_yardage()` threw the text's yards away and kept only the
+  `yards_gained` fallbacks, whose sign was the field-position change; its
+  declined / offsetting rule zeroed every declined foul, even one followed by
+  an enforced foul, and no offsetting one (it tested a "Penalty Offset" label
+  that is written "Off-Setting"). `penalty_detection()` now returns
+  `yds_penalty` as a number (it was a text fragment).
+- `penalty_detail` names the foul before "Penalty Declined" / "Off-Setting",
+  and reads "Roughing The Passer" / "Roughing The Kicker", as
+  sportsdataverse-py does; the penalized team is read from 2004-13's "HAWAII
+  penalty 15 yard ..." as sportsdataverse-py reads it. Both feed the
+  penalized-team fallback, which sets the sign.
+- Run on the penalty rows of the 2006 / 2014 / 2025 `espn_cfb_pbp` release
+  (8,405 / 10,479 / 12,059, with the release's possession and
+  `yards_gained`), `yds_penalty` changes on 7,657 / 720 / 3,743 of them, and
+  differs from the release's value signed by its `penalty_team_id` on 0 / 0 /
+  1 (an interception whose two libraries' return yards differ).
+- The box-score team penalty charge, which charges a positive
+  `penalty_yards_signed` to the defense, now charges a foul that moved yards
+  to the penalized team.
+- The v2 engine signs and bounds the yards (in `.pbp_add_attribution_cols()`);
+  `engine = "legacy"` reads them from the text, as printed and unbounded.
+- A new oracle (`tests/testthat/test-parity_yds_penalty.R`, generator
+  `data-raw/parity_yds_penalty_oracle.py`) checks all 504 penalty rows of 33
+  sampled 2006, 2014 and 2025 games against sportsdataverse-py's own output.
 
 ## Fixed: release loaders read model pbp, keep play ids exact and accept every published season
 

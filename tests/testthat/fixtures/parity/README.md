@@ -88,6 +88,20 @@ game; play `id` is the ESPN play id):
   2026-12-15 (the `play_by_play_2025.parquet` asset as published on the release that day) with
   polars 2.2.0 by `data-raw/parity_fumble_pass_oracle.py` (env `CFB_PBP_DIR`), which asserts the
   five counts and the nine core-v2 ids; do not hand-edit the parquet.
+- `yds_penalty_oracle.parquet` — 504 rows: every penalty-flagged row of 2006, 2014 and 2025 games
+  (per season the first four `espn_cfb_pbp` release games by id with a banked payload, plus the first two holding a row of
+  each `family`: `over_cap`, `declined_enforced`, `offsetting`, `declined`, `text_negative`,
+  `penalty_typed_pass`, `offense`, `defense`, `other`), as sportsdataverse-py's `CFBPlayProcess`
+  wrote them from the ESPN summary payloads banked in cfbfastR-cfb-raw (`cfb/json/raw/`), offline:
+  its signed `yds_penalty` (positive when `penalized_team` is the defense, negative when it is the
+  offense), `penalty_yards_signed`, `penalized_team`, `pos_team`, `def_pos_team`, the release's
+  value (`release_yds_penalty`, unsigned or as printed) and the inputs cfbfastR reads (release names;
+  `text` is stored as `play_text`). `test-parity_yds_penalty.R` runs cfbfastR's own
+  `penalty_detection()`, `.pbp_clean_pbp_dat()`, `add_yardage()` and `.pbp_add_attribution_cols()` on
+  them. Captured 2026-12-15 from sportsdataverse-py `980fad3c47a` (rebased onto main as `31f40eeb770`, branch
+  `fix/cfb-yds-penalty-signed`) with polars 2.2.0 by `data-raw/parity_yds_penalty_oracle.py` (env
+  `CFB_PBP_DIR`, `CFB_RAW_JSON_DIR`), which asserts that sdv-py's magnitudes equal the release's, the
+  sign rule, and the family counts; do not hand-edit the parquet.
 - `rush_direction_oracle.parquet` — 5,053 rows: every rush-typed row of the 2012 and 2024
   `espn_cfb_pbp` release seasons whose text names left / middle / right in any case, with the
   pre-#1662 value (`rush_direction__old`) and sdv-py's clause-anchored one

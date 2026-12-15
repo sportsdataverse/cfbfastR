@@ -32,6 +32,9 @@
 #'
 #' @param play_df (*data.frame* required): play-by-play frame carrying the play
 #'   flags, text and the home/away team identifiers.
+#' @param season (*integer* optional): the season, read when `play_df` carries
+#'   no `season` column; it sets the `yds_penalty` bound (25 yards from 2014, 50
+#'   before).
 #' @return `play_df` with the attribution columns appended -- `kicking_team`,
 #'   `return_team`, `fumble_or_muff`, `fumbling_team`, `recovery_team`,
 #'   `recovery_team_2`, `turnover_team`, `is_turnover`, `is_st_turnover`,
@@ -41,7 +44,9 @@
 #'   `interception_team`, `pass_breakup_team`, `forced_fumble_team`,
 #'   `fumble_recovery_team`, `punt_return_team`, `kick_return_team`, `fg_team`,
 #'   `punt_team`, `penalized_team`, `penalty_team_id` and
-#'   `penalty_yards_signed`. Team columns are character team ids.
+#'   `penalty_yards_signed`, and `yds_penalty` signed by the fouling side (in the
+#'   offense's frame: positive when the defense was flagged). Team columns are
+#'   character team ids.
 #' @keywords internal
 #' @importFrom stringr str_detect str_match_all str_match str_remove regex
 #' @noRd
@@ -71,7 +76,11 @@
 # captures whole.
 .penalty_token_patterns <- list(
   c("PENALTY[,:]?\\s+(?:on\\s+)?([A-Z][\\w.&'-]*(?:\\s+[A-Z][\\w.&'-]*){0,2})", "prefix"),
-  c("([A-Z(][\\w.&'()-]*(?:\\s+[A-Z(][\\w.&'()-]*){0,2})\\s+Penalty,", "suffix")
+  c("([A-Z(][\\w.&'()-]*(?:\\s+[A-Z(][\\w.&'()-]*){0,2})\\s+Penalty,", "suffix"),
+  # 2004-13: "HAWAII penalty 15 yard personal foul accepted", "Ucla penalty 32
+  # yard ...", as sdv-py reads it. Without it that era's flags fell to the
+  # foul-label fallback, which charges a non-defensive foul to the offense.
+  c("([A-Z(][\\w.&'()-]*(?:\\s+[A-Z(][\\w.&'()-]*){0,2})\\s+penalty\\s+-?\\d+\\s+yard", "suffix")
 )
 
 # Uppercase and strip non-alphanumerics for team-token comparison.
@@ -192,7 +201,7 @@
   NULL
 }
 
-.pbp_add_attribution_cols <- function(play_df) {
+.pbp_add_attribution_cols <- function(play_df, season = NULL) {
   n <- nrow(play_df)
   if (!n) return(play_df)
 
@@ -375,8 +384,22 @@
     ifelse(!is.na(penalty_from_text), penalty_from_text,
            ifelse(pen_detail %in% .defensive_penalties, def, pos)))
 
-  yds_pen <- chr(.attr_col(play_df, "yds_penalty", "penalty_yards"))
-  signed <- suppressWarnings(as.integer(stringr::str_match(yds_pen, "(-?\\d+)")[, 2]))
+  # yds_penalty as sdv-py publishes it: a magnitude no enforcement produces
+  # (the parser seized another number) is NA -- above 25 yards from 2014, above
+  # 50 before (that era's text states a net figure) -- and the text's own sign
+  # gives way to the fouling side's, in the offense's frame: positive when the
+  # defense was flagged, negative when the offense was.
+  yds_pen <- suppressWarnings(as.numeric(
+    stringr::str_match(chr(.attr_col(play_df, "yds_penalty", "penalty_yards")), "(-?\\d+)")[, 2]
+  ))
+  num <- function(x) suppressWarnings(as.numeric(if (is.null(x)) NA else x))
+  yr <- dplyr::coalesce(num(.attr_col(play_df, "season")), rep_len(num(season), n))
+  cap <- ifelse(!is.na(yr) & yr >= 2014, 25, 50)
+  yds_pen[!is.na(yds_pen) & abs(yds_pen) > cap] <- NA_real_
+  yds_pen <- ifelse(same(penalized_team, def), abs(yds_pen),
+                    ifelse(same(penalized_team, pos), 0 - abs(yds_pen), yds_pen))
+  if ("yds_penalty" %in% names(play_df)) play_df$yds_penalty <- yds_pen
+  signed <- as.integer(yds_pen)
   signed[is.na(signed)] <- 0L
 
   play_df$kicking_team <- kicking_team
