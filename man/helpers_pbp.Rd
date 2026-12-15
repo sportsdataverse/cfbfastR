@@ -216,7 +216,7 @@ The original \code{pbp} with the following columns appended to it:
 The original \code{play_df} with the following columns appended to it:
 \describe{
 \item{\code{yds_rushed}}{.}
-\item{\code{yds_receiving}}{.}
+\item{\code{yds_receiving}}{The receiver's yards, read from the text up to a lateral after the catch.}
 \item{\code{yds_int_return}}{.}
 \item{\code{yds_kickoff}}{.}
 \item{\code{yds_kickoff_return}}{.}

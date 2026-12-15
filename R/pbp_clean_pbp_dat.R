@@ -83,21 +83,22 @@
       punt_blocked = ifelse(.data$punt == 1 & stringr::str_detect(.data$play_text, regex("blocked", ignore_case = TRUE)), 1, 0),
 
       #-- Pass/Rush----
+      # A run that fumbled, as sdv-py's `__add_rush_pass_flags` reads it: the
+      # "run for" text, ESPN's 2025+ "rush right for 6 yards gain" and the
+      # stats crews' "rush middle , fumble by" all count, on the fumble types
+      # and on ESPN's 2025+ "Fumble" type (a fumble with no recovery, e.g. out
+      # of bounds). Case-sensitive, as in sdv-py: a defensive score's
+      # appended try, "(X Run for Two-Point Conversion)", is not this play.
+      .run_text = !is.na(.data$play_text) &
+        stringr::str_detect(.data$play_text, .RUSH_FUMBLE_TEXT_RE),
       rush = ifelse(
         (.data$play_type == "Rush" & !is.na(.data$play_text)) |
           .data$play_type == "Rushing Touchdown" |
-          (.data$play_type == "Safety" &
-            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
-          (.data$play_type == "Fumble Recovery (Opponent)" &
-            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
-          (.data$play_type == "Fumble Recovery (Opponent) Touchdown" &
-            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
-          (.data$play_type == "Fumble Recovery (Own)" &
-            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
-          (.data$play_type == "Fumble Recovery (Own) Touchdown" &
-            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
-          (.data$play_type == "Fumble Return Touchdown" &
-            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)), 1, 0
+          (.data$play_type %in% c(
+            "Safety", "Fumble Recovery (Opponent)", "Fumble Recovery (Opponent) Touchdown",
+            "Fumble Recovery (Own)", "Fumble Recovery (Own) Touchdown", "Fumble Return Touchdown",
+            "Fumble"
+          ) & .data$.run_text), 1, 0
       ),
       pass = if_else(
         .data$play_type == "Pass Reception" |
@@ -139,7 +140,28 @@
               ignore_case = TRUE
             )) & !is.na(.data$play_text)) |
           (.data$play_type == "Fumble Recovery (Opponent) Touchdown" &
-            stringr::str_detect(.data$play_text, regex("pass complete|pass incomplete",
+            stringr::str_detect(.data$play_text, regex("pass complete|pass incomplete|pass intercepted",
+              ignore_case = TRUE
+            )) & !is.na(.data$play_text)) |
+          # a strip-sack returned for a score is a pass play (a dropback and a
+          # sack), as sdv-py books it
+          (.data$play_type == "Fumble Recovery (Opponent) Touchdown" &
+            stringr::str_detect(.data$play_text, regex("sacked",
+              ignore_case = TRUE
+            )) & !is.na(.data$play_text)) |
+          # An interception is a pass attempt on every interception type, as
+          # sdv-py books it: ESPN's "Pass Interception" and "Interception
+          # Return" (2004-2013 feeds) were neither pass nor anything else here
+          (.data$play_type %in% c(
+            "Interception Return", "Interception Return Touchdown",
+            "Pass Interception", "Pass Interception Return"
+          ) & stringr::str_detect(.data$play_text, regex("intercept", ignore_case = TRUE)) &
+            !is.na(.data$play_text)) |
+          # ESPN's 2025+ "Fumble" type (no recovery, e.g. out of bounds): a
+          # completion, an incompletion or a pick fumbled away is a pass, as
+          # sdv-py books it
+          (.data$play_type == "Fumble" &
+            stringr::str_detect(.data$play_text, regex("pass complete|pass incomplete|pass intercepted",
               ignore_case = TRUE
             )) & !is.na(.data$play_text)) |
           (.data$play_type == "Fumble Return Touchdown" &
@@ -163,22 +185,44 @@
           (.data$play_type == "Safety" & stringr::str_detect(.data$play_text, regex("sacked", ignore_case = TRUE)))) &
           !is.na(.data$play_text), 1, 0
       ),
+      # A row whose text holds two plays ("X run for 1 yard ... fumbled ... X
+      # pass intercepted", or a replay's "(Original Play: ...)") reads as both
+      # a rush and a pass. sdv-py's tie-break: unreviewed, it is the play its
+      # text names first; reviewed, the ruling decides (a pass only when it
+      # names no run). A sack stays a pass. (R's sack_vec also counts a
+      # Safety whose text says "sacked", sdv-py's does not; no release row
+      # 2004-2026 is such a safety with run text too.)
+      .both = .data$rush == 1 & .data$pass == 1 & .data$sack_vec == 0,
+      .pass_ruling = .pbp_pass_ruling(.data$play_text),
+      rush = ifelse(.data$.both & .data$.pass_ruling, 0, .data$rush),
+      pass = ifelse(.data$.both & !.data$.pass_ruling, 0, .data$pass),
       play_type = ifelse(stringr::str_detect(.data$play_text, regex(" coin toss ", ignore_case = TRUE)),
         "Coin Toss", .data$play_type
       ),
+      ## 2025+ ESPN files a pick whose returner fumbles out of bounds as
+      ## "Fumble": an interception, not a strip-sack for the fix below (sdv-py)
+      play_type = ifelse(.data$play_type %in% "Fumble" &
+        stringr::str_detect(.data$play_text, regex("pass intercepted", ignore_case = TRUE)) &
+        !is.na(.data$play_text),
+      "Interception Return", .data$play_type
+      ),
       ## Fix Strip-Sacks to Fumbles----
+      ## A pick whose returner fumbles already changed possession: it stays an
+      ## interception, not a strip-sack (sdv-py's int_vec guard)
       play_type = ifelse(.data$fumble_vec == 1 & .data$pass == 1 &
-        .data$change_of_poss == 1 & .data$td_play == 0 & .data$down != 4 &
-        !(.data$play_type %in% defense_score_vec),
+        .data$change_of_poss == 1 & .data$td_play == 0 & (.data$down != 4) %in% TRUE &
+        !(.data$play_type %in% defense_score_vec) & !(.data$play_type %in% int_vec),
       "Fumble Recovery (Opponent)", .data$play_type
       ),
       play_type = ifelse(.data$fumble_vec == 1 & .data$pass == 1 &
-        .data$change_of_poss == 1 & .data$td_play == 1,
+        .data$change_of_poss == 1 & .data$td_play == 1 & !(.data$play_type %in% int_vec),
       "Fumble Recovery (Opponent) Touchdown", .data$play_type
       ),
       ## Fix rushes with fumbles and a change of possession to fumbles----
+      ## not on fourth down, as sdv-py: a run that fumbles out of bounds short
+      ## of the line is a turnover on downs, not a lost fumble
       play_type = ifelse(.data$fumble_vec == 1 & .data$rush == 1 &
-        .data$change_of_poss == 1 & .data$td_play == 0 &
+        .data$change_of_poss == 1 & .data$td_play == 0 & (.data$down != 4) %in% TRUE &
         !(.data$play_type %in% defense_score_vec),
       "Fumble Recovery (Opponent)", .data$play_type
       ),
@@ -324,18 +368,28 @@
         (.data$play_type == "Safety" & stringr::str_detect(.data$play_text, regex("sacked", ignore_case = TRUE)))) &
         !is.na(.data$play_text), 1, 0),
       #--- Interceptions ------
-      int = ifelse(.data$play_type %in% c("Interception Return", "Interception Return Touchdown"), 1, 0),
+      # A pick whose returner then fumbled, typed a fumble recovery, is an
+      # interception too, not a completion (as sdv-py books it)
+      .fr_type = .data$play_type %in% c(
+        "Fumble Recovery (Own)",
+        "Fumble Recovery (Own) Touchdown",
+        "Fumble Recovery (Opponent)",
+        "Fumble Recovery (Opponent) Touchdown"
+      ),
+      .fr_pick = .data$.fr_type & .data$pass == 1 & !is.na(.data$play_text) &
+        stringr::str_detect(.data$play_text, regex("pass intercepted", ignore_case = TRUE)),
+      # a pass on a fumble type, not a sack: an attempt and a target
+      .fumble_throw = (.data$.fr_type | .data$play_type %in% "Fumble") & .data$pass == 1 & !is.na(.data$play_text) &
+        !stringr::str_detect(.data$play_text, regex("sacked", ignore_case = TRUE)),
+      int = ifelse(.data$play_type %in% c("Interception Return", "Interception Return Touchdown") |
+        .data$.fr_pick, 1, 0),
       int_td = ifelse(.data$play_type %in% c("Interception Return Touchdown"), 1, 0),
       #--- Pass Completions, Attempts and Targets -------
       completion = ifelse(.data$.pen_completion |
         .data$play_type %in% c("Pass Reception", "Pass Completion", "Passing Touchdown") |
-        ((.data$play_type %in% c(
-          "Fumble Recovery (Own)",
-          "Fumble Recovery (Own) Touchdown",
-          "Fumble Recovery (Opponent)",
-          "Fumble Recovery (Opponent) Touchdown"
-        ) & .data$pass == 1 &
-          !stringr::str_detect(.data$play_text, regex("sacked", ignore_case = TRUE)))), 1, 0),
+        (.data$.fr_type & .data$.fumble_throw & !.data$.fr_pick) |
+        (.data$play_type %in% "Fumble" & .data$pass == 1 & !is.na(.data$play_text) &
+          stringr::str_detect(.data$play_text, regex("pass complete", ignore_case = TRUE))), 1, 0),
       pass_attempt = ifelse(.data$.pen_completion | .data$play_type %in% c(
         "Pass Reception",
         "Pass Completion",
@@ -343,27 +397,13 @@
         "Pass Incompletion",
         "Interception Return",
         "Interception Return Touchdown"
-      ) |
-        ((.data$play_type %in% c(
-          "Fumble Recovery (Own)",
-          "Fumble Recovery (Own) Touchdown",
-          "Fumble Recovery (Opponent)",
-          "Fumble Recovery (Opponent) Touchdown"
-        ) & .data$pass == 1 &
-          !stringr::str_detect(.data$play_text, regex("sacked", ignore_case = TRUE)))), 1, 0),
+      ) | .data$.fumble_throw, 1, 0),
       target = ifelse(.data$.pen_completion | .data$play_type %in% c(
         "Pass Reception",
         "Pass Completion",
         "Passing Touchdown",
         "Pass Incompletion"
-      ) |
-        ((.data$play_type %in% c(
-          "Fumble Recovery (Own)",
-          "Fumble Recovery (Own) Touchdown",
-          "Fumble Recovery (Opponent)",
-          "Fumble Recovery (Opponent) Touchdown"
-        ) & .data$pass == 1 &
-          !stringr::str_detect(.data$play_text, regex("sacked", ignore_case = TRUE)))), 1, 0),
+      ) | .data$.fumble_throw, 1, 0),
       #--- Pass/Rush TDs ------
       pass_td = ifelse(.data$play_type %in% c("Passing Touchdown"), 1, 0),
       rush_td = ifelse(.data$play_type %in% c("Rushing Touchdown"), 1, 0),
@@ -414,9 +454,36 @@
       lead_play_type2 = dplyr::lead(.data$play_type, 2),
       lead_play_type3 = dplyr::lead(.data$play_type, 3)
     )
-  play_df$.pen_completion <- NULL
+  play_df[c(".pen_completion", ".run_text", ".both", ".pass_ruling", ".fr_type", ".fr_pick", ".fumble_throw")] <- NULL
   return(play_df)
 }
+
+#' Whether a row read as both a rush and a pass is the pass
+#'
+#' sdv-py's `_pass_ruling` in `__add_rush_pass_flags`. Unreviewed (the ruling
+#' is the whole text), the pass when its "pass complete / incomplete /
+#' intercepted" comes before the run's text; reviewed, the pass when the
+#' ruling that stood names a pass and no run, scramble or kneel. The ruling
+#' drops a replay's account of the reversed call (`.QBR_REVIEW_TAIL_RE` /
+#' `.QBR_REVIEW_NOTE_RE`, sdv-py's `_ruling_text()`).
+#' @keywords internal
+#' @noRd
+.pbp_pass_ruling <- function(play_text) {
+  ruling <- stringr::str_remove(play_text, .QBR_REVIEW_TAIL_RE)
+  ruling <- stringr::str_remove(ruling, .QBR_REVIEW_NOTE_RE)
+  pass_re <- stringr::regex("pass (?:complete|incomplete|intercepted)", ignore_case = TRUE)
+  first_pass <- stringr::str_locate(play_text, pass_re)[, 1]
+  first_run <- stringr::str_locate(play_text, .RUSH_FUMBLE_TEXT_RE)[, 1]
+  reviewed <- stringr::str_detect(ruling, pass_re) &
+    !stringr::str_detect(ruling, stringr::regex("\\b(?:rush(?:es|ed)?|runs?|scrambles?|kneels?)\\b",
+                                                ignore_case = TRUE))
+  ifelse(ruling == play_text, first_pass < first_run, reviewed) %in% TRUE
+}
+
+# sdv-py's rush text on a fumble or safety type (`__add_rush_pass_flags`): the
+# older "run for", ESPN's 2025+ "rush right for 6 yards gain" and the stats
+# crews' "rush middle , fumble by". Case-sensitive on purpose.
+.RUSH_FUMBLE_TEXT_RE <- "run for|\\brush (?:(?:left|right|middle) )?(?:for\\b|,)"
 
 #' A completion on a Penalty-typed play that stood
 #'
