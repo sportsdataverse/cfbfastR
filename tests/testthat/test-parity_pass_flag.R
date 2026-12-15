@@ -154,3 +154,23 @@ test_that("the engine erases a NO PLAY snap after the depth / direction read and
   expect_lt(at(".pbp_erase_no_play_snap("), at(".pbp_add_pass_direction_cols("))
   expect_gt(at(".pbp_erase_no_play_snap("), at(".pbp_add_cp_cpoe("))
 })
+
+test_that("a Penalty-typed completion is credited after the play-type fixes, so it stays a Penalty row", {
+  skip_on_cran()
+  # sdv-py credits it in __add_play_category_flags, after __add_new_play_types:
+  # a fumble or a touchdown named in the text does not retype a Penalty row.
+  # Credited first, R's fixes would make these a fumble recovery and a passing
+  # touchdown.
+  txt <- c(
+    "A.Smith pass complete to B.Jones for 9 yds to the UGA30, B.Jones fumbled, recovered by UGA C.Lee PENALTY UGA Pass Interference declined",
+    "A.Smith pass complete to B.Jones for 30 yds for a TD. PENALTY UGA Offside declined"
+  )
+  df <- data.frame(game_id = "1", season = 2025L, id_play = c("1", "2"), period = 1,
+                   play_type = "Penalty", play_text = txt, change_of_poss = c(1, 0),
+                   change_of_pos_team = c(1, 0), down = 1, distance = 10, yards_to_goal = 75,
+                   yards_gained = 0, penalty_1st_conv = FALSE)
+  out <- .pbp_clean_pbp_dat(penalty_detection(df))
+  expect_equal(out$penalty_no_play, c(FALSE, FALSE))
+  expect_equal(out$play_type, c("Penalty", "Penalty"))
+  expect_equal(out$pass, c(1, 1))
+})

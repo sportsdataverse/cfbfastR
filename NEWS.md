@@ -496,7 +496,13 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   pass-typed and 18 rush-typed, which lose their attempt or carry and its
   yards, and 12 kicks, returns and fumble recoveries. Every erased pass loses
   its `cp` (45 rows in the 56 games checked), and `EPA` and `wpa` do not change
-  on those games.
+  on those games. What does change there: QBR leaves the erased snaps out, as
+  sportsdataverse-py's does, which moves `exp_qbr` on 43 of 169 quarterback
+  games (by up to 11.7 points); `xpass` / `pass_oe` go `NA` on 68 rows;
+  `yds_penalty` moves on the 18 Penalty-typed completions with an accepted
+  foul (15 now match sportsdataverse-py); and the running pass and rush EPA
+  totals (`home_EPA_pass`, `total_home_EPA_pass`, ...) move from the first
+  affected play of a game on.
 - `load_cfb_pbp()` documents that it reads the CFBD-derived release while
   sportsdataverse-py's `load_cfb_pbp()` reads `espn_cfb_pbp`, which
   `load_espn_cfb_pbp()` reads; the two differ in rows, columns and types
