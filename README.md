@@ -119,8 +119,9 @@ releases](https://github.com/sportsdataverse/sportsdataverse-data/releases)
   - `load_espn_cfb_pbp()` — the ESPN-derived pbp (about 500 columns
     incl. EPA/WPA and participant ids) with deeper history, 2004+. This is the
     release sportsdataverse-py's `load_cfb_pbp()` reads, so use it when R
-    and Python must agree; the two `load_cfb_pbp()`s read different
-    releases.
+    and Python must agree on rows and columns (R keeps the play `id` as
+    character, Python as an integer); the two `load_cfb_pbp()`s read
+    different releases.
   - `load_ncaa_mfb_pbp()` — stats.ncaa.org pbp incl. FCS and lower
     divisions, 2013+; `load_ncaa_mfb_pbp_cfbfastr()` is the same data
     reshaped onto cfbfastR pbp column conventions for cross-source

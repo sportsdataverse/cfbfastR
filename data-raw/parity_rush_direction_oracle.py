@@ -5,7 +5,9 @@
    way `CFBPlayProcess` gates it, and prints how many rows would change (0 at 76420aa4935).
 2. Writes `rush_direction_oracle.parquet`: every rush-typed row of the espn_cfb_pbp release seasons
    below whose text names "left", "middle" or "right" in any case (the only rows that can read a
-   direction), with the release's published (pre-#1662) value as `rush_direction__old`.
+   direction), with the pre-#1662 value as `rush_direction__old`. That value is recomputed from the
+   text with the old loose pattern (`\s(left|middle|right)\s`), not read from the release, so a
+   re-capture after the release is rebuilt still shows the five changed rows.
 
 Env: `SDV_PY_ROOT` (sdv-py checkout; only `sportsdataverse/football/espn_text.py` is loaded, so the
 package's heavy imports are skipped), `CFB_PBP_DIR` (folder of `play_by_play_<season>.parquet` from the
@@ -45,7 +47,7 @@ for season in SEASONS:
     f = PBP / f"play_by_play_{season}.parquet"
     if not f.exists():
         urllib.request.urlretrieve(URL.format(season), f)
-    df = pl.read_parquet(f, columns=["game_id", "id", "text", "rush", "rush_direction"])
+    df = pl.read_parquet(f, columns=["game_id", "id", "text", "rush"])
     df = df.filter(
         (pl.col("rush") == True) & pl.col("text").str.contains(r"(?i)left|middle|right")
     )
@@ -56,7 +58,9 @@ for season in SEASONS:
             pl.col("id").cast(pl.Utf8),
             pl.col("text").cast(pl.Utf8),
             pl.col("rush").cast(pl.Boolean),
-            pl.col("rush_direction").cast(pl.Utf8).alias("rush_direction__old"),
+            pl.col("text")
+            .str.extract(r"\s(left|middle|right)\s", 1)
+            .alias("rush_direction__old"),
             espn_text.rush_direction("text").alias("rush_direction__out"),
         )
     )

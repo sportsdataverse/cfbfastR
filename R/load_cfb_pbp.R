@@ -16,8 +16,11 @@
 #' `sportsdataverse.cfb.load_cfb_pbp()` reads the ESPN-derived `espn_cfb_pbp`
 #' release (the one [load_espn_cfb_pbp()] reads), so the two languages' default
 #' CFB pbp differ in rows, column set and column types. cfbfastR keeps the
-#' CFBD-derived release as its default (cfbfastR#212); to match Python, use
-#' [load_espn_cfb_pbp()].
+#' CFBD-derived release as its default
+#' ([cfbfastR#212](https://github.com/sportsdataverse/cfbfastR/issues/212)); to
+#' match Python, use that function. From Python,
+#' `sportsdataverse.cfb.load_cfb_pbp_r()` reads this
+#' function's release.
 #'
 #' For the ESPN-derived pbp with deeper history (2004+) see [load_espn_cfb_pbp()];
 #' for stats.ncaa.org pbp covering FCS and lower divisions (2013+) see
