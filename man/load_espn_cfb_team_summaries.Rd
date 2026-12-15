@@ -31,7 +31,11 @@ writes the season data into a database.}
 }
 \value{
 Returns a \code{cfbfastR_data} tibble. The weekly frame adds \code{through_week},
-the last row below.\tabular{lll}{
+the last row below.
+When both \code{dbConnection} and \code{tablename} are supplied, the rows are appended
+to that table and \code{NULL} is returned instead. In that mode, if a requested
+season's file cannot be read, the load stops and nothing is written; a
+default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    team_id \tab integer \tab  \cr
    pos_team \tab character \tab  \cr

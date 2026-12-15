@@ -16,7 +16,8 @@ writes the data into a database.}
 }
 \value{
 Returns a \code{cfbfastR_data} tibble with one row per player alias, or \code{NULL} after
-appending the rows to \code{tablename} when \code{dbConnection} and \code{tablename} are both given.\tabular{lll}{
+appending the rows to \code{tablename} when \code{dbConnection} and \code{tablename} are both given.
+In that mode, if the file cannot be read, the load stops and nothing is written.\tabular{lll}{
    col_name \tab types \tab description \cr
    league \tab character \tab League key, always \code{cfb}. \cr
    athlete_id \tab character \tab ESPN athlete id. \cr

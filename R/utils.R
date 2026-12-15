@@ -268,8 +268,10 @@ parquet_from_url <- function(url) {
     }
     why <- unique(c(conditionMessage(attr(out, "condition")),
                     vapply(warns, conditionMessage, character(1))))
+    # Match the quoted status ('404 Not Found'), not R's "HTTP status was" text,
+    # which a non-English session translates.
     if (i == tries || inherits(attr(out, "condition"), "release_csv_partial") ||
-        any(grepl("HTTP status was '404", why, fixed = TRUE))) break
+        any(grepl("'404[ ']", why))) break
     Sys.sleep(i)
   }
   why <- paste(why, collapse = "; ")
@@ -279,6 +281,58 @@ parquet_from_url <- function(url) {
     "x" = "{why}"
   ))
   out
+}
+
+# Read one release file per element of `urls` with `loader()` and stack them.
+#
+# A failed read is a zero-column table (rds_from_url() and parquet_from_url()
+# return one; a published file always has columns), whatever the cause; a 404
+# in the read's warning marks a file not published. In database mode
+# (`in_db`) appending the files that did load would leave a partial batch that
+# a retry duplicates, so nothing is returned for writing unless every file was
+# read: the load stops instead. From Aug 15 most_recent_cfb_season() is the new
+# season before its file is published, so a `default` load (the loader's
+# default season, or `seasons = TRUE`) skips that season when its file is
+# missing (404). Any other failure, or a season the caller named, stops the
+# load. Outside database mode a failed file only warns, as before.
+#
+# `seasons` labels the files in messages (one per url; file names without it),
+# `release` names the release (default: its tag, read from the first url).
+.read_release_files <- function(urls, loader, seasons = NULL, in_db = FALSE,
+                                default = FALSE, tablename = NULL, release = NULL) {
+  ids <- if (is.null(seasons)) sub("\\.[a-z]+$", "", basename(urls)) else seasons
+  release <- release %||% sub("^.*/releases/download/([^/]+)/.*$", "\\1", urls[1])
+
+  p <- NULL
+  if (is_installed("progressr") && length(urls)) p <- progressr::progressor(along = urls)
+
+  # Match the quoted status ('404 Not Found'), not R's "HTTP status was" text,
+  # which a non-English session translates.
+  not_published <- logical(length(urls))
+  read_one <- function(i) {
+    withCallingHandlers(loader(urls[[i]]), warning = function(w) {
+      if (grepl("'404[ ']", conditionMessage(w))) not_published[i] <<- TRUE
+    })
+  }
+  out <- lapply(seq_along(urls), progressively(read_one, p))
+
+  if (in_db) {
+    failed <- !vapply(out, ncol, integer(1))
+    current <- match(most_recent_cfb_season(), ids)
+    if (isTRUE(default) && !is.na(current) && failed[current] && not_published[current]) {
+      cli::cli_inform(c("i" = "Season {ids[current]} of the {release} release is not published yet; skipped."))
+      failed[current] <- FALSE
+    }
+    if (any(failed)) {
+      n <- sum(failed)
+      what <- if (is.null(seasons)) "file" else "season"
+      cli::cli_abort(c(
+        "Could not read {what}{if (n > 1) 's'} {paste(ids[failed], collapse = ', ')} of the {release} release.",
+        "i" = "Nothing was written to {.val {tablename}}; retry once the files can be read."
+      ), call = NULL)
+    }
+  }
+  data.table::rbindlist(out, use.names = TRUE, fill = TRUE)
 }
 
 .read_rds_url <- function(url) {

@@ -15,7 +15,10 @@ writes the data into a database.}
 \item{tablename}{The name of the data table within the database}
 }
 \value{
-Returns a \code{cfbfastR_data} tibble with one row per group lineage.\tabular{lll}{
+Returns a \code{cfbfastR_data} tibble with one row per group lineage.
+When both \code{dbConnection} and \code{tablename} are supplied, the rows are appended
+to that table and \code{NULL} is returned instead. In that mode, if the file cannot
+be read, the load stops and nothing is written.\tabular{lll}{
    col_name \tab types \tab description \cr
    league \tab character \tab League key, always \code{cfb}. \cr
    group_id \tab character \tab SDV group id, \code{cfb:{slug}} (e.g. \code{cfb:big-ten}, \code{cfb:fbs}); one id per lineage across renames. \cr

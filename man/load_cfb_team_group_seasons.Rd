@@ -25,7 +25,11 @@ writes the data into a database.}
 \item{tablename}{The name of the data table within the database}
 }
 \value{
-Returns a \code{cfbfastR_data} tibble with one row per team-season.\tabular{lll}{
+Returns a \code{cfbfastR_data} tibble with one row per team-season.
+When both \code{dbConnection} and \code{tablename} are supplied, the rows are appended
+to that table and \code{NULL} is returned instead. In that mode, if a requested
+season's file cannot be read, the load stops and nothing is written; a
+default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    league \tab character \tab League key, always \code{cfb}. \cr
    season \tab integer \tab Season (fall year; 2025 = fall 2025). \cr

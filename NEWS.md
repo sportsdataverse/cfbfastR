@@ -65,6 +65,23 @@ outputs from the two releases.
   Seasons start where the files do: 2004, but 2014 for the position-group and
   tackle tables and 2008 for `st_blocks`.
 
+## Changed: a release loader writing to a database stops before writing a partial batch
+
+* Every release loader with `dbConnection` and `tablename` arguments
+  (`load_cfb_pbp()`, the `load_espn_cfb_*()`, `load_ncaa_mfb_*()` and
+  `load_cfb_*()` dataset, group and alias loaders) now stops and writes
+  nothing when a file it was asked for cannot be read. Before, it warned and
+  appended the seasons that did load, so a retry duplicated their rows. A
+  load of the default season, or of `seasons = TRUE`, skips the current
+  season while its file is not published yet (the read returns 404) and
+  writes the rest. Loading into memory is unchanged: a failed file warns and
+  the other seasons are returned. The injury and usage loaders already worked
+  this way.
+* A release read that fails with a 404 is no longer retried in a
+  non-English R session either: the check matches the quoted
+  `'404 Not Found'` status, which R does not translate, instead of the
+  English "HTTP status was" text.
+
 ## Changed: CFBD, ESPN, Fox and Yahoo request failures raise an error instead of returning nothing
 
 * A failed `cfbd_*()` request used to print "Invalid arguments or no ... data

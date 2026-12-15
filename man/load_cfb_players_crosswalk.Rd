@@ -23,7 +23,10 @@ writes the season data into a database.}
 }
 \value{
 Returns a \code{cfbfastR_data} tibble, or \code{NULL} after appending the rows
-to \code{tablename} when \code{dbConnection} and \code{tablename} are both given.\tabular{lll}{
+to \code{tablename} when \code{dbConnection} and \code{tablename} are both given.
+In that mode, if a requested season's file cannot be read, the load stops
+and nothing is written; a default load skips the current season until its
+file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    season \tab integer \tab College football season (the fall year). \cr
    espn_team_id \tab integer \tab ESPN team id the athlete played for that season. \cr
