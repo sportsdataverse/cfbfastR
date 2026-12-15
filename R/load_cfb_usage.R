@@ -42,9 +42,12 @@
   for (col in intersect(c("team_id", "athlete_id"), names(df))) {
     x <- df[[col]]
     if (is.integer(x)) next
-    y <- suppressWarnings(as.integer(as.character(x)))
-    # Like sdv-py's _cast_ids_int64: leave the column alone unless every value casts.
-    if (!anyNA(y[!is.na(x)])) data.table::set(df, j = col, value = y)
+    # Cast only when every non-missing value is a whole number ("" reads as
+    # missing); otherwise leave the column as the file stored it.
+    chr <- trimws(as.character(x))
+    chr[chr %in% ""] <- NA_character_
+    ok <- is.na(chr) | grepl("^-?[0-9]+(\\.0+)?$", chr)
+    if (all(ok)) data.table::set(df, j = col, value = as.integer(sub("\\.0+$", "", chr)))
   }
   df
 }

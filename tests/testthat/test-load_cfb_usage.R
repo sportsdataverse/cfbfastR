@@ -168,6 +168,17 @@ test_that("load_cfb_injuries returns integer team and athlete ids, whatever the 
   expect_type(as_str$athlete_id, "integer")
   expect_identical(as_str$team_id, out$team_id)
   expect_identical(as_str$athlete_id, out$athlete_id)
+
+  # a value that is not a whole number leaves the column as stored
+  local_mocked_bindings(parquet_from_url = function(url) {
+    df <- real_parquet_from_url(fixture_url("injuries_2026_head.parquet"))
+    data.table::set(df, j = "team_id", value = c("abc", as.character(df$team_id[-1])))
+    data.table::set(df, j = "athlete_id", value = c("", as.character(df$athlete_id[-1])))
+    df
+  })
+  odd <- load_cfb_injuries(2026)
+  expect_type(odd$team_id, "character")
+  expect_identical(odd$athlete_id, c(NA_integer_, out$athlete_id[-1]))
 })
 
 test_that("load_cfb_usage_players appends to a database", {
