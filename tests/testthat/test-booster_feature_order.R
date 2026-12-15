@@ -153,3 +153,69 @@ test_that("the card-driven calculators follow the booster's order, not the card'
   expect_error(.cfb_predict_from_card(df, "wp_spread", order_booster(c(feats[-1], "not_built"))),
                "features do not match")
 })
+
+# The remaining scorers live inside try(): a booster whose names do not match
+# the columns built must leave their output NA (or the fallback), never a value
+# scored by position.
+mismatch <- function(features, ...) order_booster(c(features[-1], "not_built"), ...)
+
+pass_frame <- function(n = 40L) {
+  df <- order_frame(c("distance", "yards_to_goal", "pos_score_diff_start", "TimeSecsRem"), n)
+  df$down <- rep_len(1:4, n)
+  df$period <- rep_len(1:4, n)
+  df$is_home <- rep_len(0:1, n)
+  df$pass <- 1
+  df$rush <- 0
+  df$completion <- rep_len(0:1, n)
+  df
+}
+
+test_that("fourth-down gain gives no distribution from a mismatched booster", {
+  skip_if_not_installed("xgboost")
+  st <- order_frame(c("distance", "yards_to_goal", "posteam_total", "pos_team_spread"))
+  st$down <- 4
+  st$season <- 2024
+  local_mocked_bindings(.cfb_fd_model = function() mismatch(.FD_FEATURES, num_class = .FD_NUM_CLASS))
+  expect_null(.fd_gain_distribution(st))
+})
+
+test_that("completion probability stays NA from a mismatched booster", {
+  skip_if_not_installed("xgboost")
+  local_mocked_bindings(.cfb_cp_model = function() mismatch(.CP_FEATURES),
+                        .cfb_cp_air_yards_model = function() NULL)
+  expect_true(all(is.na(.pbp_add_cp_cpoe(pass_frame())$cp)))
+})
+
+test_that("a mismatched air-yards booster leaves the game-state cp in place", {
+  skip_if_not_installed("xgboost")
+  df <- pass_frame()
+  df$air_yards <- 10
+  df$pass_direction <- "left"
+  df$qb_hurry <- 0
+  gs <- order_booster(.CP_FEATURES)
+  local_mocked_bindings(.cfb_cp_model = function() gs,
+                        .cfb_cp_air_yards_model = function() mismatch(c(.CP_FEATURES, .CP_AIR_YARDS_EXTRA)))
+  out <- .pbp_add_cp_cpoe(df)
+  # by arm, not value: both test boosters can score these rows alike
+  expect_true(all(out$cp_model == "game_state"))
+  expect_equal(out$cp, as.numeric(stats::predict(gs, .cp_feature_matrix(df))))
+})
+
+test_that("expected pass stays NA from a mismatched booster", {
+  skip_if_not_installed("xgboost")
+  local_mocked_bindings(.cfb_xpass_model = function() mismatch(.XPASS_FEATURES))
+  expect_true(all(is.na(.pbp_add_xpass(pass_frame(), season = 2024)$xpass)))
+})
+
+test_that("a mismatched overtime-reach booster leaves the regulation WP", {
+  skip_if_not_installed("xgboost")
+  m <- .cfb_wp_ot_model()
+  skip_if(is.null(m))
+  m$q_model <- mismatch(m$features)
+  local_mocked_bindings(.cfb_wp_ot_model = function() m)
+  x <- as.matrix(order_frame(unique(c(m$features, "adj_TimeSecsRem", "pos_score_diff_start"))))
+  x[, "adj_TimeSecsRem"] <- 30
+  if ("period" %in% colnames(x)) x[, "period"] <- 4 else x <- cbind(x, period = 4)
+  wp <- rep(0.6, nrow(x))
+  expect_equal(.cfb_adjust_wp(wp, x), wp)
+})
