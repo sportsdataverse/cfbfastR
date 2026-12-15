@@ -125,7 +125,8 @@ create_wpa_naive <- function(df, wp_model, season = NULL) {
   df <- df |>
     dplyr::arrange(.data$game_id, .data$new_id)
   Off_Win_Prob <- .wp_predict(wp_model, df, season = season,
-                              second = .ot_second_possession(df))
+                              second = .ot_second_possession(df),
+                              first_scored = .ot_first_scored(df))
   df$wp_before <- Off_Win_Prob
   # Kickoff plays
   # Calculate EP before at kickoff as what happens if it was a touchback
@@ -147,6 +148,7 @@ create_wpa_naive <- function(df, wp_model, season = NULL) {
     function(x) {
       df |>
         dplyr::filter(.data$game_id == x) |>
+        .pbp_timeouts_take_next() |>
         wpa_calcs_naive()
     }
   )

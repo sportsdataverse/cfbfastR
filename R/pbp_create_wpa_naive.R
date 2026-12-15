@@ -23,7 +23,8 @@
   # .wp_predict() handles either model generation and derives `is_home`, the
   # one bundle feature the frame does not already carry.
   df$wp_before <- .wp_predict(wp_model, df, season = season,
-                              second = .ot_second_possession(df))
+                              second = .ot_second_possession(df),
+                              first_scored = .ot_first_scored(df))
   # Kickoff plays
   # Calculate EP before at kickoff as what happens if it was a touchback
   # 25 yard line in 2012 and onwards, the 20 through 2011
@@ -44,10 +45,25 @@
     function(x) {
       df |>
         dplyr::filter(.data$game_id == x) |>
+        .pbp_timeouts_take_next() |>
         .pbp_wpa_calcs_naive()
     }
   ))
   return(df2)
+}
+
+#' Timeout rows take the next real play's `wp_before` / `vegas_wp`
+#'
+#' [.wp_timeout_takes_next()] on one game, after the kickoff overlay and before
+#' the WPA overlays, as sdv-py's `_apply_wp_derivation` does.
+#'
+#' @param df One game's plays, ordered.
+#' @keywords internal
+#' @noRd
+.pbp_timeouts_take_next <- function(df) {
+  df$wp_before <- .wp_timeout_takes_next(df, df$wp_before)
+  if ("vegas_wp" %in% names(df)) df$vegas_wp <- .wp_timeout_takes_next(df, df$vegas_wp)
+  df
 }
 
 #' Modular PBP -- WPA overlays for an arbitrary win-probability column

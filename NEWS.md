@@ -1136,6 +1136,30 @@ stays in Suggests.
   and end-of-possession stages are not ported, and the fourth-down and
   two-point decision surfaces still score regulation WP
   ([#211](https://github.com/sportsdataverse/cfbfastR/issues/211)).
+* The overtime stage follows sdv-py's 2026-12-15 refit of it, whose card is in
+  `cfb_model_artifacts` (the `wp_ot_reach.ubj` booster is unchanged). The drive
+  model reads the team's pregame spread, so the first overtime snap agrees with
+  the tie value regulation ends on (a heavy favorite's 0.80 at the horn no
+  longer reads about 0.53 at the first snap). An overtime state the possession
+  order can't produce (anyone ahead at a live snap, the first team not level,
+  or the second team level after the first team scored in the period) is a
+  feed defect and is worth the tie value, and the overtime value is bounded by
+  the card's fitted `live_bound`. Without this the refit card, which has an
+  eighth drive column, stopped the overtime stage with a non-conformable
+  matrix error.
+* The first team of an overtime period is the team on its first play that has
+  a team and is not a timeout, period marker or penalty, whatever its down.
+  ESPN files some periods as scoring rows only, at down 0: reading only downs
+  1-4 named the team that answered a field goal with a touchdown as the first
+  team (12 periods 2022-25) and left 26 more (2019-25) with no first team.
+* A Timeout row, in regulation or overtime, takes the `wp_before` (and
+  `vegas_wp`) of the next play that is not a Timeout, restated for its own
+  team, when that play is in the same half of regulation or the same overtime
+  period. ESPN files a Timeout with the start state of the play before, so the
+  model valued a stale state: in the 404 overtime games of 2014-25, 44 of
+  3,192 regulation and 27 of 281 overtime Timeout rows sat more than 0.10 off
+  the next snap. The Timeout's `wpa` is now 0, and the play before it is
+  differenced against the next snap.
 * `cp` uses the air-yards CP booster (`cfb_cp_model_air_yards.ubj`) wherever
   `air_yards` is known, as sdv-py does. Two new columns: `cp_model` says which
   booster scored the play (`"air_yards"` or `"game_state"`), and

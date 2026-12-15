@@ -15,9 +15,17 @@
 #'     flip for the spread-free model).
 #'   * **Overtime:** the booster is not used. The possession is rolled through
 #'     the overtime rules: the drive ends in a touchdown, a field goal or
-#'     nothing (a multinomial logistic on yards to goal, down and distance),
-#'     the team that had the ball first is answered by the other from the 25,
-#'     and a tie after both possessions is worth `tie_value` again.
+#'     nothing (a multinomial logistic on yards to goal, down, distance and the
+#'     team's pregame spread), the team that had the ball first is answered by
+#'     the other from the 25, and a tie after both possessions is worth
+#'     `tie_value` again. The spread term (the card's `spread/10` drive column,
+#'     sdv-py #633 / the 2026-12-15 refit) makes the roll at the first overtime
+#'     snap agree with the `tie_value` regulation ends on.
+#'   * **States the rules can't produce** are valued at `tie_value`: anyone
+#'     ahead at a live overtime snap, the first team not level, or the second
+#'     team level after the first team has already scored in the period
+#'     ([.ot_first_scored()]). They are ESPN feed defects (a score posted late,
+#'     a second overtime filed under the first).
 #'
 #'   Not ported: sdv-py's two-point shootout periods and end-of-possession
 #'   states, which rewrite its published `wp_before` on top of this.
@@ -36,6 +44,14 @@ NULL
 #' @keywords internal
 #' @noRd
 .OT_TWO_POINT_FORCED_FROM <- list(c(1996, 3), c(2019, 3), c(2021, 2))
+
+#' Columns of the overtime drive model's design (sdv-py `DRIVE_DESIGN_COLUMNS`)
+#' @keywords internal
+#' @noRd
+.OT_DRIVE_DESIGN_COLUMNS <- c(
+  "ytg/25", "(ytg/25)^2", "down==2", "down==3", "down==4",
+  "log1p(distance)", "(down==4)*log1p(distance)", "spread/10"
+)
 
 #' The overtime correction: `wp_ot_reach` booster plus the card's parameters
 #'
@@ -57,12 +73,31 @@ NULL
   if (is.character(b)) return(fail())
   card <- try(cfb_model_card("wp_ot_reach"), silent = TRUE)
   if (inherits(card, "try-error") || is.null(card$overtime)) return(fail())
+  m <- .cfb_wp_ot_params(card, b)
+  .cfb_model_env$wp_ot <- m
+  m
+}
+
+#' The overtime parameters of a parsed `wp_ot_reach` card
+#'
+#' The drive coefficients are padded to [.OT_DRIVE_DESIGN_COLUMNS]: a card
+#' fitted before a design column was added (the 2026-12-01 card has no
+#' `spread/10`) reads that column's coefficients as 0, which is the model it
+#' was fitted as (sdv-py `_pad`).
+#'
+#' @param card The card, as [cfb_model_card()] parses it.
+#' @param q_model The `wp_ot_reach` booster.
+#' @keywords internal
+#' @noRd
+.cfb_wp_ot_params <- function(card, q_model) {
   ot <- card$overtime
   dm <- ot$drive_model
-  # simplifyVector turns the card's list of class rows into a 3 x 7 matrix
-  coef <- matrix(as.numeric(dm$coef), nrow = 3L)
-  m <- list(
-    q_model = b,
+  # simplifyVector turns the card's list of class rows into a 3 x k matrix
+  coef <- matrix(as.numeric(unlist(dm$coef)), nrow = 3L, byrow = !is.matrix(dm$coef))
+  k <- length(.OT_DRIVE_DESIGN_COLUMNS)
+  if (ncol(coef) < k) coef <- cbind(coef, matrix(0, 3L, k - ncol(coef)))
+  list(
+    q_model = q_model,
     features = as.character(unlist(card$features)),
     slope = as.numeric(ot$spread_slope),
     p_xp = as.numeric(ot$p_extra_point),
@@ -71,8 +106,6 @@ NULL
     intercept = as.numeric(unlist(dm$intercept)),
     bound = as.numeric(ot$live_bound %||% 0)
   )
-  .cfb_model_env$wp_ot <- m
-  m
 }
 
 #' Must a touchdown in this period be followed by a two-point try?
@@ -103,6 +136,16 @@ NULL
   1 / (1 + exp(-m$slope * s))
 }
 
+#' The pregame spread a tie value was computed from ([.ot_tie_value()]
+#' inverted; 0.5 is 0)
+#' @keywords internal
+#' @noRd
+.ot_spread_of <- function(m, tie) {
+  t <- pmin(pmax(as.numeric(tie), 1e-9), 1 - 1e-9)
+  if (!m$slope) return(rep(0, length(t)))
+  log(t / (1 - t)) / m$slope
+}
+
 #' Is the team with the ball second in its overtime period?
 #'
 #' Known values pass through; unknown ones fall back on the margin -- only the
@@ -116,40 +159,99 @@ NULL
   ifelse(is.na(s), fallback, s > 0)
 }
 
+#' The first team of each play's overtime period (`NA` in regulation)
+#'
+#' The possessing team on the period's first play that has a team and is not a
+#' timeout, period marker or penalty, whatever its down (sdv-py
+#' `ot_first_team`). ESPN files some overtime periods as scoring rows only, at
+#' down 0 -- a made field goal and then the other team's winning touchdown --
+#' so reading only downs 1-4 named the touchdown's team first.
+#'
+#' @param df One or more games' plays.
+#' @return The first team per row, `NULL` when the frame cannot say.
+#' @keywords internal
+#' @noRd
+.ot_first_team <- function(df) {
+  if (!all(c("game_id", "period", "pos_team") %in% names(df))) return(NULL)
+  n <- nrow(df)
+  period <- suppressWarnings(as.numeric(as.character(df$period))) # factor-safe
+  play <- !is.na(df$pos_team)
+  if ("play_type" %in% names(df)) play <- play & !(df$play_type %in% .OT_NOT_A_SNAP)
+  key <- paste(df$game_id, period)
+  # match() takes the first hit, so walk the plays in play order.
+  ord <- if ("play_order" %in% names(df)) order(df$play_order) else seq_len(n)
+  ord <- ord[play[ord]]
+  first <- df$pos_team[ord][match(key, key[ord])]
+  # subassignment, not ifelse(): a factor pos_team keeps its labels
+  first[is.na(period) | period < 5] <- NA
+  first
+}
+
 #' Per play: is the possessing team second in its overtime period?
 #'
-#' The first team of a period is the possessing team on its first snap that
-#' has a down and is not a timeout, period marker or penalty (sdv-py
-#' `ot_first_team`). `NA` in regulation and where the frame cannot say.
+#' `NA` in regulation and where the frame cannot say ([.ot_first_team()]).
 #'
-#' @param df One or more games' plays, in play order.
+#' @param df One or more games' plays.
 #' @keywords internal
 #' @noRd
 .ot_second_possession <- function(df) {
-  if (!all(c("game_id", "period", "pos_team", "down") %in% names(df))) return(NULL)
+  first <- .ot_first_team(df)
+  if (is.null(first)) return(NULL)
+  ifelse(!is.na(first), df$pos_team != first, NA)
+}
+
+#' Per play: has the period's first team scored on an earlier play of it?
+#'
+#' A touchdown (any `play_type` naming one) or a `Field Goal Good` filed under
+#' [.ot_first_team()] (sdv-py `ot_first_scored`). `FALSE` in regulation.
+#'
+#' @param df One or more games' plays.
+#' @param inclusive Count this play's own score too (an end state).
+#' @return Logical per row, `NULL` when the frame cannot say.
+#' @keywords internal
+#' @noRd
+.ot_first_scored <- function(df, inclusive = FALSE) {
+  first <- .ot_first_team(df)
+  if (is.null(first) || !"play_type" %in% names(df)) return(NULL)
   n <- nrow(df)
-  period <- suppressWarnings(as.numeric(as.character(df$period))) # factor-safe
-  down <- suppressWarnings(as.numeric(as.character(df$down)))
-  snap <- !is.na(down) & down >= 1 & down <= 4
-  if ("play_type" %in% names(df)) snap <- snap & !(df$play_type %in% .OT_NOT_A_SNAP)
-  key <- paste(df$game_id, period)
-  # match() takes the first hit, so walk the snaps in play order.
+  period <- suppressWarnings(as.numeric(as.character(df$period)))
+  pt <- as.character(df$play_type)
+  scored <- !is.na(period) & period >= 5 & !is.na(first) & !is.na(df$pos_team) &
+    df$pos_team == first &
+    (grepl("touchdown", pt, ignore.case = TRUE) | pt %in% "Field Goal Good")
+  scored[is.na(scored)] <- FALSE
   ord <- if ("play_order" %in% names(df)) order(df$play_order) else seq_len(n)
-  ord <- ord[snap[ord]]
-  first <- df$pos_team[ord][match(key, key[ord])]
-  ifelse(!is.na(period) & period >= 5 & !is.na(first), df$pos_team != first, NA)
+  key <- paste(df$game_id, period)[ord]
+  s <- as.integer(scored[ord])
+  cum <- stats::ave(s, key, FUN = cumsum)
+  if (!inclusive) cum <- cum - s
+  out <- logical(n)
+  out[ord] <- cum > 0
+  out
+}
+
+#' The overtime drive model's design matrix ([.OT_DRIVE_DESIGN_COLUMNS])
+#'
+#' `spread` is the offense's pregame spread (positive when favored, clipped to
+#' +-50); `NULL` or `NA` is a pick'em.
+#' @keywords internal
+#' @noRd
+.ot_drive_design <- function(ytg, down, distance, spread = NULL) {
+  n <- max(length(ytg), length(down), length(distance), length(spread))
+  y <- pmin(pmax(rep_len(as.numeric(ytg), n), 1), 99) / 25
+  dn <- rep_len(as.numeric(down), n)
+  ld <- log1p(pmin(pmax(rep_len(as.numeric(distance), n), 1), 99))
+  sp <- if (is.null(spread)) rep(0, n) else rep_len(as.numeric(spread), n)
+  sp[is.na(sp)] <- 0
+  cbind(y, y^2, dn == 2, dn == 3, dn == 4, ld, (dn == 4) * ld, pmin(pmax(sp, -50), 50) / 10)
 }
 
 #' Overtime drive outcome: `(n, 3)` P(touchdown, field goal, no score)
 #' @keywords internal
 #' @noRd
-.ot_drive_probs <- function(m, ytg, down, distance) {
-  n <- max(length(ytg), length(down), length(distance))
-  y <- pmin(pmax(rep_len(as.numeric(ytg), n), 1), 99) / 25
-  dn <- rep_len(as.numeric(down), n)
-  ld <- log1p(pmin(pmax(rep_len(as.numeric(distance), n), 1), 99))
-  x <- cbind(y, y^2, dn == 2, dn == 3, dn == 4, ld, (dn == 4) * ld)
-  z <- x %*% t(m$coef) + matrix(m$intercept, n, 3, byrow = TRUE)
+.ot_drive_probs <- function(m, ytg, down, distance, spread = NULL) {
+  x <- .ot_drive_design(ytg, down, distance, spread)
+  z <- x %*% t(m$coef) + matrix(m$intercept, nrow(x), 3, byrow = TRUE)
   z <- exp(z - apply(z, 1, max))
   z / rowSums(z)
 }
@@ -169,14 +271,18 @@ NULL
   ifelse(forced, two, pmax(kick, two))
 }
 
-#' The other team's win probability, second in the period, from its 25
+#' The other team's win probability, second in the period, from its 25 at
+#' `need`, its drive read at its own pregame spread (from `tie_other`)
 #' @keywords internal
 #' @noRd
 .ot_answer <- function(m, need, tie_other, forced) {
-  p25 <- .ot_drive_probs(m, 25, 1, 10)[1, ]
-  p25[1] * .ot_after_td(m, need + 6, tie_other, forced) +
-    p25[2] * .ot_g(need + 3, tie_other) +
-    p25[3] * .ot_g(need, tie_other)
+  n <- max(length(need), length(tie_other))
+  need <- rep_len(as.numeric(need), n)
+  tie_other <- rep_len(as.numeric(tie_other), n)
+  p25 <- .ot_drive_probs(m, 25, 1, 10, .ot_spread_of(m, tie_other))
+  p25[, 1] * .ot_after_td(m, need + 6, tie_other, forced) +
+    p25[, 2] * .ot_g(need + 3, tie_other) +
+    p25[, 3] * .ot_g(need, tie_other)
 }
 
 #' Win probability when the possession has just ended at `margin`
@@ -199,15 +305,40 @@ NULL
   ifelse(second, .ot_after_td(m, margin + 6, tie, forced), first)
 }
 
-#' Win probability of the team with the ball at a live overtime snap,
-#' bounded to `[live_bound, 1 - live_bound]` (card)
+#' Live overtime snaps whose margin the possession order can't have
+#'
+#' The first team snaps level, the second team never snaps ahead, and after
+#' the first team has scored the second team can't snap level either (sdv-py
+#' `ot_state_impossible`). An `NA` margin is never impossible; `NULL`
+#' `first_scored` skips the last check and an `NA` flag reads `FALSE`.
 #' @keywords internal
 #' @noRd
-.ot_live_wp <- function(m, margin, down, distance, ytg, tie, second, forced) {
-  p <- .ot_drive_probs(m, ytg, down, distance)
+.ot_state_impossible <- function(margin, second, first_scored = NULL) {
+  m <- as.numeric(margin)
+  sec <- .ot_infer_second(second, m)
+  bad <- (!is.na(m) & m > 0) | (!sec & !is.na(m) & m != 0)
+  if (!is.null(first_scored)) {
+    fs <- suppressWarnings(as.numeric(first_scored))
+    fs <- !is.na(fs) & fs != 0
+    bad <- bad | (sec & !is.na(m) & m == 0 & fs)
+  }
+  bad
+}
+
+#' Win probability of the team with the ball at a live overtime snap,
+#' bounded to `[live_bound, 1 - live_bound]` (card); a state the rules can't
+#' produce ([.ot_state_impossible()]) is worth `tie`
+#' @keywords internal
+#' @noRd
+.ot_live_wp <- function(m, margin, down, distance, ytg, tie, second, forced,
+                        first_scored = NULL) {
+  n <- length(margin)
+  tie <- rep_len(as.numeric(tie), n)
+  p <- .ot_drive_probs(m, ytg, down, distance, .ot_spread_of(m, tie))
   v <- p[, 1] * .ot_touchdown_wp(m, margin, tie, second, forced) +
     p[, 2] * .ot_possession_over_wp(m, margin + 3, tie, second, forced) +
     p[, 3] * .ot_possession_over_wp(m, margin, tie, second, forced)
+  v <- ifelse(.ot_state_impossible(margin, second, first_scored), tie, v)
   pmin(pmax(v, m$bound), 1 - m$bound)
 }
 
@@ -225,9 +356,12 @@ NULL
 #' @param second Optional per-row "second possession of the overtime period".
 #' @param forced Optional per-row "a touchdown must be followed by a two-point
 #'   try" ([.ot_forced_two_point()]); `NULL` allows the kick everywhere.
+#' @param first_scored Optional per-row "the period's first team has already
+#'   scored" ([.ot_first_scored()]); `NULL` skips that consistency check.
 #' @keywords internal
 #' @noRd
-.cfb_adjust_wp <- function(wp, x, spread_time = NULL, second = NULL, forced = NULL) {
+.cfb_adjust_wp <- function(wp, x, spread_time = NULL, second = NULL, forced = NULL,
+                           first_scored = NULL) {
   m <- .cfb_wp_ot_model()
   if (is.null(m) || !length(wp)) return(wp)
   col <- function(nm) as.numeric(x[, nm])
@@ -253,8 +387,54 @@ NULL
     # would collapse every overtime value to the first play's.
     forced <- rep_len(if (is.null(forced)) FALSE else as.logical(forced), length(wp))
     live <- .ot_live_wp(m, margin, col("down"), col("distance"),
-                        col("yards_to_goal"), tie, sec, forced)
+                        col("yards_to_goal"), tie, sec, forced, first_scored)
     out <- ifelse(ot, live, out)
   }
   out
+}
+
+#' A Timeout row takes the next real play's board (sdv-py ACC-0304)
+#'
+#' ESPN files a Timeout under whichever team called it, with the start state of
+#' the play before, so the boosters (and in overtime the overtime rules) value
+#' a stale, often impossible state: in the 404 reprocessed 2014-25 overtime
+#' games 27 of 281 overtime and 44 of 3,192 regulation Timeout rows sat more
+#' than 0.10 off the next snap's board. The row is a stoppage: it takes the
+#' board of the next play that is not a Timeout, restated for its own team,
+#' when that play is in the same overtime period or the same half of
+#' regulation, both teams are known and the play has a board. Otherwise (the
+#' newest row of a game in progress, a timeout before the second-half kickoff)
+#' it keeps its own value. With it the Timeout's WPA is 0 and the play before
+#' it hands its board to the next snap.
+#'
+#' @param df One game's plays, in play order (`play_type`, `pos_team`,
+#'   `period`, and `half` when present).
+#' @param wp The win probability to rewrite (`wp_before` or `vegas_wp`).
+#' @return `wp` with the Timeout rows rewritten.
+#' @keywords internal
+#' @noRd
+.wp_timeout_takes_next <- function(df, wp) {
+  n <- length(wp)
+  if (!n || !all(c("play_type", "pos_team", "period") %in% names(df))) return(wp)
+  timeout <- df$play_type %in% "Timeout"
+  if (!any(timeout)) return(wp)
+  # index of the next row that is not a Timeout (NA past the last)
+  real <- which(!timeout)
+  nxt <- real[findInterval(seq_len(n), real) + 1L]
+  nxt[!timeout] <- NA_integer_
+  period <- suppressWarnings(as.numeric(as.character(df$period)))
+  half <- if ("half" %in% names(df)) {
+    suppressWarnings(as.numeric(as.character(df$half)))
+  } else {
+    ifelse(period <= 2, 1, 2)
+  }
+  np <- period[nxt]
+  same <- !is.na(nxt) & !is.na(period) & !is.na(np) &
+    (np == period | (period < 5 & np < 5 & half[nxt] == half))
+  team <- df$pos_team
+  take <- timeout & same & !is.na(team) & !is.na(team[nxt]) & !is.na(wp[nxt])
+  take[is.na(take)] <- FALSE
+  i <- which(take)
+  wp[i] <- ifelse(team[nxt[i]] == team[i], wp[nxt[i]], 1 - wp[nxt[i]])
+  wp
 }

@@ -1,16 +1,17 @@
-### Parity oracle: sdv-py's overtime WP stage and air-yards CP on two real overtime games
+### Parity oracle: sdv-py's overtime WP stage, its Timeout boards and air-yards CP on real games
 ###
-### fixtures/parity/wp_overtime_oracle.csv.gz (provenance in fixtures/parity/README.md) holds,
-### per play of two 2025 games that reached overtime (one a second overtime, where a touchdown
-### must be followed by a two-point try), the start state sdv-py scored its WP boosters on, the
-### boosters' raw output and that output through sdv-py's cfb_wp_overtime.adjust_wp
-### (`wp_*_adj`), plus sdv-py's published cp / cp_model / cp_game_state with their inputs.
-### Both languages load the same booster bytes, so a gap is a port divergence.
+### fixtures/parity/wp_overtime_oracle.csv.gz (provenance in fixtures/parity/README.md) holds every
+### game of 2023-2025 that reached overtime: per game every overtime row, every regulation Timeout
+### row and the row after it that is not a Timeout. Per row: the start state sdv-py scored its WP
+### boosters on, the boosters' raw output and that output through sdv-py's
+### cfb_wp_overtime.adjust_wp (`wp_*_adj`, with sdv-py's possession order, first-team-scored flag
+### and forced-try flag), sdv-py's published wp_before_naive / wp_before, and its published
+### cp / cp_model / cp_game_state with their inputs. Both languages load the same booster bytes,
+### so a gap is a port divergence.
 ###
 ### Allow-list: sdv-py's published wp_before_naive / wp_before are not compared on overtime
-### rows -- its end-of-possession and shootout stages rewrite them, and cfbfastR has not ported
-### those. The `wp_*_adj` columns are the adjust_wp output on the start state, which is what
-### cfbfastR's .wp_predict() / .pbp_add_vegas_wp() compute.
+### snaps -- its end-of-possession and shootout stages rewrite them, and cfbfastR has not ported
+### those. They are used as the boards a Timeout row takes (.wp_timeout_takes_next()).
 
 ot_path <- testthat::test_path("fixtures", "parity", "wp_overtime_oracle.csv.gz")
 tol <- 1e-5
@@ -29,7 +30,7 @@ read_ot_oracle <- function() {
                        id_play = "character", home_id = "character",
                        pos_team_id = "character"), na.strings = c("", "NA"))
   for (c in c("is_home", "pos_team_receives_2H_kickoff", "ot_second", "ot_forced",
-              "pass", "rush", "completion", "qb_hurry", "passing_down")) {
+              "ot_first_scored", "pass", "rush", "completion", "qb_hurry", "passing_down")) {
     o[[c]] <- as.integer(as.logical(o[[c]]))
   }
   o
@@ -48,7 +49,7 @@ r_ot_state <- function(o) {
     down = o$down, distance = o$distance, yards_to_goal = o$yards_to_goal,
     pos_team_timeouts_rem_before = o$pos_team_timeouts_rem_before,
     def_pos_team_timeouts_rem_before = o$def_pos_team_timeouts_rem_before,
-    period = o$period,
+    period = o$period, half = o$half,
     spread = ifelse(o$is_home == 1, -o$pos_team_spread, o$pos_team_spread),
     pass = o$pass, rush = o$rush, completion = o$completion,
     air_yards = o$air_yards, pass_direction = o$pass_direction, qb_hurry = o$qb_hurry,
@@ -64,20 +65,57 @@ expect_close_ot <- function(got, want, what) {
 
 test_that("the overtime oracle covers what it claims", {
   o <- read_ot_oracle()
-  expect_equal(length(unique(o$game_id)), 2L)
+  expect_gte(length(unique(o$game_id)), 100L)
+  expect_setequal(unique(o$season), 2023:2025)
   expect_true(any(o$period >= 6))
   expect_true(any(o$ot_forced == 1))
   expect_true(any(o$ot_second == 1, na.rm = TRUE))
+  expect_true(any(o$ot_first_scored == 1))
   expect_true(any(o$cp_model == "air_yards", na.rm = TRUE))
+  # regulation Timeout rows whose own (adjusted) board sat more than 0.10 off sdv-py's final one
+  reg_to <- o$play_type == "Timeout" & o$period <= 4
+  expect_gte(sum(reg_to), 500L)
+  expect_gte(sum(reg_to & abs(o$wp_before - o$wp_spread_adj) > 0.10, na.rm = TRUE), 10L)
 })
 
-test_that("the forced two-point rule and possession order match sdv-py", {
+test_that("the forced two-point rule, possession order and first-team score match sdv-py", {
   o <- read_ot_oracle()
+  st <- r_ot_state(o)
   expect_identical(as.integer(.ot_forced_two_point(o$season, o$period)), o$ot_forced)
-  got <- .ot_second_possession(r_ot_state(o))
-  expect_identical(as.integer(got), o$ot_second)
+  expect_identical(as.integer(.ot_second_possession(st)), o$ot_second)
+  expect_identical(as.integer(.ot_first_scored(st)), o$ot_first_scored)
   expect_identical(.ot_forced_two_point(c(2018, 2020, 2021, 2021, NA), c(6, 7, 6, 5, 7)),
                    c(FALSE, TRUE, TRUE, FALSE, FALSE))
+})
+
+test_that("a period filed as scoring rows at down 0 names its first team", {
+  # Published rows: 401634108 (2024) OT1, a field goal then the other team's touchdown, both at
+  # down 0/1; 401525464 (2023) OT1, the scoring rows filed ahead of the drives; 401677087 (2024)
+  # OT3, a shootout period at down 0. Reading downs 1-4 only named the touchdown team first.
+  d <- data.frame(
+    game_id = c(rep("401634108", 2), rep("401525464", 4), rep("401677087", 2)),
+    period = c(5, 5, 5, 5, 5, 5, 7, 7), down = c(0, 1, 0, 0, 1, 1, 0, 0),
+    play_type = c("Field Goal Good", "Passing Touchdown", "Timeout", "Field Goal Good",
+                  "Rushing Touchdown", "Rush", "Two Point Pass", "Two Point Pass"),
+    pos_team = c("16", "304", "103", "103", "2459", "103", "58", "58"),
+    stringsAsFactors = FALSE
+  )
+  expect_identical(.ot_first_team(d), c("16", "16", "103", "103", "103", "103", "58", "58"))
+  expect_identical(.ot_second_possession(d), c(FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE, FALSE))
+  expect_identical(.ot_first_scored(d), c(FALSE, TRUE, FALSE, FALSE, TRUE, TRUE, FALSE, FALSE))
+  expect_identical(.ot_first_scored(d, inclusive = TRUE)[1:2], c(TRUE, TRUE))
+})
+
+test_that("impossible overtime states by rule match sdv-py", {
+  # first level, first behind, second ahead, second level, same after a first score, second behind
+  margin <- c(0, -3, 7, 0, 0, -7)
+  second <- c(FALSE, FALSE, TRUE, TRUE, TRUE, TRUE)
+  scored <- c(FALSE, FALSE, FALSE, FALSE, TRUE, TRUE)
+  expect_identical(.ot_state_impossible(margin, second, scored),
+                   c(FALSE, TRUE, TRUE, FALSE, TRUE, FALSE))
+  expect_identical(.ot_state_impossible(margin, second),
+                   c(FALSE, TRUE, TRUE, FALSE, FALSE, FALSE))
+  expect_false(.ot_state_impossible(NA_real_, FALSE))
 })
 
 test_that("a factor season or period is read by label, not by level code", {
@@ -98,7 +136,8 @@ test_that("overtime-adjusted naive WP (wp_before) matches sdv-py adjust_wp", {
   st <- r_ot_state(o)
   raw <- .wp_predict(.cfb_model("wp_model"), st, adjust = FALSE)
   expect_close_ot(raw, o$wp_naive_raw, "naive WP raw")
-  got <- .wp_predict(.cfb_model("wp_model"), st, second = .ot_second_possession(st))
+  got <- .wp_predict(.cfb_model("wp_model"), st, second = .ot_second_possession(st),
+                     first_scored = .ot_first_scored(st))
   expect_close_ot(got, o$wp_naive_adj, "naive WP adjusted")
   ot <- o$period >= 5
   # the stage moves overtime a long way, regulation a little
@@ -112,14 +151,52 @@ test_that("overtime-adjusted spread WP (vegas_wp) matches sdv-py adjust_wp", {
   expect_close_ot(got, o$wp_spread_adj, "spread WP adjusted")
 })
 
+test_that("Timeout rows take the next real play's board as sdv-py's do", {
+  o <- read_ot_oracle()
+  st <- r_ot_state(o)
+  to <- o$play_type == "Timeout"
+  for (col in c("wp_before_naive", "wp_before")) {
+    adj <- if (col == "wp_before") o$wp_spread_adj else o$wp_naive_adj
+    # sdv-py's final boards on the real rows; a Timeout row starts from its own adjusted value
+    w <- ifelse(to, adj, o[[col]])
+    got <- w
+    for (i in split(seq_len(nrow(o)), o$game_id)) got[i] <- .wp_timeout_takes_next(st[i, ], w[i])
+    expect_close_ot(got[to], o[[col]][to], paste(col, "on Timeout rows"))
+    expect_identical(got[!to], w[!to])
+  }
+})
+
+test_that("the bundle's card is the 2026-12-15 refit (spread drive column, fitted bound)", {
+  skip_if_no_ot_models()
+  m <- .cfb_wp_ot_model()
+  expect_identical(dim(m$coef), c(3L, length(.OT_DRIVE_DESIGN_COLUMNS)))
+  expect_true(any(m$coef[, 8] != 0))
+  expect_gt(m$bound, 0)
+})
+
+test_that("a card without the spread column is the model it was fitted as", {
+  card <- list(features = "x", overtime = list(
+    spread_slope = 0.2, p_extra_point = 0.98, p_two_point = 0.45, live_bound = 0,
+    drive_model = list(coef = matrix(seq_len(21) / 10, nrow = 3), intercept = c(0.1, 0.2, 0))
+  ))
+  m <- .cfb_wp_ot_params(card, NULL)
+  expect_identical(dim(m$coef), c(3L, 8L))
+  expect_true(all(m$coef[, 8] == 0))
+  expect_equal(.ot_drive_probs(m, c(25, 3), c(1, 3), c(10, 3), c(14, -14)),
+               .ot_drive_probs(m, c(25, 3), c(1, 3), c(10, 3)))
+})
+
 test_that("cp, cp_model and cp_game_state match sdv-py, air-yards arm included", {
   skip_if_no_ot_models()
   skip_if(is.null(.cfb_cp_model()) || is.null(.cfb_cp_air_yards_model()),
           "CP boosters unavailable")
   o <- read_ot_oracle()
   st <- r_ot_state(o)
-  # cfbfastR derives passing_down itself; sdv-py's own column must agree
-  expect_identical(as.integer(.cp_passing_down(st)), o$passing_down)
+  # cfbfastR derives passing_down itself; sdv-py's own column must agree on the plays CP
+  # scores. Allow-list: 3 rushes (2nd and 9+) where sdv-py's column reads its down dummies,
+  # which disagree with its own start.down there; CP never scores a rush.
+  expect_identical(as.integer(.cp_passing_down(st))[o$pass == 1], o$passing_down[o$pass == 1])
+  expect_lte(sum(as.integer(.cp_passing_down(st)) != o$passing_down), 3L)
   got <- .pbp_add_cp_cpoe(st)
   expect_identical(got$cp_model, o$cp_model)
   pass <- o$pass == 1
