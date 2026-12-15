@@ -420,7 +420,8 @@ The original `play_df` with the following columns appended to it:
 
 - `yds_receiving`:
 
-  .
+  The receiver's yards, read from the text up to a lateral after the
+  catch.
 
 - `yds_int_return`:
 

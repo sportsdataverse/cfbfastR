@@ -71,7 +71,7 @@ Adapted from sabinanalytic's fork of the cfbfastR repo
 # \donttest{
   try(espn_ratings_fpi(year=2019))
 #> ── FPI rating data from ESPN ───────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-15 11:40:29 UTC
+#> ℹ Data updated: 2026-12-15 16:19:33 UTC
 #> # A tibble: 130 × 20
 #>    season  year team_id team_name  team_abbreviation fpi   fpi_rk trend
 #>     <dbl> <int>   <int> <chr>      <chr>             <chr> <chr>  <chr>
