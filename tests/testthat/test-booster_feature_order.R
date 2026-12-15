@@ -143,6 +143,7 @@ test_that("the decision-state WP (fourth down, two-point) follows the spread boo
 
 test_that("the card-driven calculators follow the booster's order, not the card's", {
   skip_if_not_installed("xgboost")
+  skip_if_offline() # the card may need a download
   feats <- cfb_card_features("wp_spread")
   df <- order_frame(feats)
   b <- order_booster(rev(feats))
