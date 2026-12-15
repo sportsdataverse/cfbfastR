@@ -2,7 +2,9 @@
 #'
 #' Refactor of `clean_pbp_dat()` for the modular `.run_epa_wpa()` engine.
 #' Behavior-equivalent except for: play-type vectors sourced from
-#' `.pbp_play_types()`.
+#' `.pbp_play_types()`, and a Penalty-typed completion that stood booked a
+#' pass, completion, attempt and target, as sdv-py does
+#' (`.pbp_penalty_completion()`).
 #'
 #' @param play_df Single-game play data frame (post-`.pbp_add_play_counts()`).
 #' @param season Scalar season, else the frame's `season` column; it decides
@@ -464,15 +466,17 @@
   }
   ptype <- as.character(col("play_type", "type.text") %||% rep(NA_character_, n))
   text <- as.character(col("play_text", "text") %||% rep(NA_character_, n))
-  # sdv-py reads ESPN's scoringPlay; R's scoring_play is derived from the play
-  # type by the time the erase runs, so ESPN's scoring type comes first
+  # sdv-py reads ESPN's scoringPlay. The engine frame no longer carries it
+  # (nor scoring_type_name) by the erase, so there R's scoring_play, derived
+  # from the play type, stands in; a frame that does carry ESPN's is read first.
   scored <- if ("scoring_type_name" %in% names(df)) {
     !is.na(df$scoring_type_name)
   } else {
-    col("scoringPlay", "scoring_play") %||% rep(FALSE, n)
+    toupper(as.character(col("scoringPlay", "scoring_play") %||% rep(FALSE, n))) %in% c("1", "TRUE")
   }
   ruling <- .pbp_ruling_head(text, scored)
-  !(ptype %in% "Penalty") & !is.na(ruling) &
+  # an untyped row is not erased: sdv-py's `type.text != "Penalty"` is null there
+  !is.na(ptype) & ptype != "Penalty" & !is.na(ruling) &
     grepl("\\bno play\\b", ruling, ignore.case = TRUE, perl = TRUE)
 }
 
@@ -497,7 +501,8 @@
   if (!any(erased)) return(play_df)
   flags <- c("rush", "pass", "completion", "pass_attempt", "target", "sack", "sack_vec", "fumble_vec")
   for (col in intersect(flags, names(play_df))) {
-    play_df[[col]][erased] <- if (is.logical(play_df[[col]])) FALSE else 0
+    x <- play_df[[col]]
+    play_df[[col]][erased] <- if (is.logical(x)) FALSE else if (is.integer(x)) 0L else 0
   }
   # yards_after_catch too: sdv-py erases before it computes it, R after
   for (col in intersect(c("yds_rushed", "yds_receiving", "yds_sacked", "yards_after_catch"), names(play_df))) {

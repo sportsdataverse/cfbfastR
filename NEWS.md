@@ -486,8 +486,10 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   receiving yards and `cp`. A snap ESPN ruled NO PLAY but typed as a play
   ("Pass Reception ... NO PLAY") is erased after its depth and direction are
   read: no rush, pass, completion, attempt, target, sack or fumble, no yards,
-  no `cp`, and no scrimmage play for QBR or EPA attribution. Its player names
-  stay, as in sportsdataverse-py. A "no play" that belongs to a reversed
+  and no scrimmage play for QBR or turnover attribution. The columns those
+  flags feed follow on both kinds of play: `cp` / `cpoe`, `xpass` /
+  `pass_oe`, the pass and rush EPA splits, `stuffed_run` and the box-score
+  counts. Player names stay, as in sportsdataverse-py. A "no play" that belongs to a reversed
   call's replay note or to a try after a touchdown does not count. On the 2025
   `espn_cfb_pbp` release that is 21 completions that gain a `cp` (within 0.006
   of sportsdataverse-py's on the games checked) and 74 erased snaps: 44

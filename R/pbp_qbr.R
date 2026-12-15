@@ -358,7 +358,8 @@ create_qbr <- function(play_df, qbr_model = NULL, season = NULL) {
 #'
 #' A play is a scrimmage play when it is not special teams (a kickoff, punt or
 #' field-goal attempt), not a kneel-down, and not a timeout, extra point,
-#' two-point try or a play typed "Penalty". This is sdv-py's `scrimmage_play`
+#' two-point try or a play typed "Penalty", nor a snap ESPN ruled NO PLAY
+#' (`.pbp_no_play_snap()`, which sdv-py's `_erase_no_play_snap` clears). This is sdv-py's `scrimmage_play`
 #' (`CFBPlayProcess`), which its QBR averages over. A frame that already carries
 #' `scrimmage_play` (or `sp` / `kneel_down`) is read as is; otherwise each is
 #' derived from the play type and text the way sdv-py derives it.

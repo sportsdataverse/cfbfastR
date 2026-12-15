@@ -64,7 +64,9 @@ game; play `id` is the ESPN play id):
   the 18 whose marker sits in a reversed call's replay note or a try's tail). Release column names
   `type.text` / `text` / `scoringPlay` are stored as `play_type` / `play_text` / `scoring_play`.
   `test-parity_pass_flag.R` runs cfbfastR's own `penalty_detection()`, `.pbp_penalty_completion()`
-  and `.pbp_erase_no_play_snap()` on them. Captured 2026-12-15 with polars 2.2.0 by
+  and `.pbp_erase_no_play_snap()` on them. Captured 2026-12-15 (the `play_by_play_2025.parquet` asset
+  as published on the release that day; sdv-py `ebb9d9fd88c` is the code these flags follow) with
+  polars 2.2.0 by
   `data-raw/parity_pass_flag_oracle.py` (env `CFB_PBP_DIR`), which asserts the four counts; do not
   hand-edit the parquet.
 - `rush_direction_oracle.parquet` — 5,053 rows: every rush-typed row of the 2012 and 2024

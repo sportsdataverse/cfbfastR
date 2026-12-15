@@ -34,7 +34,7 @@ test_that("a snap ruled NO PLAY but typed as a play is erased, as sdv-py erases 
   flags <- c("rush", "pass", "completion", "pass_attempt", "target", "sack", "sack_vec", "fumble_vec")
   df <- data.frame(play_type = o$play_type, play_text = o$play_text,
                    scoring_play = as.integer(o$scoring_play %in% TRUE),
-                   yds_receiving = 5, yds_rushed = 5, yds_sacked = 5)
+                   yds_receiving = 5, yds_rushed = 5, yds_sacked = 5, yards_after_catch = 5L)
   for (f in flags) df[[f]] <- 1
   out <- .pbp_erase_no_play_snap(df)
   erased <- out$pass == 0
@@ -45,7 +45,7 @@ test_that("a snap ruled NO PLAY but typed as a play is erased, as sdv-py erases 
   expect_equal(sum(erased), 74L)
   # every flag and yard of an erased snap goes; a kept row is untouched
   for (f in flags) expect_true(all(out[[f]][erased] == 0), info = f)
-  for (y in c("yds_receiving", "yds_rushed", "yds_sacked")) {
+  for (y in c("yds_receiving", "yds_rushed", "yds_sacked", "yards_after_catch")) {
     expect_true(all(is.na(out[[y]][erased])), info = y)
     expect_true(all(out[[y]][!erased] == 5), info = y)
   }
@@ -66,10 +66,41 @@ test_that("the NO PLAY ruling ignores a reversed call's account and a try's tail
       "A.Smith pass complete to B.Jones for 30 yds TOUCHDOWN, clock 01:12 PENALTY X Offside NO PLAY",
       "PENALTY X False Start 5 yards NO PLAY"
     ),
-    scoring_play = c(0, 0, 1, 0), pass = 1, rush = 0
+    scoring_play = c(0, 0, 1, 0), pass = 1, rush = 0L
   )
   out <- .pbp_erase_no_play_snap(df)
   expect_equal(out$pass, c(0, 1, 1, 1))
+  # an integer flag stays integer
+  expect_type(out$rush, "integer")
+  # an untyped row is not erased (sdv-py's type check is null there)
+  expect_false(.pbp_no_play_snap(data.frame(play_type = NA_character_,
+                                            play_text = "A.Smith pass complete NO PLAY")))
+  # a character scoring flag still keeps the try's marker out
+  expect_false(.pbp_no_play_snap(data.frame(play_type = "Passing Touchdown", scoring_play = "TRUE",
+                                            play_text = df$play_text[3])))
+})
+
+test_that("a frame without penalty_no_play credits no Penalty-typed completion", {
+  o <- read_flag_oracle("penalty_completion")
+  o <- o[o$pass %in% TRUE, , drop = FALSE]
+  out <- .pbp_clean_pbp_dat(data.frame(
+    game_id = o$game_id, season = 2025L, id_play = o$id, play_type = o$play_type,
+    play_text = o$play_text, change_of_poss = 0, change_of_pos_team = 0, down = 1,
+    distance = 10, yards_to_goal = 75, yards_gained = 0, penalty_1st_conv = FALSE
+  ))
+  expect_equal(sum(out$pass), 0)
+})
+
+test_that("a snap ruled NO PLAY is no scrimmage play for QBR or turnover attribution", {
+  skip_on_cran()
+  txt <- "A.Smith pass complete to B.Jones for 12 yds, B.Jones fumbled, out of bounds"
+  df <- data.frame(play_type = "Pass Reception",
+                   play_text = c(paste(txt, "PENALTY X Holding NO PLAY"), txt),
+                   pos_team = "1", def_pos_team = "2", fumble_vec = 1, change_of_poss = 1,
+                   change_of_pos_team = 1, pass = 1, rush = 0, scoring_play = 0)
+  expect_equal(.qbr_scrimmage_play(df), c(FALSE, TRUE))
+  # the possession-change fallback books a scrimmage fumble's turnover; not an erased snap's
+  expect_equal(.pbp_add_attribution_cols(df)$is_turnover, c(FALSE, TRUE))
 })
 
 # The oracle rows through cfbfastR's own penalty_detection() and
