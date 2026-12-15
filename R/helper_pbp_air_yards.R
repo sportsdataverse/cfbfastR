@@ -196,6 +196,39 @@
   out
 }
 
+# sdv-py `football/espn_text.py` RUSH_CLAUSE_END_RE and RUSH_DIRECTION_RE.
+.rush_clause_end_re <- paste0(
+  "(?is)^(.+?)\\b(?:penalty|(?:two|2)[- ]?point(?:\\s+conversion)?|2pt",
+  "|lateral(?:s|l?ed)?)\\b.*$"
+)
+.rush_direction_re <- paste0(
+  "\\b(?:(?:left|right)\\s+(?:end|tackle|guard)|up\\s+(?:the\\s+)?middle",
+  "|(?:rush|rushes|rushed|run|runs|scrambles)\\s+(?:left|middle|right)",
+  "|(?:left|right)\\s+for)\\b"
+)
+
+#' A run's direction, read from the rush clause only
+#'
+#' Port of sdv-py `football/espn_text.py` `RUSH_CLAUSE_END_RE` /
+#' `RUSH_DIRECTION_RE` / `rush_direction()` (sportsdataverse-py #1662). The
+#' clause-end pattern is case-insensitive and spans line breaks; the phrase
+#' pattern is case-sensitive, so a team name ("MIDDLE TENN", "Middle Tenn.")
+#' never reads. A marker at the very start of the text ends nothing (group 1
+#' must hold a character). One known engine difference: ICU (stringr) ignores
+#' invisible format characters such as U+200B when it places a word boundary
+#' and Rust (polars) does not; no rush-row text in the 2004, 2012, 2024, 2025
+#' or 2026 `espn_cfb_pbp` releases carries one.
+#'
+#' @param txt (*character* required): play text.
+#' @return `"left"`, `"middle"`, `"right"` or `NA`; not gated on the play type.
+#' @keywords internal
+#' @noRd
+.rush_direction <- function(txt) {
+  clause <- stringr::str_replace(as.character(txt), .rush_clause_end_re, "\\1")
+  phrase <- stringr::str_extract(clause, .rush_direction_re)
+  stringr::str_extract(phrase, "left|middle|right")
+}
+
 #' @rdname helpers_pbp
 #'
 #' @description Extract the pass depth/direction, rush direction and
@@ -211,6 +244,18 @@
 #'   would let a capitalized team or player name ("Deep", "Wright") match. The
 #'   hurry pattern is case-insensitive because it is a whole phrase, not a word
 #'   that collides with a name.
+#'
+#'   `rush_direction` reads only the rush clause (sdv-py
+#'   `football/espn_text.py` `rush_direction`, sportsdataverse-py #1662): the
+#'   text is cut at the first penalty, two-point try ("two-point", "2-point",
+#'   "2pt") or lateral ("lateral", "laterals", "lateraled", "lateralled") after
+#'   its start,
+#'   then the direction comes from a gap phrase ("left end", "up the middle",
+#'   "rush left", "left for"). A fumble does not end the clause: the college
+#'   feed repeats the run after "fumbled". A two-point try's "rushes right
+#'   guard" and a pass phrase on a run-typed row ("pass incomplete short left
+#'   to ...") no longer set it, and "rush middle." / "rush right, fumbled" now
+#'   read.
 #'
 #' @param play_df (*data.frame* required): play frame with the play text and the
 #'   `pass` / `rush` flags.
@@ -244,7 +289,7 @@
 
   play_df$pass_depth <- grab("\\s(short|deep)\\s", is_pass)
   play_df$pass_direction <- grab("\\s(left|middle|right)\\s", is_pass)
-  play_df$rush_direction <- grab("\\s(left|middle|right)\\s", is_rush)
+  play_df$rush_direction <- ifelse(is_rush, .rush_direction(txt), NA_character_)
   # Null text must read FALSE, not NA, so the flag stays a clean boolean for
   # downstream filters and models.
   play_df$qb_hurry <- !is.na(txt) &

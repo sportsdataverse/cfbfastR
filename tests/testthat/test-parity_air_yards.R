@@ -321,8 +321,7 @@ test_that("depth and direction matching is case-sensitive on purpose", {
 
 test_that("the flags gate which direction column is filled", {
   testthat::skip_on_cran()
-  # One regex feeds both pass_direction and rush_direction; only the play's own
-  # flag decides which one receives it.
+  # Only the play's own flag decides which direction column is filled.
   df <- data.frame(
     play_text = c("pass complete short right to B. Jones", "run left for 3 yards"),
     pass = c(1, 0), rush = c(0, 1), stringsAsFactors = FALSE
@@ -330,6 +329,11 @@ test_that("the flags gate which direction column is filled", {
   out <- .pbp_add_pass_direction_cols(df)
   expect_equal(out$pass_direction, c("right", NA))
   expect_equal(out$rush_direction, c(NA, "left"))
+  # Text the rush pattern would read: only the flag keeps it out.
+  out <- .pbp_add_pass_direction_cols(data.frame(
+    play_text = "pass complete short left for 10 yards", pass = 1, rush = 0
+  ))
+  expect_true(is.na(out$rush_direction))
 })
 
 test_that("a direction at end-of-string does not match", {
@@ -353,4 +357,85 @@ test_that("qb_hurry is FALSE on null text, never NA", {
                    pass = c(1, 0, 0), rush = c(0, 1, 0), stringsAsFactors = FALSE)
   out <- .pbp_add_pass_direction_cols(df)
   expect_equal(out$qb_hurry, c(TRUE, FALSE, FALSE))
+})
+
+rush_path <- testthat::test_path("fixtures", "parity", "rush_direction_oracle.parquet")
+
+test_that("rush_direction matches sdv-py on every 2012 and 2024 release rush row", {
+  testthat::skip_on_cran()
+  skip_if_not(file.exists(rush_path), "rush_direction fixture not generated")
+  skip_if_not_installed("arrow")
+  o <- as.data.frame(arrow::read_parquet(rush_path))
+  r <- .pbp_add_pass_direction_cols(data.frame(text = o$text, pass = FALSE, rush = o$rush))
+  bad <- differs(r$rush_direction, o$rush_direction__out)
+  expect_equal(sum(bad), 0L, info = paste(head(o$text[bad], 5), collapse = " | "))
+  # Not degenerate: sdv-py #1662 changed exactly these five rows, all to a read.
+  moved <- differs(o$rush_direction__old, o$rush_direction__out)
+  expect_setequal(o$game_id[moved], c("322450151", "322592653", "323080002", "401634185", "401636866"))
+  expect_true(all(is.na(o$rush_direction__old[moved])))
+  expect_gt(sum(!is.na(o$rush_direction__out)), 4000L)
+})
+
+test_that("rush_direction reads only the rush clause (sdv-py #1662 cases)", {
+  testthat::skip_on_cran()
+  # Verbatim from sportsdataverse-py tests/test_play_matrix_fields.py::test_rush_direction:
+  # release play text (season, game_id) unless marked as a design pin.
+  cases <- list(
+    # NFL gap phrases (2024, 2025)
+    c("D.Achane left guard to MIA 7 for 1 yard (A.Mosby).PENALTY on GB-K.Enagbare, Defensive Offside, 5 yards, enforced at MIA 6 - No Play.", "left"),
+    c("T.Hill left end pushed ob at NYJ 21 for 6 yards (B.Echols).", "left"),
+    c("(Shotgun) J.Hurts scrambles right end to PHI 23 for 8 yards (K.Murray).", "right"),
+    c("(Shotgun) J.Hurts scrambles up the middle to DAL 33 for 4 yards (K.Clark).", "middle"),
+    # 2003-04 feed: "rushed left|right side"
+    c("Priest Holmes (KAN) rushed left side for 15 yards.", "left"),
+    c("Cedric Benson (TEX) rushed right side for 18 yards.", "right"),
+    # 2025+ college vendor
+    c("(13:14) #7 B.Hall rush right for 0 yards to the UNC35 (#11 M.Short)", "right"),
+    # sentence-final and comma-bounded: the loose match missed them (2024, 2012)
+    c("Cook,Cam rush middle.", "middle"),
+    c("Jameon Lewis rush right, fumbled, recovered by MisSt Jameon Lewis at the Troy 32, Jameon Lewis for 2 yards, to the Troy 30, tackled by Dimitri Miles.", "right"),
+    c("Michael Dobson rush up the middle, fumbled, forced by Brandon Grier, recovered by AppSt Ronald Blair at the ECaro 40, Ronald Blair for a loss of 3 yards, to the ECaro 43, tackled by Jeremy Grove.", "middle"),
+    c("ROSS, Charles rush up middle for 4 yards to the UTEP0, TOUCHDOWN, clock 14:54, BOSWELL, Chris kick attempt GOOD.", "middle"),
+    # a fumble does not end the clause: the feed repeats the run after "fumbled" (2025)
+    c("Cameren Smith run for a loss of 12 yards to the APP 23 Cameren Smith fumbled, recovered by APP Kyle Arnholt  Smith,Cameren rush left for loss of 12 yards to the APP15, fumble by Smith,Cameren recovered by APP Arnholt,Kyle, Arnholt,Kyle rush (King,Jonny).", "left"),
+    # a direction outside the rush clause is not the run's
+    c("(Shotgun) P.Mahomes pass incomplete short left to N.Gray.PENALTY on KC-P.Mahomes, Illegal Forward Pass, 5 yards, enforced at BLT 15.", NA),
+    c("Saquon Barkley 4 Yd Rush TWO-POINT CONVERSION ATTEMPT. S.Barkley rushes right guard. ATTEMPT SUCCEEDS.", NA),
+    c("(Shotgun) D.Stanton to DET 17 for -8 yards (C.Canty). FUMBLES (C.Canty), and recovers at DET 17. D.Stanton pass incomplete short right to N.Burleson (A.Ross).", NA),
+    # a team, not a direction
+    c("Benny Cunningham rush for 5 yards to the GTech 38, MIDDLE TENN penalty 10 yard holding accepted.", NA),
+    c("(00:55) Kneel down by Middle Tenn. at FIU03 for loss of 2 yards", NA),
+    c("Jeremiah Bryson rush for 7 yards to the MTnSt 6, tackled by Brent Harstad, MIDDLE TENN penalty 6 yard personal foul on N/A accepted.", NA),
+    # Yahoo NFL re-skin: a side with no gap, before the yardage
+    c("T.Etienne left for 4 yards (tackled by D.Godchaux).", "left"),
+    # design pins: a clause that opens the text ends nothing
+    c("PENALTY on DAL-T.Smith, False Start, 5 yards, declined. E.Elliott left end to DAL 40 for 4 yards.", "left"),
+    c("TWO-POINT CONVERSION ATTEMPT. S.Barkley rushes right guard. ATTEMPT SUCCEEDS.", "right"),
+    # design pins: one per clause-end marker
+    c("J.Doe rush for 3 yards. PENALTY on DAL-B.Roe, Holding, 10 yards, enforced at left end.", NA),
+    c("D.Henry rush for 5 yards, lateral to A.Brown, A.Brown left end for 10 yards.", NA),
+    c("J.Doe rush for 5 yards, laterals to A.Brown, A.Brown left end for 10 yards.", NA),
+    c("J.Doe rush for 5 yards, lateralled to A.Brown, A.Brown right end for 10 yards.", NA),
+    c("J.Doe rush for 1 yard for a TOUCHDOWN (2pt: J.Doe rush right, GOOD).", NA),
+    c("J.Doe rush for 1 yard for a TOUCHDOWN. 2-point conversion: J.Doe rush right, good.", NA),
+    c(NA_character_, NA_character_),
+    # Pins beyond sdv-py's table: the first marker ends the clause, not the last; the phrase is
+    # case-sensitive; both patterns need a word boundary at each end.
+    c("J.Doe rush for 3 yards. PENALTY on DAL-B.Roe, Holding, enforced at left end. 2-point conversion: J.Doe rush right, good.", NA),
+    c("J.Doe RUSH left.", NA),
+    c("J.Doe left fork for 3 yards.", NA),
+    c("J.Doe rush lefty for 3 yards.", NA),
+    c("J.Doe ran laterally, then left end for 4 yards.", "left")
+  )
+  txt <- vapply(cases, `[`, "", 1)
+  want <- vapply(cases, `[`, "", 2)
+  out <- .pbp_add_pass_direction_cols(data.frame(play_text = txt, pass = FALSE, rush = TRUE))
+  expect_equal(out$rush_direction, want)
+})
+
+test_that("a line break inside the text still ends the clause at a penalty", {
+  testthat::skip_on_cran()
+  # The clause-end pattern spans line breaks (?s), like sdv-py's.
+  out <- .rush_direction("J.Doe rush for 3 yards.\nPENALTY on X, Holding, enforced at left end.")
+  expect_true(is.na(out))
 })

@@ -457,7 +457,7 @@ comfortable with the example above.
 | [Visualizing Recruiting Geography](map-tutorial.html) | mapping where blue-chip recruits come from |
 | [Team Talent from Recruiting Rankings](nth-rated-recruit.html) | approximating each school's recruited talent with `ggplot2` |
 | [Simulating a Season with cfbseedR](cfbseedR-season-simulation.html) | rebuilding conference standings and the playoff field, then simulating the rest of a season |
-| [PBP Pull Comparison](tutorials/pbp-pull-comparison.html) | play-by-play pulls compared across `cfbfastR` and the archived `cfbscrapR` |
+| [PBP Pull Comparison](pbp-pull-comparison.html) | play-by-play pulls compared across `cfbfastR` and the archived `cfbscrapR` |
 
 ## Where to go next
 
