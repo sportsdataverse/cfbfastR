@@ -45,6 +45,11 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   list, and eleven `load_cfb_usage_*()` loaders for the season usage
   leaderboards (players, position groups, tackles, teams, drive scripting and
   special teams).
+* A release loader writing to a database (`dbConnection` and `tablename`) now
+  stops before writing anything when a requested season's file cannot be read,
+  instead of appending the seasons it did read. A default load skips the
+  current season, with a message, until its file is published. A 404 is
+  recognized in any session language and is no longer retried.
 * No longer downloads anything when the package is loaded: the models are fetched
   the first time a function scores a play.
 * Raises the httr2 floor to 1.1.0 and the purrr floor to 1.0.0 (the versions that
