@@ -77,9 +77,9 @@ test_that("the sign is the fouling side's, and the release printed it otherwise"
   r <- run_ydspen(o)
   y <- as.numeric(r$yds_penalty)
   moved <- !is.na(y) & y != 0
-  by_def <- moved & r$penalized_team == r$def_pos_team_id
-  by_off <- moved & r$penalized_team == r$pos_team_id
-  expect_true(all(by_def | by_off))
+  by_def <- moved & same_num(r$penalized_team, r$def_pos_team_id)
+  by_off <- moved & same_num(r$penalized_team, r$pos_team_id)
+  expect_true(all((by_def | by_off)[moved]))
   expect_true(all(y[by_def] > 0) && all(y[by_off] < 0))
   expect_gt(sum(by_def), 100L)
   expect_gt(sum(by_off), 100L)
