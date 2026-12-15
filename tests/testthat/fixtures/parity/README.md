@@ -25,7 +25,15 @@ game; play `id` is the ESPN play id):
   `__add_attribution_cols` reads, and every column it writes suffixed `__out`.
   `test-parity_attribution.R`.
 - `direction_oracle.parquet` — the same rows: the inputs and `__out` outputs of the depth / direction
-  block of `__add_player_cols`. `test-parity_air_yards.R`.
+  block of `__add_player_cols`. `test-parity_air_yards.R`. Its `rush_direction__out` was refreshed
+  2026-12-14 from sportsdataverse-py `76420aa4935` (`football/espn_text.py` `rush_direction`, #1662;
+  `python data-raw/parity_rush_direction_oracle.py`); the other columns are as committed.
+- `rush_direction_oracle.parquet` — 5,053 rows: every rush-typed row of the 2012 and 2024
+  `espn_cfb_pbp` release seasons whose text names left / middle / right in any case, with the
+  release's published value (`rush_direction__old`) and sdv-py's clause-anchored one
+  (`rush_direction__out`, same capture as above). Five rows differ between the two, the five
+  #1662 changed. `test-parity_air_yards.R`. Re-capture with the same script (env `SDV_PY_ROOT`,
+  `CFB_PBP_DIR`); do not hand-edit the parquet.
 - `participants_oracle.parquet` — the same rows: the eleven `*_player_name` columns immediately before
   (`__before`) and after (`__after`) sdv-py's `__join_participants`. `test-parity_join_participants.R`.
 - `play_participants.parquet` — 5,384 rows (34 games): ESPN `participants[]` names per play, the
