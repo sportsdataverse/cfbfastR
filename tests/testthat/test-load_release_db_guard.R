@@ -78,11 +78,25 @@ test_that("a default database load skips the current season while its file is un
     })
   }
 
-  # seasons = TRUE writes every published season and skips the current one
-  local_release_reads(bad = "2025\\.(rds|parquet)$", warn = not_found)
-  expect_message(suppressWarnings(load_espn_cfb_schedules(TRUE, dbConnection = con, tablename = "s")),
-                 "Season 2025")
-  expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM s")$n, length(2004:2024))
+  # seasons = TRUE is a default load too: it writes every published season and
+  # skips the current one
+  local({
+    local_release_reads(bad = "2025\\.(rds|parquet)$", warn = not_found)
+    for (f in setdiff(db_loaders(TRUE), "load_cfb_team_group_seasons")) {
+      fn <- getExportedValue("cfbfastR", f)
+      expect_message(expect_no_warning(fn(TRUE, dbConnection = con, tablename = "s")),
+                     "Season 2025 .* not published yet", info = f)
+      expect_gt(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM s")$n, 0, label = f)
+      DBI::dbRemoveTable(con, "s")
+    }
+    expect_message(load_espn_cfb_schedules(TRUE, dbConnection = con, tablename = "s"), "Season 2025")
+    expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM s")$n, length(2004:2024))
+  })
+  # load_cfb_team_group_seasons(TRUE) reads one all-seasons file, which is never skipped
+  local_release_reads(bad = ".", warn = not_found)
+  expect_error(suppressWarnings(load_cfb_team_group_seasons(TRUE, dbConnection = con, tablename = "g")),
+               "Could not read file")
+  expect_false(DBI::dbExistsTable(con, "g"))
 })
 
 test_that("loading into memory still returns the seasons that were read", {

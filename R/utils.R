@@ -271,7 +271,7 @@ parquet_from_url <- function(url) {
     # Match the quoted status ('404 Not Found'), not R's "HTTP status was" text,
     # which a non-English session translates. The quotes are straight, or
     # curly (U+2018/U+2019) in a UTF-8 session's English (en@quot) messages.
-    not_found <- any(grepl("['‘]404[ '’]", why))
+    not_found <- any(grepl("['\u2018]404[ '\u2019]", why))
     if (i == tries || inherits(attr(out, "condition"), "release_csv_partial") || not_found) break
     Sys.sleep(i)
   }

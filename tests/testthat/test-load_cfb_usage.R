@@ -226,6 +226,9 @@ test_that("a default database load skips the current season while its file is un
     # the default season alone: skipped, nothing appended
     expect_message(load_cfb_injuries(dbConnection = con, tablename = "inj"), "Season 2027")
     expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM inj")$n, 3)
+    # ... and no empty table is created when that skipped season was all there was
+    expect_message(load_cfb_injuries(dbConnection = con, tablename = "inj_new"), "Season 2027")
+    expect_false(DBI::dbExistsTable(con, "inj_new"))
 
     # a season the caller named still stops the load
     expect_error(load_cfb_injuries(c(2026, 2027), dbConnection = con, tablename = "inj"), "season 2027")

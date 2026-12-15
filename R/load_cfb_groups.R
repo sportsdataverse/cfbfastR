@@ -199,8 +199,10 @@ NULL
 #' @return Returns a `cfbfastR_data` tibble with one row per team-season.
 #'   When both `dbConnection` and `tablename` are supplied, the rows are appended
 #'   to that table and `NULL` is returned instead. In that mode, if a requested
-#'   season's file cannot be read, the load stops and nothing is written; a
-#'   default load skips the current season until its file is published.
+#'   season's file cannot be read, the load stops and nothing is written; when
+#'   `seasons` is left at its default, the current season is skipped until its
+#'   file is published. `seasons = TRUE` reads one all-seasons file, which is
+#'   never skipped.
 #'
 #'    |col_name       |types     |description |
 #'    |---------------|----------|:-----------|

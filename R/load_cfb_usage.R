@@ -30,9 +30,11 @@
   out <- .read_release_files(urls, parquet_from_url, seasons, in_db = in_db, default = default,
                              tablename = tablename, release = paste("ESPN college football", label),
                              call = rlang::caller_env())
+  read_any <- ncol(out) > 0L
   out <- post(out)
   if (in_db) {
-    DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
+    # nothing to write when no file was read (the season was skipped, or none asked for)
+    if (read_any) DBI::dbWriteTable(dbConnection, tablename, out, append = TRUE, ...)
     out <- NULL
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
