@@ -74,7 +74,7 @@ Other CFBD Rushing:
 # \donttest{
   try(cfbd_rushing_teams_season(year = 2025, team = "Texas"))
 #> ── Team season rushing data from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-15 23:39:06 UTC
+#> ℹ Data updated: 2026-12-16 03:48:13 UTC
 #> # A tibble: 1 × 175
 #>   season team  conference offense_ppa offense_sacks offense_kneels
 #>    <int> <chr> <chr>            <dbl>         <int>          <int>

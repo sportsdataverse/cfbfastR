@@ -263,12 +263,12 @@ Unique variables when there are completed games
 # \donttest{
   try(espn_cfb_scoreboard())
 #> ── Live Scoreboard Data from ESPN ──────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-15 23:41:15 UTC
+#> ℹ Data updated: 2026-12-16 03:50:20 UTC
 #> # A tibble: 47 × 59
 #>    matchup          matchup_short season type  slug  game_id game_uid game_date 
 #>    <chr>            <chr>          <int> <chr> <chr> <chr>   <chr>    <date>    
-#>  1 Kennesaw State … KENN VS TLSA    2026 post… post… 401874… s:20~l:… 2026-12-15
-#>  2 Buffalo Bulls a… BUFF VS UNT     2026 post… post… 401874… s:20~l:… 2026-12-15
+#>  1 Buffalo Bulls a… BUFF VS UNT     2026 post… post… 401874… s:20~l:… 2026-12-15
+#>  2 Kennesaw State … KENN VS TLSA    2026 post… post… 401874… s:20~l:… 2026-12-15
 #>  3 South Alabama J… USA VS FRES     2026 post… post… 401932… s:20~l:… 2026-12-16
 #>  4 UConn Huskies a… CONN @ FAU      2026 post… post… 401874… s:20~l:… 2026-12-18
 #>  5 Cincinnati Bear… CIN VS ALA      2026 post… post… 401874… s:20~l:… 2026-12-18
@@ -289,7 +289,7 @@ Unique variables when there are completed games
 # \donttest{
   try(espn_cfb_schedule(2021, week = 8))
 #> ── Schedule Data from ESPN ─────────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-15 23:41:15 UTC
+#> ℹ Data updated: 2026-12-16 03:50:21 UTC
 #> # A tibble: 54 × 62
 #>    season_type week    matchup matchup_short season type  slug  game_id game_uid
 #>    <chr>       <chr>   <chr>   <chr>          <int> <chr> <chr> <chr>   <chr>   
