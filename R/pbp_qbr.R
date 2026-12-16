@@ -126,7 +126,8 @@ NULL
 #'
 #' Only players who actually threw a pass are included; a running back's carries
 #' are aggregated into the quarterback's line only when that player also attempted
-#' a pass in the game.
+#' a pass in the game. Throws whose text names no passer are rated together as
+#' `"TEAM"`, as sportsdataverse-py does.
 #'
 #' @param play_df A modeled play-by-play data frame, as returned by
 #'   [cfbd_pbp_data()] or [espn_cfb_pbp()]. Must carry `EPA`, `home_wp_before`,
@@ -197,7 +198,6 @@ create_qbr <- function(play_df, qbr_model = NULL, season = NULL) {
   }
 
   passer <- as.character(play_df$passer_player_name)
-  passer[passer %in% "TEAM"] <- NA_character_ # a throw with no name in its text is no quarterback's
   rusher <- if ("rusher_player_name" %in% names(play_df)) {
     as.character(play_df$rusher_player_name)
   } else {

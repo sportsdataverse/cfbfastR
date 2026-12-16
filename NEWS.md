@@ -701,8 +701,9 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
 ## Fixed: a play-text name no longer takes a teammate's player id, and nameless throws get their passer
 
 - A `*_player_id` matched on a surname or a first initial is now `NA` when the
-  text's first name is another player's. Selvin Young's 2004-05 carries had
-  Vince Young's id, because ESPN lists only Vince in those games. Forms of one
+  text's first name is another player's. Corey Smith's kickoffs for West
+  Virginia in 2012 had the quarterback's id, because ESPN's box score and roster
+  for the game (323360277) hold no Corey Smith. Forms of one
   name ("Mike" / "Michael", "Cam" / "Cameron") still match, as in
   sportsdataverse-py.
 - In `espn_cfb_pbp_v2(epa_wpa = TRUE)` a nickname keeps its id when ESPN's box
@@ -714,9 +715,13 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   All now give `"TEAM"`, as sportsdataverse-py does, also for "sacked for a loss
   of 4 yards". `espn_cfb_pbp_v2(epa_wpa = TRUE)` goes on to name the team's only
   passer in ESPN's box score when his official attempts have room.
-- `create_qbr()` gives `"TEAM"` no row.
+- `create_qbr()` rates those throws as one `"TEAM"` row, as sportsdataverse-py
+  does. Filter it out to keep named quarterbacks only.
 - `espn_cfb_pbp_v2(epa_wpa = TRUE)` returns the player names and ids it resolved
-  where ESPN's participants list none. They were dropped before.
+  where ESPN's participants list none. They were dropped before. A run the text
+  credits to the team now has `rusher_player_name` `"TEAM"` (was `NA`).
+- A fumble after a return is matched on the returning team's roster, as in
+  sportsdataverse-py.
 - No new request: `espn_cfb_pbp_v2()` already reads the box score
   (`resolve_names = TRUE`).
 - A new oracle (`tests/testthat/test-parity_player_identity.R`, generator

@@ -5,9 +5,9 @@
 #'
 #' @details `.pbp_attach_player_ids()` matches a text name to an athlete by
 #'   name, then by first initial and surname, then by surname alone. The last
-#'   two can file one teammate under another: Selvin Young's carries went to
-#'   Vince Young (252460251), because ESPN lists only Vince in that game. They
-#'   also carry real players the text names differently ("Carnell" / "Cadillac"
+#'   two can file one teammate under another: kicker Corey Smith's kickoffs went
+#'   to quarterback Geno Smith (323360277), because ESPN lists only Geno in that
+#'   game. They also carry real players the text names differently ("Carnell" / "Cadillac"
 #'   Williams), so `.pbp_drop_contradicted_ids()` asks the box score which it is.
 #'
 #'   A nameless "pass incomplete to X" (mostly 2021-24) is filed as `TEAM`;

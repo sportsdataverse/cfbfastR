@@ -298,9 +298,18 @@
     rep(NA_character_, nrow(raw_df))
   }
 
+  # A fumble after a return is the returner's, whose team is not pos_team (ESPN
+  # files a kick's fumble under the kicking team). As sdv-py's _with_fumbler_team.
+  fumbler_team <- function() {
+    text <- if ("play_text" %in% names(raw_df)) raw_df$play_text else rep(NA_character_, nrow(raw_df))
+    returned <- grepl("(?i)^(?:(?!fumble).)*\\breturn(?:.*?)fumble", text, perl = TRUE)
+    side <- dplyr::coalesce(team_vec("punt_return_team"), team_vec("return_team"), team_vec("def_pos_team_id"))
+    ifelse(returned, side, team_vec("pos_team_id"))
+  }
+
   for (m in present) {
     nm <- m[1]; idc <- m[2]; teamc <- m[3]
-    teams <- team_vec(teamc)
+    teams <- if (nm == "fumble_player_name") fumbler_team() else team_vec(teamc)
     # mapply() over a zero-row frame returns list(), which assigns a LOGICAL
     # column -- so an empty game would ship id columns of the wrong type and a
     # downstream rbind would fail on schema. Keep the documented character type.

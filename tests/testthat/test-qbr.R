@@ -294,13 +294,3 @@ test_that("a player who passes only on a two-point try is not a quarterback", {
   out <- create_qbr(pbp, qbr_model = NA)
   expect_identical(out$athlete_name, "J. Sayin")
 })
-
-test_that("a throw whose text names no passer gives TEAM no row", {
-  d <- mk_pbp()
-  named <- create_qbr(d, qbr_model = NA)
-  d$passer_player_name[c(2, 6)] <- "TEAM"
-  out <- create_qbr(d, qbr_model = NA)
-  expect_false("TEAM" %in% unlist(out))
-  expect_true("QB Two" %in% unlist(named))
-  expect_false("QB Two" %in% unlist(out))
-})

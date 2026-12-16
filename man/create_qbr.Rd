@@ -68,7 +68,8 @@ clipped at -5, with a flat -3.5 charged for a fumble.
 
 Only players who actually threw a pass are included; a running back's carries
 are aggregated into the quarterback's line only when that player also attempted
-a pass in the game.
+a pass in the game. Throws whose text names no passer are rated together as
+\code{"TEAM"}, as sportsdataverse-py does.
 }
 \examples{
 \donttest{

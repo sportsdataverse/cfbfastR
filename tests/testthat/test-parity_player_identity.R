@@ -199,7 +199,55 @@ test_that("a passer the text names is never TEAM", {
   expect_false(out$passer_player_name[1] %in% "TEAM")
 })
 
-test_that("R agrees with sdv-py on every id and passer of every game", {
+test_that("a play vouches for a name only when it calls him nothing else", {
+  # a capture cut inside "OSU BOLDEN, Silas"
+  expect_true(.text_vouches("punt return by osu bolden silas", "osu bolden", "silas bolden", FALSE))
+  expect_true(.text_vouches("greg howell fumbled", "greg howell", "buddy howell", TRUE))
+  expect_false(.text_vouches("greg howell fumbled", "greg howell", "buddy howell", FALSE))
+  expect_false(.text_vouches("greg howell run buddy howell fumbled", "greg howell", "buddy howell", TRUE))
+})
+
+test_that("a fair catch is no counted return", {
+  df <- data.frame(punt_fair_catch = c(1, 0), kickoff_fair_catch = c(0, 1))
+  expect_equal(.counted_category("punt_return", df), c(NA, "puntReturns"))
+  expect_equal(.counted_category("kickoff_return", df), c("kickReturns", NA))
+})
+
+test_that("only a throw with no passer at all is filled", {
+  plays <- data.frame(
+    play_text = c("pass incomplete to Jay Fagnano", "pass incomplete to Jay Fagnano", "TEAM pass incomplete",
+                  "pass incomplete to Jay Fagnano"),
+    pass = 1, sack = 0, pos_team_id = "264", passer_player_name = "TEAM",
+    passer_player_id = c(NA, "-264", NA, "111")
+  )
+  box <- data.frame(athlete_id = "4569598", display_name = "Dylan Morris", team_id = "264", category = "passing", count = 9L)
+  out <- .pbp_fill_sole_passer(plays, box)
+  expect_equal(out$passer_player_id, c("4569598", "4569598", NA, "111"))
+  expect_equal(out$passer_player_name, c("Dylan Morris", "Dylan Morris", "TEAM", "TEAM"))
+})
+
+test_that("ESPN's own participant stands over the engine's match", {
+  espn <- data.frame(play_id = c("1", "2"), passer_player_id = c("10", NA))
+  engine <- data.frame(id_play = c("2", "1"), passer_player_id = c("20", "99"))
+  expect_equal(.espn_fill_identity(espn, engine)$passer_player_id, c("10", "20"))
+})
+
+test_that("a fumble after a return is looked up on the returning team", {
+  # Syracuse @ Florida State 2014 (400547766103967401): the fumbler is Bobo Wilson, not Austin Wilson
+  df <- data.frame(
+    id_play = "400547766103967401", pos_team_id = "183", def_pos_team_id = "52", fumble_player_name = "Jesus Wilson",
+    play_text = paste("Riley Dixon punt for 43 yds , Jesus Wilson returns for no gain to the FlaSt 21",
+                      "Jesus Wilson fumbled, recovered by Syrac Sam Rodgers")
+  )
+  roster <- data.frame(athlete_id = c("545284", "546817"), display_name = c("Austin Wilson", "Bobo Wilson"),
+                       team_id = c("183", "52"))
+  parts <- data.frame(play_id = "400547766103967401", returner_player_id = "546817")
+  expect_equal(.pbp_attach_player_ids(df, roster, parts)$fumble_player_id, "546817")
+  # nothing says Jesus is Bobo without the participant
+  expect_equal(.pbp_attach_player_ids(df, roster)$fumble_player_id, NA_character_)
+})
+
+test_that("given sdv-py's names and teams, R gives every id and passer sdv-py does", {
   skip_if_no_arrow()
   games <- unique(identity_fixture("plays")$game_id)
   expect_length(games, 31L)
