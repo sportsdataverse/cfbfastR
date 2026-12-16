@@ -75,8 +75,8 @@ test_that("a kick filed on the wrong side of the field is re-read", {
                           "of 79 yards to the Temp 20."), 65), c(64, 19)) # 252600218
   expect_equal(read(paste("Mark Vassett punt for a loss of 2 yards , Billy Kemp IV returns for a loss of 39 yards",
                           "to the Virg 34"), 71, 2021), c(44, 7)) # 401282653
-  # a real shank, and a real short loss
-  expect_equal(read("Chancellor Roberson punt for a loss of 1 yard downed at the SSQ 10.", 89)[1], -1) # 252460251
+  # a real shank: Ohio ran 17 yards for a touchdown from there (263012309)
+  expect_equal(read("Jake Kilroy punt for a loss of 1 yard punt out-of-bounds at the KentS 17.", 82)[1], -1)
 })
 
 test_that("play flags agree with sdv-py on the pass-rule leftovers", {
