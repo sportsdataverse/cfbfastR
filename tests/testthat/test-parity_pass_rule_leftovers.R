@@ -37,7 +37,9 @@ test_that("return yardage agrees with sdv-py on every row it reads from the text
   # the flags are sdv-py's: this checks the yardage readers, not the kick flags
   df <- data.frame(
     season = o$season, play_text = o$play_text, yards_to_goal = o$yards_to_goal,
-    end_yards_to_endzone = o$yards_to_goal_end
+    end_yards_to_endzone = o$yards_to_goal_end, lead_yards_to_goal = o$next_start,
+    pos_team = ifelse(o$kickoff_play %in% TRUE, "R", "K"), def_pos_team = ifelse(o$kickoff_play %in% TRUE, "K", "R"),
+    lead_pos_team = "R", lead_play_type = "Rush"
   )
   for (f in c("kickoff_play", "punt", "punt_blocked", "kickoff_tb", "punt_tb", "fumble_vec")) {
     df[[f]] <- as.integer(o[[f]] %in% TRUE)
@@ -60,23 +62,33 @@ test_that("return yardage agrees with sdv-py on every row it reads from the text
   expect_equal(sum(o$mirrored %in% TRUE), 168L)
 })
 
-test_that("a kick filed on the wrong side of the field is re-read", {
-  read <- function(text, start, season = 2005) {
+test_that("a kick filed on the wrong side of the field is re-read, and the next snap decides its return", {
+  read <- function(text, start, next_start, season = 2005, lead_pos_team = "R", lead_play_type = "Rush") {
+    kickoff <- grepl("kickoff", text)
     df <- data.frame(
       season = season, play_text = text, yards_to_goal = start,
-      kickoff_play = as.integer(grepl("kickoff", text)), punt = as.integer(grepl("punt", text)),
+      kickoff_play = as.integer(kickoff), punt = as.integer(!kickoff),
       punt_blocked = 0, kickoff_tb = 0, punt_tb = 0, fumble_vec = 0, kickoff_downed = 0, punt_downed = 0,
-      punt_oob = 0, kickoff_fair_catch = 0, punt_fair_catch = 0
+      punt_oob = 0, kickoff_fair_catch = 0, punt_fair_catch = 0,
+      pos_team = if (kickoff) "R" else "K", def_pos_team = if (kickoff) "K" else "R",
+      lead_pos_team = lead_pos_team, lead_play_type = lead_play_type, lead_yards_to_goal = next_start
     )
     r <- .pbp_kick_returns(df, 25, 35)
     c(dplyr::coalesce(r$yds_kickoff, r$yds_punted), dplyr::coalesce(r$yds_kickoff_return, r$yds_punt_return))
   }
-  expect_equal(read(paste("Jason Robbins kickoff for a loss of 34 yards returned by Brian Allbroooks for a loss",
-                          "of 79 yards to the Temp 20."), 65), c(64, 19)) # 252600218
+  temple <- paste("Jason Robbins kickoff for a loss of 34 yards returned by Brian Allbroooks for a loss",
+                  "of 79 yards to the Temp 20.") # 252600218
+  expect_equal(read(temple, 65, 80), c(64, 19))
+  # the same arithmetic, and the receiver's ball on the other side: the loss was the gain
+  pitt <- "Justin Teachey kickoff for a loss of 28 yards returned by Terrell Allen for a loss of 7 yards to the SFla 14."
+  expect_equal(read(pitt, 65, 86), c(58, 7)) # 252880221
+  # nobody's snap to say which
+  expect_equal(read(temple, 65, 80, lead_pos_team = "K"), c(64, NA))
+  expect_equal(read(temple, 65, 80, lead_play_type = "Kickoff"), c(64, NA))
   expect_equal(read(paste("Mark Vassett punt for a loss of 2 yards , Billy Kemp IV returns for a loss of 39 yards",
-                          "to the Virg 34"), 71, 2021), c(44, 7)) # 401282653
+                          "to the Virg 34"), 71, 66, 2021), c(44, 7)) # 401282653
   # a real shank: Ohio ran 17 yards for a touchdown from there (263012309)
-  expect_equal(read("Jake Kilroy punt for a loss of 1 yard punt out-of-bounds at the KentS 17.", 82)[1], -1)
+  expect_equal(read("Jake Kilroy punt for a loss of 1 yard punt out-of-bounds at the KentS 17.", 82, 17)[1], -1)
 })
 
 test_that("play flags agree with sdv-py on the pass-rule leftovers", {

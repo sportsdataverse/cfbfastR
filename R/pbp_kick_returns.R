@@ -134,25 +134,41 @@
   .pbp_unmirror_kick_landings(play_df)
 }
 
+#' Where the receiving team snaps next, as its yards to the end zone
+#'
+#' From the lead columns of `.pbp_add_play_counts()`, whose `pos_team` is the
+#' receiver on a kickoff and the punting team on a punt. `NA` when the next play
+#' is not the receiver's snap, or on a frame without those columns.
+#' @keywords internal
+#' @noRd
+.pbp_receiver_next_start <- function(play_df, kickoff) {
+  need <- c("pos_team", "def_pos_team", "lead_pos_team", "lead_play_type", "lead_yards_to_goal")
+  if (!all(need %in% names(play_df))) return(rep(NA_real_, nrow(play_df)))
+  receiver <- ifelse(kickoff, play_df$pos_team, play_df$def_pos_team)
+  snaps <- play_df$lead_pos_team == receiver &
+    !grepl("kickoff|onside|extra point|two.point|2pt|coin toss", play_df$lead_play_type, ignore.case = TRUE)
+  ifelse(snaps %in% TRUE, as.numeric(play_df$lead_yards_to_goal), NA_real_)
+}
+
 #' Re-read the kicks whose stated lengths put the landing on the wrong side
 #'
 #' sdv-py's `_unmirror_kick_landings()`. Where ESPN's feed filed the landing on
 #' the wrong side of the field, both lengths run backward: "kickoff for a loss of
 #' 34 yards returned by Brian Allbroooks for a loss of 79 yards to the Temp 20"
-#' (252600218) is a 64-yard kick and a 19-yard return. The landing is
-#' `100 - (start + kick loss)` on the receiver's side, and a row is re-read only
-#' when the stated loss, run from the mirrored landing, ends on the stated spot,
-#' when a touchback's loss runs back to the kicker's goal line, or when a
-#' kickoff states no length and its catch would be behind the kicking spot. A
-#' kickoff's stated loss that nothing supports is no length; every other stated
-#' loss stands. The end of the play is a second witness where the feed carries it
-#' (ESPN's `end_yards_to_endzone`); CFBD's frame has none at this stage, so there
-#' the stated spot decides alone.
+#' (252600218) is a 64-yard kick. The landing is `100 - (start + kick loss)` on
+#' the receiver's side, taken only when the row's lengths add up that way: the
+#' stated loss, run from the filed landing, ends on the end of the play or the
+#' stated spot; a touchback's loss runs back to the kicker's goal line; a gain
+#' ends where the play does; or a kickoff states no length and its catch would be
+#' behind the kicking spot. Both sides of the field add up, so the receiver's
+#' next snap says where the return ended (Temple's is at its own 20: 19 yards),
+#' and without one the return is `NA`. A kickoff's stated loss that nothing
+#' supports is no length; every other stated loss stands.
 #' @keywords internal
 #' @noRd
 .pbp_unmirror_kick_landings <- function(play_df) {
-  if (is.null(play_df$yards_to_goal)) return(play_df)
-  start <- as.numeric(play_df$yards_to_goal)
+  if (is.null(play_df[["yards_to_goal"]])) return(play_df)
+  start <- as.numeric(play_df[["yards_to_goal"]])
   num <- function(pattern, group = 2L) as.numeric(.pbp_match(play_df$play_text, pattern, group))
   kickoff <- play_df$kickoff_play %in% c(1, TRUE)
   punt <- play_df$punt %in% c(1, TRUE) & !(play_df$punt_blocked %in% c(1, TRUE))
@@ -160,29 +176,32 @@
   kick_loss <- num(.KICK_LOSS_RE)
   return_loss <- num(.RETURN_LOSS_RE)
   spot <- num(.RETURN_LOSS_RE, 3L)
-
-  season <- if (is.null(play_df$season)) Inf else as.numeric(play_df$season)
   end <- .first_usable_col(play_df, "end_yards_to_endzone", "yards_to_goal_end", "end.yardsToEndzone")
   own_end <- if (is.null(end)) rep(NA_real_, nrow(play_df)) else 100 - as.numeric(end)
-  near <- dplyr::coalesce(pmin(own_end, 100 - own_end), pmin(spot, 100 - spot))
-  behind_end <- dplyr::coalesce(own_end, near)
+
+  # as.character(): a factor season would give its level codes
+  season <- if (is.null(play_df[["season"]])) Inf else as.numeric(as.character(play_df[["season"]]))
+  # without an end, the stated spot on its near side, whose catch is on the field
+  behind_end <- dplyr::coalesce(own_end, pmin(spot, 100 - spot))
   behind <- (kickoff & season > 2004 & start >= 50 & is.na(play_df$yds_kickoff) &
-    near + return_loss > start) %in% TRUE
-  # without an end, the side whose catch is on the field: the near one
+    pmin(behind_end, 100 - behind_end) + return_loss > start) %in% TRUE
   kick_loss <- ifelse(behind, behind_end + return_loss - start, kick_loss)
   landing <- 100 - start - kick_loss
-  ends <- start + kick_loss - return_loss
-  end_line <- dplyr::case_when(own_end == ends ~ own_end, spot == ends ~ spot, 100 - spot == ends ~ 100 - spot)
+  filed_end <- start + kick_loss - return_loss
+  two_sided <- own_end == filed_end
+  two_sided <- two_sided %in% TRUE | (spot == filed_end) %in% TRUE | (100 - spot == filed_end) %in% TRUE
   gain_fits <- kickoff & (own_end - play_df$yds_kickoff_return == landing) %in% TRUE
-  proven <- ifelse(!is.na(end_line), landing >= -10, (touchback & landing == 0) | gain_fits) %in% TRUE
+  proven <- ifelse(two_sided, landing >= -10, (touchback & landing == 0) | gain_fits) %in% TRUE
   size <- dplyr::case_when(proven & start >= 50 ~ start - landing, proven & kickoff ~ kick_loss)
   size[(size < 0 | size > ifelse(kickoff, 75, 80)) %in% TRUE] <- NA_real_
-  back <- ifelse(proven, end_line - landing, NA_real_)
+
+  next_line <- 100 - .pbp_receiver_next_start(play_df, kickoff)
+  ended <- proven & (next_line == filed_end | next_line == 100 - filed_end) %in% TRUE
+  back <- ifelse(ended, next_line - landing, NA_real_)
 
   has_loss <- !is.na(kick_loss)
   play_df$yds_kickoff <- ifelse(kickoff & has_loss, size, play_df$yds_kickoff)
   play_df$yds_punted <- ifelse(punt & has_loss & proven, size, play_df$yds_punted)
-  two_sided <- !is.na(end_line)
   play_df$yds_kickoff_return <- ifelse(kickoff & two_sided, back, play_df$yds_kickoff_return)
   play_df$yds_punt_return <- ifelse(punt & two_sided & proven, back, play_df$yds_punt_return)
   play_df

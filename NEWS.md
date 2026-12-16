@@ -624,9 +624,10 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   - A loss is negative: "returns for a loss of 9 yards" was +9.
   - "returned by X for 12 yards" (2005-2013) and the 2025+ "#0 B.Inniss return
     16 yards" are read; both were `NA`.
-  - A kick ESPN filed on the wrong side of the field is re-read when its own
-    spots prove it: "kickoff for a loss of 34 yards returned ... for a loss of 79
-    yards to the Temp 20" is a 64-yard kick and a 19-yard return.
+  - A kick ESPN filed on the wrong side of the field is re-read from its lengths
+    and the receiver's next snap: "kickoff for a loss of 34 yards returned ...
+    for a loss of 79 yards to the Temp 20" is a 64-yard kick and a 19-yard
+    return. Without that snap the return is `NA`.
 - A pick ESPN typed "Passing Touchdown" (nine in 2005, one in 2012) is an
   interception, not a completion. Its `EPA` changes sign.
 - An interception is a `target`, as nflfastR credits the intended receiver.
