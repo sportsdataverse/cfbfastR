@@ -82,10 +82,15 @@ add_player_cols <- function(pbp) {
   pbp <- pbp |>
     dplyr::mutate(
       rush_player = ifelse(.data$rush == 1,
-        stringr::str_extract(.data$play_text, "(.{0,25} )run |(.{0,25} )\\d{0,2} Yd Run|(.{0,25} )takes a knee"), NA_character_
+        stringr::str_extract(
+          .data$play_text,
+          "(.{0,25} )run |(.{0,25} )\\d{0,2} Yd Run|(.{0,25} )takes a knee|(.{0,25} )rush(?:ed)? "
+        ), NA_character_
       ),
       # "J. Sayin takes a knee": a kneel is a rush with no "run" in its text.
-      rush_player = stringr::str_remove(.data$rush_player, " run | \\d+ Yd Run| takes a knee")
+      # 2005-13 texts say "rush for", 2004's "Ciatrick Fason (FLA) rushed up the middle".
+      rush_player = stringr::str_remove(.data$rush_player, " run | \\d+ Yd Run| takes a knee| rush(?:ed)? "),
+      rush_player = stringr::str_remove(.data$rush_player, " \\(.+\\)")
     )
   # QB names
   pbp <- pbp |>

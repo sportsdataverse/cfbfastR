@@ -99,23 +99,8 @@ add_yardage <- function(play_df, season = NULL) {
           )
         ),
 
-        # same regexes with rush instead
-        .data$rush == 1 & stringr::str_detect(.data$cleaned_text, regex("rush for no gain", ignore_case = TRUE)) ~ 0,
-        .data$rush == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("rush for a loss of", ignore_case = TRUE)) ~
-        -1 * as.numeric(stringr::str_extract(
-          stringi::stri_extract_first_regex(.data$cleaned_text, "(?<= rush for a loss of)[^,]+"), "\\d+"
-        )),
-        .data$rush == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("rush for \\d+ y.*ds? loss", ignore_case = TRUE)) ~
-          -1 * as.numeric(stringr::str_extract(
-            stringi::stri_extract_first_regex(.data$cleaned_text, "(?<= rush for)[^,]+"), "\\d+"
-          )),
-        .data$rush == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("rush for", ignore_case = TRUE)) ~
-        as.numeric(stringr::str_extract(
-          stringi::stri_extract_first_regex(.data$cleaned_text, "(?<= rush for)[^,]+"), "\\d+"
-        )),
+        # 2004-13 ("rush for loss of 2 yards", "rushed up the middle for 4 yards")
+        .data$rush == 1 & !is.na(.rush_worded_yards(.data$cleaned_text)) ~ .rush_worded_yards(.data$cleaned_text),
         .data$rush == 1 &
           stringr::str_detect(.data$cleaned_text, regex("yd rush", ignore_case = TRUE)) ~
         as.numeric(
@@ -271,3 +256,13 @@ add_yardage <- function(play_df, season = NULL) {
 # lookaround, and (*UCP) makes PCRE's \b Unicode-aware as Rust's is. ESPN
 # also writes "lat. to" (2014+).
 .LATERAL_AFTER_CATCH_RE <- "(*UCP)(?is)(complete\\b.*?)\\s*,?\\s*\\b(?:lateral(?:s|l?ed)?\\b|lat\\.).*"
+
+# The yards of a run worded "rush" or "rushed", up to five words before its "for":
+# "for no gain", "for (a) loss of 2", "for 2 yards loss", "for 4 yards", "for a 5 yard touchdown".
+.rush_worded_yards <- function(text) {
+  m <- stringr::str_match(text, stringr::regex(
+    "\\brush(?:ed)?(?:\\s+[\\w-]+){0,5}?\\s+for\\s+(?:a\\s+)?(?:(no gain)|loss of (\\d+)|(\\d+) y\\w* loss|(-?\\d+))",
+    ignore_case = TRUE
+  ))
+  dplyr::coalesce(ifelse(is.na(m[, 2]), NA_real_, 0), -as.numeric(m[, 3]), -as.numeric(m[, 4]), as.numeric(m[, 5]))
+}
