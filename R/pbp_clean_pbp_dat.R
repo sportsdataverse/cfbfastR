@@ -98,7 +98,8 @@
             "Safety", "Fumble Recovery (Opponent)", "Fumble Recovery (Opponent) Touchdown",
             "Fumble Recovery (Own)", "Fumble Recovery (Own) Touchdown", "Fumble Return Touchdown",
             "Fumble"
-          ) & .data$.run_text), 1, 0
+          ) & .data$.run_text) |
+          .pbp_penalty_typed_run(.data$play_type, .data$play_text), 1, 0
       ),
       pass = if_else(
         .data$play_type == "Pass Reception" |
@@ -250,8 +251,10 @@
       .data$play_type
       ),
       #-- Fix rush/pass tds that aren't explicit----
+      # a run ESPN typed "Penalty" had its touchdown taken back ("... TOUCHDOWN
+      # nullified by penalty"), as sdv-py reads it
       play_type = ifelse(.data$td_play == 1 & .data$rush == 1 &
-        .data$fumble_vec == 0 & .data$td_check == 1,
+        .data$fumble_vec == 0 & .data$td_check == 1 & !(.data$play_type %in% "Penalty"),
       "Rushing Touchdown",
       .data$play_type
       ),
@@ -305,6 +308,12 @@
       ## -- fifth one play type is Passing Touchdown, but its intercepted
       play_type = ifelse(.data$play_type == "Passing Touchdown" & str_detect(.data$play_text, regex("pass intercepted for a TD", ignore_case = TRUE)),
         "Interception Return Touchdown", .data$play_type
+      ),
+      ## -- picks typed "Passing Touchdown" with no completion in the text
+      ## (2005, 2012): returned for the score or not (sdv-py)
+      play_type = ifelse(.pbp_pass_td_pick(.data$play_type, .data$play_text),
+        ifelse(.pbp_returned_for_td(.data$play_text), "Interception Return Touchdown", "Interception Return"),
+        .data$play_type
       ),
       #--- Moving non-Touchdown pass interceptions to one play_type: "Interception Return" -----
       play_type = ifelse(.data$play_type == "Interception", "Interception Return", .data$play_type),
@@ -402,7 +411,11 @@
         "Pass Reception",
         "Pass Completion",
         "Passing Touchdown",
-        "Pass Incompletion"
+        "Pass Incompletion",
+        # nflfastR credits the intended receiver a target on a pick (432 of 443
+        # in 2023), and sdv-py counts it
+        "Interception Return",
+        "Interception Return Touchdown"
       ) | .data$.fumble_throw, 1, 0),
       #--- Pass/Rush TDs ------
       pass_td = ifelse(.data$play_type %in% c("Passing Touchdown"), 1, 0),
@@ -478,6 +491,71 @@
     !stringr::str_detect(ruling, stringr::regex("\\b(?:rush(?:es|ed)?|runs?|scrambles?|kneels?)\\b",
                                                 ignore_case = TRUE))
   ifelse(ruling == play_text, first_pass < first_run, reviewed) %in% TRUE
+}
+
+#' A run ESPN typed "Penalty" because its foul was enforced
+#'
+#' sdv-py's `_PENALTY_TYPED_RUN_RE` arm: the 2025+ vendor text writes the run's
+#' credited yards in parentheses ("A.Gray rush left for 59 yards gain (10) ...
+#' PENALTY", 401762442), and ESPN's box counts the carry. Not a NO PLAY, nor a
+#' pre-snap foul, whose snap did not count.
+#' @keywords internal
+#' @noRd
+.pbp_penalty_typed_run <- function(play_type, play_text) {
+  (play_type %in% "Penalty" &
+    stringr::str_detect(play_text, .PENALTY_TYPED_RUN_RE) &
+    !stringr::str_detect(play_text, "NO PLAY") &
+    !stringr::str_detect(play_text, .PRE_SNAP_FOUL_RE)) %in% TRUE
+}
+.CREDITED_RUSH_RE <- "for (-?\\d+) yards?( gain| loss)? \\((-?\\d+)\\)"
+.PENALTY_TYPED_RUN_RE <- paste0("\\brush (?:(?:left|right|middle) )?", .CREDITED_RUSH_RE)
+.PRE_SNAP_FOUL_RE <- "(?i)PENALTY \\S+ (?:Offside|Encroachment|Neutral Zone|False Start|Delay of Game)"
+
+#' The yards ESPN's box credits a run it typed "Penalty"
+#'
+#' The parenthetical, up to the spot of the foul ("for 59 yards gain (10)": 10),
+#' unless it is no yardage at all ("for 0 yards (-94)", 401871066).
+#' @keywords internal
+#' @noRd
+.pbp_penalty_run_yards <- function(play_type, play_text, rush, yds_rushed) {
+  g <- stringr::str_match(play_text, .CREDITED_RUSH_RE)
+  gain <- as.numeric(g[, 2]) * ifelse(g[, 3] %in% " loss", -1, 1)
+  credited <- as.numeric(g[, 4])
+  take <- (play_type %in% "Penalty" & rush %in% 1 & credited <= gain & credited >= -30) %in% TRUE
+  ifelse(take, credited, yds_rushed)
+}
+
+#' A pick ESPN typed "Passing Touchdown"
+#'
+#' sdv-py's `__add_new_play_types`: a pick typed "Passing Touchdown" with no
+#' completion in the text, nine in 2005 ("Richard Kovalcheck pass intercepted by
+#' Eric Weddle at the AAL 24, returned for 24 yards for a TOUCHDOWN.",
+#' 252450254161; "Reggie McNeal pass intercepted by Sergio Gilliam at the CCL
+#' 19, returned for 38 yards to the TTJ 43.", 252460228083) and one in 2012
+#' (322870189223). A touchdown pass whose try was picked ("... for a TD, (Kyle
+#' Bolin intercepted )") names no interceptor and stays. Read on the ruling that
+#' stood (`.QBR_REVIEW_TAIL_RE` / `.QBR_REVIEW_NOTE_RE`).
+#' @keywords internal
+#' @noRd
+.pbp_pass_td_pick <- function(play_type, play_text) {
+  ruling <- stringr::str_remove(play_text, .QBR_REVIEW_TAIL_RE)
+  ruling <- stringr::str_remove(ruling, .QBR_REVIEW_NOTE_RE)
+  (play_type %in% "Passing Touchdown" & !is.na(ruling) &
+    stringr::str_detect(ruling, stringr::regex("\\bintercepted by\\b", ignore_case = TRUE)) &
+    !stringr::str_detect(ruling, stringr::regex("\\bpass complete|(?:pass from|touchdown|\\btd\\b).*\\bintercepted by",
+      ignore_case = TRUE
+    ))) %in% TRUE
+}
+
+#' Whether the text says the ball was turned over and then scored
+#'
+#' sdv-py's `espn_text.returned_for_touchdown()`: the text after the first
+#' interception or fumble names a touchdown ("touchdown" in any case, or "TD").
+#' @keywords internal
+#' @noRd
+.pbp_returned_for_td <- function(play_text) {
+  tail <- stringr::str_match(play_text, stringr::regex("\\b(?:intercept|fumbl)\\w*\\b(.*)$", ignore_case = TRUE))[, 2]
+  (!is.na(tail) & (grepl("touchdown", tail, ignore.case = TRUE) | grepl("\\bTD\\b", tail, perl = TRUE))) %in% TRUE
 }
 
 # sdv-py's rush text on a fumble or safety type (`__add_rush_pass_flags`): the

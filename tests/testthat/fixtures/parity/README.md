@@ -69,6 +69,12 @@ game; play `id` is the ESPN play id):
   polars 2.2.0 by
   `data-raw/parity_pass_flag_oracle.py` (env `CFB_PBP_DIR`), which asserts the four counts; do not
   hand-edit the parquet.
+- `pass_rule_leftovers_oracle.parquet` — 1,312 real rows of the 2004-2026 `espn_cfb_pbp` release with sdv-py's
+  flags and yards (`sdv_*`): kick, punt and fumble returns (`returns`, 1,011), "Passing Touchdown" rows whose text
+  names an interception (`pass_td_pick`, 36), runs typed "Penalty" (`penalty_run`, 109), interceptions (`pick`, 115),
+  grounded throws typed "Sack" (`grounding`, 40) and one kneel-down on a NO PLAY snap (`kneel`). The release predates
+  the yardage fixes, so `data-raw/parity_pass_rule_leftovers_oracle.py` reads those yards with sdv-py's own helpers
+  (branch `fix/cfb-pass-rule-leftovers`) and asserts the counts. Captured 2026-12-16.
 - `fumble_pass_oracle.parquet` — 514 rows of the 2025 `espn_cfb_pbp` release, with sdv-py's own
   flags, yards and final play type (`sdv_play_type`) and ESPN's own summary-feed type
   (`orig_play_type`, the test's input): every row ESPN typed "Fumble" (`fumble_type`, 76), every fumble
