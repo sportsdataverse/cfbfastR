@@ -247,11 +247,18 @@ clean_pbp_dat <- function(play_df) {
       rush = ifelse(
         (.data$play_type == "Rush" & !is.na(.data$play_text)) |
           .data$play_type == "Rushing Touchdown" |
-          (.data$play_type %in% c(
-            "Safety", "Fumble Recovery (Opponent)", "Fumble Recovery (Opponent) Touchdown",
-            "Fumble Recovery (Own)", "Fumble Recovery (Own) Touchdown", "Fumble Return Touchdown"
-          ) & (stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) |
-            .named_rush(.data$play_text, .data$play_type, .data$down)) %in% TRUE) |
+          (.data$play_type == "Safety" &
+            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
+          (.data$play_type == "Fumble Recovery (Opponent)" &
+            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
+          (.data$play_type == "Fumble Recovery (Opponent) Touchdown" &
+            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
+          (.data$play_type == "Fumble Recovery (Own)" &
+            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
+          (.data$play_type == "Fumble Recovery (Own) Touchdown" &
+            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
+          (.data$play_type == "Fumble Return Touchdown" &
+            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
           .pbp_penalty_typed_run(.data$play_type, .data$play_text), 1, 0
       ),
       pass = if_else(
@@ -560,14 +567,4 @@ clean_pbp_dat <- function(play_df) {
       lead_play_type3 = dplyr::lead(.data$play_type, 3)
     )
   return(play_df)
-}
-
-# Whether a fumble or safety worded "rush for" names a runner. "Team rush for a loss of
-# 19 yards, fumbled" on 4th and 22 is a snap gone wrong, a 4th-down safety is mostly a
-# punter's, and an illegal forward pass is no tackle on a run. sdv-py and the v2 engine
-# count all three as runs.
-.named_rush <- function(play_text, play_type, down) {
-  stringr::str_detect(play_text, .RUSH_FUMBLE_TEXT_RE) &
-    !stringr::str_detect(play_text, "(?i)^\\s*team rush|illegal forward pass") &
-    !(play_type %in% "Safety" & down %in% 4)
 }
