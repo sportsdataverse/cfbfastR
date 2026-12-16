@@ -737,7 +737,8 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
 - "rush, fumbled", "scramble for 7 yards" and ESPN's 2025+ "(14:55) No
   Huddle-Shotgun #3 S.McGowan rush right for 2 yards gain" are read too. The
   last matters most in the older engine (`engine = "legacy"`), which does not
-  use ESPN's participants.
+  use ESPN's participants. Its passers still carry the clock and formation on
+  that text, so its 2025+ QBR does not change.
 - `yds_rushed` is filled for "rushed up the middle for 4 yards" and the like
   (it was `NA`), and "rush for loss of 9 yards" is a loss, not a gain.
 - `create_qbr()` now counts a quarterback's own runs in 2004-13, so his plays

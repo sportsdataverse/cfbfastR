@@ -96,8 +96,12 @@ add_player_cols <- function(pbp) {
       rush_player = stringr::str_remove(
         .data$rush_player, " run | \\d+ Yd Run| takes a knee| rush(?:ed)?[ ,]| scrambles? "
       ),
-      # no name: "N/A rush for ...", or a second play in the text ("... fumbled [NHSG] JAX rush")
-      rush_player = ifelse(stringr::str_detect(.data$rush_player, "\\[|^\\s*N/A\\s*$"), NA_character_, .data$rush_player)
+      # what a longer text leaves before the name: "... drive start at 07:18 (3rd), Kevin Kolb rush"
+      rush_player = stringr::str_remove(.data$rush_player, .RUN_LEFTOVER_RE),
+      # no name at all: "N/A", "null", "- 8", "fumbled [NHSG] JAX"
+      rush_player = ifelse(stringr::str_detect(.data$rush_player, "[\\[\\]\\d]|^\\s*(?:N/A|null)\\s*$"),
+        NA_character_, .data$rush_player
+      )
     )
   # QB names
   pbp <- pbp |>
@@ -489,8 +493,9 @@ add_player_cols <- function(pbp) {
 }
 
 # The clock, the formation and the jersey number ESPN's 2025+ vendor text puts before a
-# runner's name. As sdv-py's _CLOCK_PREFIX, _FORMATION_PREFIX and _JERSEY_PREFIX.
+# runner's name, after sdv-py's _CLOCK_PREFIX, _FORMATION_PREFIX and _JERSEY_PREFIX.
 .RUN_PREAMBLE_RE <- paste0(
-  "(?i)^\\s*(?:\\(\\d{1,2}:\\d{2}\\)\\s*|Clock \\d{1,2}:\\d{2},\\s*)?",
+  "(?i)^\\s*(?:\\(\\d{1,2}:\\d{2}\\)\\s*)?",
   "(?:(?:No[ -]?Huddle|Shotgun)[\\s,\\]-]+)*(?:#\\d{1,3}\\s+)?"
 )
+.RUN_LEFTOVER_RE <- "^.*(?:(?i:huddle|shotgun)[\\s,-]+|snap to |\\d[^,]*, |#\\d{1,3}\\s+)"

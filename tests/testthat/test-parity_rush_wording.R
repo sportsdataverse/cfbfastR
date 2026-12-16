@@ -41,7 +41,7 @@ test_that("every rusher sdv-py finds is found, in every wording", {
   expect_true(all(endsWith(x$rusher_player_name[cut], x$want_rusher_player_name[cut])))
   # where the text states the yards; sdv-py reads a lateral's "for no gain" as the whole play's
   stated <- !is.na(x$yds_rushed) & !grepl("lateral|fumble", x$play_text)
-  expect_gt(mean(stated), 0.9)
+  expect_false(any(is.na(x$yds_rushed) & !is.na(x$want_yds_rushed)))
   expect_equal(x$yds_rushed[stated], as.numeric(x$want_yds_rushed[stated]))
 })
 
@@ -74,7 +74,11 @@ test_that("the runner is read whole, and only where the text names one", {
     "Cooper Rush rush for 4 yards.",
     "J. Sayin takes a knee",
     "Ezekiel Elliott run for 3 yds to the OhSt 38",
+    "HOUSTON drive start at 07:18 (3rd), Kevin Kolb rush for 2 yards.",
+    "2nd and 2, BURCH, Koreen rush for 3 yards.",
     "N/A rush for a loss of 2 yards.",
+    "null rush for a loss of 2 yards.",
+    "- 8 rush for 2 yards.",
     "run for a loss of 9 yards to the JVST 16 fumbled, recovered by JVST Zion Webb [NHSG] JAX rush up the middle"
   )
   df <- data.frame(
@@ -84,7 +88,7 @@ test_that("the runner is read whole, and only where the text names one", {
   out <- add_player_cols(v2_clean(penalty_detection(df)))
   expect_equal(out$rusher_player_name, c(
     "Cornell Brockington", "BenJarvus Green-Ellis", "Roy Finch", "Terrelle Pryor", "S.McGowan", "Kellen Clemens",
-    "Cooper Rush", "J. Sayin", "Ezekiel Elliott", NA, NA
+    "Cooper Rush", "J. Sayin", "Ezekiel Elliott", "Kevin Kolb", "BURCH, Koreen", NA, NA, NA, NA
   ))
 })
 
