@@ -742,6 +742,12 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
 - `create_qbr()` now counts a quarterback's own runs in 2004-13, so his plays
   and QBR change. No row is added or dropped.
 - EPA, win probability and play types do not change.
+- The older engine (`cfbd_pbp_data()` and `espn_cfb_pbp()` with
+  `engine = "legacy"`) also counts a lost fumble or a safety worded "rush for" as
+  a run when the text names the runner. This changes its rushing EPA totals
+  (`total_home_EPA_rush` and the like) in a few games; no play's EPA changes.
+  It leaves out team rushes, 4th-down safeties and illegal forward passes,
+  which the v2 engine and sportsdataverse-py count.
 
 ## Fixed: release loaders read model pbp, keep play ids exact and accept every published season
 

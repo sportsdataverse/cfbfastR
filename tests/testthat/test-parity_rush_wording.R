@@ -64,3 +64,25 @@ test_that("rushing yards are read from each wording", {
   )
   expect_equal(.rush_worded_yards(text), c(0, -2, -12, 6, 5, -2, NA, NA))
 })
+
+test_that("the older engine counts a rush-worded safety only for a named runner", {
+  # ESPN's text and downs: 332502567009, 282852390244, 323130259216 and 292690344
+  df <- data.frame(
+    game_id = 1, season = 2013, id_play = 1:4, play_type = "Safety", down = c(1, 4, 3, 4),
+    play_text = c(
+      "Cody Kirk rush for a loss of 1 yard to the MntSt 0, tackled by Stephon Sanders for a SAFETY.",
+      "Team rush for a loss of 19 yards, fumbled, recovered by UCF in the endzone for a SAFETY.",
+      paste("Devonta Freeman rush for a loss of 5 yards to the FlaSt 0 for a SAFETY,",
+            "FLORIDA ST penalty 0 yard Illegal Forward Pass on Devonta Freeman accepted."),
+      "Derek Helton rush for a loss of 6 yards to the LSU 0 out-of-bounds for a SAFETY."
+    ),
+    period = 1, distance = 10, yards_to_goal = 99, yards_gained = -1, change_of_poss = 0, change_of_pos_team = 0
+  )
+  expect_equal(clean_pbp_dat(penalty_detection(df))$rush, c(1, 0, 0, 0))
+  # 401525883101948901, 2023: a run that ends in a lost fumble
+  df <- df[1, ]
+  df$play_type <- "Fumble Recovery (Opponent)"
+  df$play_text <- paste("Jovantae Barnes rush for loss of 9 yards to the OKLAST43, fumble by Barnes, Jovantae",
+                        "recovered by OKLAST Benson, Xavier at OKLAST43.")
+  expect_equal(clean_pbp_dat(penalty_detection(df))$rush, 1)
+})
