@@ -187,13 +187,18 @@ penalty_detection <- function(raw_df) {
 # "declined" / "offsetting" does ("PENALTY COLO Holding declined COLO Holding
 # (#20 C.Thomas) 10 yards from TTU27 to TTU37"), less an offsetting foul's own
 # "(-13 Yards)"; or, in 2005-13, when a comma clause says "penalty N yard ...
-# accepted" ("0 yard ... off-setting accepted" does not count).
+# accepted" ("0 yard ... off-setting accepted" does not count). A ruling that
+# names no "declined" / "offsetting" itself (only the stripped note does) has no
+# such tail, and a "penalty 0 yard" foul counts only when the text says
+# "accepted": without it, it is half of an offsetting pair whose "off-setting"
+# the feed cut off.
 # @noRd
 .penalty_enforced_re <- paste0(
   "(?i)\\b\\d{1,3} (?:yards?|yds?) (?:from|to|after)\\b|\\(-?\\d{1,3} yards?\\)|",
-  "\\bpenalty \\d{1,3} (?:yards?|yds?)\\b|\\b\\d{1,3} yards?, accepted\\b"
+  "\\bpenalty [1-9]\\d{0,2} (?:yards?|yds?)\\b|\\bpenalty 0 (?:yards?|yds?)\\b[^,]*\\baccepted\\b|",
+  "\\b\\d{1,3} yards?, accepted\\b"
 )
-.penalty_accepted_clause_re <- "(?i)\\bpenalty [1-9]\\d{0,2} (?:yards?|yds?)\\b[^,]*\\baccepted\\b"
+.penalty_accepted_clause_re <- "(?i)\\bpenalty \\d{1,3} (?:yards?|yds?)\\b[^,]*\\baccepted\\b"
 .not_enforced_re <- "(?i)declined|off-?setting"
 
 .pbp_penalty_enforced <- function(text) {
@@ -210,5 +215,48 @@ penalty_detection <- function(raw_df) {
     .penalty_enforced_re
   )
   accepted <- any_clause(stringr::str_split(text, ","), .penalty_accepted_clause_re)
-  stringr::str_detect(after_last, .penalty_enforced_re) | penalty_clause | accepted
+  has_marker <- stringr::str_detect(text, .not_enforced_re)
+  (has_marker & stringr::str_detect(after_last, .penalty_enforced_re)) | penalty_clause | accepted
+}
+
+# The text the penalized-team resolver reads (sportsdataverse-py's
+# `_penalty_team_text()`): on a declined / offsetting play that enforces
+# another foul (`.pbp_penalty_enforced()`), that foul's clause, so the team
+# whose foul was enforced is penalized (owner, 2026-12-15); else the whole
+# text. The clause is the first "PENALTY" clause that states enforcement yards
+# and is not declined or offsetting, else the text after the last "declined" /
+# "offsetting" when it does (2023-24's "Before the snap," dropped), else
+# 2005-13's comma clause "TEAM penalty N yard ... accepted". The first two must
+# open with a team and are read as "PENALTY <clause>".
+# @noRd
+.pbp_penalty_team_text <- function(text, declined, offset) {
+  text <- dplyr::coalesce(text, "")
+  out <- text
+  use <- (declined %in% c(TRUE, 1) | offset %in% c(TRUE, 1))
+  use[use] <- .pbp_penalty_enforced(text[use])
+  if (!any(use)) return(out)
+  t <- stringr::str_remove(text[use], "(?is)\\s*\\((?:Original|OVERTURNED) Play:.*$")
+  first_clause <- function(parts, pattern) {
+    vapply(parts, function(p) {
+      k <- stringr::str_detect(p, pattern) & !stringr::str_detect(p, .not_enforced_re)
+      if (any(k)) p[which(k)[1]] else NA_character_
+    }, character(1), USE.NAMES = FALSE)
+  }
+  pen <- first_clause(lapply(stringr::str_split(t, "(?i)\\bpenalty\\b"), function(p) p[-1]), .penalty_enforced_re)
+  pen <- stringr::str_remove(pen, "^\\s+")
+  after <- stringr::str_remove(t, "(?is)^.*(?:declined|off-?setting)")
+  after <- stringr::str_remove(after, "(?i)^\\W*\\(-?\\d{1,3} yards?\\)")
+  after <- stringr::str_remove(after, "^[ ,.;]+")
+  after <- stringr::str_remove(after, "(?i)^before the snap,?\\s*")
+  has_marker <- stringr::str_detect(t, .not_enforced_re)
+  acc <- first_clause(stringr::str_split(t, ","), .penalty_accepted_clause_re)
+  team_first <- "^[A-Z]"
+  clause <- dplyr::coalesce(
+    ifelse(stringr::str_detect(pen, team_first) %in% TRUE, paste0("PENALTY ", pen), NA_character_),
+    ifelse(has_marker & stringr::str_detect(after, .penalty_enforced_re) & stringr::str_detect(after, team_first),
+           paste0("PENALTY ", after), NA_character_),
+    acc
+  )
+  out[use] <- dplyr::coalesce(clause, text[use])
+  out
 }
