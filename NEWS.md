@@ -709,11 +709,14 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   score counts the plays for that player ("Justin Lewis" for Thaddeus Lewis) or
   ESPN's participants name him on the play. Where nothing shows it, the id is
   `NA`. `cfbd_pbp_data_v2()` has no box score, so a nickname gets no id there.
-- The passer of "pass incomplete to Jay Fagnano" was the word `"incomplete"`.
-  It is now the team's only passer in ESPN's box score when his official
-  attempts have room, and `"TEAM"` otherwise, as in sportsdataverse-py. The
-  CFBD functions and the legacy engine always give `"TEAM"`. A sack with no
-  passer in its text is `"TEAM"` too (was `NA`).
+- "pass incomplete to Jay Fagnano" names no passer. `espn_cfb_pbp()` and
+  `cfbd_pbp_data()` gave the word `"incomplete"`, and the `_v2` functions `NA`.
+  All now give `"TEAM"`, as sportsdataverse-py does, also for "sacked for a loss
+  of 4 yards". `espn_cfb_pbp_v2(epa_wpa = TRUE)` goes on to name the team's only
+  passer in ESPN's box score when his official attempts have room.
+- `create_qbr()` gives `"TEAM"` no row.
+- `espn_cfb_pbp_v2(epa_wpa = TRUE)` returns the player names and ids it resolved
+  where ESPN's participants list none. They were dropped before.
 - No new request: `espn_cfb_pbp_v2()` already reads the box score
   (`resolve_names = TRUE`).
 - A new oracle (`tests/testthat/test-parity_player_identity.R`, generator

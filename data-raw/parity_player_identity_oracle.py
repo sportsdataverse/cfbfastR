@@ -3,11 +3,13 @@ says threw a pass the text leaves nameless (`sportsdataverse/cfb/cfb_player_ids.
 
 Each game of `GAMES` goes through sdv-py's whole `CFBPlayProcess` offline, with the summary, game roster and
 participants banked in cfbfastR-cfb-raw. `__attach_player_ids` is wrapped, so each row holds what went into the match
-(names, teams, flags, text) and what came out (`want_*`). Three files are written:
+(names, teams, flags, text) and what came out (`want_*`). Four files are written:
 
 - `player_identity_plays.parquet`: one row per play; `part_*` are ESPN's participant ids of the play.
 - `player_identity_roster.parquet`: the game rosters (`athlete_id`, `display_name`, `team_id`).
 - `player_identity_box.parquet`: each player's official counts, as `.espn_cfb_pbp_sidecar()$box` shapes them.
+- `player_identity_feed.parquet`: the plays of `FEED_GAME` as `espn_cfb_game_drives(participants = "wide")` returns
+  them, for the offline `espn_cfb_pbp_v2()` test.
 
 Run from the cfbfastR root; <sdv-py> is a sportsdataverse-py checkout carrying `cfb_player_ids`:
 
@@ -34,6 +36,7 @@ GAMES = [
     # nameless throws: one box passer, two or more, and more throws than the box
     401309548, 401309839, 401282237, 401405058, 401415259, 401525890, 401645381,
 ]  # fmt: skip
+FEED_GAME = 401309839
 TEAMS = ["pos_team", "def_pos_team", "kicking_team", "return_team", "punt_return_team", "fumble_recovery_team"]
 FLAGS = ["pass", "rush", "sack", "completion", "punt_fair_catch", "kickoff_fair_catch"]
 PARTS = ["passer", "rusher", "receiver", "punter", "kicker", "returner", "pass_defender", "sacked_by", "forced_by"]
@@ -126,6 +129,57 @@ def roster_rows(game):
     ]
 
 
+def feed_rows(game):
+    """The summary's plays under the column names of cfbfastR's core-v2 drives frame, participants included."""
+    summary = json.loads((RAW / "json" / "raw" / f"{game}.json").read_text(encoding="utf-8"))
+    by_play = {str(r["play_id"]): r for r in aux("play_participants", game)}
+    rows = []
+    for drive in summary["drives"]["previous"]:
+        for play in drive["plays"]:
+            row = {
+                "play_id": play["id"],
+                "sequence_number": play["sequenceNumber"],
+                "type_id": play["type"]["id"],
+                "type_text": play["type"]["text"],
+                "text": play.get("text"),
+                "period": play["period"]["number"],
+                "clock": play["clock"]["displayValue"],
+                "scoring_play": play["scoringPlay"],
+                "home_score": play["homeScore"],
+                "away_score": play["awayScore"],
+                "stat_yardage": float(play["statYardage"]),
+                "is_turnover": False,
+                "drive_drive_id": drive["id"],
+                "drive_start_text": drive["start"].get("text"),
+                "drive_start_yard_line": drive["start"].get("yardLine"),
+                "drive_start_period": drive["start"]["period"]["number"],
+                "drive_end_text": drive.get("end", {}).get("text"),
+                "drive_end_yard_line": drive.get("end", {}).get("yardLine"),
+                "drive_yards": drive["yards"],
+                "drive_result": drive.get("result"),
+                "drive_team_id": drive["team"].get("id"),
+            }
+            for side in ("start", "end"):
+                at = play.get(side, {})
+                row |= {
+                    f"{side}_down": at.get("down"),
+                    f"{side}_distance": at.get("distance"),
+                    f"{side}_yard_line": at.get("yardLine"),
+                    f"{side}_yards_to_endzone": at.get("yardsToEndzone"),
+                    f"{side}_team_id": at.get("team", {}).get("id"),
+                    f"{side}_down_distance_text": at.get("downDistanceText"),
+                }
+            who = by_play.get(play["id"], {})
+            for role in PARTS:
+                for kind in ("id", "name"):
+                    value = who.get(f"{role}_player_{kind}")
+                    row[f"{role}_player_{kind}"] = None if value is None else str(value)
+            scoring = play.get("scoringType", {})
+            row |= {"scoring_type_name": scoring.get("name"), "scoring_type_display_name": scoring.get("displayName")}
+            rows.append(row)
+    return pl.DataFrame(rows, infer_schema_length=None)
+
+
 plays = pl.concat([play_rows(g) for g in GAMES])
 roster = pl.DataFrame([r for g in GAMES for r in roster_rows(g)])
 box = pl.DataFrame([r for g in GAMES for r in box_rows(g)])
@@ -137,6 +191,6 @@ assert set(plays.filter(pl.col("passer_player_name") == "Justin Lewis")["want_pa
 assert plays.filter(pl.col("want_passer_player_name") == "Dylan Morris").height == 46
 assert plays.height and plays["id"].n_unique() == plays.height
 
-for frame, stem in ((plays, "plays"), (roster, "roster"), (box, "box")):
+for frame, stem in ((plays, "plays"), (roster, "roster"), (box, "box"), (feed_rows(FEED_GAME), "feed")):
     frame.write_parquet(OUT / f"player_identity_{stem}.parquet", compression="zstd")
     print(stem, frame.shape)

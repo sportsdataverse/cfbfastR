@@ -59,7 +59,7 @@
         "ESPN play-by-play sidecar unavailable for game {game_id}:
          {conditionMessage(e)}. Falling back to roster-only names and ids."
       )
-      # game_id = NULL returns the two empty frames without a request.
+      # game_id = NULL returns the empty frames without a request.
       .espn_cfb_pbp_sidecar_fetch(NULL)
     }
   )

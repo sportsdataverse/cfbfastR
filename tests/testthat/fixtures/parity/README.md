@@ -107,7 +107,8 @@ game; play `id` is the ESPN play id):
   from the summaries, rosters and participants banked in cfbfastR-cfb-raw (`f52206ed6f`): the names, teams, flags and
   text that went into its player-id match, ESPN's participant ids (`part_*`), and the ids and passer that came out
   (`want_*`). 24 games hold a teammate who had taken an id or a player under two names, 7 hold nameless throws. The
-  box file holds each player's official counts. `test-parity_player_identity.R`. Captured 2026-12-16 from
+  box file holds each player's official counts. `player_identity_feed.parquet` (173 rows) is 401309839's summary under
+  the column names of the core-v2 drives frame, for the offline `espn_cfb_pbp_v2()` test. `test-parity_player_identity.R`. Captured 2026-12-16 from
   sportsdataverse-py branch `fix/cfb-player-ids-and-passers` (`7422227ac21`) with polars 2.2.0 by
   `data-raw/parity_player_identity_oracle.py` (env `CFB_RAW_DIR`); do not hand-edit the parquets.
 - `yds_penalty_oracle.parquet` — 504 rows: every penalty-flagged row of 2006, 2014 and 2025 games

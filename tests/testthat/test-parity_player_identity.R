@@ -111,6 +111,94 @@ test_that("the passer of a nameless throw is TEAM, not the word incomplete", {
   expect_setequal(df$passer_player_name[df$pass == 1], "TEAM")
 })
 
+# espn_cfb_pbp_v2(epa_wpa = TRUE) on the real feed of Montana @ Washington 2021,
+# with the requests and the model stages mocked.
+identity_v2 <- function(resolve_names = TRUE) {
+  game <- 401309839
+  of <- function(stem) {
+    d <- identity_fixture(stem)
+    d[d$game_id == game, , drop = FALSE]
+  }
+  ids <- c("athlete_id", "display_name", "team_id")
+  box <- of("box")
+  side <- list(names = unique(box[, ids[1:2]]), records = unique(box[, ids]), box = box[, names(box) != "game_id"])
+  team <- function(p, id, name, abbreviation, score) {
+    stats::setNames(
+      list(id, name, name, abbreviation, NA, NA, NA, score),
+      paste0(p, c("_team_id", "_team", "_team_name", "_team_abbreviation", "_team_color",
+                  "_team_alternate_color", "_team_rank", "_final_score"))
+    )
+  }
+  meta <- c(
+    list(season = 2021, season_type = 2L, week = 1L, neutral_site = FALSE, conference_competition = FALSE,
+         game_date = "2021-09-04"),
+    team("home", "264", "Washington", "WASH", 7L), team("away", "149", "Montana", "MONT", 13L)
+  )
+  pass_on <- function(x, ...) x
+  match_ids <- .pbp_attach_player_ids
+  given <- NULL
+  local_mocked_bindings(
+    .pbp_attach_player_ids = function(raw_df, ...) {
+      given <<- list(...)
+      match_ids(raw_df, ...)
+    },
+    espn_cfb_game_drives = function(...) identity_fixture("feed"),
+    .espn_pbp_game_meta = function(...) meta,
+    .espn_cfb_pbp_sidecar = function(...) side,
+    .espn_cfb_roster_frame = function(...) of("roster")[, ids],
+    .espn_cfb_pbp_line = function(...) list(spread = NA_real_, over_under = NA_real_),
+    .cfb_model = function(...) NULL,
+    .pbp_prep_epa_df_after = pass_on, .pbp_create_epa = pass_on, .pbp_add_vegas_wp = pass_on,
+    .pbp_create_wpa_naive = pass_on, .pbp_add_cp_cpoe = pass_on, .pbp_add_xpass = pass_on,
+    .pbp_add_two_pt_prob = pass_on, .pbp_add_two_pt_decision = pass_on, .pbp_add_fourth_down = pass_on
+  )
+  plays <- espn_cfb_pbp_v2(game, epa_wpa = TRUE, output = "full", resolve_names = resolve_names)
+  list(plays = as.data.frame(plays), given = given)
+}
+
+test_that("espn_cfb_pbp_v2() returns the passers and ids the engine resolved", {
+  skip_if_no_arrow()
+  run <- identity_v2()
+  x <- run$plays
+  throws <- x$pass %in% 1 & !(x$sack %in% 1)
+  expect_equal(sum(throws & x$passer_player_name %in% "Dylan Morris"), 46L)
+  expect_equal(sum(throws & x$passer_player_id %in% "4569598"), 46L)
+  expect_equal(sum(throws & x$passer_player_id %in% "4048241"), 22L)
+  # the id match also gets ESPN's participants, which can vouch for a name
+  feed <- identity_fixture("feed")
+  at <- match(feed$play_id, run$given$participants$play_id)
+  expect_equal(run$given$participants$returner_player_id[at], feed$returner_player_id)
+  expect_gt(sum(!is.na(feed$returner_player_id)), 0L)
+  # with no box score the same throws are the team's
+  x <- identity_v2(resolve_names = FALSE)$plays
+  expect_equal(sum(x$passer_player_name %in% "Dylan Morris"), 0L)
+  expect_gt(sum(x$passer_player_name %in% "TEAM"), 46L)
+})
+
+test_that("a player known only by initial beats the opponent's full name", {
+  roster <- data.frame(
+    athlete_id = c("222", "222", "111"), display_name = c("Brandon Smith", "Brandon Smith", "B. Smith"),
+    team_id = c("2", "2", "1")
+  )
+  df <- data.frame(rusher_player_name = "Brandon Smith", fumble_player_name = "Brandon Smith", pos_team_id = "1")
+  out <- .pbp_attach_player_ids(df, roster)
+  expect_equal(out$rusher_player_id, "111")
+  # pos_team_id only guesses the fumbler's team
+  expect_equal(out$fumble_player_id, "222")
+})
+
+test_that("a passer the text names is never TEAM", {
+  df <- data.frame(
+    game_id = 1, season = 2005, id_play = 1:3, play_type = c("Sack", "Sack", "Pass Incompletion"),
+    play_text = c("Zack Asack sacked at the Duke 18 for a loss of 5 yards.", "sacked for a loss of 4 yards to the Mont 32",
+                  "pass incomplete to Jay Fagnano"),
+    period = 1, down = 1, distance = 10, yards_to_goal = 50, yards_gained = 0, change_of_poss = 0, change_of_pos_team = 0
+  )
+  out <- add_player_cols(.pbp_clean_pbp_dat(penalty_detection(df), season = 2005))
+  expect_equal(out$passer_player_name[out$pass %in% 1 & out$id_play > 1], c("TEAM", "TEAM"))
+  expect_false(out$passer_player_name[1] %in% "TEAM")
+})
+
 test_that("R agrees with sdv-py on every id and passer of every game", {
   skip_if_no_arrow()
   games <- unique(identity_fixture("plays")$game_id)

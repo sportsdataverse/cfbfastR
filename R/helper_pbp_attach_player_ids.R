@@ -232,6 +232,7 @@
   }
   initial_lu <- uniq_key(paste(initial, recs$team_id, sep = "\r"), recs$athlete_id)
   last_lu    <- uniq_key(paste(surname, recs$team_id, sep = "\r"), recs$athlete_id)
+  full_named <- unique(recs$athlete_id[nchar(sub(" .*$", "", recs$norm_name)) > 1L]) # not just "B. Glenn"
 
   # `[[` on a named vector ERRORS on a missing key rather than returning NULL,
   # so every lookup goes through match() -- which returns NA for a miss and is
@@ -242,7 +243,7 @@
     if (is.na(i)) NA_character_ else unname(tbl[i])
   }
 
-  match_one <- function(name, team_id, allow_fallback) {
+  match_one <- function(name, team_id, allow_fallback, prefer_local) {
     nn <- .norm_player_name(name)
     if (!nzchar(nn)) return(NA_character_)
     # The team sentinel is exact-match-only: it has no surname to fall back on,
@@ -251,27 +252,34 @@
     tid <- as.character(team_id)
     hit <- lu(team_lu, paste(nn, tid, sep = "\r"))
     if (!is.na(hit)) return(hit)
-    hit <- lu(global_lu, nn)
-    if (!is.na(hit)) return(hit)
-    if (!allow_fallback) return(NA_character_)
     p <- strsplit(nn, " ", fixed = TRUE)[[1]]
-    if (length(p) >= 2) {
-      hit <- lu(initial_lu, paste(paste0(substr(p[1], 1, 1), " ", p[length(p)]), tid, sep = "\r"))
-      if (!is.na(hit)) return(hit)
+    local <- if (length(p) >= 2) {
+      lu(initial_lu, paste(paste0(substr(p[1], 1, 1), " ", p[length(p)]), tid, sep = "\r"))
+    } else {
+      NA_character_
     }
+    hit <- lu(global_lu, nn)
+    if (!is.na(hit)) {
+      # a local player known only by initial beats the other team's full name
+      return(if (prefer_local && allow_fallback && !is.na(local) && !local %in% full_named) local else hit)
+    }
+    if (!allow_fallback) return(NA_character_)
+    if (!is.na(local)) return(local)
     lu(last_lu, paste(p[length(p)], tid, sep = "\r"))
   }
 
-  resolve_one <- function(name, team_id) {
+  resolve_one <- function(name, team_id, prefer_local) {
     if (is.na(name) || !nzchar(name)) return(NA_character_)
     trimmed <- stringr::str_squish(
       stringr::str_replace(name, stringr::regex(.player_name_tail, ignore_case = TRUE), "")
     )
     has_tail <- !identical(trimmed, name)
     # A name still carrying a tail is trustworthy for an EXACT match only.
-    id <- match_one(name, team_id, allow_fallback = !has_tail)
+    id <- match_one(name, team_id, allow_fallback = !has_tail, prefer_local = prefer_local)
     if (!is.na(id)) return(id)
-    if (has_tail && nzchar(trimmed)) return(match_one(trimmed, team_id, allow_fallback = TRUE))
+    if (has_tail && nzchar(trimmed)) {
+      return(match_one(trimmed, team_id, allow_fallback = TRUE, prefer_local = prefer_local))
+    }
     NA_character_
   }
 
@@ -297,7 +305,8 @@
     # column -- so an empty game would ship id columns of the wrong type and a
     # downstream rbind would fail on schema. Keep the documented character type.
     raw_df[[idc]] <- if (nrow(raw_df)) {
-      as.character(mapply(resolve_one, raw_df[[nm]], teams, USE.NAMES = FALSE))
+      # pos_team_id only guesses a fumbler's team (a punt returner's differs)
+      as.character(mapply(resolve_one, raw_df[[nm]], teams, nm != "fumble_player_name", USE.NAMES = FALSE))
     } else {
       character(0)
     }

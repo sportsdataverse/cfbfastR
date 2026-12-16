@@ -6456,6 +6456,7 @@ espn_cfb_pbp_v2 <- function(game_id,
         dplyr::select(-dplyr::any_of("ppa"))   # drop the placeholder
 
       # --- join modeled columns onto the full context frame by play_id ---
+      context_df <- .espn_fill_identity(context_df, epa_df)
       model_cols <- setdiff(colnames(epa_df),
                             c(colnames(context_df), "id_play"))
       epa_join <- epa_df |>

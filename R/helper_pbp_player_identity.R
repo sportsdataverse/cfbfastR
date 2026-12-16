@@ -225,6 +225,18 @@ NULL
   play_df
 }
 
+# Fill ESPN's own participant names and ids, where a play has none, with the ones
+# the engine resolved. The join keeps the context frame's copy of a column both
+# carry, so without this a passer the engine named would come back NA.
+.espn_fill_identity <- function(context_df, epa_df) {
+  at <- match(as.character(context_df$play_id), as.character(epa_df$id_play))
+  who <- unlist(lapply(.pbp_player_id_team_map, `[`, 1:2))
+  for (col in Reduce(intersect, list(who, names(context_df), names(epa_df)))) {
+    context_df[[col]] <- dplyr::coalesce(as.character(context_df[[col]]), as.character(epa_df[[col]])[at])
+  }
+  context_df
+}
+
 # Name the passer of a nameless throw ("pass incomplete to X") where the team's
 # box has exactly one passer and the named throws plus these are within his
 # official attempts. Otherwise the throw stays TEAM: with two box passers
@@ -238,7 +250,7 @@ NULL
   # the id replaced is missing or the team's own (negative), never an athlete's
   no_athlete <- is.na(play_df$passer_player_id) | startsWith(play_df$passer_player_id, "-")
   nameless <- attempt & !named & no_athlete & grepl(.nameless_pass, play_df$play_text, perl = TRUE)
-  for (team in unique(box$team_id)) {
+  for (team in unique(box$team_id[!is.na(box$team_id)])) {
     one <- box[box$team_id %in% team, , drop = FALSE]
     if (nrow(one) != 1L || is.na(one$athlete_id) || startsWith(one$athlete_id, "-") || is.na(one$display_name)) next
     ours <- as.character(play_df$pos_team_id) %in% team
