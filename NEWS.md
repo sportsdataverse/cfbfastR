@@ -671,6 +671,33 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   `data-raw/parity_yds_penalty_oracle.py`) checks all 504 penalty rows of 33
   sampled 2006, 2014 and 2025 games against sportsdataverse-py's own output.
 
+## Changed: a play that declines one foul and enforces another penalizes the enforced foul's team
+
+- On a play that declines or offsets one foul and enforces another,
+  `penalized_team` / `penalty_team_id` (and so the sign of `yds_penalty`) is
+  the team whose foul was enforced, not the first team named ("PENALTY WIS
+  Offside declined ORE Personal Foul ... 15 yards" penalizes Oregon), as
+  sportsdataverse-py reads it. 12 of 663 such rows of the 2004-2026
+  `espn_cfb_pbp` release change team: 2007 4, 2011 1, 2012 1,
+  2018 1, 2025 4, 2026 1.
+- "TEXASSAN", the 2012-2016 feed's UT San Antonio, resolves to UTSA. Its fouls
+  fell to the foul-label rule, which charged 91 more release rows to the
+  opponent, and its timeouts had no team.
+- `.pbp_boxscore_aggregate()` counts accepted fouls only, as ESPN's box does:
+  a declined or offsetting foul no longer counts, and a play that declines one
+  foul and enforces another counts the enforced one. It charges
+  `penalty_team_id` before the sign of `penalty_yards_signed` (a 0-yard foul
+  has none), and intentional grounding as 0 penalty yards. Over the 60-game
+  fixture, on sportsdataverse-py's parsed flags, its penalties match ESPN's box
+  in 54.6% of team-games, from 11.1% (penalty yards 44.4%, from 9.3%); the
+  parity floors rise to 0.49 and 0.39.
+- A truncated offsetting pair ("... penalty 0 yard personal foul off") and a
+  foul declined only inside an overturned call's note no longer count as an
+  enforced foul.
+- A new oracle (`tests/testthat/test-parity_enforced_team.R`, generator
+  `data-raw/parity_enforced_team_oracle.py`) checks all 663 rows against
+  sportsdataverse-py's own reading.
+
 ## Fixed: release loaders read model pbp, keep play ids exact and accept every published season
 
 - `load_espn_cfb_model_pbp()` reads `.parquet`. It asked for `.rds`, which the

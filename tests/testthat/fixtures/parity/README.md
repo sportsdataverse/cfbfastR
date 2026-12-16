@@ -94,6 +94,14 @@ game; play `id` is the ESPN play id):
   2026-12-15 (the `play_by_play_2025.parquet` asset as published on the release that day) with
   polars 2.2.0 by `data-raw/parity_fumble_pass_oracle.py` (env `CFB_PBP_DIR`), which asserts the
   five counts and the nine core-v2 ids; do not hand-edit the parquet.
+- `enforced_team_oracle.parquet` — 663 rows: every penalty-flagged row of the 2004-2026 `espn_cfb_pbp` release
+  that is declined or offsetting and also enforces a foul (sdv-py's `_penalty_enforced`), with the inputs cfbfastR's
+  `penalty_detection()` and `.pbp_add_attribution_cols()` read (release names; `text` stored as `play_text`), the
+  release's penalized team (`release_penalty_team_id`, the first team named) and sdv-py's enforced-foul team
+  (`expected_penalized_team`: its `_penalty_team_text()` clause resolved by `_parse_penalty_team_side`, else the
+  foul-label rule); 12 rows differ. `test-parity_enforced_team.R`. Captured 2026-12-16 from sportsdataverse-py
+  branch `fix/cfb-penalty-enforced-team` with polars 2.2.0 by `data-raw/parity_enforced_team_oracle.py` (env
+  `CFB_PBP_DIR`), which asserts the per-season row and change counts; do not hand-edit the parquet.
 - `yds_penalty_oracle.parquet` — 504 rows: every penalty-flagged row of 2006, 2014 and 2025 games
   (per season the first four `espn_cfb_pbp` release games by id with a banked payload, plus the first two holding a row of
   each `family`: `over_cap`, `declined_enforced`, `offsetting`, `declined`, `text_negative`,
@@ -128,7 +136,8 @@ game; play `id` is the ESPN play id):
   `__attach_player_ids` resolves against. `test-parity_player_ids.R`.
 - `boxparity_pbp.parquet` (9,549 plays) and `boxparity_box.parquet` (120 team-games) — sdv-py's
   per-play flags and yardage, and ESPN's official team box, for the pbp-to-box-score gate ported
-  from sdv-py `tools/validation/checks/boxscore_parity`. `test-pbp_boxscore_parity.R`.
+  from sdv-py `tools/validation/checks/boxscore_parity`. `test-pbp_boxscore_parity.R`, which takes the play text,
+  `penalty_declined`, `penalty_offset` and `penalty_team_id` from `sdvpy_golden.parquet` (same plays, same order).
 
 `airyards_oracle.parquet` — captured 2026-09-01 from sportsdataverse-py `9efee9f1`
 (`CFBPlayProcess.run_processing_pipeline()` run offline on the ESPN summary payloads banked in

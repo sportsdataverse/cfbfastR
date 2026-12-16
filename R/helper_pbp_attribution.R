@@ -127,14 +127,16 @@
 # prefixing "TCU" would invent the OPPONENT's alias. Weak tier only.
 .team_alias_initialisms <- function(name) {
   if (is.null(name) || is.na(name) || !nzchar(name)) return(character(0))
+  # the 2012-16 feed cuts "TEXAS-SAN ANTONIO" to "TEXASSAN"
+  utsa <- if (.squash_team(name) %in% c("UTSANANTONIO", "UTSA")) "TEXASSAN" else character(0)
   words <- strsplit(trimws(name), "\\s+")[[1]]
   if (length(words) == 1L) {
-    if (identical(name, toupper(name))) return(character(0))
+    if (identical(name, toupper(name))) return(utsa)
     first <- substr(.squash_team(name), 1L, 1L)
     return(c(paste0("U", first), paste0(first, "U")))
   }
   initials <- toupper(paste(substr(words, 1L, 1L), collapse = ""))
-  c(initials, paste0(initials, "U"), paste0("U", initials))
+  c(initials, paste0(initials, "U"), paste0("U", initials), utsa)
 }
 
 # Resolve the PENALIZED team from play text to "home" / "away" / NA. Attribution
@@ -364,13 +366,17 @@
   away_msc <- chr(.attr_col(play_df, "awayTeamMascot"))
 
   nz <- function(x) if (is.na(x)) "" else x
+  # on a play that declines one foul and enforces another, the enforced foul's
+  # clause names the penalized team, as sdv-py reads it
+  pen_txt <- .pbp_penalty_team_text(txt, flag(.attr_col(play_df, "penalty_declined")),
+                                    flag(.attr_col(play_df, "penalty_offset")))
   side <- vapply(seq_len(n), function(i) {
     if (is.na(pen_detail[i])) return(NA_character_)
     hc <- c(.squash_team(home_ab[i]), .squash_team(home_nm[i]), .squash_team(home_alt[i]),
             .squash_team(paste0(nz(home_nm[i]), nz(home_msc[i]))))
     ac <- c(.squash_team(away_ab[i]), .squash_team(away_nm[i]), .squash_team(away_alt[i]),
             .squash_team(paste0(nz(away_nm[i]), nz(away_msc[i]))))
-    .parse_penalty_team_side(txt[i], hc, ac,
+    .parse_penalty_team_side(pen_txt[i], hc, ac,
                              .team_alias_initialisms(home_nm[i]),
                              .team_alias_initialisms(away_nm[i]))
   }, character(1))

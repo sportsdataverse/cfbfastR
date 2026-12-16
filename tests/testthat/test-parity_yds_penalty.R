@@ -66,10 +66,17 @@ test_that("yds_penalty and penalty_yards_signed match sdv-py row for row", {
   o <- ydspen_oracle()
   r <- run_ydspen(o)
   expect_false(anyNA(r$id_play))
-  bad <- !same_num(as.numeric(r$yds_penalty), as.numeric(o$yds_penalty))
+  # The oracle predates the enforced-foul team (owner decision 2026-12-15,
+  # test-parity_enforced_team.R) and "TEXASSAN" as UTSA: LSU, whose foul was
+  # enforced after TECH's was declined, and UTSA on two 2014 fouls the oracle
+  # charged to Houston are now penalized, so the sign flips.
+  flip <- o$id %in% c("401752687103865802", "400547644104867602", "400547644104964101")
+  want <- as.numeric(o$yds_penalty) * ifelse(flip, -1, 1)
+  bad <- !same_num(as.numeric(r$yds_penalty), want)
   expect_equal(sum(bad), 0L, info = paste(head(o$id[bad], 5), collapse = " "))
-  bad <- r$penalty_yards_signed != o$penalty_yards_signed
+  bad <- r$penalty_yards_signed != o$penalty_yards_signed * ifelse(flip, -1L, 1L)
   expect_equal(sum(bad), 0L, info = paste(head(o$id[bad], 5), collapse = " "))
+  expect_equal(sum(flip), 3L)
 })
 
 test_that("the sign is the fouling side's, and the release printed it otherwise", {
@@ -93,7 +100,9 @@ test_that("the box score charges each foul's yards to the penalized team", {
   o <- ydspen_oracle()
   r <- run_ydspen(o)
   box <- .pbp_boxscore_aggregate(r)
-  moved <- r$penalty_yards_signed != 0
+  # ESPN's box counts intentional grounding as 0 penalty yards (its loss is the play result)
+  grounding <- grepl("intentional grounding", o$play_text, ignore.case = TRUE)
+  moved <- r$penalty_yards_signed != 0 & !grounding
   key <- paste(r$game_id, r$penalized_team)[moved]
   want <- tapply(abs(r$penalty_yards_signed[moved]), key, sum)
   have <- stats::setNames(box$penalty_yds, paste(box$game_id, box$team_key))
