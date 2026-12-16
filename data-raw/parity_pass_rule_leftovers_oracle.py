@@ -12,7 +12,7 @@ Real rows of the `espn_cfb_pbp` release (2004-26, read 2026-12-15), one `family`
 * `pick`: the first five interceptions of each season, a target in sdv-py.
 * `kneel`: the one kneel-down on a NO PLAY snap ESPN typed "Rush" (400869478).
 
-`sdv_*` columns are sdv-py's values. A value sdv-py derives from the field position (its `_source` is
+`sdv_*` columns are sdv-py's current values. A length sdv-py derives from the field position (its `_source` is
 "derived") is left out of the comparison by the test, except on the rows `mirrored` marks.
 
 Env: `CFB_PBP_DIR` (folder of `play_by_play_<season>.parquet`). Run with sdv-py on the path.
@@ -28,14 +28,17 @@ PBP = pathlib.Path(os.environ.get("CFB_PBP_DIR", "cfb_pbp"))
 OUT = pathlib.Path(__file__).resolve().parents[1] / "tests" / "testthat" / "fixtures" / "parity"
 EXPECTED = {"returns": 1011, "pass_td_pick": 36, "penalty_run": 109, "grounding": 40, "pick": 115, "kneel": 1}
 YDS = ["yds_kickoff", "yds_kickoff_return", "yds_punted", "yds_punt_return", "yds_fumble_return"]
-FLAGS = ["rush", "pass", "completion", "pass_attempt", "target", "int", "int_td", "sack", "kneel_down"]
+# the four of the ten picks sdv-py types "Interception Return Touchdown", from CFBPlayProcess on the ten games (branch fix/cfb-pass-rule-leftovers,
+# 2026-12-16); the release still types them "Passing Touchdown"
+PICK_SIX = {"252450254161", "252460062009", "253230239079", "322870189223"}
 COLS = [
     "season", "game_id", "id", "type.text", "orig_play_type", "text", "period", "start.down", "start.distance",
     "start.yardsToEndzone", "end.yardsToEndzone", "statYardage", "change_of_poss", "fumble_vec",
     "kickoff_play", "punt", "punt_blocked", "kickoff_tb", "punt_tb", "yds_rushed",
-    "yds_kickoff_source", "yds_punted_source", "yds_punt_return_source", *YDS, *FLAGS,
+    "yds_kickoff_source", "yds_punted_source", "yds_punt_return_source", *YDS,
+    "rush", "pass", "kneel_down",
 ]  # fmt: skip
-PUNT_LOSS = r"(?i)return(?:s|ed)?[^,]{0,20}? for a loss of (\d+)"
+PUNT_LOSS = r"(?i)return(?:s|ed)?[^,]{0,40}? for a loss of (\d+)"
 
 
 def families(df: pl.DataFrame) -> pl.DataFrame:
@@ -71,7 +74,9 @@ def current_yards(df: pl.DataFrame) -> pl.DataFrame:
     t = pl.col("text")
     loss = t.str.extract(PUNT_LOSS, 1).cast(pl.Int32)
     df = df.with_columns(
-        yds_punt_return=pl.when(pl.col("punt") & (pl.col("yds_punt_return") < 0) & loss.is_not_null())
+        yds_punt_return=pl.when(
+            pl.col("punt") & (pl.col("yds_punt_return").is_null() | (pl.col("yds_punt_return") < 0)) & loss.is_not_null()
+        )
         .then(-loss)
         .otherwise(pl.col("yds_punt_return")),
         yds_fumble_return=pl.when(pl.col("fumble_vec") & ~pl.col("kickoff_play") & t.str.contains("(?i)fumbl"))
@@ -85,7 +90,15 @@ def current_yards(df: pl.DataFrame) -> pl.DataFrame:
     )
     fixed = _unmirror_kick_landings(df)
     moved = pl.any_horizontal(pl.Series(~df[c].eq_missing(fixed[c])) for c in YDS[:4])
-    return fixed.with_columns(mirrored=moved)
+    picked = (pl.col("family") == "pass_td_pick") & t.str.contains("(?i)intercepted by")
+    pick_type = pl.when(pl.col("id").is_in(list(PICK_SIX))).then(pl.lit("Interception Return Touchdown"))
+    return fixed.with_columns(
+        pl.when(picked)
+        .then(pick_type.otherwise(pl.lit("Interception Return")))
+        .otherwise(pl.col("type.text"))
+        .alias("type.text"),
+        mirrored=moved,
+    )
 
 
 def main() -> None:
@@ -103,7 +116,7 @@ def main() -> None:
         {"text": "play_text", "start.down": "down", "start.distance": "distance", "type.text": "sdv_play_type"}
         | {"start.yardsToEndzone": "yards_to_goal", "end.yardsToEndzone": "yards_to_goal_end"}
         | {"statYardage": "yards_gained", "yds_rushed": "sdv_yds_rushed"}
-        | {c: f"sdv_{c}" for c in [*YDS, *FLAGS]}
+        | {c: f"sdv_{c}" for c in YDS}
     )
     out.write_parquet(OUT / "pass_rule_leftovers_oracle.parquet", compression="zstd")
 

@@ -13,7 +13,7 @@ leftover_rows <- function() {
   o[order(o$season), , drop = FALSE]
 }
 
-run_leftovers <- function(o) {
+run_leftovers <- function(o, clean = .pbp_clean_pbp_dat) {
   out <- lapply(split(o, o$season), function(s) {
     type <- ifelse(is.na(s$orig_play_type), s$sdv_play_type, s$orig_play_type)
     df <- data.frame(
@@ -22,7 +22,7 @@ run_leftovers <- function(o) {
       yards_to_goal = s$yards_to_goal, yards_gained = s$yards_gained,
       change_of_poss = as.integer(s$change_of_poss %in% TRUE), change_of_pos_team = 0
     )
-    df <- .pbp_clean_pbp_dat(penalty_detection(df), season = s$season[1])
+    df <- clean(penalty_detection(df), season = s$season[1])
     .pbp_erase_no_play_snap(add_yardage(df, season = s$season[1]))
   })
   dplyr::bind_rows(out)
@@ -35,7 +35,10 @@ test_that("return yardage agrees with sdv-py on every row it reads from the text
   o <- o[o$family == "returns", , drop = FALSE]
   expect_equal(nrow(o), 1011L)
   # the flags are sdv-py's: this checks the yardage readers, not the kick flags
-  df <- data.frame(season = o$season, play_text = o$play_text, yards_to_goal = o$yards_to_goal)
+  df <- data.frame(
+    season = o$season, play_text = o$play_text, yards_to_goal = o$yards_to_goal,
+    end_yards_to_endzone = o$yards_to_goal_end
+  )
   for (f in c("kickoff_play", "punt", "punt_blocked", "kickoff_tb", "punt_tb", "fumble_vec")) {
     df[[f]] <- as.integer(o[[f]] %in% TRUE)
   }
@@ -50,17 +53,11 @@ test_that("return yardage agrees with sdv-py on every row it reads from the text
   for (col in c("yds_kickoff", "yds_kickoff_return", "yds_punted", "yds_punt_return", "yds_fumble_return")) {
     want <- o[[paste0("sdv_", col)]]
     source <- o[[paste0(col, "_source")]]
-    derived <- if (is.null(source)) rep(FALSE, nrow(o)) else source %in% "derived"
+    derived <- if (is.null(source)) rep(FALSE, nrow(o)) else source %in% "derived" & !(o$mirrored %in% TRUE)
     bad <- !same(r[[col]], want) & !derived
     expect_equal(sum(bad), 0L, info = paste(col, paste(head(o$id[bad], 3), collapse = " ")))
   }
-  moved <- o$mirrored %in% TRUE
-  # sdv-py also proves these from the end of the play, which R does not have yet
-  differ <- moved & !(same(r$yds_kickoff_return, o$sdv_yds_kickoff_return) &
-    same(r$yds_punt_return, o$sdv_yds_punt_return) & same(r$yds_punted, o$sdv_yds_punted) &
-    same(r$yds_kickoff, o$sdv_yds_kickoff))
-  expect_gt(sum(moved), 150L)
-  expect_true(all(is.na(r$yds_kickoff[differ]) | is.na(r$yds_punted[differ])))
+  expect_equal(sum(o$mirrored %in% TRUE), 168L)
 })
 
 test_that("a kick filed on the wrong side of the field is re-read", {
@@ -90,7 +87,8 @@ test_that("play flags agree with sdv-py on the pass-rule leftovers", {
   flag <- function(x) x %in% c(1, TRUE)
   picked <- o$family == "pass_td_pick" & r$play_type %in% c("Interception Return", "Interception Return Touchdown")
   expect_equal(sum(picked), 10L)
-  expect_equal(as.vector(table(r$play_type[picked])), c(6L, 4L))
+  # typed as sdv-py types each of the 36, picks and touchdown passes alike
+  expect_equal(r$play_type[o$family == "pass_td_pick"], o$sdv_play_type[o$family == "pass_td_pick"])
   expect_true(all(flag(r$int[picked]) & flag(r$pass_attempt[picked]) & !flag(r$completion[picked])))
   # a touchdown pass whose try was picked stays a touchdown pass
   expect_true(all(r$play_type[o$family == "pass_td_pick" & !picked] == "Passing Touchdown"))
@@ -106,4 +104,17 @@ test_that("play flags agree with sdv-py on the pass-rule leftovers", {
   expect_false(flag(r$rush[kneel]))
   # a run whose touchdown was nullified scores nothing
   expect_true(all(r$play_type[run] == "Penalty") && !any(flag(r$rush_td[run])))
+})
+
+test_that("the exported clean_pbp_dat(), which cfbd_pbp_data() runs, reads the picks and runs the same way", {
+  o <- leftover_rows()
+  o <- o[o$family %in% c("pass_td_pick", "penalty_run", "pick"), , drop = FALSE]
+  r <- run_leftovers(o, clean = function(df, season) clean_pbp_dat(df))
+  o <- o[match(r$id_play, o$id), , drop = FALSE]
+  pick <- o$family == "pass_td_pick"
+  expect_equal(r$play_type[pick], o$sdv_play_type[pick])
+  run <- o$family == "penalty_run"
+  expect_true(all(r$rush[run] %in% 1 & r$play_type[run] == "Penalty"))
+  expect_equal(r$yds_rushed[run], as.numeric(o$sdv_yds_rushed[run]))
+  expect_true(all(r$target[o$family == "pick"] %in% 1))
 })

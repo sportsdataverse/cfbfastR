@@ -258,7 +258,8 @@ clean_pbp_dat <- function(play_df) {
           (.data$play_type == "Fumble Recovery (Own) Touchdown" &
             stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
           (.data$play_type == "Fumble Return Touchdown" &
-            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)), 1, 0
+            stringr::str_detect(.data$play_text, regex("run for", ignore_case = TRUE)) & !is.na(.data$play_text)) |
+          .pbp_penalty_typed_run(.data$play_type, .data$play_text), 1, 0
       ),
       pass = if_else(
         .data$play_type == "Pass Reception" |
@@ -368,7 +369,7 @@ clean_pbp_dat <- function(play_df) {
       ),
       #-- Fix rush/pass tds that aren't explicit----
       play_type = ifelse(.data$td_play == 1 & .data$rush == 1 &
-        .data$fumble_vec == 0 & .data$td_check == 1,
+        .data$fumble_vec == 0 & .data$td_check == 1 & !(.data$play_type %in% "Penalty"),
       "Rushing Touchdown",
       .data$play_type
       ),
@@ -393,6 +394,11 @@ clean_pbp_dat <- function(play_df) {
       play_type = ifelse(.data$play_type == "Fumble Return Touchdown Touchdown", "Fumble Return Touchdown", .data$play_type),
       play_type = ifelse(.data$play_type == "Rushing Touchdown Touchdown", "Rushing Touchdown", .data$play_type),
       play_type = ifelse(.data$play_type == "Uncategorized Touchdown Touchdown", "Uncategorized Touchdown", .data$play_type),
+      ## -- picks typed "Passing Touchdown" with no completion in the text
+      play_type = ifelse(.pbp_pass_td_pick(.data$play_type, .data$play_text),
+        ifelse(.pbp_returned_for_td(.data$play_text), "Interception Return Touchdown", "Interception Return"),
+        .data$play_type
+      ),
       #-- Fix Pass Interception Return TD play_type labels----
       play_type = ifelse(stringr::str_detect(.data$play_text, "pass intercepted for a TD") & !is.na(.data$play_text),
         "Interception Return Touchdown", .data$play_type

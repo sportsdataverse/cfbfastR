@@ -542,7 +542,9 @@
   ruling <- stringr::str_remove(ruling, .QBR_REVIEW_NOTE_RE)
   (play_type %in% "Passing Touchdown" & !is.na(ruling) &
     stringr::str_detect(ruling, stringr::regex("\\bintercepted by\\b", ignore_case = TRUE)) &
-    !stringr::str_detect(ruling, stringr::regex("\\bpass complete", ignore_case = TRUE))) %in% TRUE
+    !stringr::str_detect(ruling, stringr::regex("\\bpass complete|(?:pass from|touchdown|\\btd\\b).*\\bintercepted by",
+      ignore_case = TRUE
+    ))) %in% TRUE
 }
 
 #' Whether the text says the ball was turned over and then scored

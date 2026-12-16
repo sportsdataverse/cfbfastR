@@ -13,7 +13,7 @@
   "(?: to the [^\\d,]*(\\d+))?"
 )
 .FUMBLE_RETURN_SPOTS_RE <- paste0(
-  "recovered by (\\S+) [^()]*? at ([A-Z&.]+) ?(\\d{2}) #\\S+ [^()#]*?return (?:for loss of )?(\\d+) yards? ",
+  "recovered by ([A-Z&.]+) +#\\S+ [^()#]*?at ([A-Z&.]+) ?(\\d{2}) #\\S+ [^()#]*?return (for loss of )?(\\d+) yards? ",
   "to the ([A-Z&.]+) ?(\\d{2})"
 )
 
@@ -50,9 +50,14 @@
 #' @noRd
 .pbp_fumble_return_by_spots <- function(play_text) {
   g <- stringr::str_match(play_text, .FUMBLE_RETURN_SPOTS_RE)
-  toward_goal <- as.numeric(g[, 4]) - as.numeric(g[, 7])
-  bad <- (g[, 3] == g[, 6] & abs(toward_goal) != as.numeric(g[, 5])) %in% TRUE
-  ifelse(bad, ifelse(g[, 2] == g[, 3], -toward_goal, toward_goal), NA_real_)
+  team <- g[, 2]
+  side <- g[, 3]
+  toward_goal <- as.numeric(g[, 4]) - as.numeric(g[, 8])
+  # "GSU" at "GS 09" may be either team, so it names neither
+  unclear <- startsWith(team, side) | startsWith(side, team)
+  gain <- dplyr::case_when(team == side ~ -toward_goal, !unclear ~ toward_goal)
+  stated <- as.numeric(g[, 6]) * ifelse(is.na(g[, 5]), 1, -1)
+  ifelse((side == g[, 7] & gain != stated) %in% TRUE, gain, NA_real_)
 }
 
 #' Kick, punt and fumble return yardage from the play text
@@ -81,7 +86,7 @@
   return_n <- .pbp_signed_yards(.pbp_match(txt, .RETURN_N_YARDS_RE))
   jersey <- stringr::str_match(txt, stringr::regex(.JERSEY_RETURN_RE, ignore_case = TRUE))
   jersey <- dplyr::coalesce(as.numeric(jersey[, 2]), -as.numeric(jersey[, 3]))
-  punt_loss <- -as.numeric(.pbp_match(txt, "return(?:s|ed)?[^,]{0,20}? for a loss of (\\d+)"))
+  punt_loss <- -as.numeric(.pbp_match(txt, "return(?:s|ed)?[^,]{0,40}? for a loss of (\\d+)"))
   returned_by <- as.numeric(.pbp_match(txt, "returned by .{2,40}? for (-?\\d+) yard"))
 
   play_df$yds_kickoff <- ifelse(kickoff, dplyr::coalesce(
@@ -122,7 +127,7 @@
   play_df$yds_fumble_return <- ifelse(fumble & !kickoff, dplyr::coalesce(
     .pbp_fumble_return_by_spots(txt),
     ifelse(has("fumbl"),
-      .pbp_signed_yards(.pbp_match(txt, "fumbl.*?return(?:ed)?\\s+for (.+)")),
+      .pbp_signed_yards(.pbp_match(txt, "(?s)fumbl.*?return(?:ed)?\\s+for (.+)")),
       .pbp_signed_yards(.pbp_match(txt, "return(?:ed)?\\s+for (.+)"))
     )
   ), NA_real_)
@@ -140,8 +145,9 @@
 #' when a touchback's loss runs back to the kicker's goal line, or when a
 #' kickoff states no length and its catch would be behind the kicking spot. A
 #' kickoff's stated loss that nothing supports is no length; every other stated
-#' loss stands. sdv-py also reads the end of the play, which is not on the frame
-#' yet here, so a kickoff whose gain is the only proof keeps `NA`.
+#' loss stands. The end of the play is a second witness where the feed carries it
+#' (ESPN's `end_yards_to_endzone`); CFBD's frame has none at this stage, so there
+#' the stated spot decides alone.
 #' @keywords internal
 #' @noRd
 .pbp_unmirror_kick_landings <- function(play_df) {
@@ -156,15 +162,19 @@
   spot <- num(.RETURN_LOSS_RE, 3L)
 
   season <- if (is.null(play_df$season)) Inf else as.numeric(play_df$season)
-  near <- pmin(spot, 100 - spot)
+  end <- .first_usable_col(play_df, "end_yards_to_endzone", "yards_to_goal_end", "end.yardsToEndzone")
+  own_end <- if (is.null(end)) rep(NA_real_, nrow(play_df)) else 100 - as.numeric(end)
+  near <- dplyr::coalesce(pmin(own_end, 100 - own_end), pmin(spot, 100 - spot))
+  behind_end <- dplyr::coalesce(own_end, near)
   behind <- (kickoff & season > 2004 & start >= 50 & is.na(play_df$yds_kickoff) &
     near + return_loss > start) %in% TRUE
-  # the side whose catch is on the field: the near one
-  kick_loss <- ifelse(behind, near + return_loss - start, kick_loss)
+  # without an end, the side whose catch is on the field: the near one
+  kick_loss <- ifelse(behind, behind_end + return_loss - start, kick_loss)
   landing <- 100 - start - kick_loss
   ends <- start + kick_loss - return_loss
-  end_line <- dplyr::case_when(spot == ends ~ spot, 100 - spot == ends ~ 100 - spot)
-  proven <- ifelse(!is.na(end_line), landing >= -10, touchback & landing == 0) %in% TRUE
+  end_line <- dplyr::case_when(own_end == ends ~ own_end, spot == ends ~ spot, 100 - spot == ends ~ 100 - spot)
+  gain_fits <- kickoff & (own_end - play_df$yds_kickoff_return == landing) %in% TRUE
+  proven <- ifelse(!is.na(end_line), landing >= -10, (touchback & landing == 0) | gain_fits) %in% TRUE
   size <- dplyr::case_when(proven & start >= 50 ~ start - landing, proven & kickoff ~ kick_loss)
   size[(size < 0 | size > ifelse(kickoff, 75, 80)) %in% TRUE] <- NA_real_
   back <- ifelse(proven, end_line - landing, NA_real_)
