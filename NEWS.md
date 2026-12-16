@@ -730,18 +730,19 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
 
 ## Fixed: 2004-13 plays get their rusher
 
-- `rusher_player_name` was `NA` on every run of 2004-13, and so was
-  `rusher_player_id`: the text says "rush for" or "rushed" there, and only
-  "run" was read. This holds for ESPN and CollegeFootballData text. ESPN's
-  2025+ "(14:55) No Huddle-Shotgun #3 S.McGowan rush right for 2 yards gain" is
-  read too, which matters where ESPN lists no participants.
-- In a random sample of 120 games of those seasons, `espn_cfb_pbp_v2()` names
-  8,635 of 8,650 runs (was 0), each the same as sportsdataverse-py.
+- `rusher_player_name`, and so `rusher_player_id`, was `NA` on every run of
+  2004-13: the text says "rushed" or "rush for" there, and only "run" was read.
+  ESPN's and CollegeFootballData's text are the same. In a random sample of 120
+  ESPN games, `espn_cfb_pbp_v2()` now names 8,647 of 8,650 runs (was 0).
+- "rush, fumbled", "scramble for 7 yards" and ESPN's 2025+ "(14:55) No
+  Huddle-Shotgun #3 S.McGowan rush right for 2 yards gain" are read too. The
+  last matters most in the older engine (`engine = "legacy"`), which does not
+  use ESPN's participants.
 - `yds_rushed` is filled for "rushed up the middle for 4 yards" and the like
   (it was `NA`), and "rush for loss of 9 yards" is a loss, not a gain.
 - `create_qbr()` now counts a quarterback's own runs in 2004-13, so his plays
   and QBR change. No row is added or dropped.
-- EPA, win probability and play types do not change.
+- EPA, win probability, play types and turnovers do not change.
 
 ## Fixed: release loaders read model pbp, keep play ids exact and accept every published season
 
