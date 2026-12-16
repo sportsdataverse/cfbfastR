@@ -741,8 +741,11 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   that text, so its 2025+ QBR does not change.
 - `yds_rushed` is filled for "rushed up the middle for 4 yards" and the like
   (it was `NA`), and "rush for loss of 9 yards" is a loss, not a gain.
-- `create_qbr()` now counts a quarterback's own runs in 2004-13, so his plays
-  and QBR change. No row is added or dropped.
+- `create_qbr()` now counts the runs of everyone who threw a pass in 2004-13,
+  so their plays and QBR change. No row is added or dropped.
+- Where the 2025+ text credits a run to the school ("Navy rush middle for 6
+  yards loss"), that is the rusher's name, with no id, as in
+  sportsdataverse-py. "Kneel down by #5 J.Glasser" is still not read.
 - EPA, win probability, play types and turnovers do not change.
 
 ## Fixed: release loaders read model pbp, keep play ids exact and accept every published season

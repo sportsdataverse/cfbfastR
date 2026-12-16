@@ -1,7 +1,7 @@
-# The rusher and the yards of a run as sportsdataverse-py reads them, in every
-# wording ESPN has used: "rushed" (2004), "rush for" (2005-13), "run for"
-# (2014 on) and the 2025+ vendor text. Real games; see
-# data-raw/parity_rush_wording_oracle.py.
+# The rusher and the yards of a run as sportsdataverse-py reads them: "rushed"
+# (2004), "rush for" (2005-13), "run for" (2014 on) and the 2025+ vendor text.
+# Not its kneels ("Kneel down by #5 J.Glasser at BSU27 for loss of 2 yards"),
+# which R does not read. Real games; see data-raw/parity_rush_wording_oracle.py.
 
 rush_oracle <- function() {
   skip_on_cran()
@@ -24,7 +24,7 @@ rush_read <- function(o, clean) {
 }
 v2_clean <- function(d) .pbp_clean_pbp_dat(d, season = d$season[1])
 
-test_that("every rusher sdv-py finds is found, in every wording", {
+test_that("every rusher sdv-py finds is found, rushed, rush or run", {
   o <- rush_oracle()
   # a kneel is named here and not by sdv-py
   o <- o[o$rush == 1 & !grepl("takes a knee", o$play_text), ]
@@ -70,6 +70,10 @@ test_that("the runner is read whole, and only where the text names one", {
     "Roy Finch rush, fumbled, forced by Ahmad Dixon, recovered by Bayl Chris McAllister at the Bayl 44.",
     "Terrelle Pryor scramble for 7 yards to the OhSt 40.",
     "(14:55) No Huddle-Shotgun #3 S.McGowan rush right for 0 yards to the UK25 (#29 M.Capers)",
+    "(07:24) No Huddle-Shotgun #25 T.Shelton, Jr. rush left for 4 yards gain",
+    "[Punt], MACKEY, Trent rush left for 3 yards.",
+    "Direct snap to RED, Savion rush for 2 yards.",
+    "End of play. #22 W.Karoll rush middle for 3 yards gain",
     "Clock 07:58, Kellen Clemens rush for 2 yards.",
     "Cooper Rush rush for 4 yards.",
     "J. Sayin takes a knee",
@@ -78,6 +82,8 @@ test_that("the runner is read whole, and only where the text names one", {
     "2nd and 2, BURCH, Koreen rush for 3 yards.",
     "Pledger, T.J. 2 yd run (Brkic, Gabe kick)",
     "N/A rush for a loss of 2 yards.",
+    "NA rush for no gain.",
+    "(02:48) Shotgun  rush for 0 yards",
     "null rush for a loss of 2 yards.",
     "- 8 rush for 2 yards.",
     "run for a loss of 9 yards to the JVST 16 fumbled, recovered by JVST Zion Webb [NHSG] JAX rush up the middle"
@@ -88,8 +94,9 @@ test_that("the runner is read whole, and only where the text names one", {
   )
   out <- add_player_cols(v2_clean(penalty_detection(df)))
   expect_equal(out$rusher_player_name, c(
-    "Cornell Brockington", "BenJarvus Green-Ellis", "Roy Finch", "Terrelle Pryor", "S.McGowan", "Kellen Clemens",
-    "Cooper Rush", "J. Sayin", "Ezekiel Elliott", "Kevin Kolb", "BURCH, Koreen", "Pledger, T.J.", NA, NA, NA, NA
+    "Cornell Brockington", "BenJarvus Green-Ellis", "Roy Finch", "Terrelle Pryor", "S.McGowan", "T.Shelton, Jr.",
+    "MACKEY, Trent", "RED, Savion", "W.Karoll", "Kellen Clemens",
+    "Cooper Rush", "J. Sayin", "Ezekiel Elliott", "Kevin Kolb", "BURCH, Koreen", "Pledger, T.J.", NA, NA, NA, NA, NA, NA
   ))
 })
 
