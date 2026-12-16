@@ -32,7 +32,13 @@ test_that("every rusher sdv-py finds is found, in every wording", {
   x <- x[x$rush == 1, ]
   expect_gt(nrow(x), 0.99 * nrow(o))
   expect_setequal(unique(x$season), c(2004:2014, 2019, 2025, 2026))
-  expect_equal(x$rusher_player_name, x$want_rusher_player_name)
+  # sdv-py finds no name in "Nico Yantko rush, fumbled" and cuts a long 2004 one
+  # at 25 characters, its "(CONN)" tag included
+  same <- !is.na(x$want_rusher_player_name) & !grepl("\\([A-Z]+\\) rushed", x$play_text)
+  expect_gt(mean(same), 0.9)
+  expect_equal(x$rusher_player_name[same], x$want_rusher_player_name[same])
+  cut <- !is.na(x$want_rusher_player_name) & !same
+  expect_true(all(endsWith(x$rusher_player_name[cut], x$want_rusher_player_name[cut])))
   # where the text states the yards; sdv-py reads a lateral's "for no gain" as the whole play's
   stated <- !is.na(x$yds_rushed) & !grepl("lateral|fumble", x$play_text)
   expect_gt(mean(stated), 0.9)
@@ -44,7 +50,8 @@ test_that("the older engine names the same rushers", {
   x <- rush_read(o[o$season < 2014 & o$rush == 1, ], clean_pbp_dat)
   ran <- x$rush == 1
   expect_gt(mean(ran), 0.98)
-  expect_equal(x$rusher_player_name[ran], x$want_rusher_player_name[ran])
+  named <- ran & !is.na(x$want_rusher_player_name)
+  expect_true(all(endsWith(x$rusher_player_name[named], x$want_rusher_player_name[named])))
 })
 
 test_that("the word rush on a play that is no run gives no rusher", {
@@ -56,11 +63,36 @@ test_that("the word rush on a play that is no run gives no rusher", {
   expect_true(all(is.na(x$yds_rushed)))
 })
 
+test_that("the runner is read whole, and only where the text names one", {
+  text <- c(
+    "Cornell Brockington (CONN) rushed up the middle for 2 yards.",
+    "BenJarvus Green-Ellis rush for 3 yards to the Miss 21.",
+    "Roy Finch rush, fumbled, forced by Ahmad Dixon, recovered by Bayl Chris McAllister at the Bayl 44.",
+    "Terrelle Pryor scramble for 7 yards to the OhSt 40.",
+    "(14:55) No Huddle-Shotgun #3 S.McGowan rush right for 0 yards to the UK25 (#29 M.Capers)",
+    "Clock 07:58, Kellen Clemens rush for 2 yards.",
+    "Cooper Rush rush for 4 yards.",
+    "J. Sayin takes a knee",
+    "Ezekiel Elliott run for 3 yds to the OhSt 38",
+    "N/A rush for a loss of 2 yards.",
+    "run for a loss of 9 yards to the JVST 16 fumbled, recovered by JVST Zion Webb [NHSG] JAX rush up the middle"
+  )
+  df <- data.frame(
+    game_id = 1, season = 2010, id_play = seq_along(text), play_type = "Rush", play_text = text, period = 1, down = 1,
+    distance = 10, yards_to_goal = 50, yards_gained = 0, change_of_poss = 0, change_of_pos_team = 0
+  )
+  out <- add_player_cols(v2_clean(penalty_detection(df)))
+  expect_equal(out$rusher_player_name, c(
+    "Cornell Brockington", "BenJarvus Green-Ellis", "Roy Finch", "Terrelle Pryor", "S.McGowan", "Kellen Clemens",
+    "Cooper Rush", "J. Sayin", "Ezekiel Elliott", NA, NA
+  ))
+})
+
 test_that("rushing yards are read from each wording", {
   text <- c(
     "DeShawn Wynn rush for no gain to the Fla 39.", "A rush for loss of 2 yards", "A rush for a loss of 12 yards",
     "A rushed for 6 yards.", "A rushed up the middle for a 5 yard touchdown.", "A rush for 2 yards loss",
-    "pass incomplete, hurried by the rush", NA
+    "Terrelle Pryor scramble for 7 yards", "pass incomplete, hurried by the rush", NA
   )
-  expect_equal(.rush_worded_yards(text), c(0, -2, -12, 6, 5, -2, NA, NA))
+  expect_equal(.rush_worded_yards(text), c(0, -2, -12, 6, 5, -2, 7, NA, NA))
 })

@@ -261,7 +261,7 @@ add_yardage <- function(play_df, season = NULL) {
 # "for no gain", "for (a) loss of 2", "for 2 yards loss", "for 4 yards", "for a 5 yard touchdown".
 .rush_worded_yards <- function(text) {
   m <- stringr::str_match(text, stringr::regex(
-    "\\brush(?:ed)?(?:\\s+[\\w-]+){0,5}?\\s+for\\s+(?:a\\s+)?(?:(no gain)|loss of (\\d+)|(\\d+) y\\w* loss|(-?\\d+))",
+    "\\b(?:rush(?:ed)?|scrambles?)(?:\\s+[\\w-]+){0,5}?\\s+for\\s+(?:a\\s+)?(?:(no gain)|loss of (\\d+)|(\\d+) y\\w* loss|(-?\\d+))",
     ignore_case = TRUE
   ))
   dplyr::coalesce(ifelse(is.na(m[, 2]), NA_real_, 0), -as.numeric(m[, 3]), -as.numeric(m[, 4]), as.numeric(m[, 5]))

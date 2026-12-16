@@ -84,14 +84,20 @@ add_player_cols <- function(pbp) {
       rush_player = ifelse(.data$rush == 1,
         stringr::str_extract(
           # 2025+: "(14:55) No Huddle-Shotgun #3 S.McGowan rush right for 2 yards gain"
-          stringr::str_remove(.data$play_text, .RUN_PREAMBLE_RE),
-          "(.{0,25} )run |(.{0,25} )\\d{0,2} Yd Run|(.{0,25} )takes a knee|(.{0,25} )rush(?:ed)? "
+          # 2004: "Cornell Brockington (CONN) rushed", whose tag would fill the 25 characters
+          stringr::str_remove(
+            stringr::str_remove(.data$play_text, .RUN_PREAMBLE_RE), " \\([^)]*\\)(?= rushed )"
+          ),
+          "(.{0,25} )run |(.{0,25} )\\d{0,2} Yd Run|(.{0,25} )takes a knee|(.{0,25} )(?:rush(?:ed)?[ ,]|scrambles? )"
         ), NA_character_
       ),
       # "J. Sayin takes a knee": a kneel is a rush with no "run" in its text.
-      # 2005-13 texts say "rush for", 2004's "Ciatrick Fason (FLA) rushed up the middle".
-      rush_player = stringr::str_remove(.data$rush_player, " run | \\d+ Yd Run| takes a knee| rush(?:ed)? "),
-      rush_player = stringr::str_remove(.data$rush_player, " \\(.+\\)")
+      # 2005-13 texts say "rush for", "rush, fumbled" and "scramble for".
+      rush_player = stringr::str_remove(
+        .data$rush_player, " run | \\d+ Yd Run| takes a knee| rush(?:ed)?[ ,]| scrambles? "
+      ),
+      # no name: "N/A rush for ...", or a second play in the text ("... fumbled [NHSG] JAX rush")
+      rush_player = ifelse(stringr::str_detect(.data$rush_player, "\\[|^\\s*N/A\\s*$"), NA_character_, .data$rush_player)
     )
   # QB names
   pbp <- pbp |>
@@ -485,6 +491,6 @@ add_player_cols <- function(pbp) {
 # The clock, the formation and the jersey number ESPN's 2025+ vendor text puts before a
 # runner's name. As sdv-py's _CLOCK_PREFIX, _FORMATION_PREFIX and _JERSEY_PREFIX.
 .RUN_PREAMBLE_RE <- paste0(
-  "(?i)^\\s*(?:\\(\\d{1,2}:\\d{2}\\)\\s*)?",
+  "(?i)^\\s*(?:\\(\\d{1,2}:\\d{2}\\)\\s*|Clock \\d{1,2}:\\d{2},\\s*)?",
   "(?:(?:No[ -]?Huddle|Shotgun)[\\s,\\]-]+)*(?:#\\d{1,3}\\s+)?"
 )
