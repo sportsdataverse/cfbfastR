@@ -83,7 +83,8 @@ add_player_cols <- function(pbp) {
     dplyr::mutate(
       rush_player = ifelse(.data$rush == 1,
         stringr::str_extract(
-          .data$play_text,
+          # 2025+: "(14:55) No Huddle-Shotgun #3 S.McGowan rush right for 2 yards gain"
+          stringr::str_remove(.data$play_text, .RUN_PREAMBLE_RE),
           "(.{0,25} )run |(.{0,25} )\\d{0,2} Yd Run|(.{0,25} )takes a knee|(.{0,25} )rush(?:ed)? "
         ), NA_character_
       ),
@@ -480,3 +481,10 @@ add_player_cols <- function(pbp) {
     )
   return(pbp)
 }
+
+# The clock, the formation and the jersey number ESPN's 2025+ vendor text puts before a
+# runner's name. As sdv-py's _CLOCK_PREFIX, _FORMATION_PREFIX and _JERSEY_PREFIX.
+.RUN_PREAMBLE_RE <- paste0(
+  "(?i)^\\s*(?:\\(\\d{1,2}:\\d{2}\\)\\s*)?",
+  "(?:(?:No[ -]?Huddle|Shotgun)[\\s,\\]-]+)*(?:#\\d{1,3}\\s+)?"
+)
