@@ -11,12 +11,35 @@ test_that("a missing sidecar degrades to empty frames, never an error", {
   s <- .espn_cfb_pbp_sidecar(NULL)
   # An unavailable sidecar must mean "no extra identity source", so a game whose
   # payload 404s still returns play-by-play instead of aborting the call.
-  expect_named(s, c("names", "records"))
+  expect_named(s, c("names", "records", "box"))
+  expect_equal(nrow(s$box), 0L)
+  expect_in(c("athlete_id", "display_name", "team_id", "category", "count"), names(s$box))
   expect_equal(nrow(s$names), 0L)
   expect_equal(nrow(s$records), 0L)
   # Subset direction: a future column added to the records frame is not a
   # regression, but a missing one is.
   expect_in(c("athlete_id", "display_name", "team_id"), names(s$records))
+})
+
+test_that("the box score gives each player's official count", {
+  # Montana @ Washington 2021 (401309839), cut to two categories
+  players <- list(list(
+    team = list(id = "149"),
+    statistics = list(
+      list(
+        name = "passing", keys = list("completions/passingAttempts", "passingYards"),
+        athletes = list(list(athlete = list(id = "4048241", displayName = "Camron Humphrey"), stats = list("12/23", "105")))
+      ),
+      list(name = "fumbles", keys = list("fumbles"), athletes = list()),
+      list(name = "kickReturns", keys = list("kickReturns"), athletes = list())
+    )
+  ))
+  expect_equal(
+    .boxscore_counts(players),
+    data.frame(athlete_id = "4048241", display_name = "Camron Humphrey", team_id = "149",
+               category = "passing", count = 23L)
+  )
+  expect_equal(nrow(.boxscore_counts(list())), 0L)
 })
 
 test_that("participant names expand from short to full form by id", {

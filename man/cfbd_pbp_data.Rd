@@ -129,25 +129,25 @@ refetches them, and \code{options(cfbfastR.cache = "off")} set before loading th
    penalty_all_declined \tab logical \tab TRUE only when the play has at least one penalty and every one was declined, so the play stood. \cr
    penalty_enforcement \tab character \tab How the penalty was enforced: \code{no_play}, \code{declined}, \code{offsetting}, \code{negating_foul}, \code{play_stands} or \code{unknown}; NA on plays without a penalty. \cr
    penalty_negated_play \tab logical \tab TRUE when a penalty wiped out the play (\code{no_play}, \code{offsetting}, \code{negating_foul}), FALSE when the play stood or had no penalty; NA when enforcement is \code{unknown}. \cr
-   rusher_player_id \tab character \tab ESPN athlete id of \code{rusher_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   passer_player_id \tab character \tab ESPN athlete id of \code{passer_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   receiver_player_id \tab character \tab ESPN athlete id of \code{receiver_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   fumble_player_id \tab character \tab ESPN athlete id of \code{fumble_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   sack_player_id \tab character \tab ESPN athlete id of \code{sack_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   sack_player_id2 \tab character \tab ESPN athlete id of \code{sack_player_name2}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   interception_player_id \tab character \tab ESPN athlete id of \code{interception_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   pass_breakup_player_id \tab character \tab ESPN athlete id of \code{pass_breakup_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   fumble_forced_player_id \tab character \tab ESPN athlete id of \code{fumble_forced_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   fumble_recovered_player_id \tab character \tab ESPN athlete id of \code{fumble_recovered_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   fg_kicker_player_id \tab character \tab ESPN athlete id of \code{fg_kicker_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   punter_player_id \tab character \tab ESPN athlete id of \code{punter_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   kickoff_player_id \tab character \tab ESPN athlete id of \code{kickoff_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   kickoff_return_player_id \tab character \tab ESPN athlete id of \code{kickoff_return_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   punt_return_player_id \tab character \tab ESPN athlete id of \code{punt_return_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   fg_block_player_id \tab character \tab ESPN athlete id of \code{fg_block_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   punt_block_player_id \tab character \tab ESPN athlete id of \code{punt_block_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   fg_return_player_id \tab character \tab ESPN athlete id of \code{fg_return_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
-   punt_block_return_player_id \tab character \tab ESPN athlete id of \code{punt_block_return_player_name}. NA when the name does not match a player on either team's CFBD season roster. \cr
+   rusher_player_id \tab character \tab ESPN athlete id of \code{rusher_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   passer_player_id \tab character \tab ESPN athlete id of \code{passer_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   receiver_player_id \tab character \tab ESPN athlete id of \code{receiver_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   fumble_player_id \tab character \tab ESPN athlete id of \code{fumble_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   sack_player_id \tab character \tab ESPN athlete id of \code{sack_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   sack_player_id2 \tab character \tab ESPN athlete id of \code{sack_player_name2}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   interception_player_id \tab character \tab ESPN athlete id of \code{interception_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   pass_breakup_player_id \tab character \tab ESPN athlete id of \code{pass_breakup_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   fumble_forced_player_id \tab character \tab ESPN athlete id of \code{fumble_forced_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   fumble_recovered_player_id \tab character \tab ESPN athlete id of \code{fumble_recovered_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   fg_kicker_player_id \tab character \tab ESPN athlete id of \code{fg_kicker_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   punter_player_id \tab character \tab ESPN athlete id of \code{punter_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   kickoff_player_id \tab character \tab ESPN athlete id of \code{kickoff_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   kickoff_return_player_id \tab character \tab ESPN athlete id of \code{kickoff_return_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   punt_return_player_id \tab character \tab ESPN athlete id of \code{punt_return_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   fg_block_player_id \tab character \tab ESPN athlete id of \code{fg_block_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   punt_block_player_id \tab character \tab ESPN athlete id of \code{punt_block_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   fg_return_player_id \tab character \tab ESPN athlete id of \code{fg_return_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
+   punt_block_return_player_id \tab character \tab ESPN athlete id of \code{punt_block_return_player_name}. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. \cr
    pos_team_id \tab character \tab ESPN team id of \code{pos_team}. \cr
    def_pos_team_id \tab character \tab ESPN team id of \code{def_pos_team}. \cr
    kicking_team \tab character \tab Team id of the kicking team on kickoffs, punts and field goals; NA on other plays. \cr

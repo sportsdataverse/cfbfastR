@@ -698,6 +698,28 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   `data-raw/parity_enforced_team_oracle.py`) checks all 663 rows against
   sportsdataverse-py's own reading.
 
+## Fixed: a play-text name no longer takes a teammate's player id, and nameless throws get their passer
+
+- A `*_player_id` matched on a surname or a first initial is now `NA` when the
+  text's first name is another player's. Selvin Young's 2004-05 carries had
+  Vince Young's id, because ESPN lists only Vince in those games. Forms of one
+  name ("Mike" / "Michael", "Cam" / "Cameron") still match, as in
+  sportsdataverse-py.
+- In `espn_cfb_pbp_v2(epa_wpa = TRUE)` a nickname keeps its id when ESPN's box
+  score counts the plays for that player ("Justin Lewis" for Thaddeus Lewis) or
+  ESPN's participants name him on the play. Where nothing shows it, the id is
+  `NA`. `cfbd_pbp_data_v2()` has no box score, so a nickname gets no id there.
+- The passer of "pass incomplete to Jay Fagnano" was the word `"incomplete"`.
+  It is now the team's only passer in ESPN's box score when his official
+  attempts have room, and `"TEAM"` otherwise, as in sportsdataverse-py. The
+  CFBD functions and the legacy engine always give `"TEAM"`. A sack with no
+  passer in its text is `"TEAM"` too (was `NA`).
+- No new request: `espn_cfb_pbp_v2()` already reads the box score
+  (`resolve_names = TRUE`).
+- A new oracle (`tests/testthat/test-parity_player_identity.R`, generator
+  `data-raw/parity_player_identity_oracle.py`) checks whole real games against
+  sportsdataverse-py.
+
 ## Fixed: release loaders read model pbp, keep play ids exact and accept every published season
 
 - `load_espn_cfb_model_pbp()` reads `.parquet`. It asked for `.rds`, which the

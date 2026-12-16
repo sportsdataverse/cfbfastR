@@ -6165,9 +6165,13 @@ espn_cfb_pbp <- function(game_id, epa_wpa = FALSE, engine = NULL, output = "defa
 #' sidecar to (a) render participant names in full (`"Jalen Mitchell"` rather
 #' than the core-v2 roster's `"J. Mitchell"`) and (b) add the per-player box
 #' score as a second identity source, which is the only one available on the
-#' large share of games where ESPN 404s the roster resource. Memoized per
-#' `game_id`, so the two uses cost one request between them. Set `FALSE` for a
-#' bulk sweep that would rather have the short names than the requests. Ignored
+#' large share of games where ESPN 404s the roster resource. The box score also
+#' decides whether a text name that shares only a player's surname is his
+#' nickname or a teammate, and names the passer of "pass incomplete to X" when
+#' the team had only one. Memoized per `game_id`, so the uses cost one request
+#' between them. Set `FALSE` for a bulk sweep that would rather have the short
+#' names than the requests; such a name then gets no id, and such a throw stays
+#' `"TEAM"`. Ignored
 #' when `epa_wpa = FALSE`.
 #'
 #' @return A data frame with one row per play. When `epa_wpa = FALSE`, the
@@ -6444,6 +6448,7 @@ espn_cfb_pbp_v2 <- function(game_id,
         wp_model     = .cfb_model("wp_model"),
         roster       = roster_df,
         participants = participants_df,
+        boxscore     = sidecar$box,
         # without a season FG scoring aborts and the outer handler hands back a
         # silently unmodeled game (see game_season above)
         season       = game_season

@@ -113,7 +113,15 @@ add_player_cols <- function(pbp) {
         stringr::str_extract(.data$play_text, "(.+)pass,to"), .data$pass_player
       ),
       pass_player = stringr::str_remove(.data$pass_player, " pass,to(.+)"),
-      pass_player = stringr::str_remove(.data$pass_player, " pass,to")
+      pass_player = stringr::str_remove(.data$pass_player, " pass,to"),
+      # "pass incomplete to Jay Fagnano" names no passer: the capture is the word
+      # "incomplete". As sdv-py, a pass with no name in its text is the team's.
+      pass_player = ifelse(stringr::str_detect(.data$pass_player, "(?i)^\\s*(?:in)?complete\\s*$"),
+        NA_character_, .data$pass_player
+      ),
+      pass_player = ifelse(.data$pass %in% 1 & (is.na(.data$pass_player) | !nzchar(trimws(.data$pass_player))),
+        "TEAM", .data$pass_player
+      )
     )
   ## Receiver names
   pbp <- pbp |>

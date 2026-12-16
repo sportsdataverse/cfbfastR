@@ -24,6 +24,11 @@
 #'   stopword ("John Middle") survives instead of being truncated and then
 #'   mis-resolved.
 #'
+#'   An id from the two fuzzy tiers is kept only when the text's first name is a
+#'   form of the athlete's, or when the box score or the play itself shows the
+#'   text means him; see `.pbp_drop_contradicted_ids()`. A throw whose text names
+#'   no passer then takes the team's only one; see `.pbp_fill_sole_passer()`.
+#'
 #'   With no roster supplied only the name cleanup runs, and the id columns are
 #'   created as all-`NA` so the output shape is stable either way.
 #'
@@ -32,6 +37,11 @@
 #' @param roster (*data.frame* optional): game roster with `athlete_id`,
 #'   `athlete_display_name` (or `full_name`) and `team_id`. Supply the cached
 #'   roster rather than re-fetching per game -- see [espn_cfb_pbp_v2()].
+#' @param participants (*data.frame* optional): one row per play of ESPN
+#'   participant ids (`play_id`, `*_player_id`), as `.pbp_join_participants()` reads.
+#' @param boxscore (*data.frame* optional): the official counts, from
+#'   `.espn_cfb_pbp_sidecar()$box`. Without it no count can back a nickname and no
+#'   passer is filled.
 #' @return `raw_df` with cleaned `*_player_name` columns and one `*_player_id`
 #'   per role.
 #' @keywords internal
@@ -173,7 +183,7 @@
   )
 }
 
-.pbp_attach_player_ids <- function(raw_df, roster = NULL) {
+.pbp_attach_player_ids <- function(raw_df, roster = NULL, participants = NULL, boxscore = NULL) {
   present <- Filter(function(m) m[1] %in% names(raw_df), .pbp_player_id_team_map)
 
   # 1) Cleanup always runs, roster or not.
@@ -209,7 +219,8 @@
   # Exact tiers. A globally-unique name resolves without a team; a name that
   # appears twice globally must be disambiguated by team or not at all.
   team_lu <- stats::setNames(recs$athlete_id, paste(recs$norm_name, recs$team_id, sep = "\r"))
-  uniq_global <- names(which(table(recs$norm_name) == 1L))
+  # One athlete the roster and the box score both list is still one athlete.
+  uniq_global <- names(which(table(unique(recs[, c("norm_name", "athlete_id")])$norm_name) == 1L))
   global_lu <- stats::setNames(recs$athlete_id[recs$norm_name %in% uniq_global],
                                recs$norm_name[recs$norm_name %in% uniq_global])
 
@@ -291,5 +302,6 @@
       character(0)
     }
   }
-  raw_df
+  raw_df <- .pbp_drop_contradicted_ids(raw_df, present, recs, participants, boxscore)
+  .pbp_fill_sole_passer(raw_df, boxscore)
 }
