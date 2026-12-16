@@ -17,14 +17,17 @@
 #'     yardage. The NFL charges them to passing.
 #'   * **Pass attempts EXCLUDE sacks.**
 #'   * **A penalty belongs to the team that COMMITTED it**, not the team with the
-#'     ball. A positive `penalty_yards_signed` means the offense gained, so the
-#'     defense was the side flagged.
+#'     ball: `penalty_team_id`, else the sign (a positive `penalty_yards_signed`
+#'     means the offense gained, so the defense was flagged). Only accepted
+#'     fouls count; a play that declines one foul and enforces another counts
+#'     the enforced one.
 #'
 #' @param pbp (*data.frame* required): play-by-play carrying `game_id`,
 #'   `pos_team_id`/`pos_team`, `def_pos_team_id`/`def_pos_team`, the `rush`,
 #'   `pass`, `completion`, `sack`, `int`, `fumble_lost` and `penalty_flag`
 #'   flags, and the `yds_rushed` / `yds_receiving` / `yds_sacked` /
-#'   `penalty_yards_signed` yardage columns.
+#'   `penalty_yards_signed` yardage columns; `penalty_team_id`,
+#'   `penalty_declined`, `penalty_offset` and the play text when present.
 #' @return A data frame with one row per `game_id` x `team_key` and the ten
 #'   tracked stats.
 #' @keywords internal
@@ -99,15 +102,29 @@
   )
   agg <- merge(agg, seasons, by = c("game_id", "team_key"), all.x = TRUE)
 
-  # Penalties go to the committing side.
+  # Penalties go to the committing side, accepted fouls only, as ESPN's box
+  # (and sdv-py's validation check) counts them: a play that declines or
+  # offsets one foul and enforces another counts the enforced one. The parsed
+  # penalty_team_id is preferred to the sign (a 0-yard foul has none), and
+  # intentional grounding is a 0-yard penalty in ESPN's box (its loss is the
+  # play result).
+  txt <- chr("play_text", "text")
   pf <- flag("penalty_flag") == 1L
+  disposed <- flag("penalty_declined") == 1L | flag("penalty_offset") == 1L
+  enforced <- rep(FALSE, n)
+  enforced[pf & disposed] <- .pbp_penalty_enforced(txt[pf & disposed])
+  pf <- pf & (!disposed | enforced)
   pen <- if (any(pf)) {
     signed <- yds("penalty_yards_signed")[pf]
-    charged <- ifelse(signed > 0, def[pf], pos[pf])
+    ptid <- chr("penalty_team_id")[pf]
+    charged <- ifelse(!is.na(ptid), ptid, ifelse(signed > 0, def[pf], pos[pf]))
+    # read from the enforced foul's clause: a declined grounding keeps the enforced foul's yards
+    foul_txt <- .pbp_penalty_team_text(txt[pf], flag("penalty_declined")[pf], flag("penalty_offset")[pf])
+    grounding <- stringr::str_detect(foul_txt, stringr::regex("intentional grounding", ignore_case = TRUE))
     keep <- !is.na(charged)
     if (any(keep)) {
       d <- data.frame(game_id = gid[pf][keep], team_key = charged[keep],
-                      penalties = 1L, penalty_yds = abs(signed[keep]),
+                      penalties = 1L, penalty_yds = ifelse(grounding, 0, abs(signed))[keep],
                       stringsAsFactors = FALSE)
       stats::aggregate(d[, c("penalties", "penalty_yds")],
                        by = list(game_id = d$game_id, team_key = d$team_key),
@@ -211,8 +228,8 @@
 #'   2019, 2020, 2021, 2023 and 2025):
 #'
 #'   \preformatted{
-#'   interceptions 0.972   rush_att    0.657   penalties   0.111
-#'   completions   0.833   pass_yds    0.519   penalty_yds 0.093
+#'   interceptions 0.972   rush_att    0.657   penalties   0.546
+#'   completions   0.833   pass_yds    0.519   penalty_yds 0.444
 #'   fumbles_lost  0.731   rush_yds    0.315
 #'   turnovers     0.704
 #'   }
@@ -222,9 +239,8 @@
 #'   is loose by construction. Their job is to catch a *regression* -- a producer
 #'   or parser change moving parity backwards -- not to certify accuracy.
 #'
-#'   Penalties sit lowest because attribution there is genuinely hard: sdv-py's
-#'   own text resolver scores 61.5% count / 73.1% yards on a 13-game **modern**
-#'   oracle, and this corpus is three-quarters pre-2020.
+#'   Penalties were 0.111 / 0.093 while the aggregate counted declined and
+#'   offsetting fouls and charged by the yardage sign alone.
 #'
 #'   Raise a floor only after confirming a parity change is an improvement.
 #'   Never lower one to silence a regression you have not explained.
@@ -239,6 +255,6 @@
   rush_att      = 0.60,
   rush_yds      = 0.26,
   pass_yds      = 0.46,
-  penalties     = 0.06,
-  penalty_yds   = 0.04
+  penalties     = 0.49,
+  penalty_yds   = 0.39
 )

@@ -13,10 +13,11 @@
 
 pbp_path <- testthat::test_path("fixtures", "parity", "boxparity_pbp.parquet")
 box_path <- testthat::test_path("fixtures", "parity", "boxparity_box.parquet")
+golden_path <- testthat::test_path("fixtures", "parity", "sdvpy_golden.parquet")
 
 skip_if_no_fixture <- function() {
   testthat::skip_on_cran()
-  testthat::skip_if_not(file.exists(pbp_path) && file.exists(box_path),
+  testthat::skip_if_not(all(file.exists(pbp_path, box_path, golden_path)),
                         "boxscore-parity fixtures not generated")
   testthat::skip_if_not_installed("arrow")
 }
@@ -24,6 +25,15 @@ skip_if_no_fixture <- function() {
 measured <- function() {
   p <- as.data.frame(arrow::read_parquet(pbp_path))
   b <- as.data.frame(arrow::read_parquet(box_path))
+  # The box counts accepted fouls, charged to the penalized team: the golden
+  # fixture holds the same plays in the same order with those columns.
+  g <- as.data.frame(arrow::read_parquet(
+    golden_path, col_select = c("game_id", "text", "penalty_yards_signed", "penalty_declined",
+                                "penalty_offset", "penalty_team_id")
+  ))
+  stopifnot(identical(as.character(g$game_id), as.character(p$game_id)),
+            identical(as.integer(g$penalty_yards_signed), as.integer(p$penalty_yards_signed)))
+  p <- cbind(p, g[c("text", "penalty_declined", "penalty_offset", "penalty_team_id")])
   # Both frames carry fixture_game_id; the pbp side also carries sdv-py's own
   # game_id with the same value, so drop it rather than colliding the two.
   p$game_id <- as.character(p$fixture_game_id)
@@ -101,7 +111,7 @@ test_that("parity against ESPN's own box clears the measured floors", {
   m <- measured()
   expect_gt(nrow(m), 0L)
 
-  # Floors measured 2026-08-19 over the 60-game fixture corpus (2004-2025, so
+  # Floors measured 2026-08-19 (penalties 2026-12-16) over the 60-game fixture corpus (2004-2025, so
   # they are deliberately loose -- the pre-2014 games drag the yardage stats
   # down hard). Raise them only after confirming a parity CHANGE is an
   # improvement; never lower one to silence a regression you have not explained.
