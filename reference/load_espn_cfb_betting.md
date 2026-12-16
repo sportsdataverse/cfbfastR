@@ -69,7 +69,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_betting(2004))
 #> ── ESPN college football betting lines from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-16 03:52:36 UTC
+#> ℹ Data updated: 2026-12-16 04:18:14 UTC
 #> # A tibble: 712 × 9
 #>      game_id season  week game_spread over_under home_favorite home_team_spread
 #>        <int>  <int> <int>       <dbl>      <dbl> <lgl>                    <dbl>
