@@ -118,7 +118,9 @@
     signed <- yds("penalty_yards_signed")[pf]
     ptid <- chr("penalty_team_id")[pf]
     charged <- ifelse(!is.na(ptid), ptid, ifelse(signed > 0, def[pf], pos[pf]))
-    grounding <- stringr::str_detect(txt[pf], stringr::regex("intentional grounding", ignore_case = TRUE)) %in% TRUE
+    # read from the enforced foul's clause: a declined grounding keeps the enforced foul's yards
+    foul_txt <- .pbp_penalty_team_text(txt[pf], flag("penalty_declined")[pf], flag("penalty_offset")[pf])
+    grounding <- stringr::str_detect(foul_txt, stringr::regex("intentional grounding", ignore_case = TRUE))
     keep <- !is.na(charged)
     if (any(keep)) {
       d <- data.frame(game_id = gid[pf][keep], team_key = charged[keep],

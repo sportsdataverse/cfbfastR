@@ -103,4 +103,12 @@ test_that("the box score counts the enforced foul of a mixed play and charges it
   expect_equal(a$penalties[a$team_key == "20"], 1L)
   expect_equal(a$penalty_yds[a$team_key == "20"], 15)
   expect_equal(a$penalties[a$team_key == "10"], 0L)
+
+  # only an ENFORCED intentional grounding counts 0 yards
+  pbp$play_text[3] <- "PENALTY WIS Intentional Grounding declined ORE Personal Foul 15 yards from WIS05 to WIS20"
+  a <- .pbp_boxscore_aggregate(pbp)
+  expect_equal(a$penalty_yds[a$team_key == "20"], 15)
+  pbp$play_text[3] <- "PENALTY WIS Holding declined ORE Intentional Grounding 15 yards from WIS05 to WIS20"
+  a <- .pbp_boxscore_aggregate(pbp)
+  expect_equal(a$penalty_yds[a$team_key == "20"], 0)
 })

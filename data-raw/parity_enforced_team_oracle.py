@@ -8,7 +8,7 @@ clause) is resolved with its `_parse_penalty_team_side`; a clause it cannot reso
 `expected_penalized_team` is that team, `release_penalty_team_id` the release's (the first-named team). The script
 asserts the per-season counts of rows and of team changes it was written against.
 
-Run from a sportsdataverse-py checkout carrying `_penalty_team_text` (sdv-py branch fix/cfb-penalty-enforced-team):
+Run from the cfbfastR root; <sdv-py> is a sportsdataverse-py checkout carrying `_penalty_team_text`:
 
     uv run --project <sdv-py> python data-raw/parity_enforced_team_oracle.py
 
