@@ -76,6 +76,7 @@ test_that("the runner is read whole, and only where the text names one", {
     "Ezekiel Elliott run for 3 yds to the OhSt 38",
     "HOUSTON drive start at 07:18 (3rd), Kevin Kolb rush for 2 yards.",
     "2nd and 2, BURCH, Koreen rush for 3 yards.",
+    "Pledger, T.J. 2 yd run (Brkic, Gabe kick)",
     "N/A rush for a loss of 2 yards.",
     "null rush for a loss of 2 yards.",
     "- 8 rush for 2 yards.",
@@ -88,7 +89,7 @@ test_that("the runner is read whole, and only where the text names one", {
   out <- add_player_cols(v2_clean(penalty_detection(df)))
   expect_equal(out$rusher_player_name, c(
     "Cornell Brockington", "BenJarvus Green-Ellis", "Roy Finch", "Terrelle Pryor", "S.McGowan", "Kellen Clemens",
-    "Cooper Rush", "J. Sayin", "Ezekiel Elliott", "Kevin Kolb", "BURCH, Koreen", NA, NA, NA, NA
+    "Cooper Rush", "J. Sayin", "Ezekiel Elliott", "Kevin Kolb", "BURCH, Koreen", "Pledger, T.J.", NA, NA, NA, NA
   ))
 })
 

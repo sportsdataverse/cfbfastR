@@ -94,7 +94,7 @@ add_player_cols <- function(pbp) {
       # "J. Sayin takes a knee": a kneel is a rush with no "run" in its text.
       # 2005-13 texts say "rush for", "rush, fumbled" and "scramble for".
       rush_player = stringr::str_remove(
-        .data$rush_player, " run | \\d+ Yd Run| takes a knee| rush(?:ed)?[ ,]| scrambles? "
+        .data$rush_player, "(?: \\d+ yd)? run | \\d+ Yd Run| takes a knee| rush(?:ed)?[ ,]| scrambles? "
       ),
       # what a longer text leaves before the name: "... drive start at 07:18 (3rd), Kevin Kolb rush"
       rush_player = stringr::str_remove(.data$rush_player, .RUN_LEFTOVER_RE),
