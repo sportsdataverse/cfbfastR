@@ -620,6 +620,18 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   "punt for no gain to the BC 20" has no distance rather than 20 (the
   sportsdataverse-py yardage stage still takes the first later number there). The punt-distance model was trained on the unsigned values, so
   it is a retrain candidate when the punt columns are republished. (#156)
+- Kick, punt and fumble return yards are read as sportsdataverse-py reads them.
+  - A loss is negative: "returns for a loss of 9 yards" was +9.
+  - "returned by X for 12 yards" (2005-2013) and the 2025+ "#0 B.Inniss return
+    16 yards" are read; both were `NA`.
+  - A kick ESPN filed on the wrong side of the field is re-read when its own
+    spots prove it: "kickoff for a loss of 34 yards returned ... for a loss of 79
+    yards to the Temp 20" is a 64-yard kick and a 19-yard return.
+- A pick ESPN typed "Passing Touchdown" (nine in 2005, one in 2012) is an
+  interception, not a completion. Its `EPA` changes sign.
+- An interception is a `target`, as nflfastR credits the intended receiver.
+- A run ESPN typed "Penalty" because its foul was enforced (2025+) is a `rush`
+  with the yards ESPN's box credits. A touchdown the penalty took back is none.
 
 ## Changed: `yds_penalty` is the enforced yards, signed by the fouling side
 

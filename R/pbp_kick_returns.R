@@ -1,0 +1,179 @@
+# Kick, punt and fumble return yardage, as sdv-py's `__add_yardage_cols` reads it.
+
+.STATED_YARDS_RE <- "(no gain)|(loss of )?(-)?(\\d+)[\\s-]*(?:yds?|yards?)\\b(\\s+line)?"
+.RETURN_N_YARDS_RE <- "\\breturn (-?\\d+ yards?)\\b"
+.RETURNER_STEPPED_OUT_RE <- "\\breturn\\w*\\b.*out[- ]of[- ]bounds"
+# the vendor template's clause: "#0 B.Inniss return 16 yards", "... return for loss of 5 yards"
+.JERSEY_RETURN_RE <- "#\\d{1,3} [^#(]{2,40}? return (?:(-?\\d+)|for loss of (\\d+)) yards?\\b"
+# lengths that run backward, and a return clause that states a loss with the
+# spot it ends at (sdv-py's _KICK_LOSS_RE / _RETURN_LOSS_RE)
+.KICK_LOSS_RE <- "\\b(?:punt|kickoff) for (?:a loss of |-)(\\d+) y"
+.RETURN_LOSS_RE <- paste0(
+  "\\breturn(?:s|ed)?\\b(?:[^\\d-]|- \\d+|-)*?(?: for a loss of | for -| -)(\\d+) yards?",
+  "(?: to the [^\\d,]*(\\d+))?"
+)
+.FUMBLE_RETURN_SPOTS_RE <- paste0(
+  "recovered by (\\S+) [^()]*? at ([A-Z&.]+) ?(\\d{2}) #\\S+ [^()#]*?return (?:for loss of )?(\\d+) yards? ",
+  "to the ([A-Z&.]+) ?(\\d{2})"
+)
+
+.pbp_match <- function(x, pattern, group = 2L, ignore_case = TRUE) {
+  stringr::str_match(x, stringr::regex(pattern, ignore_case = ignore_case))[, group]
+}
+
+#' The first stated yardage in a clause
+#'
+#' sdv-py's `_signed_yards()`: before any penalty clause; 0 for "no gain",
+#' negative for "-N" or "a loss of N", `NA` for a yard line ("50 yard line").
+#' `before_fumble` also stops at a fumble, for kick and punt returns.
+#' @keywords internal
+#' @noRd
+.pbp_signed_yards <- function(tail, before_fumble = FALSE) {
+  if (before_fumble) tail <- sub("(?i)\\bfumble.*$", "", tail, perl = TRUE)
+  tail <- sub("(?i)\\bpenalty\\b.*$", "", tail, perl = TRUE)
+  g <- stringr::str_match(tail, stringr::regex(.STATED_YARDS_RE, ignore_case = TRUE))
+  n <- as.numeric(g[, 5])
+  dplyr::case_when(
+    !is.na(g[, 2]) ~ 0,
+    !is.na(g[, 6]) ~ NA_real_,
+    !is.na(g[, 3]) | !is.na(g[, 4]) ~ -n,
+    TRUE ~ n
+  )
+}
+
+#' The fumble return between two spots on one side of the field
+#'
+#' sdv-py's `_fumble_return_by_spots()`: `NA` unless the stated length
+#' contradicts the spots ("recovered by MOST ... at LU36 ... return for loss of
+#' 64 yards to the LU06" gained 30, 401757299).
+#' @keywords internal
+#' @noRd
+.pbp_fumble_return_by_spots <- function(play_text) {
+  g <- stringr::str_match(play_text, .FUMBLE_RETURN_SPOTS_RE)
+  toward_goal <- as.numeric(g[, 4]) - as.numeric(g[, 7])
+  bad <- (g[, 3] == g[, 6] & abs(toward_goal) != as.numeric(g[, 5])) %in% TRUE
+  ifelse(bad, ifelse(g[, 2] == g[, 3], -toward_goal, toward_goal), NA_real_)
+}
+
+#' Kick, punt and fumble return yardage from the play text
+#'
+#' The text branches of sdv-py's `__add_yardage_cols`: a loss is negative, the
+#' 2005-2013 "returned by X for N yards" and the 2025+ vendor template are read,
+#' and a fumble return is read after the fumble. sdv-py also derives lengths the
+#' text does not state from the field position; those stay `NA` here.
+#' @param play_df Play frame with the kick flags of `.pbp_clean_pbp_dat()`.
+#' @param tb_return,oob_return Return yards of a kickoff touchback and of a
+#'   kickoff out of bounds.
+#' @return `play_df` with the five yardage columns.
+#' @keywords internal
+#' @noRd
+.pbp_kick_returns <- function(play_df, tb_return, oob_return) {
+  txt <- play_df$play_text
+  has <- function(pattern) stringr::str_detect(txt, stringr::regex(pattern, ignore_case = TRUE)) %in% TRUE
+  on <- function(col) play_df[[col]] %in% c(1, TRUE)
+  after <- function(pattern) .pbp_signed_yards(.pbp_match(txt, pattern), before_fumble = TRUE)
+  kickoff <- on("kickoff_play")
+  punt <- on("punt")
+  blocked <- on("punt_blocked")
+  fumble <- on("fumble_vec")
+  oob <- has("out-of-bounds|out of bounds")
+  fair_catch <- has("fair catch|fair caught")
+  return_n <- .pbp_signed_yards(.pbp_match(txt, .RETURN_N_YARDS_RE))
+  jersey <- stringr::str_match(txt, stringr::regex(.JERSEY_RETURN_RE, ignore_case = TRUE))
+  jersey <- dplyr::coalesce(as.numeric(jersey[, 2]), -as.numeric(jersey[, 3]))
+  punt_loss <- -as.numeric(.pbp_match(txt, "return(?:s|ed)?[^,]{0,20}? for a loss of (\\d+)"))
+  returned_by <- as.numeric(.pbp_match(txt, "returned by .{2,40}? for (-?\\d+) yard"))
+
+  play_df$yds_kickoff <- ifelse(kickoff, dplyr::coalesce(
+    as.numeric(stringr::str_extract(.pbp_match(txt, "kick(?:off)? for (.+)"), "\\d+")),
+    as.numeric(.pbp_match(txt, "\\bkickoff (\\d+) yards?\\b"))
+  ), NA_real_)
+  back <- dplyr::case_when(
+    !kickoff ~ NA_real_,
+    on("kickoff_tb") ~ tb_return,
+    !fumble & (has("for no gain") | fair_catch) ~ 0,
+    !fumble & oob & !has(.RETURNER_STEPPED_OUT_RE) ~ oob_return,
+    on("kickoff_downed") | on("kickoff_fair_catch") ~ 0,
+    has("returned by") ~ after("returned by (.+)"),
+    has("return\\s+for") ~ after("return\\s+for (.+)"),
+    TRUE ~ return_n
+  )
+  play_df$yds_kickoff_return <- ifelse(kickoff & !on("kickoff_tb") & !is.na(jersey), jersey, back)
+
+  play_df$yds_punted <- dplyr::case_when(
+    !punt ~ NA_real_,
+    blocked | has("\\bpunt for no gain") ~ 0,
+    TRUE ~ dplyr::coalesce(.punt_yards(txt), as.numeric(.pbp_match(txt, "\\bpunt (\\d+) yards?\\b")))
+  )
+  back <- dplyr::case_when(
+    !punt ~ NA_real_,
+    on("punt_tb") ~ 20,
+    fair_catch | on("punt_downed") | on("punt_oob") | on("punt_fair_catch") ~ 0,
+    has("no return|no gain") ~ 0,
+    !is.na(punt_loss) ~ punt_loss,
+    !is.na(returned_by) ~ returned_by,
+    has("returned -?\\d+ yards") ~ after("returned (.+)"),
+    has(.RETURN_N_YARDS_RE) ~ return_n,
+    !blocked ~ after("returns for (.+)"),
+    TRUE ~ after("return\\s+for (.+)")
+  )
+  play_df$yds_punt_return <- ifelse(punt & !is.na(jersey), jersey, back)
+
+  play_df$yds_fumble_return <- ifelse(fumble & !kickoff, dplyr::coalesce(
+    .pbp_fumble_return_by_spots(txt),
+    ifelse(has("fumbl"),
+      .pbp_signed_yards(.pbp_match(txt, "fumbl.*?return(?:ed)?\\s+for (.+)")),
+      .pbp_signed_yards(.pbp_match(txt, "return(?:ed)?\\s+for (.+)"))
+    )
+  ), NA_real_)
+  .pbp_unmirror_kick_landings(play_df)
+}
+
+#' Re-read the kicks whose stated lengths put the landing on the wrong side
+#'
+#' sdv-py's `_unmirror_kick_landings()`. Where ESPN's feed filed the landing on
+#' the wrong side of the field, both lengths run backward: "kickoff for a loss of
+#' 34 yards returned by Brian Allbroooks for a loss of 79 yards to the Temp 20"
+#' (252600218) is a 64-yard kick and a 19-yard return. The landing is
+#' `100 - (start + kick loss)` on the receiver's side, and a row is re-read only
+#' when the stated loss, run from the mirrored landing, ends on the stated spot,
+#' when a touchback's loss runs back to the kicker's goal line, or when a
+#' kickoff states no length and its catch would be behind the kicking spot. A
+#' kickoff's stated loss that nothing supports is no length; every other stated
+#' loss stands. sdv-py also reads the end of the play, which is not on the frame
+#' yet here, so a kickoff whose gain is the only proof keeps `NA`.
+#' @keywords internal
+#' @noRd
+.pbp_unmirror_kick_landings <- function(play_df) {
+  if (is.null(play_df$yards_to_goal)) return(play_df)
+  start <- as.numeric(play_df$yards_to_goal)
+  num <- function(pattern, group = 2L) as.numeric(.pbp_match(play_df$play_text, pattern, group))
+  kickoff <- play_df$kickoff_play %in% c(1, TRUE)
+  punt <- play_df$punt %in% c(1, TRUE) & !(play_df$punt_blocked %in% c(1, TRUE))
+  touchback <- ifelse(kickoff, play_df$kickoff_tb, play_df$punt_tb) %in% c(1, TRUE)
+  kick_loss <- num(.KICK_LOSS_RE)
+  return_loss <- num(.RETURN_LOSS_RE)
+  spot <- num(.RETURN_LOSS_RE, 3L)
+
+  season <- if (is.null(play_df$season)) Inf else as.numeric(play_df$season)
+  near <- pmin(spot, 100 - spot)
+  behind <- (kickoff & season > 2004 & start >= 50 & is.na(play_df$yds_kickoff) &
+    near + return_loss > start) %in% TRUE
+  # the side whose catch is on the field: the near one
+  kick_loss <- ifelse(behind, near + return_loss - start, kick_loss)
+  landing <- 100 - start - kick_loss
+  ends <- start + kick_loss - return_loss
+  end_line <- dplyr::case_when(spot == ends ~ spot, 100 - spot == ends ~ 100 - spot)
+  proven <- ifelse(!is.na(end_line), landing >= -10, touchback & landing == 0) %in% TRUE
+  size <- dplyr::case_when(proven & start >= 50 ~ start - landing, proven & kickoff ~ kick_loss)
+  size[(size < 0 | size > ifelse(kickoff, 75, 80)) %in% TRUE] <- NA_real_
+  back <- ifelse(proven, end_line - landing, NA_real_)
+
+  has_loss <- !is.na(kick_loss)
+  play_df$yds_kickoff <- ifelse(kickoff & has_loss, size, play_df$yds_kickoff)
+  play_df$yds_punted <- ifelse(punt & has_loss & proven, size, play_df$yds_punted)
+  two_sided <- !is.na(end_line)
+  play_df$yds_kickoff_return <- ifelse(kickoff & two_sided, back, play_df$yds_kickoff_return)
+  play_df$yds_punt_return <- ifelse(punt & two_sided & proven, back, play_df$yds_punt_return)
+  play_df
+}

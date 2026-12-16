@@ -394,7 +394,9 @@
       middle_8 = ifelse(.data$adj_TimeSecsRem >= 1560 & .data$adj_TimeSecsRem <= 2040, TRUE, FALSE),
       rz_play = ifelse((.data$yards_to_goal <= 20), 1, 0),
       scoring_opp = ifelse((.data$yards_to_goal <= 40), 1, 0),
-      stuffed_run = ifelse((.data$rush == 1 & .data$yards_gained <= 0), 1, 0),
+      # a run ESPN typed "Penalty" carries the penalty in yards_gained
+      stuffed_run = ifelse((.data$rush == 1 &
+        ifelse(.data$play_type %in% "Penalty", .data$yds_rushed, .data$yards_gained) <= 0), 1, 0),
       success =
         ifelse(.data$yards_gained >= .5 * .data$distance & .data$down == 1, 1,
           ifelse(.data$yards_gained >= .7 * .data$distance & .data$down == 2, 1,

@@ -1,0 +1,109 @@
+# Pass-rule leftovers and kick, punt and fumble return yardage, against
+# sportsdataverse-py on real espn_cfb_pbp release rows (2004-26). The rows and
+# sdv-py's values come from data-raw/parity_pass_rule_leftovers_oracle.py. R's
+# own penalty_detection(), .pbp_clean_pbp_dat(), add_yardage() and NO PLAY erase
+# run on them, a season at a time.
+
+leftover_path <- testthat::test_path("fixtures", "parity", "pass_rule_leftovers_oracle.parquet")
+
+leftover_rows <- function() {
+  skip_on_cran()
+  skip_if_not_installed("arrow")
+  o <- as.data.frame(arrow::read_parquet(leftover_path))
+  o[order(o$season), , drop = FALSE]
+}
+
+run_leftovers <- function(o) {
+  out <- lapply(split(o, o$season), function(s) {
+    type <- ifelse(is.na(s$orig_play_type), s$sdv_play_type, s$orig_play_type)
+    df <- data.frame(
+      game_id = s$game_id, season = s$season, id_play = s$id, play_type = type,
+      play_text = s$play_text, period = 1, down = s$down, distance = s$distance,
+      yards_to_goal = s$yards_to_goal, yards_gained = s$yards_gained,
+      change_of_poss = as.integer(s$change_of_poss %in% TRUE), change_of_pos_team = 0
+    )
+    df <- .pbp_clean_pbp_dat(penalty_detection(df), season = s$season[1])
+    .pbp_erase_no_play_snap(add_yardage(df, season = s$season[1]))
+  })
+  dplyr::bind_rows(out)
+}
+
+same <- function(a, b) (is.na(a) & is.na(b)) | (a == b) %in% TRUE
+
+test_that("return yardage agrees with sdv-py on every row it reads from the text", {
+  o <- leftover_rows()
+  o <- o[o$family == "returns", , drop = FALSE]
+  expect_equal(nrow(o), 1011L)
+  # the flags are sdv-py's: this checks the yardage readers, not the kick flags
+  df <- data.frame(season = o$season, play_text = o$play_text, yards_to_goal = o$yards_to_goal)
+  for (f in c("kickoff_play", "punt", "punt_blocked", "kickoff_tb", "punt_tb", "fumble_vec")) {
+    df[[f]] <- as.integer(o[[f]] %in% TRUE)
+  }
+  says <- function(p) as.integer(grepl(p, o$play_text, ignore.case = TRUE))
+  df$kickoff_downed <- df$kickoff_play * says("downed")
+  df$punt_downed <- df$punt * says("downed")
+  df$punt_oob <- df$punt * says("out-of-bounds|out of bounds")
+  df$kickoff_fair_catch <- df$kickoff_play * says("fair catch|fair caught")
+  df$punt_fair_catch <- df$punt * says("fair catch|fair caught")
+  late <- o$season >= 2012
+  r <- .pbp_kick_returns(df, ifelse(late, 25, 20), ifelse(late, 35, 40))
+  for (col in c("yds_kickoff", "yds_kickoff_return", "yds_punted", "yds_punt_return", "yds_fumble_return")) {
+    want <- o[[paste0("sdv_", col)]]
+    source <- o[[paste0(col, "_source")]]
+    derived <- if (is.null(source)) rep(FALSE, nrow(o)) else source %in% "derived"
+    bad <- !same(r[[col]], want) & !derived
+    expect_equal(sum(bad), 0L, info = paste(col, paste(head(o$id[bad], 3), collapse = " ")))
+  }
+  moved <- o$mirrored %in% TRUE
+  # sdv-py also proves these from the end of the play, which R does not have yet
+  differ <- moved & !(same(r$yds_kickoff_return, o$sdv_yds_kickoff_return) &
+    same(r$yds_punt_return, o$sdv_yds_punt_return) & same(r$yds_punted, o$sdv_yds_punted) &
+    same(r$yds_kickoff, o$sdv_yds_kickoff))
+  expect_gt(sum(moved), 150L)
+  expect_true(all(is.na(r$yds_kickoff[differ]) | is.na(r$yds_punted[differ])))
+})
+
+test_that("a kick filed on the wrong side of the field is re-read", {
+  read <- function(text, start, season = 2005) {
+    df <- data.frame(
+      season = season, play_text = text, yards_to_goal = start,
+      kickoff_play = as.integer(grepl("kickoff", text)), punt = as.integer(grepl("punt", text)),
+      punt_blocked = 0, kickoff_tb = 0, punt_tb = 0, fumble_vec = 0, kickoff_downed = 0, punt_downed = 0,
+      punt_oob = 0, kickoff_fair_catch = 0, punt_fair_catch = 0
+    )
+    r <- .pbp_kick_returns(df, 25, 35)
+    c(dplyr::coalesce(r$yds_kickoff, r$yds_punted), dplyr::coalesce(r$yds_kickoff_return, r$yds_punt_return))
+  }
+  expect_equal(read(paste("Jason Robbins kickoff for a loss of 34 yards returned by Brian Allbroooks for a loss",
+                          "of 79 yards to the Temp 20."), 65), c(64, 19)) # 252600218
+  expect_equal(read(paste("Mark Vassett punt for a loss of 2 yards , Billy Kemp IV returns for a loss of 39 yards",
+                          "to the Virg 34"), 71, 2021), c(44, 7)) # 401282653
+  # a real shank, and a real short loss
+  expect_equal(read("Chancellor Roberson punt for a loss of 1 yard downed at the SSQ 10.", 89)[1], -1) # 252460251
+})
+
+test_that("play flags agree with sdv-py on the pass-rule leftovers", {
+  o <- leftover_rows()
+  o <- o[o$family != "returns", , drop = FALSE]
+  r <- run_leftovers(o)
+  o <- o[match(r$id_play, o$id), , drop = FALSE]
+  flag <- function(x) x %in% c(1, TRUE)
+  picked <- o$family == "pass_td_pick" & r$play_type %in% c("Interception Return", "Interception Return Touchdown")
+  expect_equal(sum(picked), 10L)
+  expect_equal(as.vector(table(r$play_type[picked])), c(6L, 4L))
+  expect_true(all(flag(r$int[picked]) & flag(r$pass_attempt[picked]) & !flag(r$completion[picked])))
+  # a touchdown pass whose try was picked stays a touchdown pass
+  expect_true(all(r$play_type[o$family == "pass_td_pick" & !picked] == "Passing Touchdown"))
+
+  run <- o$family == "penalty_run"
+  expect_true(all(flag(r$rush[run])))
+  expect_equal(r$yds_rushed[run], as.numeric(o$sdv_yds_rushed[run]))
+  pick <- o$family == "pick"
+  expect_true(all(flag(r$target[pick])))
+  ground <- o$family == "grounding"
+  expect_true(all(flag(r$sack[ground]) & !flag(r$pass_attempt[ground]) & !flag(r$target[ground])))
+  kneel <- o$family == "kneel"
+  expect_false(flag(r$rush[kneel]))
+  # a run whose touchdown was nullified scores nothing
+  expect_true(all(r$play_type[run] == "Penalty") && !any(flag(r$rush_td[run])))
+})

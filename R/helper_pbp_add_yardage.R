@@ -226,52 +226,9 @@ add_yardage <- function(play_df, season = NULL) {
       )
   )
 
-  play_df <- play_df |>
+  play_df$yds_rushed <- .pbp_penalty_run_yards(play_df$play_type, play_df$play_text, play_df$rush, play_df$yds_rushed)
+  play_df <- .pbp_kick_returns(play_df, tb_return, oob_return) |>
     dplyr::mutate(
-      yds_kickoff = NA_real_,
-      yds_kickoff = ifelse(.data$kickoff_play == 1, as.numeric(stringr::str_extract(
-        stringi::stri_extract_first_regex(.data$play_text, "(?<=kickoff for)[^,]+"), "\\d+"
-      )), .data$yds_kickoff),
-      yds_kickoff_return = NA_real_,
-      yds_kickoff_return = dplyr::case_when(
-        .data$kickoff_play == 1 & .data$kickoff_tb == 1 ~ tb_return,
-        .data$kickoff_play == 1 & .data$fumble_vec == 0 &
-          stringr::str_detect(.data$play_text, regex("for no gain|fair catch|fair caught", ignore_case = TRUE)) ~ 0,
-        .data$kickoff_play == 1 & .data$fumble_vec == 0 &
-          stringr::str_detect(.data$play_text, regex("out-of-bounds|out of bounds", ignore_case = TRUE)) ~ oob_return,
-        (.data$kickoff_downed == 1 | .data$kickoff_fair_catch == 1) ~ 0,
-        .data$kickoff_play == 1 ~ as.numeric(stringr::str_extract(
-          stringi::stri_extract_first_regex(.data$play_text, "(?<= return for)[^,]+"), "\\d+"
-        )),
-        TRUE ~ NA_real_
-      ),
-      yds_punted = NA_real_,
-      yds_punted = case_when(
-        .data$punt == 1 & .data$punt_blocked == 1 ~ 0,
-        .data$punt == 1 ~ .punt_yards(.data$play_text),
-        TRUE ~ .data$yds_punted
-      ),
-      yds_punt_return = dplyr::case_when(
-        .data$punt == 1 & .data$punt_tb == 1 ~ 20,
-        .data$punt == 1 & stringr::str_detect(
-          .data$play_text,
-          regex("for no gain|fair catch|fair caught|out-of-bounds|out of bounds", ignore_case = TRUE)
-        ) ~ 0,
-        (.data$punt_downed == 1 | .data$punt_oob == 1 | .data$punt_fair_catch == 1) ~ 0,
-        .data$punt == 1 & .data$punt_blocked == 0 ~ as.numeric(stringr::str_extract(
-          stringi::stri_extract_first_regex(.data$play_text, "(?<= returns for)[^,]+"), "\\d+"
-        )),
-        .data$punt == 1 & .data$punt_blocked == 1 ~ as.numeric(stringr::str_extract(
-          stringi::stri_extract_first_regex(.data$play_text, "(?<= return for)[^,]+"), "\\d+"
-        )),
-        TRUE ~ NA_real_
-      ),
-      yds_fumble_return = dplyr::case_when(
-        .data$fumble_vec == 1 & .data$kickoff_play != 1 ~ as.numeric(stringr::str_extract(
-          stringi::stri_extract_first_regex(.data$play_text, "(?<= return for)[^,]+"), "\\d+"
-        )),
-        TRUE ~ NA_real_
-      ),
       yds_sacked = dplyr::case_when(
         .data$sack == 1 ~ -1 * as.numeric(stringr::str_extract(
           stringi::stri_extract_first_regex(.data$play_text, "(?<= sacked)[^,]+"), "\\d+"

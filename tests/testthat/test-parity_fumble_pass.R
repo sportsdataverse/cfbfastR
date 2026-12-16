@@ -53,9 +53,7 @@ test_that("ESPN's 2025+ Fumble type is a pass or a run, typed as sdv-py types it
   expect_equal(sum(r$play_type[k] == "Interception Return"), 2L)
   expect_equal(r$play_type[o$id == "401752946852"], "Fumble")
   for (f in c("pass", "rush", "completion", "pass_attempt", "sack", "int")) flag_agrees(r, o, f, k)
-  # sdv-py also counts an intercepted pass a target; cfbfastR's target rule
-  # leaves interceptions out on every play type, so only those two differ
-  flag_agrees(r, o, "target", k & r$play_type != "Interception Return")
+  flag_agrees(r, o, "target", k)
   expect_equal(sum(k & r$pass == 1), 30L)
   expect_equal(sum(k & r$rush == 1), 42L)
 })

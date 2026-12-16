@@ -499,7 +499,9 @@ clean_pbp_dat <- function(play_df) {
         "Pass Reception",
         "Pass Completion",
         "Passing Touchdown",
-        "Pass Incompletion"
+        "Pass Incompletion",
+        "Interception Return",
+        "Interception Return Touchdown"
       ) |
         ((.data$play_type %in% c(
           "Fumble Recovery (Own)",
