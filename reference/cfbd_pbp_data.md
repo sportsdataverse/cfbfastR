@@ -182,25 +182,25 @@ the package disables it.
 | penalty_all_declined | logical | TRUE only when the play has at least one penalty and every one was declined, so the play stood. |
 | penalty_enforcement | character | How the penalty was enforced: `no_play`, `declined`, `offsetting`, `negating_foul`, `play_stands` or `unknown`; NA on plays without a penalty. |
 | penalty_negated_play | logical | TRUE when a penalty wiped out the play (`no_play`, `offsetting`, `negating_foul`), FALSE when the play stood or had no penalty; NA when enforcement is `unknown`. |
-| rusher_player_id | character | ESPN athlete id of `rusher_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| passer_player_id | character | ESPN athlete id of `passer_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| receiver_player_id | character | ESPN athlete id of `receiver_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| fumble_player_id | character | ESPN athlete id of `fumble_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| sack_player_id | character | ESPN athlete id of `sack_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| sack_player_id2 | character | ESPN athlete id of `sack_player_name2`. NA when the name does not match a player on either team's CFBD season roster. |
-| interception_player_id | character | ESPN athlete id of `interception_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| pass_breakup_player_id | character | ESPN athlete id of `pass_breakup_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| fumble_forced_player_id | character | ESPN athlete id of `fumble_forced_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| fumble_recovered_player_id | character | ESPN athlete id of `fumble_recovered_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| fg_kicker_player_id | character | ESPN athlete id of `fg_kicker_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| punter_player_id | character | ESPN athlete id of `punter_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| kickoff_player_id | character | ESPN athlete id of `kickoff_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| kickoff_return_player_id | character | ESPN athlete id of `kickoff_return_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| punt_return_player_id | character | ESPN athlete id of `punt_return_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| fg_block_player_id | character | ESPN athlete id of `fg_block_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| punt_block_player_id | character | ESPN athlete id of `punt_block_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| fg_return_player_id | character | ESPN athlete id of `fg_return_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
-| punt_block_return_player_id | character | ESPN athlete id of `punt_block_return_player_name`. NA when the name does not match a player on either team's CFBD season roster. |
+| rusher_player_id | character | ESPN athlete id of `rusher_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| passer_player_id | character | ESPN athlete id of `passer_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| receiver_player_id | character | ESPN athlete id of `receiver_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| fumble_player_id | character | ESPN athlete id of `fumble_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| sack_player_id | character | ESPN athlete id of `sack_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| sack_player_id2 | character | ESPN athlete id of `sack_player_name2`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| interception_player_id | character | ESPN athlete id of `interception_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| pass_breakup_player_id | character | ESPN athlete id of `pass_breakup_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| fumble_forced_player_id | character | ESPN athlete id of `fumble_forced_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| fumble_recovered_player_id | character | ESPN athlete id of `fumble_recovered_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| fg_kicker_player_id | character | ESPN athlete id of `fg_kicker_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| punter_player_id | character | ESPN athlete id of `punter_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| kickoff_player_id | character | ESPN athlete id of `kickoff_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| kickoff_return_player_id | character | ESPN athlete id of `kickoff_return_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| punt_return_player_id | character | ESPN athlete id of `punt_return_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| fg_block_player_id | character | ESPN athlete id of `fg_block_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| punt_block_player_id | character | ESPN athlete id of `punt_block_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| fg_return_player_id | character | ESPN athlete id of `fg_return_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
+| punt_block_return_player_id | character | ESPN athlete id of `punt_block_return_player_name`. NA when the name does not match a player on either team's CFBD season roster, or shares only his surname. |
 | pos_team_id | character | ESPN team id of `pos_team`. |
 | def_pos_team_id | character | ESPN team id of `def_pos_team`. |
 | kicking_team | character | Team id of the kicking team on kickoffs, punts and field goals; NA on other plays. |
@@ -643,9 +643,9 @@ Other CFBD PBP:
 #>   player names, *_player_id columns and the `output` tier selector.
 #> • Drop `engine = "legacy"` (or `options(cfbfastR.pbp_engine = "legacy")`) to
 #>   get it back.
-#> • 04:13:01 | Start processing of 1 game...
+#> • 03:31:39 | Start processing of 1 game...
 #> ── Play-by-Play data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-16 04:13:03 UTC
+#> ℹ Data updated: 2026-12-17 03:31:40 UTC
 #> # A tibble: 162 × 364
 #>    season    wk id_play              game_id game_play_number half_play_number
 #>     <dbl> <dbl> <chr>                  <int>            <dbl>            <dbl>

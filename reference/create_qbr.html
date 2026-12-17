@@ -14,7 +14,8 @@ everything in the competitive middle counts fully. The EPA feeding them is
 clipped at -5, with a flat -3.5 charged for a fumble.
 Only players who actually threw a pass are included; a running back's carries
 are aggregated into the quarterback's line only when that player also attempted
-a pass in the game."><meta property="og:description" content="Aggregates a modeled play-by-play frame into the per-quarterback,
+a pass in the game. Throws whose text names no passer are rated together as
+&quot;TEAM&quot;, as sportsdataverse-py does."><meta property="og:description" content="Aggregates a modeled play-by-play frame into the per-quarterback,
 per-game weighted EPA components the bundled qbr_model takes, and scores it.
 The five EPA components are leverage-weighted means over the scrimmage plays
 a quarterback was involved in, as sportsdataverse-py defines them: no
@@ -29,7 +30,8 @@ everything in the competitive middle counts fully. The EPA feeding them is
 clipped at -5, with a flat -3.5 charged for a fumble.
 Only players who actually threw a pass are included; a running back's carries
 are aggregated into the quarterback's line only when that player also attempted
-a pass in the game."><meta property="og:image" content="https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/themes/social_card_cfbfastR_final_quote.png"><meta property="og:image:alt" content="When you code good, you know good. When you know good, you win good. When you win good, they pay good."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@saiemgilani"><meta name="twitter:site" content="@cfbfastR"><!-- Privacy-friendly analytics by Plausible --><script async src="https://plausible.io/js/pa-ZFDwSnsNQXnprFDxKtvpE.js"></script><script>
+a pass in the game. Throws whose text names no passer are rated together as
+&quot;TEAM&quot;, as sportsdataverse-py does."><meta property="og:image" content="https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/themes/social_card_cfbfastR_final_quote.png"><meta property="og:image:alt" content="When you code good, you know good. When you know good, you win good. When you win good, they pay good."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@saiemgilani"><meta name="twitter:site" content="@cfbfastR"><!-- Privacy-friendly analytics by Plausible --><script async src="https://plausible.io/js/pa-ZFDwSnsNQXnprFDxKtvpE.js"></script><script>
   window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
   plausible.init()
 </script><script type="application/ld+json">
@@ -214,7 +216,8 @@ everything in the competitive middle counts fully. The EPA feeding them is
 clipped at -5, with a flat -3.5 charged for a fumble.</p>
 <p>Only players who actually threw a pass are included; a running back's carries
 are aggregated into the quarterback's line only when that player also attempted
-a pass in the game.</p>
+a pass in the game. Throws whose text names no passer are rated together as
+<code>"TEAM"</code>, as sportsdataverse-py does.</p>
     </div>
 
     <div class="section level2">
@@ -265,7 +268,7 @@ zero-row frame carrying this schema.</p>
 <span class="r-in"><span>    <span class="fu">create_qbr</span><span class="op">(</span><span class="va">pbp</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">}</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── QBR data ────────────────────────────────────────────────── <span style="font-style: italic;">cfbfastR 3.1.0</span> ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-16 04:14:56 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-17 03:34:32 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 15</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   game_id pos_team athlete_name plays qbr_epa sack_epa pass_epa rush_epa pen_epa</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>

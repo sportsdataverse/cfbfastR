@@ -18,7 +18,8 @@ at -5, with a flat -3.5 charged for a fumble.
 
 Only players who actually threw a pass are included; a running back's
 carries are aggregated into the quarterback's line only when that player
-also attempted a pass in the game.
+also attempted a pass in the game. Throws whose text names no passer are
+rated together as `"TEAM"`, as sportsdataverse-py does.
 
 ## Usage
 
@@ -91,7 +92,7 @@ returns a zero-row frame carrying this schema.
     create_qbr(pbp)
   })
 #> ── QBR data ────────────────────────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-16 04:14:56 UTC
+#> ℹ Data updated: 2026-12-17 03:34:32 UTC
 #> # A tibble: 3 × 15
 #>   game_id pos_team athlete_name plays qbr_epa sack_epa pass_epa rush_epa pen_epa
 #>   <chr>   <chr>    <chr>        <int>   <dbl>    <dbl>    <dbl>    <dbl>   <dbl>

@@ -66,10 +66,14 @@ espn_cfb_pbp_v2(
   participant names in full (`"Jalen Mitchell"` rather than the core-v2
   roster's `"J. Mitchell"`) and (b) add the per-player box score as a
   second identity source, which is the only one available on the large
-  share of games where ESPN 404s the roster resource. Memoized per
-  `game_id`, so the two uses cost one request between them. Set `FALSE`
-  for a bulk sweep that would rather have the short names than the
-  requests. Ignored when `epa_wpa = FALSE`.
+  share of games where ESPN 404s the roster resource. The box score also
+  decides whether a text name that shares only a player's surname is his
+  nickname or a teammate, and names the passer of "pass incomplete to X"
+  when the team had only one. Memoized per `game_id`, so the uses cost
+  one request between them. Set `FALSE` for a bulk sweep that would
+  rather have the short names than the requests; such a name then gets
+  no id, and such a throw stays `"TEAM"`. Ignored when
+  `epa_wpa = FALSE`.
 
 ## Value
 
@@ -177,7 +181,7 @@ lists every function in this family.
 # downloads the EP and WP models on first use.
 try(espn_cfb_pbp_v2(game_id = 401628339, epa_wpa = TRUE))
 #> ── Play-by-play data from ESPN (core-v2) ───────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-16 04:15:59 UTC
+#> ℹ Data updated: 2026-12-17 03:36:47 UTC
 #> # A tibble: 156 × 542
 #>    season id_play    game_id game_play_number half_play_number drive_play_number
 #>     <int> <chr>      <chr>              <dbl>            <dbl>             <dbl>
