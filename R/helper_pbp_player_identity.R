@@ -143,8 +143,10 @@ NULL
 }
 
 # The ESPN participant that says who is in a role: the same job, or for a fumble
-# whoever was carrying the ball. Another role's athlete is no evidence -- John
-# Smith throwing the pass does not make "Corey Smith", who caught it, John.
+# whoever was carrying the ball. Who recovered it is often the player who lost,
+# forced or sacked it loose ("Isaiah Lewis fumbled, recovered by AppSt Isaiah
+# Lewis"), and ESPN lists him as that. Another role's athlete is no evidence --
+# John Smith throwing the pass does not make "Corey Smith", who caught it, John.
 .role_participants <- c(
   passer = "passer", rusher = "rusher", receiver = "receiver", sack = "sacked_by",
   interception = "pass_defender", pass_breakup = "pass_defender", fumble_forced = "forced_by",
@@ -158,11 +160,13 @@ NULL
   if (!is.data.frame(participants) || !nrow(participants) || !length(key)) return(FALSE)
   role <- sub("_player_id2?$", "", id_col)
   on <- function(col) col %in% names(play_df) && play_df[[col]][row] %in% c(1, TRUE)
-  part <- if (role == "fumble") {
-    c("rusher", "receiver", "returner", if (on("sack")) "passer", if (on("int")) "pass_defender")
-  } else {
+  carrier <- c("rusher", "receiver", "returner", if (on("sack")) "passer", if (on("int")) "pass_defender")
+  part <- switch(
+    role,
+    fumble           = carrier,
+    fumble_recovered = c(carrier, "sacked_by", "forced_by"),
     unname(.role_participants[role])
-  }
+  )
   cols <- intersect(paste0(part, "_player_id"), names(participants))
   at <- match(.as_play_key(play_df[[key[1]]][row]), .as_play_key(participants[["play_id"]]))
   any(vapply(cols, function(col) as.character(participants[[col]])[at] %in% id, logical(1)))
