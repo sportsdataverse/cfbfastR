@@ -132,7 +132,7 @@ NULL
 }
 
 # Whether the play's own text shows that `name` is what it calls the athlete
-# known as `known`. Either ESPN's participants put him on the play and the text
+# known as `known`. Either ESPN's participants put him in this role and the text
 # has this name and not his own, or the capture stopped inside "OSU BOLDEN, Silas".
 .text_vouches <- function(text, name, known, on_play) {
   if (is.na(text)) return(FALSE)
@@ -142,18 +142,30 @@ NULL
   on_play && has(name, text) && !any(has(known, text))
 }
 
-# ESPN's participant ids of each play of `play_df`, as a list of character vectors.
-.play_participant_ids <- function(play_df, participants) {
-  none <- rep(list(character(0)), nrow(play_df))
+# The ESPN participant that says who is in a role: the same job, or for a fumble
+# whoever was carrying the ball. Another role's athlete is no evidence -- John
+# Smith throwing the pass does not make "Corey Smith", who caught it, John.
+.role_participants <- c(
+  passer = "passer", rusher = "rusher", receiver = "receiver", sack = "sacked_by",
+  interception = "pass_defender", pass_breakup = "pass_defender", fumble_forced = "forced_by",
+  fg_kicker = "kicker", kickoff = "kicker", punter = "punter", kickoff_return = "returner",
+  punt_return = "returner", fg_return = "returner", punt_block_return = "returner"
+)
+
+# Whether ESPN's participants have `id` in this role (an id column of the map) on row `row` of `play_df`.
+.espn_has_him <- function(id, id_col, row, play_df, participants) {
   key <- intersect(c("id", "id_play", "play_id"), names(play_df))
-  id_cols <- intersect(sub("_player_name$", "_player_id", .participant_name_cols), names(participants))
-  if (!is.data.frame(participants) || !nrow(participants) || !length(key) || !length(id_cols)) return(none)
-  at <- match(.as_play_key(play_df[[key[1]]]), .as_play_key(participants[["play_id"]]))
-  ids <- lapply(id_cols, function(col) as.character(participants[[col]])[at])
-  lapply(seq_len(nrow(play_df)), function(i) {
-    v <- vapply(ids, function(x) x[i], character(1))
-    v[!is.na(v)]
-  })
+  if (!is.data.frame(participants) || !nrow(participants) || !length(key)) return(FALSE)
+  role <- sub("_player_id2?$", "", id_col)
+  on <- function(col) col %in% names(play_df) && play_df[[col]][row] %in% c(1, TRUE)
+  part <- if (role == "fumble") {
+    c("rusher", "receiver", "returner", if (on("sack")) "passer", if (on("int")) "pass_defender")
+  } else {
+    unname(.role_participants[role])
+  }
+  cols <- intersect(paste0(part, "_player_id"), names(participants))
+  at <- match(.as_play_key(play_df[[key[1]]][row]), .as_play_key(participants[["play_id"]]))
+  any(vapply(cols, function(col) as.character(participants[[col]])[at] %in% id, logical(1)))
 }
 
 # One row per matched role cell: the play, the id, the normalized name, the box
@@ -198,7 +210,6 @@ NULL
   cells <- .matched_names(play_df, present, recs)
   if (is.null(cells) || !any(cells$contradicts)) return(play_df)
   texts <- if ("play_text" %in% names(play_df)) play_df$play_text else rep(NA_character_, nrow(play_df))
-  on_play <- .play_participant_ids(play_df, participants)
   counted <- unique(vapply(.box_counts, `[`, character(1), 1))
   box <- boxscore[boxscore$category %in% counted & !is.na(boxscore$athlete_id) & !is.na(boxscore$count), , drop = FALSE]
   categories <- unique(box$category)
@@ -217,7 +228,8 @@ NULL
     known <- unique(recs$norm_name[recs$athlete_id == id])
     vouched <- vapply(seq_len(nrow(pair)), function(i) {
       at <- pair$row[i]
-      .text_vouches(.norm_player_name(texts[at]), pair$norm[i], known, id %in% on_play[[at]])
+      .text_vouches(.norm_player_name(texts[at]), pair$norm[i], known,
+                    .espn_has_him(id, pair$id_col[i], at, play_df, participants))
     }, logical(1))
     if (any(vouched)) next
     for (i in seq_len(nrow(pair))) play_df[[pair$id_col[i]]][pair$row[i]] <- NA_character_
@@ -227,12 +239,22 @@ NULL
 
 # Fill ESPN's own participant names and ids, where a play has none, with the ones
 # the engine resolved. The join keeps the context frame's copy of a column both
-# carry, so without this a passer the engine named would come back NA.
+# carry, so without this a passer the engine named would come back NA. A name and
+# its id are one athlete: beside ESPN's id, the engine's name is taken only when
+# its id is the same, and beside ESPN's name, the engine's id only when its name is.
 .espn_fill_identity <- function(context_df, epa_df) {
   at <- match(as.character(context_df$play_id), as.character(epa_df$id_play))
-  who <- unlist(lapply(.pbp_player_id_team_map, `[`, 1:2))
-  for (col in Reduce(intersect, list(who, names(context_df), names(epa_df)))) {
-    context_df[[col]] <- dplyr::coalesce(as.character(context_df[[col]]), as.character(epa_df[[col]])[at])
+  for (m in .pbp_player_id_team_map) {
+    cols <- intersect(m[1:2], intersect(names(context_df), names(epa_df)))
+    espn <- lapply(stats::setNames(nm = cols), function(col) as.character(context_df[[col]]))
+    ours <- lapply(stats::setNames(nm = cols), function(col) as.character(epa_df[[col]])[at])
+    if (length(cols) == 2L) {
+      other_id <- !is.na(espn[[2]]) & !(ours[[2]] == espn[[2]]) %in% TRUE
+      other_name <- !is.na(espn[[1]]) & !(.norm_player_name(ours[[1]]) == .norm_player_name(espn[[1]])) %in% TRUE
+      ours[[1]][other_id] <- NA
+      ours[[2]][other_name] <- NA
+    }
+    for (col in cols) context_df[[col]] <- dplyr::coalesce(espn[[col]], ours[[col]])
   }
   context_df
 }

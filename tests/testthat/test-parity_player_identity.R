@@ -232,6 +232,44 @@ test_that("ESPN's own participant stands over the engine's match", {
   expect_equal(.espn_fill_identity(espn, engine)$passer_player_id, c("10", "20"))
 })
 
+test_that("a filled name and id are one athlete's", {
+  # ESPN's id without a name, where the engine has another athlete, no id, nobody, or the same one
+  espn <- data.frame(play_id = as.character(1:6), passer_player_name = c(NA, NA, NA, NA, "Sam Jones", "Alex Jones"),
+                     passer_player_id = c("10", "10", "20", NA, NA, NA))
+  engine <- data.frame(id_play = as.character(1:6), passer_player_name = "Alex Jones",
+                       passer_player_id = c("20", NA, "20", "20", "20", "20"))
+  out <- .espn_fill_identity(espn, engine)
+  expect_equal(out$passer_player_name, c(NA, NA, "Alex Jones", "Alex Jones", "Sam Jones", "Alex Jones"))
+  expect_equal(out$passer_player_id, c("10", "10", "20", "20", NA, "20"))
+})
+
+test_that("only ESPN's participant in the role vouches for a name", {
+  plays <- data.frame(
+    id_play = as.character(1:7),
+    play_text = c("pass complete to Corey Smith for 5 yards", "pass complete to Corey Smith for 5 yards",
+                  "pass complete to Corey Smith for 5 yards Corey Smith fumbled", "Corey Smith sacked Corey Smith fumbled",
+                  "Corey Smith run for 4 yards Corey Smith fumbled",
+                  "punt for 40 yards, Corey Smith returns for 5 yards Corey Smith fumbled",
+                  "pass intercepted Corey Smith return for 5 yards Corey Smith fumbled"),
+    pass = c(1, 1, 1, 1, 0, 0, 1), rush = c(0, 0, 0, 0, 1, 0, 0), sack = c(0, 0, 0, 1, 0, 0, 0),
+    int = c(0, 0, 0, 0, 0, 0, 1), completion = c(1, 1, 1, 0, 0, 0, 0),
+    pos_team_id = rep(c("9", "8"), c(5, 2)), def_pos_team_id = rep(c("8", "9"), c(5, 2)),
+    receiver_player_name = c("Corey Smith", "Corey Smith", NA, NA, NA, NA, NA),
+    fumble_player_name = c(NA, NA, rep("Corey Smith", 5))
+  )
+  roster <- data.frame(athlete_id = "111", display_name = "John Smith", team_id = "9")
+  # he threw it, caught it, threw it, was sacked, ran it, returned it, intercepted it; one play at a time,
+  # since a name a play vouches for is his everywhere
+  him <- function(...) ifelse(1:7 %in% c(...), "111", NA)
+  parts <- data.frame(play_id = as.character(1:7), passer_player_id = him(1, 3, 4), receiver_player_id = him(2),
+                      rusher_player_id = him(5), returner_player_id = him(6), pass_defender_player_id = him(7))
+  got <- lapply(1:7, function(i) {
+    .pbp_attach_player_ids(plays[i, ], roster = roster, participants = parts[i, ], boxscore = NULL)
+  })
+  expect_equal(vapply(got[1:2], `[[`, character(1), "receiver_player_id"), c(NA, "111"))
+  expect_equal(vapply(got[3:7], `[[`, character(1), "fumble_player_id"), c(NA, rep("111", 4)))
+})
+
 test_that("a fumble after a return is looked up on the returning team", {
   # Syracuse @ Florida State 2014 (400547766103967401): the fumbler is Bobo Wilson, not Austin Wilson
   df <- data.frame(
