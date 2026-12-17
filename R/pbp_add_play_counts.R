@@ -27,6 +27,34 @@
   ifelse(pos_is_home %in% TRUE, h - a, a - h)
 }
 
+#' The next (or previous) play's value, past Timeout rows
+#'
+#' ESPN files a Timeout as a row of its own, under the team that called it and
+#' with the down, distance and spot of the play before it. It is no play, so what
+#' follows a play is the next row that is not one: sdv-py reads the possession,
+#' the next state and the win-probability board past it (`_next()`). The period
+#' markers stay: the callers step over those with the second lead. The clock is
+#' the exception (`lead_TimeSecsRem`): a Timeout's own clock is when the play
+#' before it ended, and sdv-py reads it too.
+#'
+#' @param x One game's (or half's) values, in play order.
+#' @param play_type The play type of the same rows.
+#' @param n How many plays on (negative: back).
+#' @return `x` at the `n`th non-Timeout row after each row, `NA` past the last;
+#'   the same as `dplyr::lead(x, n)` when there is no Timeout.
+#' @keywords internal
+#' @noRd
+.lead_play <- function(x, play_type, n = 1L) {
+  plays <- which(!(play_type %in% "Timeout"))
+  if (n > 0) {
+    at <- findInterval(seq_along(x), plays) + n
+  } else {
+    at <- findInterval(seq_along(x) - 1L, plays) + n + 1L
+  }
+  at[at < 1L] <- NA_integer_
+  x[plays[at]]
+}
+
 #' Modular PBP -- adds play counts, pos_team, score diffs, lag/lead frames
 #'
 #' Refactor of `add_play_counts()` for the modular `.run_epa_wpa()` engine.
@@ -134,8 +162,8 @@
       def_pos_team_score = ifelse(.data$kickoff_play == 1, .data$offense_score, .data$defense_score),
       lag_pos_team = dplyr::lag(.data$pos_team, 1),
       lag_pos_team = ifelse(.data$game_play_number == 1, .data$pos_team, .data$lag_pos_team),
-      lead_pos_team = dplyr::lead(.data$pos_team, 1),
-      lead_pos_team2 = dplyr::lead(.data$pos_team, 2),
+      lead_pos_team = .lead_play(.data$pos_team, .data$play_type, 1),
+      lead_pos_team2 = .lead_play(.data$pos_team, .data$play_type, 2),
       receives_2H_kickoff = ifelse(.data$game_play_number == 1 &
                                      .data$def_pos_team == .data$home, 1,
                                    ifelse(.data$game_play_number == 1 &
@@ -146,8 +174,8 @@
       lag_score_diff = ifelse(.data$game_play_number == 1, 0, .data$lag_score_diff),
       lag_offense_play = dplyr::lag(.data$offense_play, 1),
       lag_offense_play = ifelse(.data$game_play_number == 1, .data$offense_play, .data$lag_offense_play),
-      lead_offense_play = dplyr::lead(.data$offense_play, 1),
-      lead_offense_play2 = dplyr::lead(.data$offense_play, 2),
+      lead_offense_play = .lead_play(.data$offense_play, .data$play_type, 1),
+      lead_offense_play2 = .lead_play(.data$offense_play, .data$play_type, 2),
       score_pts = ifelse(.data$lag_offense_play == .data$offense_play,
                          (.data$score_diff - .data$lag_score_diff),
                          (.data$score_diff + .data$lag_score_diff)
@@ -228,47 +256,48 @@
       end_of_half = ifelse(is.na(.data$lead_TimeSecsRem), 1, 0),
       lag_yards_to_goal2 = dplyr::lag(.data$yards_to_goal, 2),
       lag_yards_to_goal = dplyr::lag(.data$yards_to_goal, 1),
-      lead_yards_to_goal = dplyr::lead(.data$yards_to_goal, 1),
-      lead_yards_to_goal2 = dplyr::lead(.data$yards_to_goal, 2),
+      lead_yards_to_goal = .lead_play(.data$yards_to_goal, .data$play_type, 1),
+      lead_yards_to_goal2 = .lead_play(.data$yards_to_goal, .data$play_type, 2),
       lead_yards_to_goal = ifelse(.data$play_type %in% c("End of Half", "End of Game") | .data$end_of_half == 1, 100, .data$lead_yards_to_goal),
       lead_yards_to_goal = ifelse(.data$play_type == "End Period", .data$lead_yards_to_goal2, .data$lead_yards_to_goal),
       lag_down2 = dplyr::lag(.data$down, 2),
       lag_down = dplyr::lag(.data$down, 1),
-      lead_down = dplyr::lead(.data$down, 1),
-      lead_down2 = dplyr::lead(.data$down, 2),
+      lead_down = .lead_play(.data$down, .data$play_type, 1),
+      lead_down2 = .lead_play(.data$down, .data$play_type, 2),
       lead_down = ifelse(.data$play_type %in% c("End of Half", "End of Game") | .data$end_of_half == 1, 0, .data$lead_down),
       lead_down = ifelse(.data$play_type == "End Period", 0, .data$lead_down),
       # TODO add these new lags to documentation
       lag_distance3 = dplyr::lag(.data$distance, 3),
       lag_distance2 = dplyr::lag(.data$distance, 2),
       lag_distance = dplyr::lag(.data$distance, 1),
-      lead_distance = dplyr::lead(.data$distance, 1),
-      lead_distance2 = dplyr::lead(.data$distance, 2),
+      lead_distance = .lead_play(.data$distance, .data$play_type, 1),
+      lead_distance2 = .lead_play(.data$distance, .data$play_type, 2),
       lag_yards_gained3 = dplyr::lag(.data$yards_gained, 3),
       lag_yards_gained2 = dplyr::lag(.data$yards_gained, 2),
       lag_yards_gained = dplyr::lag(.data$yards_gained, 1),
-      lead_yards_gained = dplyr::lead(.data$yards_gained, 1),
-      lead_yards_gained2 = dplyr::lead(.data$yards_gained, 2),
+      lead_yards_gained = .lead_play(.data$yards_gained, .data$play_type, 1),
+      lead_yards_gained2 = .lead_play(.data$yards_gained, .data$play_type, 2),
       #--- Lags/Leads play type and play text ----
       lag_play_type3 = dplyr::lag(.data$play_type, 3),
       lag_play_type2 = dplyr::lag(.data$play_type, 2),
       lag_play_type = dplyr::lag(.data$play_type, 1),
-      lead_play_type = dplyr::lead(.data$play_type, 1),
-      lead_play_type2 = dplyr::lead(.data$play_type, 2),
-      lead_play_type3 = dplyr::lead(.data$play_type, 3),
+      lead_play_type = .lead_play(.data$play_type, .data$play_type, 1),
+      lead_play_type2 = .lead_play(.data$play_type, .data$play_type, 2),
+      lead_play_type3 = .lead_play(.data$play_type, .data$play_type, 3),
       lag_play_text = dplyr::lag(.data$play_text, 1),
       lag_play_text2 = dplyr::lag(.data$play_text, 2),
       lag_play_text3 = dplyr::lag(.data$play_text, 3),
-      lead_play_text = dplyr::lead(.data$play_text, 1),
-      lead_play_text2 = dplyr::lead(.data$play_text, 2),
-      lead_play_text3 = dplyr::lead(.data$play_text, 3),
+      lead_play_text = .lead_play(.data$play_text, .data$play_type, 1),
+      lead_play_text2 = .lead_play(.data$play_text, .data$play_type, 2),
+      lead_play_text3 = .lead_play(.data$play_text, .data$play_type, 3),
       #-- Change of possession by lead('offense_play', 1)----
       change_of_poss = ifelse(.data$offense_play == .data$lead_offense_play &
                                 (!(.data$play_type %in% c("End Period", "End of Half")) | is.na(.data$lead_play_type)), 0,
                               ifelse(.data$offense_play == .data$lead_offense_play2 &
                                        ((.data$play_type %in% c("End Period", "End of Half")) | is.na(.data$lead_play_type)), 0, 1)
       ),
-      change_of_poss = ifelse(is.na(.data$change_of_poss), 0, .data$change_of_poss),
+      # a Timeout row, filed under the team that called it, changes no possession
+      change_of_poss = ifelse(is.na(.data$change_of_poss) | .data$play_type %in% "Timeout", 0, .data$change_of_poss),
       #-- Change of pos_team by lead('pos_team', 1)----
       change_of_pos_team = ifelse(.data$pos_team == .data$lead_pos_team &
                                     (!(.data$lead_play_type %in% c("End Period", "End of Half")) |
@@ -277,7 +306,7 @@
                                            ((.data$lead_play_type %in% c("End Period", "End of Half")) |
                                               is.na(.data$lead_play_type)), 0, 1)
       ),
-      change_of_pos_team = ifelse(is.na(.data$change_of_pos_team), 0, .data$change_of_pos_team),
+      change_of_pos_team = ifelse(is.na(.data$change_of_pos_team) | .data$play_type %in% "Timeout", 0, .data$change_of_pos_team),
       pos_team_timeouts = ifelse(.data$kickoff_play == 1, .data$defense_timeouts, .data$offense_timeouts),
       def_pos_team_timeouts = ifelse(.data$kickoff_play == 1, .data$offense_timeouts, .data$defense_timeouts),
       pos_team_timeouts_rem_before = ifelse(.data$kickoff_play == 1, .data$def_timeouts_rem_before, .data$off_timeouts_rem_before),
@@ -289,7 +318,9 @@
       # with 0:05 left in the first quarter took the kickoff's own spot as its result.
       .over_marker = .data$lead_play_type %in% "End Period" &
         !(.data$play_type %in% c("End Period", "End of Half", "End of Game")),
-      lead_TimeSecsRem = ifelse(.data$.over_marker, .data$lead_TimeSecsRem2, .data$lead_TimeSecsRem),
+      # (the clock is the next row's, Timeout or not)
+      lead_TimeSecsRem = ifelse(.data$.over_marker & dplyr::lead(.data$play_type) %in% "End Period",
+                                .data$lead_TimeSecsRem2, .data$lead_TimeSecsRem),
       lead_yards_to_goal = ifelse(.data$.over_marker, .data$lead_yards_to_goal2, .data$lead_yards_to_goal),
       lead_down = ifelse(.data$.over_marker, .data$lead_down2, .data$lead_down),
       lead_distance = ifelse(.data$.over_marker, .data$lead_distance2, .data$lead_distance),

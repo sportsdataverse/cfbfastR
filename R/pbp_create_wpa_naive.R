@@ -85,8 +85,8 @@
 #' @keywords internal
 #' @noRd
 .wpa_overlay <- function(df, wp) {
-  lead_wp <- dplyr::lead(wp, 1)
-  lead_wp2 <- dplyr::lead(wp, 2)
+  lead_wp <- .lead_play(wp, df$play_type, 1)
+  lead_wp2 <- .lead_play(wp, df$play_type, 2)
 
   wpa_base <- lead_wp - wp
   wpa_base_nxt <- lead_wp2 - wp
@@ -140,8 +140,8 @@
       )
     ) |>
     dplyr::mutate(
-      lead_wp_before = dplyr::lead(.data$wp_before, 1),
-      lead_wp_before2 = dplyr::lead(.data$wp_before, 2),
+      lead_wp_before = .lead_play(.data$wp_before, .data$play_type, 1),
+      lead_wp_before2 = .lead_play(.data$wp_before, .data$play_type, 2),
       # base wpa
       wpa_base = .data$lead_wp_before - .data$wp_before,
       wpa_base_nxt = .data$lead_wp_before2 - .data$wp_before,
