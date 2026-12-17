@@ -178,9 +178,10 @@ test_that("in the WPA stage a Timeout row has no WPA and the play before it read
     end_of_half = 0, pos_team_receives_2H_kickoff = 0, change_of_pos_team = c(0, 0, 0, 0, 0, 0),
     stringsAsFactors = FALSE
   )
-  df$lead_pos_team <- dplyr::lead(df$pos_team)
-  df$lead_pos_team2 <- dplyr::lead(df$pos_team, 2)
-  df$lead_play_type <- dplyr::lead(df$play_type)
+  # the engine's leads, which never land on a Timeout (.pbp_add_play_counts())
+  df$lead_pos_team <- .lead_play(df$pos_team, df$play_type)
+  df$lead_pos_team2 <- .lead_play(df$pos_team, df$play_type, 2)
+  df$lead_play_type <- .lead_play(df$play_type, df$play_type)
   out <- .pbp_wpa_calcs_naive(.pbp_timeouts_take_next(df))
   # B's Timeout reads past the End Period marker to A's next snap, restated for B
   expect_equal(out$wp_before[2], 1 - 0.63)
