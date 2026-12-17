@@ -75,30 +75,27 @@
       #                                      (.data$lag_scoring_play2 == 1 & .data$kickoff_play == 1 &
       #                                        (.data$lag_play_type %in% c("Timeout","End Period")) &
       #                                        !(.data$lag_play_type2 %in% c("Timeout","End Period")) ) , 1, 0))),
+      # A drive starts on the first play after the ball changed hands; a Timeout row in
+      # between is stepped over and starts none (it and the next snap both did).
+      .ball_over = .data$change_of_pos_team == 1 &
+        (.data$punt == 1 | .data$downs_turnover == 1 | .data$turnover_vec == 1),
+      .prev_type = .lead_play(.data$play_type, .data$play_type, -1),
+      .prev_type2 = .lead_play(.data$play_type, .data$play_type, -2),
       drive_numbers = dplyr::case_when(
-        #---- Drive Definition ----
-        # 1) start of half plays start drives
         .data$half_event_number == 1 ~ 1,
-        # 2-L.I) start by change of pos_team
-        !(.data$lag_play_type %in% c("Timeout", "End Period")) & #    condition: has play event 1 row prior
-          .data$lag_change_of_pos_team == 1 &
-          (.data$lag_punt == 1 | .data$lag_downs_turnover == 1 | .data$lag_turnover_vec == 1) ~ 1,
-        # 2-L.II) start by change of pos_team with 1 non-play event in between
-        (.data$lag_play_type %in% c("Timeout", "End Period")) & #     condition: has non-play event 1 row prior, looks 2 rows back
-          .data$lag_change_of_pos_team2 == 1 &
-          !(.data$lag_play_type2 %in% c("Timeout", "End Period")) &
-          (.data$lag_punt2 == 1 | .data$lag_downs_turnover2 == 1 | .data$lag_turnover_vec2 == 1) ~ 1,
-        # 3-L.I) start by opponent scoring play
+        .data$play_type %in% "Timeout" ~ 0,
+        # the play before changed possession
+        !(.data$.prev_type %in% "End Period") & .lead_play(.data$.ball_over, .data$play_type, -1) ~ 1,
+        # or the one before the end of the quarter did
+        .data$.prev_type %in% "End Period" & !(.data$.prev_type2 %in% "End Period") &
+          .lead_play(.data$.ball_over, .data$play_type, -2) ~ 1,
+        # kickoffs, after a score or at the start of a half
         .data$kickoff_play == 1 ~ 1,
-        # 3-L.II) start by opponent scoring play
-        !(.data$lag_play_type %in% c("Timeout", "End Period")) & #    condition: has play event 1 row prior
-          .data$lag_scoring_play == 1 & .data$kickoff_play == 1 ~ 1,
-        # 3-L.III) start by opponent scoring play with 1 non-play event in between
-        (.data$lag_play_type %in% c("Timeout", "End Period")) & #     condition: has non-play event 1 row prior, looks 2 rows back
-          !(.data$lag_play_type2 %in% c("Timeout", "End Period")) &
-          .data$lag_scoring_play2 == 1 & .data$kickoff_play == 1 ~ 1,
         TRUE ~ 0
       ),
+      .ball_over = NULL,
+      .prev_type = NULL,
+      .prev_type2 = NULL,
       number_of_drives = cumsum(.data$drive_numbers),
       pts_scored = dplyr::case_when(
         .data$play_type == "Blocked Field Goal Touchdown" ~ -7,

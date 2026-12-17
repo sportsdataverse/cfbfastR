@@ -75,7 +75,7 @@ test_that("EPA and turnovers before a Timeout are sdv-py's", {
                       wp_model = .cfb_model("wp_model"), season = 2026)
     d$before_timeout <- dplyr::lead(d$play_type) %in% "Timeout" & !(d$play_type %in% c("Timeout", markers))
     d[c("id_play", "play_type", "EPA", "ep_after", "turnover", "rush", "pass", "yards_to_goal_end",
-        "before_timeout", "play_after_turnover")]
+        "before_timeout", "play_after_turnover", "drive_numbers", "id_drive", "drive_id")]
   }))
   x <- merge(x, timeout_oracle(), by = "id_play", suffixes = c("", "_py"))
   row <- function(id) x[x$id_play == id, ]
@@ -101,6 +101,11 @@ test_that("EPA and turnovers before a Timeout are sdv-py's", {
   expect_lt(max(abs(x$EPA[k] - x$EPA_py[k])), 0.05)
   expect_true(all(x$EPA[x$play_type %in% "Timeout"] == 0))
   expect_true(all(x$play_after_turnover[x$play_type %in% "Timeout"] == 0))
+
+  # a Timeout starts no drive, and no drive ESPN files is cut in two by one
+  expect_true(all(x$drive_numbers[x$play_type %in% "Timeout"] == 0))
+  snap <- x$rush %in% 1 | x$pass %in% 1
+  expect_true(all(tapply(x$id_drive[snap], x$drive_id[snap], function(v) length(unique(v))) == 1))
 })
 
 test_that("a half that ends on a Timeout row ends on the play before it", {
