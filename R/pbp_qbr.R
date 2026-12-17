@@ -126,7 +126,8 @@ NULL
 #'
 #' Only players who actually threw a pass are included; a running back's carries
 #' are aggregated into the quarterback's line only when that player also attempted
-#' a pass in the game.
+#' a pass in the game. Throws whose text names no passer are rated together as
+#' `"TEAM"`, as sportsdataverse-py does.
 #'
 #' @param play_df A modeled play-by-play data frame, as returned by
 #'   [cfbd_pbp_data()] or [espn_cfb_pbp()]. Must carry `EPA`, `home_wp_before`,

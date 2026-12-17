@@ -24,6 +24,11 @@
 #'   stopword ("John Middle") survives instead of being truncated and then
 #'   mis-resolved.
 #'
+#'   An id from the two fuzzy tiers is kept only when the text's first name is a
+#'   form of the athlete's, or when the box score or the play itself shows the
+#'   text means him; see `.pbp_drop_contradicted_ids()`. A throw whose text names
+#'   no passer then takes the team's only one; see `.pbp_fill_sole_passer()`.
+#'
 #'   With no roster supplied only the name cleanup runs, and the id columns are
 #'   created as all-`NA` so the output shape is stable either way.
 #'
@@ -32,6 +37,11 @@
 #' @param roster (*data.frame* optional): game roster with `athlete_id`,
 #'   `athlete_display_name` (or `full_name`) and `team_id`. Supply the cached
 #'   roster rather than re-fetching per game -- see [espn_cfb_pbp_v2()].
+#' @param participants (*data.frame* optional): one row per play of ESPN
+#'   participant ids (`play_id`, `*_player_id`), as `.pbp_join_participants()` reads.
+#' @param boxscore (*data.frame* optional): the official counts, from
+#'   `.espn_cfb_pbp_sidecar()$box`. Without it no count can back a nickname and no
+#'   passer is filled.
 #' @return `raw_df` with cleaned `*_player_name` columns and one `*_player_id`
 #'   per role.
 #' @keywords internal
@@ -173,7 +183,7 @@
   )
 }
 
-.pbp_attach_player_ids <- function(raw_df, roster = NULL) {
+.pbp_attach_player_ids <- function(raw_df, roster = NULL, participants = NULL, boxscore = NULL) {
   present <- Filter(function(m) m[1] %in% names(raw_df), .pbp_player_id_team_map)
 
   # 1) Cleanup always runs, roster or not.
@@ -209,7 +219,8 @@
   # Exact tiers. A globally-unique name resolves without a team; a name that
   # appears twice globally must be disambiguated by team or not at all.
   team_lu <- stats::setNames(recs$athlete_id, paste(recs$norm_name, recs$team_id, sep = "\r"))
-  uniq_global <- names(which(table(recs$norm_name) == 1L))
+  # One athlete the roster and the box score both list is still one athlete.
+  uniq_global <- names(which(table(unique(recs[, c("norm_name", "athlete_id")])$norm_name) == 1L))
   global_lu <- stats::setNames(recs$athlete_id[recs$norm_name %in% uniq_global],
                                recs$norm_name[recs$norm_name %in% uniq_global])
 
@@ -221,6 +232,7 @@
   }
   initial_lu <- uniq_key(paste(initial, recs$team_id, sep = "\r"), recs$athlete_id)
   last_lu    <- uniq_key(paste(surname, recs$team_id, sep = "\r"), recs$athlete_id)
+  full_named <- unique(recs$athlete_id[nchar(sub(" .*$", "", recs$norm_name)) > 1L]) # not just "B. Glenn"
 
   # `[[` on a named vector ERRORS on a missing key rather than returning NULL,
   # so every lookup goes through match() -- which returns NA for a miss and is
@@ -231,7 +243,7 @@
     if (is.na(i)) NA_character_ else unname(tbl[i])
   }
 
-  match_one <- function(name, team_id, allow_fallback) {
+  match_one <- function(name, team_id, allow_fallback, prefer_local) {
     nn <- .norm_player_name(name)
     if (!nzchar(nn)) return(NA_character_)
     # The team sentinel is exact-match-only: it has no surname to fall back on,
@@ -240,27 +252,34 @@
     tid <- as.character(team_id)
     hit <- lu(team_lu, paste(nn, tid, sep = "\r"))
     if (!is.na(hit)) return(hit)
-    hit <- lu(global_lu, nn)
-    if (!is.na(hit)) return(hit)
-    if (!allow_fallback) return(NA_character_)
     p <- strsplit(nn, " ", fixed = TRUE)[[1]]
-    if (length(p) >= 2) {
-      hit <- lu(initial_lu, paste(paste0(substr(p[1], 1, 1), " ", p[length(p)]), tid, sep = "\r"))
-      if (!is.na(hit)) return(hit)
+    local <- if (length(p) >= 2) {
+      lu(initial_lu, paste(paste0(substr(p[1], 1, 1), " ", p[length(p)]), tid, sep = "\r"))
+    } else {
+      NA_character_
     }
+    hit <- lu(global_lu, nn)
+    if (!is.na(hit)) {
+      # a local player known only by initial beats the other team's full name
+      return(if (prefer_local && allow_fallback && !is.na(local) && !local %in% full_named) local else hit)
+    }
+    if (!allow_fallback) return(NA_character_)
+    if (!is.na(local)) return(local)
     lu(last_lu, paste(p[length(p)], tid, sep = "\r"))
   }
 
-  resolve_one <- function(name, team_id) {
+  resolve_one <- function(name, team_id, prefer_local) {
     if (is.na(name) || !nzchar(name)) return(NA_character_)
     trimmed <- stringr::str_squish(
       stringr::str_replace(name, stringr::regex(.player_name_tail, ignore_case = TRUE), "")
     )
     has_tail <- !identical(trimmed, name)
     # A name still carrying a tail is trustworthy for an EXACT match only.
-    id <- match_one(name, team_id, allow_fallback = !has_tail)
+    id <- match_one(name, team_id, allow_fallback = !has_tail, prefer_local = prefer_local)
     if (!is.na(id)) return(id)
-    if (has_tail && nzchar(trimmed)) return(match_one(trimmed, team_id, allow_fallback = TRUE))
+    if (has_tail && nzchar(trimmed)) {
+      return(match_one(trimmed, team_id, allow_fallback = TRUE, prefer_local = prefer_local))
+    }
     NA_character_
   }
 
@@ -279,17 +298,28 @@
     rep(NA_character_, nrow(raw_df))
   }
 
+  # A fumble after a return is the returner's, whose team is not pos_team (ESPN
+  # files a kick's fumble under the kicking team). As sdv-py's _with_fumbler_team.
+  fumbler_team <- function() {
+    text <- if ("play_text" %in% names(raw_df)) raw_df$play_text else rep(NA_character_, nrow(raw_df))
+    returned <- grepl("(?i)^(?:(?!fumble).)*\\breturn(?:.*?)fumble", text, perl = TRUE)
+    side <- dplyr::coalesce(team_vec("punt_return_team"), team_vec("return_team"), team_vec("def_pos_team_id"))
+    ifelse(returned, side, team_vec("pos_team_id"))
+  }
+
   for (m in present) {
     nm <- m[1]; idc <- m[2]; teamc <- m[3]
-    teams <- team_vec(teamc)
+    teams <- if (nm == "fumble_player_name") fumbler_team() else team_vec(teamc)
     # mapply() over a zero-row frame returns list(), which assigns a LOGICAL
     # column -- so an empty game would ship id columns of the wrong type and a
     # downstream rbind would fail on schema. Keep the documented character type.
     raw_df[[idc]] <- if (nrow(raw_df)) {
-      as.character(mapply(resolve_one, raw_df[[nm]], teams, USE.NAMES = FALSE))
+      # pos_team_id only guesses a fumbler's team (a punt returner's differs)
+      as.character(mapply(resolve_one, raw_df[[nm]], teams, nm != "fumble_player_name", USE.NAMES = FALSE))
     } else {
       character(0)
     }
   }
-  raw_df
+  raw_df <- .pbp_drop_contradicted_ids(raw_df, present, recs, participants, boxscore)
+  .pbp_fill_sole_passer(raw_df, boxscore)
 }

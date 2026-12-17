@@ -56,6 +56,8 @@
 #'   `espn_cfb_game_pbp(participants = "wide")` returns. Also passed in: the
 #'   ESPN v2 path already has this frame in hand from the drives call, so
 #'   threading it costs nothing while fetching it would double the requests.
+#' @param boxscore One game's official player counts, from
+#'   `.espn_cfb_pbp_sidecar()$box`. `NULL` on the CFBD path, which has none.
 #' @return The modeled single-game frame.
 #' @keywords internal
 #' @noRd
@@ -66,6 +68,7 @@
                          clean_text = FALSE,
                          roster = NULL,
                          participants = NULL,
+                         boxscore = NULL,
                          season = NULL) {
   if (isTRUE(clean_text)) {
     df <- clean_play_text(df)
@@ -106,7 +109,7 @@
     # roster is PASSED IN rather than fetched here: one game's play-by-play would
     # otherwise cost an extra roster request per call, and a season sweep would
     # re-request the same two rosters for every game those teams played.
-    .pbp_attach_player_ids(roster = roster) |>
+    .pbp_attach_player_ids(roster = roster, participants = participants, boxscore = boxscore) |>
     .pbp_prep_epa_df_after(season = season) |>
     .pbp_create_epa(ep_model = ep_model, fg_model = fg_model,
                     season = season) |>

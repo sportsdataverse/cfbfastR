@@ -43,9 +43,13 @@ computation scratchpad. For dashboards / game logs.
 sidecar to (a) render participant names in full (\code{"Jalen Mitchell"} rather
 than the core-v2 roster's \code{"J. Mitchell"}) and (b) add the per-player box
 score as a second identity source, which is the only one available on the
-large share of games where ESPN 404s the roster resource. Memoized per
-\code{game_id}, so the two uses cost one request between them. Set \code{FALSE} for a
-bulk sweep that would rather have the short names than the requests. Ignored
+large share of games where ESPN 404s the roster resource. The box score also
+decides whether a text name that shares only a player's surname is his
+nickname or a teammate, and names the passer of "pass incomplete to X" when
+the team had only one. Memoized per \code{game_id}, so the uses cost one request
+between them. Set \code{FALSE} for a bulk sweep that would rather have the short
+names than the requests; such a name then gets no id, and such a throw stays
+\code{"TEAM"}. Ignored
 when \code{epa_wpa = FALSE}.}
 }
 \value{

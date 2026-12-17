@@ -36,13 +36,15 @@
 #'   uses inside one `espn_cfb_pbp_v2()` call cost one request between them.
 #'
 #' @param game_id (*Integer* required): ESPN game identifier.
-#' @return A list of two data frames, both possibly zero-row:
+#' @return A list of three data frames, each possibly zero-row:
 #' \describe{
 #' \item{`names`}{`athlete_id` / `display_name` -- the naming lookup.}
 #' \item{`records`}{`athlete_id` / `display_name` / `team_id` -- the identity
 #'   records, shaped for `.pbp_attach_player_ids()`'s `roster` argument.}
+#' \item{`box`}{`athlete_id` / `display_name` / `team_id` / `category` / `count`
+#'   -- each player's official count in the categories of `.box_counts`.}
 #' }
-#' Any failure degrades to two empty frames -- "no extra source", never an error.
+#' Any failure degrades to empty frames -- "no extra source", never an error.
 #' @keywords internal
 #' @importFrom rlang "%||%"
 #' @importFrom httr2 request req_timeout req_retry req_perform resp_body_string
@@ -57,7 +59,7 @@
         "ESPN play-by-play sidecar unavailable for game {game_id}:
          {conditionMessage(e)}. Falling back to roster-only names and ids."
       )
-      # game_id = NULL returns the two empty frames without a request.
+      # game_id = NULL returns the empty frames without a request.
       .espn_cfb_pbp_sidecar_fetch(NULL)
     }
   )
@@ -71,7 +73,8 @@
     names   = data.frame(athlete_id = character(0), display_name = character(0),
                          stringsAsFactors = FALSE),
     records = data.frame(athlete_id = character(0), display_name = character(0),
-                         team_id = character(0), stringsAsFactors = FALSE)
+                         team_id = character(0), stringsAsFactors = FALSE),
+    box     = .boxscore_counts(list())
   )
   if (is.null(game_id)) return(empty)
   `%||%` <- rlang::`%||%`
@@ -120,6 +123,7 @@
       # archived form in cfbfastR-cfb-raw is already unwrapped.
       pkg <- resp[["gamepackageJSON"]] %||% resp
       players <- (pkg[["boxscore"]] %||% list())[["players"]] %||% list()
+      out$box <- .boxscore_counts(players)
 
       ids <- character(0); nms <- character(0); tids <- character(0)
       for (pg in players) {
@@ -144,6 +148,34 @@
       }
   })
   out
+}
+
+# One row per player and box category of `.box_counts`: his official count, the
+# last number of ESPN's stat ("12/23" passing is 23 attempts).
+# players: `boxscore$players` as parsed with simplifyVector = FALSE.
+.boxscore_counts <- function(players) {
+  text <- function(x) if (is.null(x)) NA_character_ else as.character(x)
+  key_of <- stats::setNames(vapply(.box_counts, `[`, character(1), 2), vapply(.box_counts, `[`, character(1), 1))
+  rows <- list()
+  for (team in players) {
+    for (cat in team[["statistics"]]) {
+      category <- text(cat[["name"]])
+      if (!category %in% names(key_of)) next
+      at <- match(key_of[[category]], unlist(cat[["keys"]]))
+      for (a in cat[["athletes"]]) {
+        stat <- if (is.na(at) || at > length(a[["stats"]])) NA_character_ else text(a[["stats"]][[at]])
+        n <- suppressWarnings(as.integer(sub("^.*?([0-9]+)$", "\\1", stat, perl = TRUE)))
+        rows[[length(rows) + 1L]] <- data.frame(
+          athlete_id = text(a[["athlete"]][["id"]]), display_name = text(a[["athlete"]][["displayName"]]),
+          team_id = text(team[["team"]][["id"]]), category = category,
+          count = if (is.na(n)) 0L else n, stringsAsFactors = FALSE
+        )
+      }
+    }
+  }
+  if (length(rows)) return(do.call(rbind, rows))
+  data.frame(athlete_id = character(0), display_name = character(0), team_id = character(0),
+             category = character(0), count = integer(0), stringsAsFactors = FALSE)
 }
 
 #' Rewrite participant names to their full form using an id -> name lookup

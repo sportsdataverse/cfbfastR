@@ -113,38 +113,32 @@ test_that("player ids resolve to sdv-py's athlete ids", {
   x <- resolved()
   m <- count_mismatches(x)
 
-  # Measured 2026-08-19 with roster + box-score records: 26 of 166,482
-  # (0.0156%), down from 52 of 163,656 with the roster alone -- fewer
-  # mismatches over MORE plays, because three fixture games have no roster and
-  # were previously skipped outright. Three residual classes remain, all
-  # characterised:
-  #   16  R yields NA where Python resolves, concentrated on the fumble columns
-  #       whose team column points at the side that did not have the ball
-  #    5  R resolves where Python yields NA (game 400953746, one receiver and
-  #       one sack) -- R over-matching, not a missing source
-  #    5  a "TEAM" tail on rusher/punter where the two disagree on whether the
-  #       box entry is reachable
+  # Measured 2026-12-16 with roster + box-score records: 19 of 166,482 (0.011%),
+  # all characterised. The golden is the August sdv-py, from before the
+  # first-name check (helper_pbp_player_identity.R):
+  #    9  R resolves where the August Python did not: 5 in 400953746, 4 "TEAM"
+  #       runs and punts found in the box score
+  #    7  "Uzoma" for EZ Nwachukwu (302730197): the box counts prove the
+  #       nickname, and this fixture has none. With them R keeps the id, as
+  #       sdv-py does (test-parity_player_identity.R, 293180201)
+  #    2  wrong-person ids in the golden that R and today's sdv-py leave NA:
+  #       D.J. Brown (below) and Jahad Thomas (400547640103897301)
+  #    1  "l Catchings", a cut-off capture of Darrell Catchings
   # Tighten this whenever one of those classes is closed.
   expect_lt(m[["mism"]] / m[["total"]], 0.0002)
-  expect_identical(m[["mism"]], 26L)
+  expect_identical(m[["mism"]], 19L)
   # the 22 cells the clause cut changes give exactly their pinned ids
   cells <- mismatch_cells(x)
   got <- merge(rewritten_cells, cells, by = c("col", "id"), all.x = TRUE, suffixes = c("", ".got"))
   expect_identical(nrow(got), 22L)
   expect_identical(got$r_id.got, got$r_id)
 
-  # A pinned wrong-person id. 303270193058 "... fumbled, recovered by MiaOh D.J.
-  # Brown at the Temp 20" resolves fumble_recovered_player_id to 482165 (Matt
-  # Brown, Temple), as the golden does; sdv-py 4b78a45a3d gives None and the
-  # player is 385205 (Miami (OH)). The golden's fumble_recovery_team, which this
-  # test feeds in, is Temple (218): R's .pbp_add_attribution_cols() matches only
-  # an ALL-CAPS "recovered by" token, as the August sdv-py did, while 4b78a45a3d
-  # reads mixed-case tokens ("MiaOh") and the recoverer's box-score team
-  # (_parse_recovery_sides / _recovery_sides_by_recoverer) and says 193. With
-  # 218, the clause-cut name "MiaOh D.J. Brown" reaches the first-initial tier
-  # (M. Brown) on Temple's roster. Not a small port; tracked as a follow-up.
+  # 303270193058 "... fumbled, recovered by MiaOh D.J. Brown at the Temp 20". The
+  # golden files it under Matt Brown of Temple (482165): its fumble_recovery_team
+  # is Temple, where "M. Brown" is the only match on the initial. The first-name
+  # check leaves it NA, as sdv-py does. The recoverer is 385205 (Miami (OH)).
   row <- which(as.character(x$g$id[x$r$.row]) == "303270193058")
-  expect_identical(as.character(x$r$fumble_recovered_player_id[row]), "482165")
+  expect_identical(as.character(x$r$fumble_recovered_player_id[row]), NA_character_)
 })
 
 test_that("the box score is what closes the gap, not the roster alone", {
