@@ -708,9 +708,10 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   sportsdataverse-py.
 - In `espn_cfb_pbp_v2(epa_wpa = TRUE)` a nickname keeps its id when ESPN's box
   score counts the plays for that player ("Justin Lewis" for Thaddeus Lewis) or
-  ESPN's participants have him in that role (for a fumble, carrying the ball).
-  Where nothing shows it, the id is `NA`. `cfbd_pbp_data_v2()` has no box score,
-  so a nickname gets no id there.
+  ESPN's participants have him in that role (for a fumble, carrying the ball; for
+  its recovery, also sacking the passer or forcing it). Where nothing shows it,
+  the id is `NA`. `cfbd_pbp_data_v2()` has no box score, so a nickname gets no id
+  there.
 - "pass incomplete to Jay Fagnano" names no passer. `espn_cfb_pbp()` and
   `cfbd_pbp_data()` gave the word `"incomplete"`, and the `_v2` functions `NA`.
   All now give `"TEAM"`, as sportsdataverse-py does, also for "sacked for a loss

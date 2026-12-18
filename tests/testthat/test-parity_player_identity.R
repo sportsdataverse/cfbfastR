@@ -270,6 +270,33 @@ test_that("only ESPN's participant in the role vouches for a name", {
   expect_equal(vapply(got[3:7], `[[`, character(1), "fumble_player_id"), c(NA, rep("111", 4)))
 })
 
+test_that("every player id column has an explicit participant policy", {
+  roles <- unique(sub("_player_id2?$", "", vapply(.pbp_player_id_team_map, `[`, character(1), 2)))
+  # Fumbles use the carrier and defensive roles in .espn_has_him().
+  # ESPN has no blocker participant. A kick returner can be a different athlete.
+  special <- c("fumble", "fumble_recovered", "fg_block", "punt_block")
+  expect_setequal(c(names(.role_participants), special), roles)
+  expect_true(all(paste0(.role_participants, "_player_name") %in% .participant_name_cols))
+})
+
+test_that("a recoverer's nickname keeps his id without borrowing a passer's id", {
+  rows <- read.csv(test_path("fixtures", "parity", "fumble_recoverers.csv"),
+                   colClasses = "character", na.strings = "")
+  expected <- c("3123670", "559561", "3122716", "3915780", "3125300", "4257370",
+                "4240069", "4569352", "4241933", NA_character_, NA_character_)
+  # Keep the roster and the participant evidence isolated by game.
+  got <- vapply(seq_len(nrow(rows)), function(i) {
+    play <- rows[i, seq_len(match("fumble_recovered_player_name", names(rows))), drop = FALSE]
+    flags <- c("pass", "rush", "sack", "int", "completion")
+    play[flags] <- lapply(play[flags], as.integer)
+    parts <- rows[i, grepl("_player_id$", names(rows)), drop = FALSE]
+    parts$play_id <- play$id_play
+    roster <- rows[i, c("athlete_id", "display_name", "team_id"), drop = FALSE]
+    .pbp_attach_player_ids(play, roster = roster, participants = parts, boxscore = NULL)$fumble_recovered_player_id
+  }, character(1))
+  expect_identical(got, expected)
+})
+
 test_that("a fumble after a return is looked up on the returning team", {
   # Syracuse @ Florida State 2014 (400547766103967401): the fumbler is Bobo Wilson, not Austin Wilson
   df <- data.frame(
