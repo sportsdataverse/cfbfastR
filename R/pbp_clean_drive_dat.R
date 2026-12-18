@@ -4,8 +4,8 @@
   previous <- .lead_play(type, type, -1L)
   before_period <- .lead_play(type, type, -2L)
   dplyr::case_when(
+    type %in% c("Timeout", "End Period", "End of Half", "End of Regulation", "End of Game") ~ 0,
     first_in_half ~ 1,
-    type %in% "Timeout" ~ 0,
     !(previous %in% "End Period") & .lead_play(ball_over, type, -1L) ~ 1,
     previous %in% "End Period" & !(before_period %in% "End Period") &
       .lead_play(ball_over, type, -2L) ~ 1,

@@ -16,6 +16,7 @@ timeout_feed <- function() {
   split(d, d$game_id)
 }
 timeout_oracle <- function() {
+  skip_if_not_installed("arrow")
   as.data.frame(arrow::read_parquet(test_path("fixtures", "parity", "timeout_next_play_oracle.parquet")))
 }
 
@@ -146,5 +147,17 @@ test_that("timeouts between the final play and the closing marker preserve the g
     expect_equal(out$vegas_wp_after[1], g$oracle_after[1], tolerance = 1e-6)
     expect_true(all(out$wpa[out$play_type == "Timeout"] == 0))
     expect_true(all(is.na(.timeout_final_wp(g[-nrow(g), ]))))
+  }
+})
+
+test_that("the closing marker never counts as an extra drive", {
+  d <- utils::read.csv(test_path("fixtures", "parity", "timeout_drive_markers.csv"))
+  expect_length(unique(d$game_id), 2L)
+  for (g in split(d, d$game_id)) {
+    changed <- g$change_of_pos_team == 1 & (g$punt == 1 | g$downs_turnover == 1 | g$turnover_vec == 1)
+    starts <- .drive_starts(g$play_type, g$half_event_number == 1, g$kickoff_play, changed)
+    expect_equal(sum(starts), 1)
+    expect_equal(starts[g$play_type == "End Period"], 0)
+    expect_equal(starts[nrow(g)], 1)
   }
 })

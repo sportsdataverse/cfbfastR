@@ -481,3 +481,8 @@ full ESPN engine replay of the stored summaries in `cfbfastR-cfb-raw/cfb/json/ra
 `.pbp_wpa_calcs_naive()`. The `oracle_after` column is `wp_after` from sportsdataverse-py 28996e51a48,
 matched by play ID. The oracle omits closing markers. Both the naive and spread-aware estimates must
 end at the recorded outcome on the last play, including the overtime missed kick.
+
+`timeout_drive_markers.csv` captures the four plays around each of two ESPN period markers. On
+401862783461 a missed field goal and timeout lead into halftime. On 401756948407 a punt ends the
+quarter. Rows retain feed order from the Dec 18 raw-summary replay even when IDs are out of order.
+In each case the new drive starts on the next live play.

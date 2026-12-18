@@ -536,9 +536,10 @@
 #'   `end.posTeamTimeouts` take the `otherwise()` (away) branch on a null
 #'   `pos_team.id` the same way (`cfb_pbp.py`), and the two engines are held to
 #'   parity (#203). `home_timeouts` / `away_timeouts` are exact either way.
+#' @param legacy Carry the feed-order overtime balances through the legacy clock sort.
 #' @keywords internal
 #' @noRd
-.espn_add_timeouts <- function(df) {
+.espn_add_timeouts <- function(df, legacy = FALSE) {
   ord <- if ("play_order" %in% names(df)) order(df$play_order) else seq_len(nrow(df))
   col <- function(nm) if (nm %in% names(df)) df[[nm]][ord] else NA_character_
   opt <- function(nm) if (nm %in% names(df)) df[[nm]][ord] else NULL
@@ -561,6 +562,12 @@
   home_off <- !is.na(df$offense_play) & df$offense_play == df$home
   df$offense_timeouts <- ifelse(home_off, df$home_timeouts, df$away_timeouts)
   df$defense_timeouts <- ifelse(home_off, df$away_timeouts, df$home_timeouts)
+  # The legacy path later sorts tied OT clocks by play ID. Carry the
+  # start balances calculated in feed order through that sort.
+  if (legacy) {
+    df$.ot_start_off <- ifelse(home_off, to$start_home, to$start_away)
+    df$.ot_start_def <- ifelse(home_off, to$start_away, to$start_home)
+  }
   df
 }
 

@@ -5932,8 +5932,7 @@ espn_cfb_pbp <- function(game_id, epa_wpa = FALSE, engine = NULL, output = "defa
           ) |>
           # Use the same timeout caller and window as v2. An abbreviation-only
           # match misses "Timeout Mississippi State, clock 01:49" (401628409).
-          .espn_add_timeouts() |>
-          dplyr::select(-"timeout_window") |>
+          .espn_add_timeouts(legacy = TRUE) |>
           penalty_detection() |>
           add_play_counts() |>
           clean_pbp_dat() |>
