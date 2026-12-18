@@ -22,7 +22,7 @@ from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 
 RAW = pathlib.Path(os.environ["CFB_RAW_DIR"])
 OUT = pathlib.Path(__file__).resolve().parents[1] / "tests" / "testthat" / "fixtures" / "parity"
-# a 9-digit ESPN id opens with the year less 1980; a later one with "400" to "401" and its season
+# Prefixes narrow the search. A January game can belong to the previous season.
 EARLY = {str(y - 1980): y for y in range(2004, 2014)}
 LATE = {2014: "4005", 2019: "4011", 2025: "4017", 2026: "4018"}
 SOURCE = {"text": "play_text", "type.text": "play_type"}
@@ -35,7 +35,10 @@ def season_rows():
     for prefix, season in [*EARLY.items(), *((v, k) for k, v in LATE.items())]:
         pool = [i for i in ids if i.startswith(prefix) and len(i) == 9]
         found = (f for f in (rows(season, i) for i in rng.sample(pool, 12)) if f is not None)
-        yield from itertools.islice(found, 2)
+        selected = list(itertools.islice(found, 2))
+        if len(selected) != 2:
+            raise ValueError(f"Expected two captures with plays for {season}")
+        yield from selected
 
 
 def roster(game):
@@ -44,6 +47,9 @@ def roster(game):
 
 
 def rows(season, game):
+    summary = json.loads((RAW / "json" / "raw" / f"{game}.json").read_text(encoding="utf-8"))
+    if (summary.get("header", {}).get("season") or {}).get("year") != season:
+        return None
     has_roster = (RAW / "game_rosters" / "json" / f"{game}.json").exists()
     proc = CFBPlayProcess(
         gameId=int(game), path_to_json=str(RAW / "json" / "raw"), game_roster=roster(game) if has_roster else None

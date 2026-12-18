@@ -270,31 +270,31 @@ test_that("only ESPN's participant in the role vouches for a name", {
   expect_equal(vapply(got[3:7], `[[`, character(1), "fumble_player_id"), c(NA, rep("111", 4)))
 })
 
-test_that("a player who recovers the fumble he lost, forced or sacked loose keeps his id", {
-  # real plays (400548408104849906, 400876092101874101, 400548376103998001, 401112512102959808, 401524060103887405):
-  # ESPN's athlete goes by another first name than the text's, and is listed as the returner, the forcer, the
-  # sacker and the rusher -- and last as the passer of a ball his receiver lost, which says nothing
-  plays <- data.frame(
-    id_play = as.character(1:5),
-    play_text = c(
-      "Adam Lutz punt for 34 yds , Isaiah Lewis returns for no gain to the AppSt 28 Isaiah Lewis fumbled, recovered by AppSt Isaiah Lewis",
-      "Matthew Dayes run for 3 yds to the Vandy 20 Matthew Dayes fumbled, forced by Arnold Tarpley, recovered by Vandy Arnold Tarpley",
-      "Justin Worley sacked by Jalen Tabor for a loss of 13 yards to the Tenn 30 Justin Worley fumbled, recovered by Fla Jalen Tabor",
-      "Micale Cunningham run for a loss of 6 yards to the NCSt 49 Micale Cunningham fumbled, recovered by Lvile Micale Cunningham",
-      "pass complete to Anthony Gould for no gain Anthony Gould fumbled, recovered by ORST Sam Uiagalelei"
-    ),
-    pass = c(0, 0, 1, 0, 1), rush = c(0, 1, 0, 1, 0), sack = c(0, 0, 1, 0, 0), int = 0, completion = c(0, 0, 0, 0, 1),
-    pos_team_id = "9", def_pos_team_id = "9", fumble_recovery_team = "9",
-    fumble_recovered_player_name = c("AppSt Isaiah Lewis", "Vandy Arnold Tarpley", "Fla Jalen Tabor",
-                                     "Lvile Micale Cunningham", "ORST Sam Uiagalelei")
-  )
-  roster <- data.frame(athlete_id = as.character(1:5), team_id = "9",
-                       display_name = c("Ike Lewis", "Tre Tarpley", "Teez Tabor", "Malik Cunningham", "DJ Uiagalelei"))
-  him <- function(i) ifelse(1:5 == i, as.character(i), NA)
-  parts <- data.frame(play_id = as.character(1:5), returner_player_id = him(1), forced_by_player_id = him(2),
-                      sacked_by_player_id = him(3), rusher_player_id = him(4), passer_player_id = him(5))
-  out <- .pbp_attach_player_ids(plays, roster = roster, participants = parts, boxscore = NULL)
-  expect_equal(out$fumble_recovered_player_id, c("1", "2", "3", "4", NA))
+test_that("every player id column has an explicit participant policy", {
+  roles <- unique(sub("_player_id2?$", "", vapply(.pbp_player_id_team_map, `[`, character(1), 2)))
+  # Fumbles use the carrier and defensive roles in .espn_has_him().
+  # ESPN has no blocker participant. A kick returner can be a different athlete.
+  special <- c("fumble", "fumble_recovered", "fg_block", "punt_block")
+  expect_setequal(c(names(.role_participants), special), roles)
+  expect_true(all(paste0(.role_participants, "_player_name") %in% .participant_name_cols))
+})
+
+test_that("a recoverer's nickname keeps his id without borrowing a passer's id", {
+  rows <- read.csv(test_path("fixtures", "parity", "fumble_recoverers.csv"),
+                   colClasses = "character", na.strings = "")
+  expected <- c("3123670", "559561", "3122716", "3915780", "3125300", "4257370",
+                "4240069", "4569352", "4241933", NA_character_, NA_character_)
+  # Keep the roster and the participant evidence isolated by game.
+  got <- vapply(seq_len(nrow(rows)), function(i) {
+    play <- rows[i, seq_len(match("fumble_recovered_player_name", names(rows))), drop = FALSE]
+    flags <- c("pass", "rush", "sack", "int", "completion")
+    play[flags] <- lapply(play[flags], as.integer)
+    parts <- rows[i, grepl("_player_id$", names(rows)), drop = FALSE]
+    parts$play_id <- play$id_play
+    roster <- rows[i, c("athlete_id", "display_name", "team_id"), drop = FALSE]
+    .pbp_attach_player_ids(play, roster = roster, participants = parts, boxscore = NULL)$fumble_recovered_player_id
+  }, character(1))
+  expect_identical(got, expected)
 })
 
 test_that("a fumble after a return is looked up on the returning team", {
