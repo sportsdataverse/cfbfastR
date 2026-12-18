@@ -111,6 +111,17 @@ game; play `id` is the ESPN play id):
   the column names of the core-v2 drives frame, for the offline `espn_cfb_pbp_v2()` test. `test-parity_player_identity.R`. Captured 2026-12-16 from
   sportsdataverse-py branch `fix/cfb-player-ids-and-passers` (`7422227ac21`) with polars 2.2.0 by
   `data-raw/parity_player_identity_oracle.py` (env `CFB_RAW_DIR`); do not hand-edit the parquets.
+- `fumble_recoverers.csv` contains eleven ESPN plays from 2014–2023. The first eleven columns come from
+  the cfbfastR v2 engine, followed by the candidate's game roster entry and ESPN's participant IDs.
+  Use the first nine digits of `id_play` to find the corresponding `cfbfastR-cfb-raw/cfb` game, then
+  join `play_participants/json` by play ID and `game_rosters/json` by athlete ID. Nine recoverers
+  also carried the ball, forced the fumble or sacked the passer. The final two plays check that
+  passing alone cannot establish who recovered the ball. See `test-parity_player_identity.R`.
+- `rush_wording_oracle.parquet` — 2,000 rows, 28 games (two random ones with plays from each 2004-2013 season and from
+  2014, 2019, 2025 and 2026): every play sportsdataverse-py flags a rush, and every other play whose text has the word
+  "rush", with the text and the rusher and rushing yards it reads (`want_*`). `play_type` is sdv-py's.
+  `test-parity_rush_wording.R`. Captured 2026-12-16 from sportsdataverse-py branch `fix/cfb-player-ids-and-passers`
+  (`b860131c0a8`) by `data-raw/parity_rush_wording_oracle.py` (env `CFB_RAW_DIR`); do not hand-edit the parquet.
 - `yds_penalty_oracle.parquet` — 504 rows: every penalty-flagged row of 2006, 2014 and 2025 games
   (per season the first four `espn_cfb_pbp` release games by id with a banked payload, plus the first two holding a row of
   each `family`: `over_cap`, `declined_enforced`, `offsetting`, `declined`, `text_negative`,
