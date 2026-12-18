@@ -84,7 +84,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_st_punters(2024))
 #> ── ESPN college football special teams punters from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-17 03:39:47 UTC
+#> ℹ Data updated: 2026-12-18 22:24:54 UTC
 #> # A tibble: 332 × 24
 #>    season pos_team_id pos_team            player_id player_name punts punt_yards
 #>     <int>       <int> <chr>                   <int> <chr>       <int>      <dbl>

@@ -925,7 +925,8 @@ equivalents across all four rule eras — 20 output columns, agreeing to
 - In `espn_cfb_pbp_v2(epa_wpa = TRUE)` a nickname keeps its id when
   ESPN’s box score counts the plays for that player (“Justin Lewis” for
   Thaddeus Lewis) or ESPN’s participants have him in that role (for a
-  fumble, carrying the ball). Where nothing shows it, the id is `NA`.
+  fumble, carrying the ball; for its recovery, also sacking the passer
+  or forcing it). Where nothing shows it, the id is `NA`.
   [`cfbd_pbp_data_v2()`](https://cfbfastR.sportsdataverse.org/reference/cfbd_pbp_data_v2.md)
   has no box score, so a nickname gets no id there.
 - “pass incomplete to Jay Fagnano” names no passer.
@@ -953,6 +954,34 @@ equivalents across all four rule eras — 20 output columns, agreeing to
 - A new oracle (`tests/testthat/test-parity_player_identity.R`,
   generator `data-raw/parity_player_identity_oracle.py`) checks whole
   real games against sportsdataverse-py.
+
+### Fixed: 2004-13 plays get their rusher
+
+- `rusher_player_name`, and so `rusher_player_id`, was `NA` on every run
+  of 2004-13: the text says “rushed” or “rush for” there, and only “run”
+  was read. ESPN’s and CollegeFootballData’s text are the same. In a
+  random sample of 120 ESPN games,
+  [`espn_cfb_pbp_v2()`](https://cfbfastR.sportsdataverse.org/reference/espn_cfb_pbp_v2.md)
+  now names 8,647 of 8,650 runs (was 0).
+- “rush, fumbled”, “scramble for 7 yards” and ESPN’s 2025+ “(14:55) No
+  Huddle-Shotgun
+  [\#3](https://github.com/sportsdataverse/cfbfastR/issues/3) S.McGowan
+  rush right for 2 yards gain” are read too. The last matters most in
+  the older engine (`engine = "legacy"`), which does not use ESPN’s
+  participants. Its passers still carry the clock and formation on that
+  text, so its 2025+ QBR does not change.
+- `yds_rushed` is filled for “rushed up the middle for 4 yards” and the
+  like (it was `NA`), and “rush for loss of 9 yards” is a loss, not a
+  gain.
+- [`create_qbr()`](https://cfbfastR.sportsdataverse.org/reference/create_qbr.md)
+  now counts the runs of everyone who threw a pass in 2004-13, so their
+  plays and QBR change. No row is added or dropped.
+- Where the 2025+ text credits a run to the school (“Navy rush middle
+  for 6 yards loss”), that is the rusher’s name, with no id, as in
+  sportsdataverse-py. “Kneel down by
+  [\#5](https://github.com/sportsdataverse/cfbfastR/issues/5) J.Glasser”
+  is still not read.
+- EPA, win probability, play types and turnovers do not change.
 
 ### Fixed: release loaders read model pbp, keep play ids exact and accept every published season
 

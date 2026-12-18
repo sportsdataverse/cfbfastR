@@ -74,7 +74,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_position_group_tackles(2024))
 #> ── ESPN college football position group tackles from the SportsDataverse data re
-#> ℹ Data updated: 2026-12-17 03:39:41 UTC
+#> ℹ Data updated: 2026-12-18 22:24:50 UTC
 #> # A tibble: 1,420 × 12
 #>    season def_pos_team_id def_pos_team       position_group tackles assists
 #>     <int>           <int> <chr>              <chr>            <int>   <int>
