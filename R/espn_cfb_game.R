@@ -5930,18 +5930,10 @@ espn_cfb_pbp <- function(game_id, epa_wpa = FALSE, engine = NULL, output = "defa
             drive_number = cumsum(!duplicated(.data$drive_id)),
             ppa = NA_real_ #ppa is from CFBD but is coded into a select in the EPA functions so needs a placeholder
           ) |>
-          #Timeout handling
-          dplyr::group_by(.data$half) |>
-          dplyr::mutate(
-            timeout_team = stringr::str_extract(.data$play_text,"(?<=Timeout ).{1,10}(?=,)"),
-            home_timeouts = 3 - cumsum(dplyr::case_when(.data$timeout_team == .data$home_team_abbreviation ~ 1,TRUE ~0)),
-            away_timeouts = 3 - cumsum(dplyr::case_when(.data$timeout_team == .data$away_team_abbreviation ~ 1,TRUE ~0)),
-            offense_timeouts = dplyr::case_when(.data$offense_play == .data$home ~ .data$home_timeouts,
-                                                TRUE ~ .data$away_timeouts),
-            defense_timeouts = dplyr::case_when(.data$offense_play == .data$home ~ .data$away_timeouts,
-                                                TRUE ~ .data$home_timeouts)
-          ) |>
-          dplyr::ungroup() |>
+          # Use the same timeout caller and window as v2. An abbreviation-only
+          # match misses "Timeout Mississippi State, clock 01:49" (401628409).
+          .espn_add_timeouts() |>
+          dplyr::select(-"timeout_window") |>
           penalty_detection() |>
           add_play_counts() |>
           clean_pbp_dat() |>

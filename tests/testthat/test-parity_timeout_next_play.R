@@ -20,16 +20,27 @@ timeout_oracle <- function() {
 }
 
 test_that(".lead_play() reads past Timeout rows, either way, and is lead()/lag() without one", {
-  type <- c("Rush", "Timeout", "Timeout", "Punt", "End Period", "Timeout", "Rush")
-  expect_equal(.lead_play(1:7, type), c(4, 4, 4, 5, 7, 7, NA))
-  expect_equal(.lead_play(1:7, type, 2), c(5, 5, 5, 7, NA, NA, NA))
-  expect_equal(.lead_play(1:7, type, -1), c(NA, 1, 1, 1, 4, 5, 5))
-  none <- rep("Rush", 7)
-  for (n in 1:3) {
-    expect_identical(.lead_play(1:7, none, n), dplyr::lead(1:7, n))
-    expect_identical(.lead_play(1:7, none, -n), dplyr::lag(1:7, n))
+  for (g in timeout_feed()) {
+    g <- g[order(g$play_order), ]
+    live <- which(g$play_type != "Timeout")
+    for (n in 1:3) {
+      # Independent reference: select the nth earlier/later live play by row number.
+      at <- seq_len(nrow(g))
+      after <- vapply(at, function(i) live[live > i][n], integer(1))
+      before <- vapply(at, function(i) rev(live[live < i])[n], integer(1))
+      expect_identical(.lead_play(g$id_play, g$play_type, n), g$id_play[after])
+      expect_identical(.lead_play(g$id_play, g$play_type, -n), g$id_play[before])
+      ids <- g$id_play[live]
+      expect_identical(.lead_play(ids, g$play_type[live], n), dplyr::lead(ids, n))
+      expect_identical(.lead_play(ids, g$play_type[live], -n), dplyr::lag(ids, n))
+    }
   }
-  expect_identical(.lead_play(1:2, c("Timeout", "Timeout")), c(NA_integer_, NA_integer_))
+  closing <- utils::read.csv(test_path("fixtures", "parity", "timeout_final_wp.csv"))
+  double <- closing[closing$game_id == 401858474, ]
+  expect_identical(.lead_play(double$id_play, double$play_type)[1], double$id_play[4])
+  only <- double[double$play_type == "Timeout", ]
+  expect_equal(nrow(only), 2L)
+  expect_true(all(is.na(.lead_play(only$id_play, only$play_type))))
   expect_identical(.lead_play(character(), character()), character())
 })
 
@@ -123,4 +134,17 @@ test_that("a half that ends on a Timeout row ends on the play before it", {
   expect_equal(d$play_type[i], "Timeout")
   expect_equal(d$end_of_half[i + -1:0], c(1, 0))
   expect_equal(d$EPA[i - 1], -d$ep_before[i - 1])
+})
+
+test_that("timeouts between the final play and the closing marker preserve the game result", {
+  d <- utils::read.csv(test_path("fixtures", "parity", "timeout_final_wp.csv"))
+  games <- split(d, d$game_id)
+  expect_length(games, 9L)
+  for (g in games) {
+    out <- .pbp_wpa_calcs_naive(g)
+    expect_equal(out$wp_after[1], g$oracle_after[1], tolerance = 1e-6)
+    expect_equal(out$vegas_wp_after[1], g$oracle_after[1], tolerance = 1e-6)
+    expect_true(all(out$wpa[out$play_type == "Timeout"] == 0))
+    expect_true(all(is.na(.timeout_final_wp(g[-nrow(g), ]))))
+  }
 })

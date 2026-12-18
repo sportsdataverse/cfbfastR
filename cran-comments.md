@@ -2,6 +2,7 @@
 
 This is a minor release (3.0.0 -> 3.1.0). It:
 
+* Reads through timeout rows for drive boundaries, possession, EPA and WPA.
 * Moves the expected points, win probability and decision models to XGBoost
   boosters published in one shared release asset bundle (`cfb_model_artifacts`),
   scored identically by this package and its Python counterpart. EPA and WPA

@@ -234,31 +234,11 @@
     c(v2$play_type[ord_v][-1], NA) %in% markers
   kick_td <- v2$play_type[ord_v] %in% c("Kickoff Return Touchdown", "Kickoff Touchdown",
                                         "Kickoff Team Fumble Recovery Touchdown")
-  # v2 charges ESPN's Timeout rows as sdv-py does (the team name, not the
-  # abbreviation; one timeout per overtime period, never below 0); the legacy
-  # matcher charges about one in ten. Win probability reads the timeouts left,
-  # so on a row whose timeouts -- or the next row's -- differ, the WP columns
-  # are not compared. Everywhere else they still are, to 1e-6.
-  wp_cols <- c("wp_before", "def_wp_before", "wp_after", "def_wp_after", "wpa")
-  to_cols <- c("pos_team_timeouts_rem_before", "def_pos_team_timeouts_rem_before")
-  same_to <- rep(TRUE, length(ord_v))
-  for (k in intersect(to_cols, both_have)) {
-    a <- v2[[k]][ord_v]
-    b <- legacy[[k]][ord_l]
-    same_to <- same_to & ((is.na(a) & is.na(b)) | (!is.na(a) & !is.na(b) & a == b))
+  # Both engines now charge the same timeouts. Check every pre-play
+  # balance and compare WP even where the old abbreviation matcher failed.
+  for (k in intersect(c("pos_team_timeouts_rem_before", "def_pos_team_timeouts_rem_before"), both_have)) {
+    expect_equal(v2[[k]][ord_v], legacy[[k]][ord_l], info = paste(sample_label, k))
   }
-  # "next row" is the next row of the same game in play order, not the next id:
-  # ids sort the frame here, and ESPN's ids do not always run in play order.
-  # game_row_number, not game_play_number, which Timeout / Penalty / marker
-  # rows do not advance (401628409 has 23 ties).
-  gid <- as.character(v2$game_id[ord_v])
-  by_play <- order(gid, v2$game_row_number[ord_v])
-  same_game <- c(utils::tail(gid[by_play], -1L) == utils::head(gid[by_play], -1L), FALSE)
-  next_same <- rep(TRUE, length(same_to))
-  next_same[by_play] <- ifelse(same_game, c(same_to[by_play][-1], TRUE), TRUE)
-  wp_keep <- same_to & next_same
-  # the exemption must stay an exception, not swallow the comparison
-  expect_gte(mean(wp_keep), 0.9, label = paste0(sample_label, ": share of rows with WP compared"))
   # v2 books two kinds of play as sdv-py does and the legacy engine does not: a
   # snap ruled NO PLAY but typed as a play is erased (no rush / pass / attempt /
   # sack flags, no yards, no cp), and a Penalty-typed completion that stood is a
@@ -280,7 +260,6 @@
     } else {
       rep(TRUE, length(ord_v))
     }
-    if (col %in% wp_cols) keep <- keep & wp_keep
     if (col %in% pass_flag_cols || grepl("_EPA_(pass|rush)$", col)) keep <- keep & !pass_flag_rows
     expect_equal(
       v2[[col]][ord_v][keep],

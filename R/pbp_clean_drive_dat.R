@@ -1,3 +1,19 @@
+# Both engines use the last live play when a timeout separates a punt
+# or turnover from the next drive (Texas, 401628331102994103).
+.drive_starts <- function(type, first_in_half, kickoff, ball_over) {
+  previous <- .lead_play(type, type, -1L)
+  before_period <- .lead_play(type, type, -2L)
+  dplyr::case_when(
+    first_in_half ~ 1,
+    type %in% "Timeout" ~ 0,
+    !(previous %in% "End Period") & .lead_play(ball_over, type, -1L) ~ 1,
+    previous %in% "End Period" & !(before_period %in% "End Period") &
+      .lead_play(ball_over, type, -2L) ~ 1,
+    kickoff == 1 ~ 1,
+    TRUE ~ 0
+  )
+}
+
 #' Modular PBP -- drive boundaries, drive_result_detailed, new_drive_pts
 #'
 #' Refactor of `clean_drive_dat()` for the modular `.run_epa_wpa()` engine.
@@ -75,27 +91,10 @@
       #                                      (.data$lag_scoring_play2 == 1 & .data$kickoff_play == 1 &
       #                                        (.data$lag_play_type %in% c("Timeout","End Period")) &
       #                                        !(.data$lag_play_type2 %in% c("Timeout","End Period")) ) , 1, 0))),
-      # A drive starts on the first play after the ball changed hands; a Timeout row in
-      # between is stepped over and starts none (it and the next snap both did).
-      .ball_over = .data$change_of_pos_team == 1 &
-        (.data$punt == 1 | .data$downs_turnover == 1 | .data$turnover_vec == 1),
-      .prev_type = .lead_play(.data$play_type, .data$play_type, -1),
-      .prev_type2 = .lead_play(.data$play_type, .data$play_type, -2),
-      drive_numbers = dplyr::case_when(
-        .data$half_event_number == 1 ~ 1,
-        .data$play_type %in% "Timeout" ~ 0,
-        # the play before changed possession
-        !(.data$.prev_type %in% "End Period") & .lead_play(.data$.ball_over, .data$play_type, -1) ~ 1,
-        # or the one before the end of the quarter did
-        .data$.prev_type %in% "End Period" & !(.data$.prev_type2 %in% "End Period") &
-          .lead_play(.data$.ball_over, .data$play_type, -2) ~ 1,
-        # kickoffs, after a score or at the start of a half
-        .data$kickoff_play == 1 ~ 1,
-        TRUE ~ 0
+      drive_numbers = .drive_starts(
+        .data$play_type, .data$half_event_number == 1, .data$kickoff_play,
+        .data$change_of_pos_team == 1 & (.data$punt == 1 | .data$downs_turnover == 1 | .data$turnover_vec == 1)
       ),
-      .ball_over = NULL,
-      .prev_type = NULL,
-      .prev_type2 = NULL,
       number_of_drives = cumsum(.data$drive_numbers),
       pts_scored = dplyr::case_when(
         .data$play_type == "Blocked Field Goal Touchdown" ~ -7,

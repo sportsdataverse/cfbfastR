@@ -474,3 +474,10 @@ period markers). The games hold a timeout by either team after a fumble the offe
 interception, a punt and a fourth-down stop. Re-capture: `python data-raw/parity_timeout_next_play_oracle.py` (env
 `SDV_PY_ROOT`, `CFB_RAW_JSON`) and `Rscript data-raw/parity_timeout_next_play_feed.R` (env `CFB_RAW_JSON`); do not
 hand-edit either file.
+
+`timeout_final_wp.csv` contains the last snap through the closing marker for the nine games with a
+trailing timeout in the Dec 18 sample. The game and play IDs are in the file. Inputs come from the
+full ESPN engine replay of the stored summaries in `cfbfastR-cfb-raw/cfb/json/raw`, immediately before
+`.pbp_wpa_calcs_naive()`. The `oracle_after` column is `wp_after` from sportsdataverse-py 28996e51a48,
+matched by play ID. The oracle omits closing markers. Both the naive and spread-aware estimates must
+end at the recorded outcome on the last play, including the overtime missed kick.
