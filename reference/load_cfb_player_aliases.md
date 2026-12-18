@@ -69,7 +69,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_player_aliases())
 #> ── college football provider player id aliases from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-18 22:24:26 UTC
+#> ℹ Data updated: 2026-12-18 23:07:03 UTC
 #> # A tibble: 575,951 × 12
 #>    league athlete_id athlete_id_source source    source_player_id team_id
 #>    <chr>  <chr>      <chr>             <chr>     <chr>            <chr>  

@@ -82,7 +82,7 @@ Other CFBD Rushing:
 # \donttest{
   try(cfbd_rushing_teams_games(year = 2025, week = 5))
 #> ── Team game rushing data from CollegeFootballData.com ─────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-18 22:21:08 UTC
+#> ℹ Data updated: 2026-12-18 23:03:29 UTC
 #> # A tibble: 104 × 179
 #>      game_id season  week season_type team  conference opponent offense_attempts
 #>        <int>  <int> <int> <chr>       <chr> <chr>      <chr>               <int>

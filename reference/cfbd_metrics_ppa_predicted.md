@@ -49,7 +49,7 @@ Other CFBD Metrics:
 # \donttest{
   try(cfbd_metrics_ppa_predicted(down = 1, distance = 10))
 #> ── PPA data from CollegeFootballData.com ───────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-18 22:19:23 UTC
+#> ℹ Data updated: 2026-12-18 23:01:23 UTC
 #> # A tibble: 90 × 2
 #>    yard_line predicted_points
 #>        <int>            <dbl>
@@ -67,7 +67,7 @@ Other CFBD Metrics:
 
   try(cfbd_metrics_ppa_predicted(down = 3, distance = 10))
 #> ── PPA data from CollegeFootballData.com ───────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-18 22:19:23 UTC
+#> ℹ Data updated: 2026-12-18 23:01:38 UTC
 #> # A tibble: 90 × 2
 #>    yard_line predicted_points
 #>        <int>            <dbl>

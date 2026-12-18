@@ -8,6 +8,13 @@ the decision models are now the XGBoost boosters in the shared
 with. EPA and WPA therefore differ from 3.0.0 for the same play. See the
 model notes below before mixing outputs from the two releases.
 
+### Plays followed by timeouts
+
+- The play-by-play engine looks past timeouts when assigning possession,
+  drive boundaries, EPA and WPA. A timeout between the final snap and
+  the closing marker no longer hides the result of the game. The legacy
+  ESPN engine also recognizes full team names when charging a timeout.
+
 ### Overtime win probability on builds from before [\#248](https://github.com/sportsdataverse/cfbfastR/issues/248)
 
 - A 3.1.0 build installed from R-universe or GitHub since 2026-11-04 and
