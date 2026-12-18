@@ -100,6 +100,16 @@ test_that("timeouts remaining before a play match sdv-py through the engine", {
     expect_false("timeout_window" %in% names(r))
     py_off <- ifelse(home, g$sdvpy_start_home, g$sdvpy_start_away)
     py_def <- ifelse(home, g$sdvpy_start_away, g$sdvpy_start_home)
+    if (any(g$period >= 5)) {
+      legacy <- add_play_counts(.espn_add_timeouts(df, legacy = TRUE))
+      legacy <- legacy[order(legacy$play_order), ]
+      ot <- g$period >= 5
+      expect_false(any(c("timeout_window", ".ot_start_off", ".ot_start_def") %in% names(legacy)))
+      expect_equal(legacy$off_timeouts_rem_before[ot], py_off[ot])
+      expect_equal(legacy$def_timeouts_rem_before[ot], py_def[ot])
+      expect_equal(legacy$off_timeout_called[ot], r$off_timeout_called[ot])
+      expect_equal(legacy$def_timeout_called[ot], r$def_timeout_called[ot])
+    }
     is_na <- is.na(r$off_timeouts_rem_before) | is.na(r$def_timeouts_rem_before)
     n_na <- n_na + sum(is_na)
     mism <- mism + sum(!is_na & (r$off_timeouts_rem_before != py_off | r$def_timeouts_rem_before != py_def))

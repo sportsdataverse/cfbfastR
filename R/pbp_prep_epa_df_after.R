@@ -64,6 +64,8 @@
       lead_down = as.numeric(.data$lead_down),
       lead_down2 = as.numeric(.data$lead_down2),
       lead_distance = as.numeric(.data$lead_distance),
+      # two rows on, whatever that row is (read only where the spot below is past the goal line)
+      .distance_row2 = dplyr::lead(.data$distance, 2),
       yards_gained = as.numeric(.data$yards_gained),
       #--New Down-----
       new_down = as.numeric(dplyr::case_when(
@@ -163,11 +165,8 @@
         .data$play_type %in% offense_score_vec ~ 10,
         .data$play_type %in% kickoff ~ 10,
         !is.na(.data$lead_distance) & .data$lead_play_type %in% c("Kickoff") ~ 10,
-        !is.na(.data$lead_distance) & .data$lead_play_type %in% c("Timeout") &
-          !(.data$lead_play_type2 %in% c("Timeout")) ~ as.numeric(.data$lead_distance2),
         !is.na(.data$lead_distance) & !(.data$lead_play_type %in% c(
-          "Kickoff", "Timeout",
-          "End Period", "End of Half", "End of Game"
+          "Kickoff", "End Period", "End of Half", "End of Game"
         )) ~ as.numeric(.data$lead_distance)
       )),
       #--New Yardline----
@@ -301,7 +300,7 @@
     dplyr::mutate(
       new_yardline = ifelse(.data$kickoff_play == 1 & .data$kickoff_tb == 1, tb_ytg, .data$new_yardline),
       new_yardline = ifelse(.data$end_of_half == 1, 100, .data$new_yardline),
-      new_distance = ifelse(.data$new_yardline <= 0, .data$lead_distance2, .data$new_distance),
+      new_distance = ifelse(.data$new_yardline <= 0, .data$.distance_row2, .data$new_distance),
       new_yardline = ifelse(.data$new_yardline <= 0, .data$lead_yards_to_goal, .data$new_yardline),
       #--Punt Plays--------------------------
       new_down = ifelse(.data$punt == 1 | .data$kickoff_play == 1, 1, .data$new_down),
@@ -309,7 +308,8 @@
       new_log_ydstogo = ifelse(.data$punt == 1, log(10), .data$new_log_ydstogo),
       new_Goal_To_Go = ifelse(.data$punt == 1, FALSE, .data$new_Goal_To_Go),
       new_pos_score_diff_start = ifelse(.data$change_of_pos_team == 0, .data$pos_score_diff, -1 * .data$pos_score_diff),
-      new_down = ifelse(.data$kickoff_play == 1, 1, .data$new_down)
+      new_down = ifelse(.data$kickoff_play == 1, 1, .data$new_down),
+      .distance_row2 = NULL
     )
 
   #--End of Half Plays--------------------------
@@ -319,7 +319,8 @@
   # is worth nothing after them (sdv-py scores a 0:00, own-1 state, ~-0.4). A 0:00
   # clock on the NEXT snap is not the end of the half: it flagged the
   # second-to-last play of 400547699, and every overtime snap, and booked them -EP.
-  real <- which(!(dat$play_type %in% c("End Period", "End of Half", "End of Game", "End of Regulation")))
+  # A Timeout after the last play is no play either: that play ends the half.
+  real <- which(!(dat$play_type %in% c("Timeout", "End Period", "End of Half", "End of Game", "End of Regulation")))
   nxt <- c(real[-1L], NA_integer_)
   same_game <- (dat$game_id[real] == dat$game_id[nxt]) %in% TRUE
   end_of_half_plays <- rep(FALSE, nrow(dat))
@@ -351,12 +352,12 @@
   #--General weird plays that don't have an easy fix----
   na_yd_line <- which(is.na(dat$new_yardline) | dat$new_yardline >= 100)
   if (length(na_yd_line) > 0) {
-    nxt <- pmin(na_yd_line + 1L, nrow(dat))
+    nxt <- dplyr::coalesce(.lead_play(seq_len(nrow(dat)), dat$play_type), nrow(dat))[na_yd_line]
     dat$new_yardline[na_yd_line] <- dat$yard_line[nxt]
   }
   neg_distance <- which(dat$new_distance < 0)
   if (length(neg_distance) > 0) {
-    nxt <- pmin(neg_distance + 1L, nrow(dat))
+    nxt <- dplyr::coalesce(.lead_play(seq_len(nrow(dat)), dat$play_type), nrow(dat))[neg_distance]
     dat$new_distance[neg_distance]    <- dat$distance[nxt]
     dat$new_log_ydstogo[neg_distance] <- log(dat$new_distance[neg_distance])
   }

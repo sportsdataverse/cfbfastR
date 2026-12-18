@@ -1,0 +1,30 @@
+"game_id","id_play","period","TimeSecsRem","play_type","end_of_half","pos_team","home","plays_home_score","plays_away_score","lead_pos_team","lead_pos_team2","lead_play_type","change_of_pos_team","pos_team_receives_2H_kickoff","wp_before","vegas_wp","oracle_after"
+"401856811","401856811802",4,19,"Rush",1,"Texas Tech","Texas Tech",28,26,"Texas Tech",NA,"End of Game",0,1,0.971266,0.983026023121593,1
+"401856811","401856811804",4,26,"Timeout",0,"Houston","Texas Tech",28,26,"Texas Tech",NA,"End of Game",0,0,0.1332888,0.144719247733025,0.144719243049622
+"401856811","401856811808",4,0,"End of Game",0,"Texas Tech","Texas Tech",28,26,NA,NA,NA,0,1,0.9689246,0.978630096056459,NA
+"401858474","401858474649",4,29,"Fumble Recovery (Own)",1,"Minnesota","Minnesota",20,14,"Minnesota",NA,"End of Game",0,1,0.9818467,0.979980489837164,1
+"401858474","401858474651",4,30,"Timeout",0,"Michigan","Minnesota",20,14,"Minnesota",NA,"End of Game",0,0,0.0826371,0.135012420341601,0.135012418031693
+"401858474","401858474652",4,31,"Timeout",0,"Michigan","Minnesota",20,14,"Minnesota",NA,"End of Game",0,0,0.0653454,0.123343544412205,0.123343542218208
+"401858474","401858474659",4,0,"End of Game",0,"Minnesota","Minnesota",20,14,NA,NA,NA,0,1,0.9777759,0.974352440407718,NA
+"401856829","401856829901",4,3,"Field Goal Good",1,"West Virginia","West Virginia",45,42,"West Virginia",NA,"End of Game",0,1,0.7777459,0.776862215653717,1
+"401856829","401856829903",4,3,"Timeout",0,"Cincinnati","West Virginia",42,42,"West Virginia",NA,"End of Game",0,0,0.07174,0.073378691437382,0.0733786895871162
+"401856829","401856829907",4,0,"End of Game",0,"West Virginia","West Virginia",45,42,NA,NA,NA,0,1,0.7432566,0.748548231190802,NA
+"401864503","401864503773",4,13,"Rush",1,"Illinois State","Northern Illinois",24,28,"Illinois State",NA,"End of Game",0,1,0.9604298,0.945250564703588,1
+"401864503","401864503775",4,15,"Timeout",0,"Northern Illinois","Northern Illinois",24,28,"Illinois State",NA,"End of Game",0,0,0.4445216,0.455907521753561,0.45590752363205
+"401864503","401864503779",4,0,"End of Game",0,"Illinois State","Northern Illinois",24,28,NA,NA,NA,0,1,0.9564299,0.943522642418529,NA
+"401752903","401752903662",4,74,"Rush",1,"Penn State","Michigan State",10,28,"Penn State",NA,"End Period",0,0,0.9988536,0.999245586278186,1
+"401752903","401752903667",4,74,"Timeout",0,"Michigan State","Michigan State",10,28,"Penn State",NA,"End Period",0,1,0.0012576,0.00101776195250418,0.00104180548805743
+"401752903","401752903668",4,0,"End Period",0,"Penn State","Michigan State",10,28,NA,NA,NA,0,0,0.9984802,0.998798974500528,NA
+"401856868","401856868897",4,0,"Field Goal Good",1,"Houston","West Virginia",31,34,"Houston",NA,"End of Game",0,0,0.8394083,0.87118606441131,1
+"401856868","401856868899",4,4,"Timeout",0,"Houston","West Virginia",31,31,"Houston",NA,"End of Game",0,0,0.9743758,0.983370764390412,0.982917606830597
+"401856868","401856868903",4,0,"End of Game",0,"Houston","West Virginia",31,34,NA,NA,NA,0,0,0.8064545,0.843289917515168,NA
+"401762517","401762517741",4,38,"Rush",1,"UAB","Tulsa",24,31,"UAB",NA,"End of Game",0,1,0.9779871,0.975515573090096,1
+"401762517","401762517743",4,38,"Timeout",0,"Tulsa","Tulsa",24,31,"UAB",NA,"End of Game",0,0,0.1281926,0.145738138304834,0.145738139748573
+"401762517","401762517747",4,0,"End of Game",0,"UAB","Tulsa",24,31,NA,NA,NA,0,1,0.9764075,0.967476499913753,NA
+"401858466","401858466743",4,5,"Pass Incompletion",1,"Penn State","Penn State",20,24,"Penn State",NA,"End of Game",0,0,0.156551,0.144651538276189,0
+"401858466","401858466745",4,5,"Timeout",0,"Penn State","Penn State",20,24,"Penn State",NA,"End of Game",0,0,0.1661629,0.160143456879086,0.160143449902534
+"401858466","401858466746",4,5,"Timeout",0,"Wisconsin","Penn State",20,24,"Penn State",NA,"End of Game",0,1,0.9576127,0.939365630708965,0.93936562538147
+"401858466","401858466751",4,0,"End of Game",0,"Penn State","Penn State",20,24,NA,NA,NA,0,0,0.137778,0.14961844678413,NA
+"401866454","401866454884",5,0,"Field Goal Missed",1,"Miami (OH)","Miami (OH)",31,34,"Miami (OH)",NA,"End of Game",0,0,0.3852878,0.433524561915535,0
+"401866454","401866454886",5,900,"Timeout",0,"Buffalo","Miami (OH)",31,34,"Miami (OH)",NA,"End of Game",0,1,0.5,0.442971246267911,0.428775280714035
+"401866454","401866454891",5,0,"End of Game",0,"Miami (OH)","Miami (OH)",31,34,NA,NA,NA,0,0,0.3852878,0.433524561915535,NA

@@ -203,8 +203,8 @@
       lag_ep_before3 = dplyr::lag(.data$ep_before, 3),
       lag_ep_before2 = dplyr::lag(.data$ep_before, 2),
       lag_ep_before = dplyr::lag(.data$ep_before, 1),
-      lead_ep_before = dplyr::lead(.data$ep_before, 1),
-      lead_ep_before2 = dplyr::lead(.data$ep_before, 2)
+      lead_ep_before = .lead_play(.data$ep_before, .data$play_type, 1),
+      lead_ep_before2 = .lead_play(.data$ep_before, .data$play_type, 2)
     ) |>
     dplyr::ungroup()
 
@@ -277,9 +277,10 @@
   pred_df <- pred_df |>
     dplyr::mutate(
       adj_TimeSecsRem = ifelse(.data$half == 1, 1800 + .data$TimeSecsRem, .data$TimeSecsRem),
-      turnover_vec_lag = dplyr::lag(.data$turnover_vec, 1),
-      lag_defense_score_play = dplyr::lag(.data$defense_score_play, 1),
-      play_after_turnover = ifelse(.data$turnover_vec_lag == 1 & .data$lag_defense_score_play != 1, 1, 0),
+      turnover_vec_lag = .lead_play(.data$turnover_vec, .data$play_type, -1),
+      lag_defense_score_play = .lead_play(.data$defense_score_play, .data$play_type, -1),
+      play_after_turnover = ifelse(.data$turnover_vec_lag == 1 & .data$lag_defense_score_play != 1 &
+                                     !(.data$play_type %in% "Timeout"), 1, 0),
       EPA = NA_real_,
       def_EPA = NA_real_,
       home_EPA = NA_real_,

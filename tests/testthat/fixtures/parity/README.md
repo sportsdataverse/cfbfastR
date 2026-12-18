@@ -464,3 +464,25 @@ position groups with the most targets, cut from the `espn_cfb_usage_players` and
 carries `rush_epa`, `target_epa`, `epa_per_rush` and `epa_per_target`; the 2026 files from the asset
 published 2026-12-01, before that split, which has none of the four. The injuries file is the first 3
 rows of the published `espn_cfb_injuries` 2026 asset. Re-capture from sdv-py; do not hand-edit them.
+
+`timeout_next_play_feed.parquet` and `timeout_next_play_oracle.parquet` — captured 2026-12-16 offline from the
+banked ESPN summaries of games 401860914, 401864518 and 401856679 in cfbfastR-cfb-raw (`cfb/json/raw/`); they drive
+`test-parity_timeout_next_play.R`. The feed is the 523-row frame `espn_cfb_pbp_v2(epa_wpa = TRUE)` hands to
+`.run_epa_wpa()` (no roster, participants or betting line). The oracle is sportsdataverse-py `dd5ab7409de` (main):
+its play type, `change_of_pos_team`, `is_turnover`, `EPA` and end spot for the same plays (511 rows; sdv-py drops the
+period markers). The games hold a timeout by either team after a fumble the offense recovered, a kickoff touchback, an
+interception, a punt and a fourth-down stop. Re-capture: `python data-raw/parity_timeout_next_play_oracle.py` (env
+`SDV_PY_ROOT`, `CFB_RAW_JSON`) and `Rscript data-raw/parity_timeout_next_play_feed.R` (env `CFB_RAW_JSON`); do not
+hand-edit either file.
+
+`timeout_final_wp.csv` contains the last snap through the closing marker for the nine games with a
+trailing timeout in the Dec 18 sample. The game and play IDs are in the file. Inputs come from the
+full ESPN engine replay of the stored summaries in `cfbfastR-cfb-raw/cfb/json/raw`, immediately before
+`.pbp_wpa_calcs_naive()`. The `oracle_after` column is `wp_after` from sportsdataverse-py 28996e51a48,
+matched by play ID. The oracle omits closing markers. Both the naive and spread-aware estimates must
+end at the recorded outcome on the last play, including the overtime missed kick.
+
+`timeout_drive_markers.csv` captures the four plays around each of two ESPN period markers. On
+401862783461 a missed field goal and timeout lead into halftime. On 401756948407 a punt ends the
+quarter. Rows retain feed order from the Dec 18 raw-summary replay even when IDs are out of order.
+In each case the new drive starts on the next live play.

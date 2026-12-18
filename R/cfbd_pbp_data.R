@@ -1144,6 +1144,7 @@ NULL
 #' # To score a frame of your own, see ?calculate_cfb_models.
 
 add_play_counts <- function(play_df) {
+  has_ot_counts <- all(c("timeout_window", ".ot_start_off", ".ot_start_def") %in% names(play_df))
   ## --Play type vectors------
   penalty <- c(
     "Penalty",
@@ -1385,6 +1386,17 @@ add_play_counts <- function(play_df) {
       off_timeouts_rem_before = ifelse(.data$half_play_number == 1, 3, .data$off_timeouts_rem_before),
       def_timeouts_rem_before = ifelse(.data$lag_offense_play == .data$offense_play, .data$lag_def_timeouts, .data$lag_off_timeouts),
       def_timeouts_rem_before = ifelse(.data$half_play_number == 1, 3, .data$def_timeouts_rem_before),
+      # ESPN already calculated the OT start balances in feed order,
+      # including games where multiple overtimes all say period 5.
+      off_timeouts_rem_before = if (!!has_ot_counts) {
+        ifelse(.data$period >= 5, .data$.ot_start_off, .data$off_timeouts_rem_before)
+      } else .data$off_timeouts_rem_before,
+      def_timeouts_rem_before = if (!!has_ot_counts) {
+        ifelse(.data$period >= 5, .data$.ot_start_def, .data$def_timeouts_rem_before)
+      } else .data$def_timeouts_rem_before,
+      .ot_start_off = NULL,
+      .ot_start_def = NULL,
+      timeout_window = NULL,
       off_timeout_called = ifelse(.data$offense_timeouts != .data$off_timeouts_rem_before, 1, 0),
       def_timeout_called = ifelse(.data$defense_timeouts != .data$def_timeouts_rem_before, 1, 0),
       #--- Lags/Leads down, distance, yards_to_goal, TimeSecsRem ----
@@ -1568,29 +1580,9 @@ clean_drive_dat <- function(play_df) {
       #                                      (.data$lag_scoring_play2 == 1 & .data$kickoff_play == 1 &
       #                                        (.data$lag_play_type %in% c("Timeout","End Period")) &
       #                                        !(.data$lag_play_type2 %in% c("Timeout","End Period")) ) , 1, 0))),
-      drive_numbers = dplyr::case_when(
-        #---- Drive Definition ----
-        # 1) start of half plays start drives
-        .data$half_event_number == 1 ~ 1,
-        # 2-L.I) start by change of pos_team
-        !(.data$lag_play_type %in% c("Timeout", "End Period")) & #    condition: has play event 1 row prior
-          .data$lag_change_of_pos_team == 1 &
-          (.data$lag_punt == 1 | .data$lag_downs_turnover == 1 | .data$lag_turnover_vec == 1) ~ 1,
-        # 2-L.II) start by change of pos_team with 1 non-play event in between
-        (.data$lag_play_type %in% c("Timeout", "End Period")) & #     condition: has non-play event 1 row prior, looks 2 rows back
-          .data$lag_change_of_pos_team2 == 1 &
-          !(.data$lag_play_type2 %in% c("Timeout", "End Period")) &
-          (.data$lag_punt2 == 1 | .data$lag_downs_turnover2 == 1 | .data$lag_turnover_vec2 == 1) ~ 1,
-        # 3-L.I) start by opponent scoring play
-        .data$kickoff_play == 1 ~ 1,
-        # 3-L.II) start by opponent scoring play
-        !(.data$lag_play_type %in% c("Timeout", "End Period")) & #    condition: has play event 1 row prior
-          .data$lag_scoring_play == 1 & .data$kickoff_play == 1 ~ 1,
-        # 3-L.III) start by opponent scoring play with 1 non-play event in between
-        (.data$lag_play_type %in% c("Timeout", "End Period")) & #     condition: has non-play event 1 row prior, looks 2 rows back
-          !(.data$lag_play_type2 %in% c("Timeout", "End Period")) &
-          .data$lag_scoring_play2 == 1 & .data$kickoff_play == 1 ~ 1,
-        TRUE ~ 0
+      drive_numbers = .drive_starts(
+        .data$play_type, .data$half_event_number == 1, .data$kickoff_play,
+        .data$change_of_pos_team == 1 & (.data$punt == 1 | .data$downs_turnover == 1 | .data$turnover_vec == 1)
       ),
       number_of_drives = cumsum(.data$drive_numbers),
       pts_scored = dplyr::case_when(

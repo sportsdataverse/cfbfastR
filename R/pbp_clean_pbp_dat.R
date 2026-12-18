@@ -463,9 +463,9 @@
       lag_play_type3 = dplyr::lag(.data$play_type, 3),
       lag_play_type2 = dplyr::lag(.data$play_type, 2),
       lag_play_type = dplyr::lag(.data$play_type, 1),
-      lead_play_type = dplyr::lead(.data$play_type, 1),
-      lead_play_type2 = dplyr::lead(.data$play_type, 2),
-      lead_play_type3 = dplyr::lead(.data$play_type, 3)
+      lead_play_type = .lead_play(.data$play_type, .data$play_type, 1),
+      lead_play_type2 = .lead_play(.data$play_type, .data$play_type, 2),
+      lead_play_type3 = .lead_play(.data$play_type, .data$play_type, 3)
     )
   play_df[c(".pen_completion", ".run_text", ".both", ".pass_ruling", ".fr_type", ".fr_pick", ".fumble_throw")] <- NULL
   return(play_df)

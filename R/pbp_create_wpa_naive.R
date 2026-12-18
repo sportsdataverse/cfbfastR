@@ -66,6 +66,30 @@
   df
 }
 
+# With a trailing timeout the second non-timeout state can be past
+# the end of the game. Only a closing marker with a decisive final
+# score settles the preceding play. Never infer a result on a live cut.
+.timeout_final_wp <- function(df) {
+  n <- nrow(df)
+  result <- rep(NA_real_, n)
+  if (!all(c("period", "TimeSecsRem", "plays_home_score", "plays_away_score") %in% names(df))) {
+    return(result)
+  }
+  if (n < 3L || !df$play_type[n] %in% c("End of Game", "End Period") ||
+      !df$play_type[n - 1L] %in% "Timeout" ||
+      !isTRUE(df$period[n] >= 4 & df$TimeSecsRem[n] == 0)) return(result)
+  plays <- which(!df$play_type[-n] %in% "Timeout")
+  if (!length(plays)) return(result)
+  i <- utils::tail(plays, 1L)
+  if (!isTRUE(df$end_of_half[i] == 1) || is.na(df$pos_team[i]) ||
+      is.na(df$home[i])) return(result)
+  margin <- df$plays_home_score[n] - df$plays_away_score[n]
+  if (isTRUE(abs(margin) > 0)) {
+    result[i] <- as.numeric((margin > 0) == (df$pos_team[i] == df$home[i]))
+  }
+  result
+}
+
 #' Modular PBP -- WPA overlays for an arbitrary win-probability column
 #'
 #' The differencing is not a plain `lead(wp) - wp`: possession changes flip the
@@ -85,8 +109,8 @@
 #' @keywords internal
 #' @noRd
 .wpa_overlay <- function(df, wp) {
-  lead_wp <- dplyr::lead(wp, 1)
-  lead_wp2 <- dplyr::lead(wp, 2)
+  lead_wp <- .lead_play(wp, df$play_type, 1)
+  lead_wp2 <- .lead_play(wp, df$play_type, 2)
 
   wpa_base <- lead_wp - wp
   wpa_base_nxt <- lead_wp2 - wp
@@ -105,7 +129,7 @@
     df$play_type == "Timeout", wpa_base,
   ifelse(wpa_change_ind == 1, wpa_change, wpa_base))))
 
-  ifelse(df$play_type %in% "Timeout" & !is.na(wp), 0,
+  wpa <- ifelse(df$play_type %in% "Timeout" & !is.na(wp), 0,
   ifelse(df$end_of_half == 1 & df$play_type != "Timeout",
     wpa_half_end,
     ifelse((df$lead_play_type %in% c("End Period", "End of Half")) & df$change_of_pos_team == 0,
@@ -116,6 +140,7 @@
       )
     )
   ))
+  dplyr::coalesce(wpa, .timeout_final_wp(df) - wp)
 }
 
 #' Modular PBP -- per-game WPA calculations
@@ -129,6 +154,7 @@
 .pbp_wpa_calcs_naive <- function(df) {
   df2 <- df |>
     dplyr::mutate(
+      .timeout_result = .timeout_final_wp(df),
       def_wp_before = 1 - .data$wp_before,
       home_wp_before = dplyr::if_else(.data$pos_team == .data$home,
         .data$wp_before,
@@ -140,8 +166,8 @@
       )
     ) |>
     dplyr::mutate(
-      lead_wp_before = dplyr::lead(.data$wp_before, 1),
-      lead_wp_before2 = dplyr::lead(.data$wp_before, 2),
+      lead_wp_before = .lead_play(.data$wp_before, .data$play_type, 1),
+      lead_wp_before2 = .lead_play(.data$wp_before, .data$play_type, 2),
       # base wpa
       wpa_base = .data$lead_wp_before - .data$wp_before,
       wpa_base_nxt = .data$lead_wp_before2 - .data$wp_before,
@@ -177,6 +203,8 @@
           )
         )
       )),
+      wpa = dplyr::coalesce(.data$wpa, .data$.timeout_result - .data$wp_before),
+      .timeout_result = NULL,
       wp_after = .data$wp_before + .data$wpa,
       def_wp_after = 1 - .data$wp_after,
       home_wp_after = ifelse(.data$pos_team == .data$home,
