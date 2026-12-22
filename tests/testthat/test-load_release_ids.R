@@ -93,16 +93,19 @@ test_that("season floors match the published release files", {
 
   load_espn_cfb_power_index(2005)
   load_cfb_returning_production(2004)
+  load_cfb_team_talent(2004)
   load_cfb_schedule_crosswalk(c(2004, 2010, 2013))
   load_cfb_teams_crosswalk(2004)
   expect_equal(basename(urls), c(
     "power_index_2005.rds", "cfb_returning_production_2004.parquet",
+    "cfb_team_talent_2004.parquet",
     "cfb_schedule_crosswalk_2004.parquet", "cfb_schedule_crosswalk_2010.parquet",
     "cfb_schedule_crosswalk_2013.parquet", "cfb_teams_crosswalk_2004.parquet"
   ))
 
   expect_error(load_espn_cfb_power_index(2004))
   expect_error(load_cfb_returning_production(2003))
+  expect_error(load_cfb_team_talent(2003))
   # the crosswalk tag has no files for 2005-2009 or 2011-2012
   expect_error(load_cfb_schedule_crosswalk(2005))
   expect_error(load_cfb_teams_crosswalk(2011))

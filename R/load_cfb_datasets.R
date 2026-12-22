@@ -340,7 +340,7 @@ NULL
 #'   Loads the 247Sports team talent composite -- one row per team-season.
 #'   Published to the
 #'   `cfb_team_talent` release tag on the sportsdataverse-data repo.
-#' @param seasons A vector of 4-digit years associated with given college football seasons. Published coverage runs 2005 through the most recent season. Pass `seasons = TRUE` for every published season. (Min: 2005)
+#' @param seasons A vector of 4-digit years associated with given college football seasons. Published coverage runs 2004 through the most recent season. The composite sums four recruiting classes, and 247Sports rated few of the 2001 class, so 2004 values run low; compare them with later seasons with care. Pass `seasons = TRUE` for every published season. (Min: 2004)
 #' @param ... Additional arguments passed to an underlying function that
 #'   writes the season data into a database.
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
@@ -363,7 +363,7 @@ NULL
 #'
 #' @examples
 #' \donttest{
-#'   try(load_cfb_team_talent(2005))
+#'   try(load_cfb_team_talent(2004))
 #' }
 #' @export
 load_cfb_team_talent <- function(seasons = most_recent_cfb_season(), ...,
@@ -377,10 +377,10 @@ load_cfb_team_talent <- function(seasons = most_recent_cfb_season(), ...,
   if (!is.null(dbConnection) && !is.null(tablename)) in_db <- TRUE else in_db <- FALSE
 
   default <- missing(seasons) || isTRUE(seasons)
-  if (isTRUE(seasons)) seasons <- 2005:most_recent_cfb_season()
+  if (isTRUE(seasons)) seasons <- 2004:most_recent_cfb_season()
 
   stopifnot(is.numeric(seasons),
-            all(seasons >= 2005),
+            all(seasons >= 2004),
             all(seasons <= most_recent_cfb_season()))
 
   urls <- paste0("https://github.com/sportsdataverse/sportsdataverse-data/releases/download/",
@@ -488,7 +488,7 @@ NULL
 #'   Loads recruiting-based team projections -- one row per team-season with
 #'   talent-derived projection inputs. Published to the
 #'   `cfb_recruiting_proj` release tag on the sportsdataverse-data repo.
-#' @param seasons A vector of 4-digit years associated with given college football seasons. Published coverage runs 2016 through the most recent season. Pass `seasons = TRUE` for every published season. (Min: 2016)
+#' @param seasons A vector of 4-digit years associated with given college football seasons. Published coverage runs 2016 through 2025; a later season has no file until its projections are published, so the default (the current season) returns an empty table with a warning. Pass `seasons = TRUE` for every season from 2016. (Min: 2016)
 #' @param ... Additional arguments passed to an underlying function that
 #'   writes the season data into a database.
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]

@@ -12,7 +12,7 @@ load_cfb_recruiting_proj(
 )
 }
 \arguments{
-\item{seasons}{A vector of 4-digit years associated with given college football seasons. Published coverage runs 2016 through the most recent season. Pass \code{seasons = TRUE} for every published season. (Min: 2016)}
+\item{seasons}{A vector of 4-digit years associated with given college football seasons. Published coverage runs 2016 through 2025; a later season has no file until its projections are published, so the default (the current season) returns an empty table with a warning. Pass \code{seasons = TRUE} for every season from 2016. (Min: 2016)}
 
 \item{...}{Additional arguments passed to an underlying function that
 writes the season data into a database.}
