@@ -12,7 +12,7 @@ load_cfb_team_talent(
 )
 }
 \arguments{
-\item{seasons}{A vector of 4-digit years associated with given college football seasons. Published coverage runs 2005 through the most recent season. Pass \code{seasons = TRUE} for every published season. (Min: 2005)}
+\item{seasons}{A vector of 4-digit years associated with given college football seasons. Published coverage runs 2004 through the most recent season. The composite sums four recruiting classes, and 247Sports rated few of the 2001 class, so 2004 values run low; compare them with later seasons with care. Pass \code{seasons = TRUE} for every published season. (Min: 2004)}
 
 \item{...}{Additional arguments passed to an underlying function that
 writes the season data into a database.}
@@ -44,7 +44,7 @@ Published to the
 }
 \examples{
 \donttest{
-  try(load_cfb_team_talent(2005))
+  try(load_cfb_team_talent(2004))
 }
 }
 \author{

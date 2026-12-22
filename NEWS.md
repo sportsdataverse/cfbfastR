@@ -783,6 +783,12 @@ all four rule eras — 20 output columns, agreeing to 1e-5.
   accepts 2004, and `load_cfb_schedule_crosswalk()` / `load_cfb_teams_crosswalk()`
   accept 2004, 2010 and 2013 (floor 2014 before) and reject the seasons the
   release has no file for. (#197)
+- `load_cfb_team_talent()` accepts 2004 (floor 2005 before), so `seasons = TRUE`
+  returns every published season. The 2004 composite runs low: it counts the
+  2001 recruiting class, few of whose players 247Sports rated. The help pages of
+  `load_cfb_recruiting_proj()` (published 2016-2025) and
+  `load_espn_cfb_model_pbp()` (2004 through the current season) now state the
+  seasons that are published.
 - `?cfbd_api_key` no longer lists `register_cfbd()` as a function. It is a help
   page; the functions are `cfbd_key()`, `has_cfbd_key()` and
   `cfbd_api_key_info()`. (#197)
