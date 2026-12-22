@@ -69,8 +69,8 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_player_aliases())
 #> ── college football provider player id aliases from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-18 23:07:03 UTC
-#> # A tibble: 575,951 × 12
+#> ℹ Data updated: 2026-12-22 03:54:03 UTC
+#> # A tibble: 575,327 × 12
 #>    league athlete_id athlete_id_source source    source_player_id team_id
 #>    <chr>  <chr>      <chr>             <chr>     <chr>            <chr>  
 #>  1 cfb    -1000047   espn              on3       122839           2005   
@@ -83,7 +83,7 @@ Saiem Gilani
 #>  8 cfb    -1000359   espn              sports247 46081010         2006   
 #>  9 cfb    -1000379   espn              on3       119737           2006   
 #> 10 cfb    -1000379   espn              sports247 46050769         2006   
-#> # ℹ 575,941 more rows
+#> # ℹ 575,317 more rows
 #> # ℹ 6 more variables: source_team_id <chr>, valid_from <int>, valid_to <int>,
 #> #   match_method <chr>, match_confidence <dbl>, evidence <chr>
 # }

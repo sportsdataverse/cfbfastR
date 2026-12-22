@@ -71,26 +71,26 @@ Other Yahoo CFB Functions:
 # \donttest{
   try(yahoo_cfb_player_season_stats(season = 2024, count = 10))
 #> ── Player season stats from Yahoo Sports (shangrila) ───────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-18 23:12:49 UTC
+#> ℹ Data updated: 2026-12-22 03:59:11 UTC
 #> # A tibble: 10 × 89
-#>    player_id      display_name     team  team_abbreviation points_scored_kicking
-#>    <chr>          <chr>            <chr> <chr>             <chr>                
-#>  1 ncaaf.p.64742  Trey Sanders     TCU   TCU               NA                   
-#>  2 ncaaf.p.176026 Alexander Diggs  Kenn… KENN              NA                   
-#>  3 ncaaf.p.177536 Carson Kent      Pitt… PITT              NA                   
-#>  4 ncaaf.p.218709 Eric Goins       Notr… ND                0                    
-#>  5 ncaaf.p.220824 Rico Watson III  Sout… S FLA             NA                   
-#>  6 ncaaf.p.263248 Cam McCormick    Miam… MIA               NA                   
-#>  7 ncaaf.p.264043 Danarius Johnson Kenn… KENN              NA                   
-#>  8 ncaaf.p.270875 Keenan Pili      Tenn… TENN              NA                   
-#>  9 ncaaf.p.276361 Spencer Curtis   Hawa… HAW               NA                   
-#> 10 ncaaf.p.276368 Logan Lutui      BYU   BYU               NA                   
-#> # ℹ 84 more variables: games_punting <chr>, field_goals_20_to_29 <chr>,
-#> #   targets <chr>, return_yards_per_kickoff <chr>,
-#> #   field_goals_made_40_49 <chr>, all_purpose_yards <chr>,
-#> #   extra_point_attempts <chr>, field_goals_40_to_49 <chr>,
-#> #   rushing_touchdowns <chr>, passing_yards <chr>,
-#> #   receiving_yards_per_reception <chr>, passing_completions <chr>,
-#> #   field_goals_0_to_19 <chr>, rushing_yards_per_game <chr>, …
+#>    player_id      display_name    team  team_abbreviation rushing_yards_per_at…¹
+#>    <chr>          <chr>           <chr> <chr>             <chr>                 
+#>  1 ncaaf.p.64742  Trey Sanders    TCU   TCU               3.5                   
+#>  2 ncaaf.p.176026 Alexander Diggs Kenn… KENN              3.2                   
+#>  3 ncaaf.p.177536 Carson Kent     Pitt… PITT              NA                    
+#>  4 ncaaf.p.218709 Eric Goins      Notr… ND                NA                    
+#>  5 ncaaf.p.220824 Rico Watson III Sout… S FLA             NA                    
+#>  6 ncaaf.p.263248 Cam McCormick   Miam… MIA               NA                    
+#>  7 ncaaf.p.264043 Danarius Johns… Kenn… KENN              NA                    
+#>  8 ncaaf.p.270875 Keenan Pili     Tenn… TENN              NA                    
+#>  9 ncaaf.p.276361 Spencer Curtis  Hawa… HAW               NA                    
+#> 10 ncaaf.p.276368 Logan Lutui     BYU   BYU               NA                    
+#> # ℹ abbreviated name: ¹​rushing_yards_per_attempt
+#> # ℹ 84 more variables: games_kicking <chr>, extra_points_made <chr>,
+#> #   interception_return_touchdowns <chr>, games_defense <chr>,
+#> #   field_goal_attempts_30_39 <chr>, rushing_attempts_per_game <chr>,
+#> #   longest_reception <chr>, field_goal_attempts_0_19 <chr>,
+#> #   points_scored_kicking <chr>, passing_interceptions <chr>,
+#> #   field_goals_40_to_49 <chr>, receiving_yards_per_game <chr>, …
 # }
 ```

@@ -36,20 +36,20 @@ A `cfbfastR`-tagged tibble with one row per (category, leader):
 # \donttest{
   try(fox_cfb_team_stats(team_id = "11"))
 #> ── Team stat leaders from Fox Sports (Bifrost) ─────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-18 23:06:42 UTC
+#> ℹ Data updated: 2026-12-22 03:53:47 UTC
 #> # A tibble: 23 × 6
 #>    team_id category     stat                    stat_abbreviation player   value
 #>    <chr>   <chr>        <chr>                   <chr>             <chr>    <chr>
-#>  1 11      PLAYER STATS Passing Yards           PYDS              Darian … 3,970
-#>  2 11      PLAYER STATS Passing Touchdowns      PTD               Darian … 36   
-#>  3 11      PLAYER STATS Rushing Yards           RYDS              Mark Fl… 716  
-#>  4 11      PLAYER STATS Rushing Touchdowns      RTD               Mark Fl… 15   
-#>  5 11      PLAYER STATS Receiving Yards         RECYDS            Malachi… 1,179
+#>  1 11      PLAYER STATS Passing Yards           PYDS              Darian … 4,330
+#>  2 11      PLAYER STATS Passing Touchdowns      PTD               Darian … 38   
+#>  3 11      PLAYER STATS Rushing Yards           RYDS              Mark Fl… 744  
+#>  4 11      PLAYER STATS Rushing Touchdowns      RTD               Mark Fl… 16   
+#>  5 11      PLAYER STATS Receiving Yards         RECYDS            Malachi… 1,269
 #>  6 11      PLAYER STATS Receiving Touchdowns    RECTD             Malachi… 13   
-#>  7 11      PLAYER STATS Kicking Points          PTS               Jake We… 105  
-#>  8 11      PLAYER STATS Kick Return Yards       KR YDS            Somouri… 189  
-#>  9 11      PLAYER STATS Punt Return Yards       PR YDS            Malachi… 69   
-#> 10 11      PLAYER STATS Defensive Interceptions DEF INT           Bryce F… 2    
+#>  7 11      PLAYER STATS Kicking Points          PTS               Jake We… 114  
+#>  8 11      PLAYER STATS Kick Return Yards       KR YDS            Somouri… 212  
+#>  9 11      PLAYER STATS Punt Return Yards       PR YDS            Malachi… 70   
+#> 10 11      PLAYER STATS Defensive Interceptions DEF INT           JJ Dunn… 3    
 #> # ℹ 13 more rows
 # }
 ```

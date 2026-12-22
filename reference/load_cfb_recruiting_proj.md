@@ -20,8 +20,10 @@ load_cfb_recruiting_proj(
 - seasons:
 
   A vector of 4-digit years associated with given college football
-  seasons. Published coverage runs 2016 through the most recent season.
-  Pass `seasons = TRUE` for every published season. (Min: 2016)
+  seasons. Published coverage runs 2016 through 2025; a later season has
+  no file until its projections are published, so the default (the
+  current season) returns an empty table with a warning. Pass
+  `seasons = TRUE` for every season from 2016. (Min: 2016)
 
 - ...:
 
@@ -64,7 +66,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_recruiting_proj(2016))
 #> ── college football recruiting projections from the SportsDataverse data repo ──
-#> ℹ Data updated: 2026-12-18 23:07:09 UTC
+#> ℹ Data updated: 2026-12-22 03:54:07 UTC
 #> # A tibble: 201 × 5
 #>    season team_id pred_wins pred_margin pred_net_epa
 #>     <int> <chr>       <dbl>       <dbl>        <dbl>

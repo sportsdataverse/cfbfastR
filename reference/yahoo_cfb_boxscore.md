@@ -6449,7 +6449,7 @@ Other Yahoo CFB Functions:
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$gametimeTicketUrl
-#> [1] "https://gametime.co/college-football/cornhuskers-at-hawkeyes-tickets/11-27-2026-iowa-city-ia-kinnick-stadium/events/694894c09aa21531736175d2?utm_campaign=yahoo_integration&utm_source=yahoo"
+#> [1] "https://gametime.co/college-football/panthers-at-cornhuskers-tickets/9-18-2027-lincoln-ne-memorial-stadium-nebraska/events/6b1cb6199cecc16dab32a2d5?utm_campaign=yahoo_integration&utm_source=yahoo"
 #> 
 #> $data$games[[1]]$homeTeam$injuredPlayers
 #> list()
@@ -10501,7 +10501,7 @@ Other Yahoo CFB Functions:
 #> [1] "ncaaf.t.29"
 #> 
 #> $data$games[[1]]$awayTeamLineup[[17]]$player$uniformNumber
-#> [1] "83"
+#> NULL
 #> 
 #> $data$games[[1]]$awayTeamLineup[[17]]$player$positionIds
 #> $data$games[[1]]$awayTeamLineup[[17]]$player$positionIds[[1]]
@@ -10914,7 +10914,7 @@ Other Yahoo CFB Functions:
 #> [1] "ncaaf.t.29"
 #> 
 #> $data$games[[1]]$awayTeamLineup[[22]]$player$uniformNumber
-#> [1] "0"
+#> NULL
 #> 
 #> $data$games[[1]]$awayTeamLineup[[22]]$player$positionIds
 #> $data$games[[1]]$awayTeamLineup[[22]]$player$positionIds[[1]]

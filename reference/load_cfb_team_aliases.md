@@ -69,8 +69,8 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_team_aliases())
 #> ── college football provider team id and name aliases from the SportsDataverse d
-#> ℹ Data updated: 2026-12-18 23:07:21 UTC
-#> # A tibble: 6,777 × 12
+#> ℹ Data updated: 2026-12-22 03:54:15 UTC
+#> # A tibble: 3,887 × 12
 #>    league team_id team_id_source source source_id    id_kind name_kind    value 
 #>    <chr>  <chr>   <chr>          <chr>  <chr>        <chr>   <chr>        <chr> 
 #>  1 cfb    101     espn           cfbd   101          team    NA           NA    
@@ -81,9 +81,9 @@ Saiem Gilani
 #>  6 cfb    101784  espn           fox    798          team    abbreviation ERSK  
 #>  7 cfb    101784  espn           fox    798          team    name         ERSKI…
 #>  8 cfb    101784  espn           yahoo  ncaaf.t.2631 team    abbreviation ERSK  
-#>  9 cfb    101784  espn           yahoo  ncaaf.t.2631 team    abbreviation ERSK  
-#> 10 cfb    101784  espn           yahoo  ncaaf.t.2631 team    abbreviation ERSK  
-#> # ℹ 6,767 more rows
+#>  9 cfb    101784  espn           yahoo  ncaaf.t.2631 team    name         Erski…
+#> 10 cfb    103     espn           cbs    493          team    NA           NA    
+#> # ℹ 3,877 more rows
 #> # ℹ 4 more variables: valid_from <int>, valid_to <int>, match_method <chr>,
 #> #   evidence <chr>
 # }

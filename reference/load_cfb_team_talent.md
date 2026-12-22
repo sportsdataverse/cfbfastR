@@ -20,8 +20,11 @@ load_cfb_team_talent(
 - seasons:
 
   A vector of 4-digit years associated with given college football
-  seasons. Published coverage runs 2005 through the most recent season.
-  Pass `seasons = TRUE` for every published season. (Min: 2005)
+  seasons. Published coverage runs 2004 through the most recent season.
+  The composite sums four recruiting classes, and 247Sports rated few of
+  the 2001 class, so 2004 values run low; compare them with later
+  seasons with care. Pass `seasons = TRUE` for every published season.
+  (Min: 2004)
 
 - ...:
 
@@ -64,22 +67,22 @@ Saiem Gilani
 
 ``` r
 # \donttest{
-  try(load_cfb_team_talent(2005))
+  try(load_cfb_team_talent(2004))
 #> ── college football team talent composite from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-18 23:07:24 UTC
+#> ℹ Data updated: 2026-12-22 03:54:17 UTC
 #> # A tibble: 121 × 7
 #>    season team_id team   talent_composite talent_rank blue_chip_ratio n_recruits
 #>     <int>   <int> <chr>             <dbl>       <int>           <dbl>      <int>
-#>  1   2005      52 Flori…            1344.           1           0.632         87
-#>  2   2005      30 USC T…            1335.           2           0.598         82
-#>  3   2005    2390 Miami…            1299.           3           0.593         86
-#>  4   2005    2633 Tenne…            1275.           4           0.521         94
-#>  5   2005     201 Oklah…            1261.           5           0.558         77
-#>  6   2005      57 Flori…            1255.           6           0.489         88
-#>  7   2005      61 Georg…            1247.           7           0.418         91
-#>  8   2005      99 LSU T…            1236.           8           0.517         89
-#>  9   2005     130 Michi…            1213.           9           0.525         80
-#> 10   2005     194 Ohio …            1212.          10           0.544         79
+#>  1   2004      52 Flori…            1292.           1           0.662         74
+#>  2   2004      99 LSU T…            1256.           2           0.451        102
+#>  3   2004    2390 Miami…            1245.           3           0.579         76
+#>  4   2004      30 USC T…            1203.           4           0.482         83
+#>  5   2004    2633 Tenne…            1188.           5           0.456         90
+#>  6   2004     251 Texas…            1186.           6           0.488         84
+#>  7   2004     194 Ohio …            1186.           7           0.488         80
+#>  8   2004     201 Oklah…            1166.           8           0.440         84
+#>  9   2004      57 Flori…            1158.           9           0.420         88
+#> 10   2004     130 Michi…            1157.          10           0.5           80
 #> # ℹ 111 more rows
 # }
 ```

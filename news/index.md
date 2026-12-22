@@ -1033,6 +1033,16 @@ equivalents across all four rule eras — 20 output columns, agreeing to
   accept 2004, 2010 and 2013 (floor 2014 before) and reject the seasons
   the release has no file for.
   ([\#197](https://github.com/sportsdataverse/cfbfastR/issues/197))
+- [`load_cfb_team_talent()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_team_talent.md)
+  accepts 2004 (floor 2005 before), so `seasons = TRUE` returns every
+  published season. The 2004 composite runs low: it counts the 2001
+  recruiting class, few of whose players 247Sports rated. The help pages
+  of
+  [`load_cfb_recruiting_proj()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_recruiting_proj.md)
+  (published 2016-2025) and
+  [`load_espn_cfb_model_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_model_pbp.md)
+  (2004 through the current season) now state the seasons that are
+  published.
 - [`?cfbd_api_key`](https://cfbfastR.sportsdataverse.org/reference/cfbd_api_key.md)
   no longer lists
   [`register_cfbd()`](https://cfbfastR.sportsdataverse.org/reference/register_cfbd.md)

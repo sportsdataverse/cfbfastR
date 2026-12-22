@@ -77,8 +77,8 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_team_group_seasons(2024))
 #> ── college football team conference membership by season from the SportsDatavers
-#> ℹ Data updated: 2026-12-18 23:07:23 UTC
-#> # A tibble: 677 × 11
+#> ℹ Data updated: 2026-12-22 03:54:16 UTC
+#> # A tibble: 674 × 11
 #>    league season team_id team_id_source team_name   subdivision_id conference_id
 #>    <chr>   <int> <chr>   <chr>          <chr>       <chr>          <chr>        
 #>  1 cfb      2024 101     espn           Eureka      cfb:d3         cfb:nacc     
@@ -91,7 +91,7 @@ Saiem Gilani
 #>  8 cfb      2024 109     espn           MIT         cfb:d3         cfb:newmac   
 #>  9 cfb      2024 109418  espn           Finlandia … cfb:d3         cfb:upper-mi…
 #> 10 cfb      2024 11      espn           Colorado M… cfb:d2         cfb:rocky-mo…
-#> # ℹ 667 more rows
+#> # ℹ 664 more rows
 #> # ℹ 4 more variables: division_id <chr>, source <chr>, sources_agree <lgl>,
 #> #   notes <chr>
 # }

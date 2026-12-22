@@ -21,10 +21,10 @@ load_espn_cfb_model_pbp(
 - seasons:
 
   A vector of 4-digit years associated with given college football
-  seasons. Published coverage runs 2004 through 2025; the current season
-  has no file until it is built, so the default (the current season)
-  returns an empty table with a warning. Pass `seasons = TRUE` for every
-  season from 2004. (Min: 2004)
+  seasons. Published coverage runs 2004 through the most recent season.
+  Early in a new season, until its first file is published, a default
+  load warns and returns no rows for it. Pass `seasons = TRUE` for every
+  published season. (Min: 2004)
 
 - ...:
 
@@ -105,7 +105,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_model_pbp(2004))
 #> ── college football model-enriched play-by-play from the SportsDataverse data re
-#> ℹ Data updated: 2026-12-18 23:08:10 UTC
+#> ℹ Data updated: 2026-12-22 03:54:47 UTC
 #> # A tibble: 87,214 × 48
 #>      game_id id     sequenceNumber game_play_number drive.id season  week period
 #>        <int> <chr>           <int>            <int> <chr>     <int> <int>  <int>

@@ -44,20 +44,20 @@ A `cfbfastR`-tagged tibble with one row per (game, stat):
 # \donttest{
   try(fox_cfb_team_gamelog(team_id = "11"))
 #> ── Team game log from Fox Sports (Bifrost) ─────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-18 23:06:40 UTC
+#> ℹ Data updated: 2026-12-22 03:53:45 UTC
 #> # A tibble: 340 × 8
-#>    team_id season_type    category game_id game_date opponent stat     value
-#>    <chr>   <chr>          <chr>    <chr>   <chr>     <chr>    <chr>    <chr>
-#>  1 11      REGULAR SEASON passing  44500   12/5      WAKE     comp     28   
-#>  2 11      REGULAR SEASON passing  44500   12/5      WAKE     att      32   
-#>  3 11      REGULAR SEASON passing  44500   12/5      WAKE     pct      87.5 
-#>  4 11      REGULAR SEASON passing  44500   12/5      WAKE     yds      222  
-#>  5 11      REGULAR SEASON passing  44500   12/5      WAKE     pyds_att 10.9 
-#>  6 11      REGULAR SEASON passing  44500   12/5      WAKE     td       2    
-#>  7 11      REGULAR SEASON passing  44500   12/5      WAKE     int      0    
-#>  8 11      REGULAR SEASON passing  44500   12/5      WAKE     sck      1    
-#>  9 11      REGULAR SEASON passing  44500   12/5      WAKE     yds_2    8    
-#> 10 11      REGULAR SEASON passing  44500   12/5      WAKE     qbr      166.4
+#>    team_id season_type category game_id game_date opponent stat     value
+#>    <chr>   <chr>       <chr>    <chr>   <chr>     <chr>    <chr>    <chr>
+#>  1 11      POSTSEASON  passing  44462   12/19     TTU      comp     41   
+#>  2 11      POSTSEASON  passing  44462   12/19     TTU      att      55   
+#>  3 11      POSTSEASON  passing  44462   12/19     TTU      pct      74.5 
+#>  4 11      POSTSEASON  passing  44462   12/19     TTU      yds      360  
+#>  5 11      POSTSEASON  passing  44462   12/19     TTU      pyds_att 7.1  
+#>  6 11      POSTSEASON  passing  44462   12/19     TTU      td       2    
+#>  7 11      POSTSEASON  passing  44462   12/19     TTU      int      0    
+#>  8 11      POSTSEASON  passing  44462   12/19     TTU      sck      5    
+#>  9 11      POSTSEASON  passing  44462   12/19     TTU      yds_2    35   
+#> 10 11      POSTSEASON  passing  44462   12/19     TTU      qbr      141.5
 #> # ℹ 330 more rows
 # }
 ```

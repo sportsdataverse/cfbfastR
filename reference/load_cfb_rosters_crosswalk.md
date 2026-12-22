@@ -63,21 +63,21 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_rosters_crosswalk())
 #> ── college football roster id crosswalk from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-18 23:07:17 UTC
-#> # A tibble: 47,905 × 14
+#> ℹ Data updated: 2026-12-22 03:54:12 UTC
+#> # A tibble: 47,866 × 14
 #>    espn_team_id fox_team_id person_key      espn_athlete_id fox_athlete_id
 #>           <int> <chr>       <chr>                     <int> <chr>         
-#>  1          344 106         canon boone             4688755 187323        
-#>  2          344 106         fluff bothwell          5220197 222396        
-#>  3          344 106         camden capehart         5246589 251305        
-#>  4          344 106         dj chester              4923054 212007        
-#>  5          344 106         zayion cotton           5273782 251301        
-#>  6          344 106         jayden cration          5274314 251322        
-#>  7          344 106         cooper crosby           5280784 251315        
-#>  8          344 106         zion crumpton           5245413 251310        
-#>  9          344 106         wesley davis            5085239 206416        
-#> 10          344 106         isaiah dent             5218765 222855        
-#> # ℹ 47,895 more rows
+#>  1         2032 41          nasir allen             5246591 239286        
+#>  2         2032 41          cameron ambrose         5091003 205183        
+#>  3         2032 41          josh austin             5379737 251098        
+#>  4         2032 41          solomon baggett         5327235 NA            
+#>  5         2032 41          jaylen bonelli          4870601 NA            
+#>  6         2032 41          dallas boozer           5291661 251102        
+#>  7         2032 41          ezra burgess            5221070 228157        
+#>  8         2032 41          joshua burrell          4432669 NA            
+#>  9         2032 41          nana burris             4877014 234258        
+#> 10         2032 41          jabari bush             5221048 222479        
+#> # ℹ 47,856 more rows
 #> # ℹ 9 more variables: yahoo_athlete_id <chr>, name <chr>, espn_jersey <chr>,
 #> #   fox_jersey <chr>, espn_position <chr>, fox_position <chr>,
 #> #   yahoo_position <chr>, match_method <chr>, matched_sources <chr>

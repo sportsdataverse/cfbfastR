@@ -181,7 +181,7 @@ lists every function in this family.
 # downloads the EP and WP models on first use.
 try(espn_cfb_pbp_v2(game_id = 401628339, epa_wpa = TRUE))
 #> ── Play-by-play data from ESPN (core-v2) ───────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-18 23:05:28 UTC
+#> ℹ Data updated: 2026-12-22 03:52:46 UTC
 #> # A tibble: 156 × 542
 #>    season id_play    game_id game_play_number half_play_number drive_play_number
 #>     <int> <chr>      <chr>              <dbl>            <dbl>             <dbl>
