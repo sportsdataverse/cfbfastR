@@ -12,7 +12,7 @@ load_espn_cfb_model_pbp(
 )
 }
 \arguments{
-\item{seasons}{A vector of 4-digit years associated with given college football seasons. Published coverage runs 2004 through the most recent season. Pass \code{seasons = TRUE} for every published season. (Min: 2004)}
+\item{seasons}{A vector of 4-digit years associated with given college football seasons. Published coverage runs 2004 through the most recent season. Early in a new season, until its first file is published, a default load warns and returns no rows for it. Pass \code{seasons = TRUE} for every published season. (Min: 2004)}
 
 \item{...}{Additional arguments passed to an underlying function that
 writes the season data into a database.}

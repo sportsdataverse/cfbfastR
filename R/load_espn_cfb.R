@@ -2316,7 +2316,7 @@ NULL
 #'   pbp frame with the engineered features the cfbfastR EP/WP model suite
 #'   trains on. Published to the
 #'   `espn_cfb_model_pbp` release tag on the sportsdataverse-data repo.
-#' @param seasons A vector of 4-digit years associated with given college football seasons. Published coverage runs 2004 through the most recent season. Pass `seasons = TRUE` for every published season. (Min: 2004)
+#' @param seasons A vector of 4-digit years associated with given college football seasons. Published coverage runs 2004 through the most recent season. Early in a new season, until its first file is published, a default load warns and returns no rows for it. Pass `seasons = TRUE` for every published season. (Min: 2004)
 #' @param ... Additional arguments passed to an underlying function that
 #'   writes the season data into a database.
 #' @param dbConnection A `DBIConnection` object, as returned by [DBI::dbConnect()]
