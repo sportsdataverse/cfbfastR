@@ -325,6 +325,9 @@ test_that("build_cfb_db() warns before rounding text ids into a numeric id_play"
     load_cfb_pbp = function(seasons, ...) data.frame(season = seasons, game_id = 3L, id_play = "401635534101849911")
   )
   expect_warning(build_cfb_db("pbp", con, rebuild = 2015, show_message = FALSE), "stores id_play as a number")
+  # a numeric column with no rows left is still a numeric column
+  DBI::dbExecute(con, "DELETE FROM pbp")
+  expect_warning(build_cfb_db("pbp", con, rebuild = 2015, show_message = FALSE), "stores id_play as a number")
   # the rebuild the warning names stores them exactly, and says nothing
   expect_no_warning(build_cfb_db("pbp", con, rebuild = TRUE))
   expect_no_warning(build_cfb_db("pbp", con, rebuild = 2015, show_message = FALSE))
