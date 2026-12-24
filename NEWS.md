@@ -13,6 +13,13 @@ outputs from the two releases.
   closing marker no longer hides the result of the game. The legacy ESPN
   engine also recognizes full team names when charging a timeout.
 
+## Overtime plays with negative ids
+
+* `cfbd_pbp_data()` and `cfbd_pbp_data_v2()` place a play with a negative
+  `id_play` after the game's other plays. CFBD numbered only the overtime of 13
+  games in 2025 that way, so those overtimes came out ahead of the opening
+  kickoff and their final score was read as the score at the start of the game.
+
 ## Overtime win probability on builds from before [#248](https://github.com/sportsdataverse/cfbfastR/issues/248)
 
 * A 3.1.0 build installed from R-universe or GitHub since 2026-11-04 and not

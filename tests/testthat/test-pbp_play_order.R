@@ -31,3 +31,16 @@ test_that(".pbp_ensure_play_order() falls back to exact id order", {
   df$play_order <- c(1L, 2L, 3L)
   expect_identical(.pbp_ensure_play_order(df)$play_order, c(1L, 2L, 3L))
 })
+
+test_that("a negative CFBD id goes after the game's positive ones, larger magnitudes later", {
+  rank <- function(id, game_id = 1) .pbp_ensure_play_order(data.frame(game_id = game_id, id_play = id))$play_order
+  # CFBD 2025, game 401762831: regulation has 18-digit ids, overtime -22402 to -22446
+  expect_identical(rank(c("-22414", "-22402", "401762831104934901", "401762831101879901")), c(4L, 3L, 2L, 1L))
+  # a game numbered below zero throughout (38 in 2022) runs by magnitude, text or number
+  expect_identical(rank(c("-9", "-22446", "-101")), c(1L, 3L, 2L))
+  expect_identical(rank(c(-9, -22446, -101)), c(1L, 3L, 2L))
+  # short ids (CFBD from late 2025) differ in length: play 14 before play 100
+  expect_identical(rank(c("401767424100", "40176742414", "4017674245")), c(3L, 2L, 1L))
+  # the sign never moves a play into another game
+  expect_identical(rank(c("-5", "7", "3"), game_id = c(1, 1, 2)), c(2L, 1L, 3L))
+})

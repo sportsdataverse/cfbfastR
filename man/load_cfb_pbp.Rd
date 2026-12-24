@@ -44,6 +44,12 @@ Division II/III -- 36-43\% of 2022-2025 plays. Filter on
 \code{dplyr::filter(pbp, home_team_division == "fbs" | away_team_division == "fbs")}.
 A few games per season have \code{NA} divisions.
 
+In the 2014-2025 files \code{id_play} is a double, too short for CFBD's 18-digit ids,
+so different plays can share one. Use \code{game_id} with \code{new_id} to tell plays
+apart. In the 2025 file, 750 games (most from week 9 on) were scored with plays
+out of order (play 100 before play 14), so their EPA, WPA and \code{game_play_number}
+are unreliable until that season is rebuilt.
+
 This is not the release sportsdataverse-py reads: Python's
 \code{sportsdataverse.cfb.load_cfb_pbp()} reads the ESPN-derived \code{espn_cfb_pbp}
 release (the one \code{\link[=load_espn_cfb_pbp]{load_espn_cfb_pbp()}} reads), so the two languages' default
