@@ -73,7 +73,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_teams_crosswalk(2014))
 #> ── college football team id crosswalk from the SportsDataverse data repo ───────
-#> ℹ Data updated: 2026-12-22 03:54:19 UTC
+#> ℹ Data updated: 2026-12-24 13:11:58 UTC
 #> # A tibble: 827 × 11
 #>    norm_key        espn_team_id espn_team espn_abbreviation fox_team_id fox_team
 #>    <chr>                  <int> <chr>     <chr>             <chr>       <chr>   

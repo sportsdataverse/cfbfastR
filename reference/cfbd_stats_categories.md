@@ -33,7 +33,7 @@ Other CFBD Stats:
 # \donttest{
    try(cfbd_stats_categories())
 #> ── Stat categories for CollegeFootballData.com ─────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-22 03:51:13 UTC
+#> ℹ Data updated: 2026-12-24 13:08:02 UTC
 #> # A tibble: 38 × 1
 #>    category          
 #>    <chr>             

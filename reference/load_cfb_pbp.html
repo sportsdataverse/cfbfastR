@@ -9,6 +9,11 @@ home_team_division / away_team_division (&quot;fbs&quot;, &quot;fcs&quot;, &quot
 &quot;iii&quot;) to keep only FBS games:
 dplyr::filter(pbp, home_team_division == &quot;fbs&quot; | away_team_division == &quot;fbs&quot;).
 A few games per season have NA divisions.
+In the 2014-2025 files id_play is a double, too short for CFBD's 18-digit ids,
+so different plays can share one. Use game_id with new_id to tell plays
+apart. In the 2025 file, 750 games (most from week 9 on) were scored with plays
+out of order (play 100 before play 14), so their EPA, WPA and game_play_number
+are unreliable until that season is rebuilt.
 This is not the release sportsdataverse-py reads: Python's
 sportsdataverse.cfb.load_cfb_pbp() reads the ESPN-derived espn_cfb_pbp
 release (the one load_espn_cfb_pbp() reads), so the two languages' default
@@ -30,6 +35,11 @@ home_team_division / away_team_division (&quot;fbs&quot;, &quot;fcs&quot;, &quot
 &quot;iii&quot;) to keep only FBS games:
 dplyr::filter(pbp, home_team_division == &quot;fbs&quot; | away_team_division == &quot;fbs&quot;).
 A few games per season have NA divisions.
+In the 2014-2025 files id_play is a double, too short for CFBD's 18-digit ids,
+so different plays can share one. Use game_id with new_id to tell plays
+apart. In the 2025 file, 750 games (most from week 9 on) were scored with plays
+out of order (play 100 before play 14), so their EPA, WPA and game_play_number
+are unreliable until that season is rebuilt.
 This is not the release sportsdataverse-py reads: Python's
 sportsdataverse.cfb.load_cfb_pbp() reads the ESPN-derived espn_cfb_pbp
 release (the one load_espn_cfb_pbp() reads), so the two languages' default
@@ -221,6 +231,11 @@ Division II/III – 36-43% of 2022-2025 plays. Filter on
 <code>"iii"</code>) to keep only FBS games:
 <code>dplyr::filter(pbp, home_team_division == "fbs" | away_team_division == "fbs")</code>.
 A few games per season have <code>NA</code> divisions.</p>
+<p>In the 2014-2025 files <code>id_play</code> is a double, too short for CFBD's 18-digit ids,
+so different plays can share one. Use <code>game_id</code> with <code>new_id</code> to tell plays
+apart. In the 2025 file, 750 games (most from week 9 on) were scored with plays
+out of order (play 100 before play 14), so their EPA, WPA and <code>game_play_number</code>
+are unreliable until that season is rebuilt.</p>
 <p>This is not the release sportsdataverse-py reads: Python's
 <code>sportsdataverse.cfb.load_cfb_pbp()</code> reads the ESPN-derived <code>espn_cfb_pbp</code>
 release (the one <code><a href="load_espn_cfb_pbp.html">load_espn_cfb_pbp()</a></code> reads), so the two languages' default
@@ -294,7 +309,7 @@ default load skips the current season until its file is published.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># One season is about 160,000 plays and 400 MB in memory.</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">load_cfb_pbp</span><span class="op">(</span><span class="fl">2024</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── PBP from data repo and CollegeFootballData.com ──────────── <span style="font-style: italic;">cfbfastR 3.1.0</span> ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-22 03:54:01 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-24 13:11:37 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 277,048 × 362</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     year  week id_play   game_id game_play_number half_play_number</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>

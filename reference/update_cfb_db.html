@@ -231,7 +231,9 @@ or just for specified seasons (e.g. <code>force_rebuild = c(2019, 2020)</code>).
 Please note the following behavior:</p><dl><dt><code>force_rebuild = TRUE</code></dt>
 <dd><p>: The data table with the name <code>tblname</code>
 will be removed completely and rebuilt from scratch. This is helpful when
-new columns are added during the Off-Season.</p></dd>
+new columns are added during the Off-Season, and needed once for a table that
+stores <code>id_play</code> as a number, which rounds 18-digit ids. Ids come back exact
+for the seasons whose release file stores them as text.</p></dd>
 
 <dt><code>force_rebuild = c(2019, 2020)</code></dt>
 <dd><p>: The data table with the name <code>tblname</code>
@@ -260,16 +262,16 @@ data table into the database.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Builds every season from 2014 on, several GB, in a SQLite file.</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">update_cfb_db</span><span class="op">(</span>dbdir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Update cfbfastR Play-by-Play Database</span> ───────────── cfbfastR version 3.1.0 ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 03:55:19 | Can't find the data table <span style="color: #0000BB;">"cfbfastR_pbp"</span> in your database. Will load the play by play data from scratch.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • 03:55:19 | Starting download of 13 seasons between 2014 and 2026...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • 03:57:22 | Checking for missing completed games...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 03:57:42 | You have 14515 games and are missing 84.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • 03:57:43 | Starting download of the seasons 2024, 2023, 2025, 2022, and</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 13:13:09 | Can't find the data table <span style="color: #0000BB;">"cfbfastR_pbp"</span> in your database. Will load the play by play data from scratch.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • 13:13:09 | Starting download of 13 seasons between 2014 and 2026...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • 13:15:35 | Checking for missing completed games...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 13:15:48 | You have 14524 games and are missing 84.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • 13:15:48 | Starting download of the seasons 2024, 2023, 2025, 2022, and</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 2020...</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 03:59:06 | You have 14515 games and are missing 84.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 03:59:06 | There are still 84 missing games because the data repo isn't ready. Please try again later.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> 03:59:06 | Database update completed</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 03:59:06 | Path to your db: <span style="color: #0000BB;">/tmp/RtmpfprEDh/cfb_pbp_db</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 13:17:06 | You have 14524 games and are missing 84.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 13:17:06 | There are still 84 missing games because the data repo isn't ready. Please try again later.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> 13:17:06 | Database update completed</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 13:17:06 | Path to your db: <span style="color: #0000BB;">/tmp/Rtmpg3PX4v/cfb_pbp_db</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">DONE</span> ────────────────────────────────────────────────────────────────────────</span>
 </code></pre></div>
     </div>

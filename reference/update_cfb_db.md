@@ -63,7 +63,9 @@ by play data table either for the whole cfbfastR era (with
 
   : The data table with the name `tblname` will be removed completely
   and rebuilt from scratch. This is helpful when new columns are added
-  during the Off-Season.
+  during the Off-Season, and needed once for a table that stores
+  `id_play` as a number, which rounds 18-digit ids. Ids come back exact
+  for the seasons whose release file stores them as text.
 
 - `force_rebuild = c(2019, 2020)`:
 
@@ -92,15 +94,15 @@ Other loaders:
 # Builds every season from 2014 on, several GB, in a SQLite file.
 try(update_cfb_db(dbdir = tempdir()))
 #> ── Update cfbfastR Play-by-Play Database ───────────── cfbfastR version 3.1.0 ──
-#> ℹ 03:55:19 | Can't find the data table "cfbfastR_pbp" in your database. Will load the play by play data from scratch.
-#> • 03:55:19 | Starting download of 13 seasons between 2014 and 2026...
-#> • 03:57:22 | Checking for missing completed games...
-#> ℹ 03:57:42 | You have 14515 games and are missing 84.
-#> • 03:57:43 | Starting download of the seasons 2024, 2023, 2025, 2022, and
+#> ℹ 13:13:09 | Can't find the data table "cfbfastR_pbp" in your database. Will load the play by play data from scratch.
+#> • 13:13:09 | Starting download of 13 seasons between 2014 and 2026...
+#> • 13:15:35 | Checking for missing completed games...
+#> ℹ 13:15:48 | You have 14524 games and are missing 84.
+#> • 13:15:48 | Starting download of the seasons 2024, 2023, 2025, 2022, and
 #> 2020...
-#> ℹ 03:59:06 | You have 14515 games and are missing 84.
-#> ℹ 03:59:06 | There are still 84 missing games because the data repo isn't ready. Please try again later.
-#> ✔ 03:59:06 | Database update completed
-#> ℹ 03:59:06 | Path to your db: /tmp/RtmpfprEDh/cfb_pbp_db
+#> ℹ 13:17:06 | You have 14524 games and are missing 84.
+#> ℹ 13:17:06 | There are still 84 missing games because the data repo isn't ready. Please try again later.
+#> ✔ 13:17:06 | Database update completed
+#> ℹ 13:17:06 | Path to your db: /tmp/Rtmpg3PX4v/cfb_pbp_db
 #> ── DONE ────────────────────────────────────────────────────────────────────────
 ```
