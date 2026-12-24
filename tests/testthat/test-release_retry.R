@@ -316,6 +316,34 @@ test_that("build_cfb_db() replaces the rebuilt seasons once every season downloa
   expect_equal(pbp_rows(con)$game_id, 11:12)
 })
 
+test_that("build_cfb_db() warns before rounding text ids into a numeric id_play", {
+  skip_if_not_installed("RSQLite")
+  con <- withr::local_db_connection(DBI::dbConnect(RSQLite::SQLite(), ":memory:"))
+  DBI::dbWriteTable(con, "pbp", data.frame(season = 2014:2015, game_id = 1:2, id_play = c(4.1e17, 4.2e17)))
+  local_mocked_bindings(
+    .download_url = fake_download(c("season,game_id", "2014,1", "2015,2")),
+    load_cfb_pbp = function(seasons, ...) data.frame(season = seasons, game_id = 3L, id_play = "401635534101849911")
+  )
+  expect_warning(build_cfb_db("pbp", con, rebuild = 2015, show_message = FALSE), "stores id_play as a number")
+  # a numeric column with no rows left is still a numeric column
+  DBI::dbExecute(con, "DELETE FROM pbp")
+  expect_warning(build_cfb_db("pbp", con, rebuild = 2015, show_message = FALSE), "stores id_play as a number")
+  # the rebuild the warning names stores them exactly, and says nothing
+  expect_no_warning(build_cfb_db("pbp", con, rebuild = TRUE))
+  expect_no_warning(build_cfb_db("pbp", con, rebuild = 2015, show_message = FALSE))
+  expect_equal(DBI::dbGetQuery(con, "SELECT id_play FROM pbp")$id_play, rep("401635534101849911", 2))
+
+  # a season file that still holds doubles goes into the text column as digits, not "4.0163553410185e+17"
+  local_mocked_bindings(
+    load_cfb_pbp = function(seasons, ...) data.frame(season = seasons, game_id = 3:4, id_play = c(401767424100, NA))
+  )
+  expect_no_warning(build_cfb_db("pbp", con, rebuild = 2015, show_message = FALSE))
+  expect_equal(
+    DBI::dbGetQuery(con, "SELECT id_play FROM pbp WHERE season = 2015 ORDER BY game_id")$id_play,
+    c("401767424100", NA)
+  )
+})
+
 test_that("build_cfb_db() puts the purged rows back when the write fails", {
   skip_if_not_installed("RSQLite")
   con <- local_pbp_db()

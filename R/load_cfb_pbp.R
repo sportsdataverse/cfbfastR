@@ -12,6 +12,12 @@
 #' `dplyr::filter(pbp, home_team_division == "fbs" | away_team_division == "fbs")`.
 #' A few games per season have `NA` divisions.
 #'
+#' In the 2014-2025 files `id_play` is a double, too short for CFBD's 18-digit ids,
+#' so different plays can share one. Use `game_id` with `new_id` to tell plays
+#' apart. In the 2025 file, 750 games (most from week 9 on) were scored with plays
+#' out of order (play 100 before play 14), so their EPA, WPA and `game_play_number`
+#' are unreliable until that season is rebuilt.
+#'
 #' This is not the release sportsdataverse-py reads: Python's
 #' `sportsdataverse.cfb.load_cfb_pbp()` reads the ESPN-derived `espn_cfb_pbp`
 #' release (the one [load_espn_cfb_pbp()] reads), so the two languages' default
@@ -108,7 +114,9 @@ load_games <- function(strict = FALSE) {
 #' \describe{
 #'  \item{`force_rebuild = TRUE`}{: The data table with the name `tblname`
 #'   will be removed completely and rebuilt from scratch. This is helpful when
-#'   new columns are added during the Off-Season.}
+#'   new columns are added during the Off-Season, and needed once for a table that
+#'   stores `id_play` as a number, which rounds 18-digit ids. Ids come back exact
+#'   for the seasons whose release file stores them as text.}
 #'  \item{`force_rebuild = c(2019, 2020)`}{: The data table with the name `tblname`
 #'  will be preserved and only rows from the 2019 and 2020 seasons will be
 #'  deleted and re-added. This is intended to be used for ongoing seasons because
@@ -290,6 +298,21 @@ build_cfb_db <- function(tblname = "cfbfastR_pbp", db_conn, rebuild = FALSE, sho
         "{my_time()} | Could not download {cli::qty(length(failed))}season{?s} {failed}.",
         unchanged
       ), call = NULL)
+    }
+    if (is.numeric(rebuild) && "id_play" %in% intersect(names(pbp), DBI::dbListFields(db_conn, tblname))) {
+      # no rows asked for: the answer still has the column's type
+      held_id <- DBI::dbGetQuery(db_conn, glue::glue_sql(
+        "SELECT id_play FROM {`tblname`} WHERE 1 = 0", .con = db_conn))[["id_play"]]
+      # a season not yet republished holds doubles; written to a text column as they are, they read "4.01e+17"
+      if (is.character(held_id) && is.numeric(pbp[["id_play"]])) {
+        pbp[["id_play"]] <- ifelse(is.na(pbp[["id_play"]]), NA_character_, .id_digits(pbp[["id_play"]]))
+      }
+      if (is.numeric(held_id) && is.character(pbp[["id_play"]])) {
+        cli::cli_warn(c(
+          "{.val {tblname}} stores {.field id_play} as a number, which rounds the 18-digit ids of the seasons being written.",
+          "i" = "Run {.code update_cfb_db(force_rebuild = TRUE)} once to store them exactly."
+        ))
+      }
     }
     # One transaction, so a failed write puts the purged rows back.
     DBI::dbWithTransaction(db_conn, {
