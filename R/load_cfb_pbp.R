@@ -300,11 +300,9 @@ build_cfb_db <- function(tblname = "cfbfastR_pbp", db_conn, rebuild = FALSE, sho
       ), call = NULL)
     }
     if (is.numeric(rebuild) && "id_play" %in% intersect(names(pbp), DBI::dbListFields(db_conn, tblname))) {
-      # no LIMIT (SQL Server has none); an empty table still answers with the column's type
-      res <- DBI::dbSendQuery(db_conn, glue::glue_sql(
-        "SELECT id_play FROM {`tblname`} WHERE id_play IS NOT NULL", .con = db_conn))
-      held_id <- DBI::dbFetch(res, n = 1L)[["id_play"]]
-      DBI::dbClearResult(res)
+      # no rows asked for: the answer still has the column's type
+      held_id <- DBI::dbGetQuery(db_conn, glue::glue_sql(
+        "SELECT id_play FROM {`tblname`} WHERE 1 = 0", .con = db_conn))[["id_play"]]
       # a season not yet republished holds doubles; written to a text column as they are, they read "4.01e+17"
       if (is.character(held_id) && is.numeric(pbp[["id_play"]])) {
         pbp[["id_play"]] <- ifelse(is.na(pbp[["id_play"]]), NA_character_, .id_digits(pbp[["id_play"]]))
