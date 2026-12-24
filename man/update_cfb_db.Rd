@@ -48,7 +48,8 @@ Please note the following behavior:
 \describe{
 \item{\code{force_rebuild = TRUE}}{: The data table with the name \code{tblname}
 will be removed completely and rebuilt from scratch. This is helpful when
-new columns are added during the Off-Season.}
+new columns are added during the Off-Season, and needed once for a table that
+stores \code{id_play} as a number, which rounds 18-digit ids.}
 \item{\code{force_rebuild = c(2019, 2020)}}{: The data table with the name \code{tblname}
 will be preserved and only rows from the 2019 and 2020 seasons will be
 deleted and re-added. This is intended to be used for ongoing seasons because

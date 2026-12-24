@@ -15,10 +15,14 @@ outputs from the two releases.
 
 ## Overtime plays with negative ids
 
-* `cfbd_pbp_data()` and `cfbd_pbp_data_v2()` place a play with a negative
-  `id_play` after the game's other plays. CFBD numbered only the overtime of 13
-  games in 2025 that way, so those overtimes came out ahead of the opening
-  kickoff and their final score was read as the score at the start of the game.
+* `cfbd_pbp_data()` (on its default engine) and `cfbd_pbp_data_v2()` place a
+  play with a negative `id_play` after the game's other plays. CFBD numbered only
+  the overtime of 13 games in 2025 that way, so those overtimes came out ahead of
+  the opening kickoff and their final score was read as the score at the start of
+  the game. `engine = "legacy"` still sorts by `id_play` alone.
+* `update_cfb_db()` warns when the table stores `id_play` as a number and the
+  downloaded seasons hold it as text: the database would round the new ids and
+  merge plays. `force_rebuild = TRUE` recreates the table with exact ids.
 
 ## Overtime win probability on builds from before [#248](https://github.com/sportsdataverse/cfbfastR/issues/248)
 

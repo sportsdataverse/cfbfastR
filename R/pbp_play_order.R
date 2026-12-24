@@ -222,9 +222,9 @@
 #' ESPN adapters set it from `.espn_play_order()`. Elsewhere (the CFBD path, whose
 #' plays carry none of the fields the repairs read) it is plain id order, compared
 #' as digit strings so 18-digit ids sort exactly. CFBD numbers some plays below
-#' zero, larger magnitudes later: every play of 38 games in 2022 and 19 in 2024,
-#' and only the overtime of 13 games in 2025, so a negative id goes after the
-#' game's positive ones.
+#' zero, larger magnitudes later: every play of 116 games from 2020 to 2024 (44 of
+#' them in 2021, 38 in 2022), and only the overtime of 13 games in 2025, so a
+#' negative id goes after the game's positive ones.
 #' @keywords internal
 #' @noRd
 .pbp_ensure_play_order <- function(df) {

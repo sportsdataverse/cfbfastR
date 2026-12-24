@@ -114,7 +114,8 @@ load_games <- function(strict = FALSE) {
 #' \describe{
 #'  \item{`force_rebuild = TRUE`}{: The data table with the name `tblname`
 #'   will be removed completely and rebuilt from scratch. This is helpful when
-#'   new columns are added during the Off-Season.}
+#'   new columns are added during the Off-Season, and needed once for a table that
+#'   stores `id_play` as a number, which rounds 18-digit ids.}
 #'  \item{`force_rebuild = c(2019, 2020)`}{: The data table with the name `tblname`
 #'  will be preserved and only rows from the 2019 and 2020 seasons will be
 #'  deleted and re-added. This is intended to be used for ongoing seasons because
@@ -296,6 +297,17 @@ build_cfb_db <- function(tblname = "cfbfastR_pbp", db_conn, rebuild = FALSE, sho
         "{my_time()} | Could not download {cli::qty(length(failed))}season{?s} {failed}.",
         unchanged
       ), call = NULL)
+    }
+    if (is.numeric(rebuild) && is.character(pbp[["id_play"]]) &&
+        "id_play" %in% DBI::dbListFields(db_conn, tblname)) {
+      held_id <- DBI::dbGetQuery(db_conn, glue::glue_sql(
+        "SELECT id_play FROM {`tblname`} WHERE id_play IS NOT NULL LIMIT 1", .con = db_conn))[["id_play"]]
+      if (is.numeric(held_id) && length(held_id) > 0L) {
+        cli::cli_warn(c(
+          "{.val {tblname}} stores {.field id_play} as a number, which rounds the 18-digit ids of the seasons being written.",
+          "i" = "Run {.code update_cfb_db(force_rebuild = TRUE)} once to store exact ids."
+        ))
+      }
     }
     # One transaction, so a failed write puts the purged rows back.
     DBI::dbWithTransaction(db_conn, {
