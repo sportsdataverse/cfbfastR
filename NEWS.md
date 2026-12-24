@@ -22,7 +22,9 @@ outputs from the two releases.
   the game. `engine = "legacy"` still sorts by `id_play` alone.
 * `update_cfb_db()` warns when the table stores `id_play` as a number and the
   downloaded seasons hold it as text: the database would round the new ids and
-  merge plays. `force_rebuild = TRUE` recreates the table with exact ids.
+  merge plays. `force_rebuild = TRUE` recreates the table and keeps those ids
+  exact; a season whose release file still holds numbers stays rounded until that
+  file is rebuilt.
 
 ## Overtime win probability on builds from before [#248](https://github.com/sportsdataverse/cfbfastR/issues/248)
 

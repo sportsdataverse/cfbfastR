@@ -115,7 +115,8 @@ load_games <- function(strict = FALSE) {
 #'  \item{`force_rebuild = TRUE`}{: The data table with the name `tblname`
 #'   will be removed completely and rebuilt from scratch. This is helpful when
 #'   new columns are added during the Off-Season, and needed once for a table that
-#'   stores `id_play` as a number, which rounds 18-digit ids.}
+#'   stores `id_play` as a number, which rounds 18-digit ids. Ids come back exact
+#'   for the seasons whose release file stores them as text.}
 #'  \item{`force_rebuild = c(2019, 2020)`}{: The data table with the name `tblname`
 #'  will be preserved and only rows from the 2019 and 2020 seasons will be
 #'  deleted and re-added. This is intended to be used for ongoing seasons because
@@ -298,14 +299,17 @@ build_cfb_db <- function(tblname = "cfbfastR_pbp", db_conn, rebuild = FALSE, sho
         unchanged
       ), call = NULL)
     }
-    if (is.numeric(rebuild) && is.character(pbp[["id_play"]]) &&
-        "id_play" %in% DBI::dbListFields(db_conn, tblname)) {
+    if (is.numeric(rebuild) && "id_play" %in% intersect(names(pbp), DBI::dbListFields(db_conn, tblname))) {
       held_id <- DBI::dbGetQuery(db_conn, glue::glue_sql(
         "SELECT id_play FROM {`tblname`} WHERE id_play IS NOT NULL LIMIT 1", .con = db_conn))[["id_play"]]
-      if (is.numeric(held_id) && length(held_id) > 0L) {
+      # a season not yet republished holds doubles; written to a text column as they are, they read "4.01e+17"
+      if (is.character(held_id) && is.numeric(pbp[["id_play"]])) {
+        pbp[["id_play"]] <- ifelse(is.na(pbp[["id_play"]]), NA_character_, .id_digits(pbp[["id_play"]]))
+      }
+      if (is.numeric(held_id) && length(held_id) > 0L && is.character(pbp[["id_play"]])) {
         cli::cli_warn(c(
           "{.val {tblname}} stores {.field id_play} as a number, which rounds the 18-digit ids of the seasons being written.",
-          "i" = "Run {.code update_cfb_db(force_rebuild = TRUE)} once to store exact ids."
+          "i" = "Run {.code update_cfb_db(force_rebuild = TRUE)} once to store them exactly."
         ))
       }
     }

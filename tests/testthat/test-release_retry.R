@@ -329,6 +329,16 @@ test_that("build_cfb_db() warns before rounding text ids into a numeric id_play"
   expect_no_warning(build_cfb_db("pbp", con, rebuild = TRUE))
   expect_no_warning(build_cfb_db("pbp", con, rebuild = 2015, show_message = FALSE))
   expect_equal(DBI::dbGetQuery(con, "SELECT id_play FROM pbp")$id_play, rep("401635534101849911", 2))
+
+  # a season file that still holds doubles goes into the text column as digits, not "4.0163553410185e+17"
+  local_mocked_bindings(
+    load_cfb_pbp = function(seasons, ...) data.frame(season = seasons, game_id = 3:4, id_play = c(401767424100, NA))
+  )
+  expect_no_warning(build_cfb_db("pbp", con, rebuild = 2015, show_message = FALSE))
+  expect_equal(
+    DBI::dbGetQuery(con, "SELECT id_play FROM pbp WHERE season = 2015 ORDER BY game_id")$id_play,
+    c("401767424100", NA)
+  )
 })
 
 test_that("build_cfb_db() puts the purged rows back when the write fails", {
