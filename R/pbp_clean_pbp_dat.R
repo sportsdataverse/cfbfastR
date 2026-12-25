@@ -573,8 +573,10 @@
 #' @keywords internal
 #' @noRd
 .pbp_penalty_completion <- function(play_type, play_text, penalty_no_play, rush) {
+  # a safety's text can also quote the call a review reversed
+  own_text <- ifelse(play_type %in% "Safety", .pbp_ruling_head(play_text, rep(0, length(play_text))), play_text)
   play_type %in% c("Penalty", "Safety") & !is.na(play_text) &
-    stringr::str_detect(play_text, stringr::regex("pass complete", ignore_case = TRUE)) &
+    stringr::str_detect(own_text, stringr::regex("pass complete", ignore_case = TRUE)) &
     penalty_no_play %in% FALSE & rush %in% c(0, FALSE)
 }
 

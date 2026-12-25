@@ -15,10 +15,10 @@ outputs from the two releases.
 
 ## Catches that end in a safety
 
-* A completed pass downed in the passer's own end zone, which the feed types
+* A completed pass downed in the passer's own end zone, which ends up typed
   "Safety", counts as a completion, an attempt and a target, as
-  `sportsdataverse-py` counts it. One play in the 2014 to 2026 releases changes
-  (Virginia, 2020). A catch that a penalty wiped out still does not count.
+  `sportsdataverse-py`'s `clean_cfb_pbp()` counts it. Five plays in the 2014 to
+  2026 releases change. A play ruled "NO PLAY" still does not count.
 
 ## Overtime plays with negative ids
 
