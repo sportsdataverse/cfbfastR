@@ -28,23 +28,23 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   contest_id \tab character \tab  \cr
-   drive_number \tab integer \tab  \cr
-   quarter \tab integer \tab  \cr
-   period \tab integer \tab  \cr
-   team \tab character \tab  \cr
-   start_period \tab integer \tab  \cr
-   start_how \tab character \tab  \cr
-   start_clock \tab character \tab  \cr
-   start_yard_line \tab character \tab  \cr
-   end_period \tab integer \tab  \cr
-   end_how \tab character \tab  \cr
-   end_clock \tab character \tab  \cr
-   end_yard_line \tab character \tab  \cr
-   n_plays \tab integer \tab  \cr
-   yards \tab integer \tab  \cr
-   espn_game_id \tab character \tab  \cr
-   season \tab integer \tab  \cr
+   contest_id \tab character \tab stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). \cr
+   drive_number \tab integer \tab Sequence number of the drive within the game, counted across both teams and starting at 1. \cr
+   quarter \tab integer \tab Quarter in which the drive started (1-4 for regulation, 5+ for overtime periods). \cr
+   period \tab integer \tab Period of the drive; 5 and up are overtime. \cr
+   team \tab character \tab Name of the team in possession on the drive. \cr
+   start_period \tab integer \tab Period of the game in which the drive started, with 1-4 for the four quarters. \cr
+   start_how \tab character \tab How the drive began: KO (kickoff), PUNT, DOWNS, INT (interception), FUMB (fumble), FGA (field goal attempt) or UNKNOWN. \cr
+   start_clock \tab character \tab Game clock when the drive started, as time remaining in the period in MM:SS format. \cr
+   start_yard_line \tab character \tab Field position where the drive started, as a team abbreviation for the side of the field followed by the yard line, such as MSU25. \cr
+   end_period \tab integer \tab Period of the game in which the drive ended, with 1-4 for the four quarters. \cr
+   end_how \tab character \tab How the drive ended, such as PUNT, TD, FG, DOWNS, INT, FUMB or HALF. \cr
+   end_clock \tab character \tab Game clock when the drive ended, as time remaining in the period in MM:SS format. \cr
+   end_yard_line \tab character \tab Field position where the drive ended, as a team abbreviation for the side of the field followed by the yard line, such as DUQ31. \cr
+   n_plays \tab integer \tab Number of plays run during the drive. \cr
+   yards \tab integer \tab Net yards gained on the drive, negative when the team lost ground. \cr
+   espn_game_id \tab character \tab ESPN game id matched to the NCAA contest; null when no match was found. \cr
+   season \tab integer \tab Season, as the year it starts in. \cr
 }
 }
 \description{

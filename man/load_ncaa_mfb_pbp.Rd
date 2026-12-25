@@ -28,57 +28,57 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   contest_id \tab character \tab  \cr
-   drive_number \tab integer \tab  \cr
-   play_number \tab integer \tab  \cr
-   offense \tab character \tab  \cr
-   drive_result \tab character \tab  \cr
-   drive_scored \tab logical \tab  \cr
-   down \tab integer \tab  \cr
-   distance \tab integer \tab  \cr
-   yard_line \tab character \tab  \cr
-   yard_line_side \tab character \tab  \cr
-   yard_line_number \tab integer \tab  \cr
-   play_type \tab character \tab  \cr
-   clock \tab character \tab  \cr
-   yards_gained \tab integer \tab  \cr
-   formation \tab character \tab  \cr
-   passer \tab character \tab  \cr
-   rusher \tab character \tab  \cr
-   receiver \tab character \tab  \cr
-   kicker \tab character \tab  \cr
-   punter \tab character \tab  \cr
-   returner \tab character \tab  \cr
-   run_direction \tab character \tab  \cr
-   qb_scramble \tab logical \tab  \cr
-   pass_complete \tab logical \tab  \cr
-   pass_depth \tab character \tab  \cr
-   pass_direction \tab character \tab  \cr
-   tackler_1 \tab character \tab  \cr
-   tackler_2 \tab character \tab  \cr
-   kick_yards \tab integer \tab  \cr
-   return_yards \tab integer \tab  \cr
-   punt_yards \tab integer \tab  \cr
-   fg_distance \tab integer \tab  \cr
-   fg_made \tab logical \tab  \cr
-   is_first_down \tab logical \tab  \cr
-   is_touchdown \tab logical \tab  \cr
-   is_safety \tab logical \tab  \cr
-   is_fumble \tab logical \tab  \cr
-   is_turnover \tab logical \tab  \cr
-   turnover_type \tab character \tab  \cr
-   out_of_bounds \tab logical \tab  \cr
-   no_play \tab logical \tab  \cr
-   fair_catch \tab logical \tab  \cr
-   penalty_flag \tab logical \tab  \cr
-   penalty_team \tab character \tab  \cr
-   penalty_type \tab character \tab  \cr
-   penalty_player \tab character \tab  \cr
-   penalty_yards \tab integer \tab  \cr
-   end_yard_line \tab character \tab  \cr
-   play_text \tab character \tab  \cr
-   espn_game_id \tab character \tab  \cr
-   season \tab integer \tab  \cr
+   contest_id \tab character \tab stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). \cr
+   drive_number \tab integer \tab Sequence number of the drive within the game, starting at 1 and counting both teams' possessions. \cr
+   play_number \tab integer \tab Sequence number of the play within its drive, starting at 1. \cr
+   offense \tab character \tab Name of the team in possession on the drive, such as Boise St. \cr
+   drive_result \tab character \tab Short code for how the drive containing the play ended, such as TD, PUNT or DOWNS. \cr
+   drive_scored \tab logical \tab Whether the possession containing this play ended in points for the offense. \cr
+   down \tab integer \tab Down on which the play was run, from 1 to 4. \cr
+   distance \tab integer \tab Yards to gain for a first down (or to the goal line in goal-to-go situations). \cr
+   yard_line \tab character \tab Ball position at the snap, written as the abbreviation of the team whose side it is on plus the yard line, such as BSU42. \cr
+   yard_line_side \tab character \tab Abbreviation of the team whose side of the field the ball is on at the snap, such as MSU. \cr
+   yard_line_number \tab integer \tab Yard line at the snap (0-50), on the side given by \code{yard_line_side}. \cr
+   play_type \tab character \tab Play type as a lower-case label, such as \code{rush}, \code{pass}, \code{kickoff}, \code{punt}, \code{extra_point} or \code{drive_start}. \cr
+   clock \tab character \tab Game clock display value at the play (\code{MM:SS}). \cr
+   yards_gained \tab integer \tab Yards gained by the offense on the play, negative for a loss. \cr
+   formation \tab character \tab Formation named in the play text: "Shotgun", "No Huddle" or "No Huddle-Shotgun". \cr
+   passer \tab character \tab Name of the player who threw the pass on the play, usually in "Last,First" form (e.g., "Rourke,Kurtis"). \cr
+   rusher \tab character \tab Name of the ball carrier on a rushing play, usually in "Last,First" form (e.g., "Joseph,Lexington"). \cr
+   receiver \tab character \tab Name of the targeted or receiving player on a pass play, usually in "Last,First" form (e.g., "Sarratt,Elijah"). \cr
+   kicker \tab character \tab Name of the player who kicked off, punted, or attempted the field goal/PAT on this play. \cr
+   punter \tab character \tab Name of the player who punted on this play. \cr
+   returner \tab character \tab Name of the player who fielded or returned the kickoff or punt on this play. \cr
+   run_direction \tab character \tab Direction of the run: "left", "middle" or "right"; null when the play text omits it. \cr
+   qb_scramble \tab logical \tab Whether the play was a quarterback scramble; null on plays where it does not apply. \cr
+   pass_complete \tab logical \tab Whether a pass attempt on this play was completed. \cr
+   pass_depth \tab character \tab Depth of the pass, such as "short" or "deep"; null when the play text omits it. \cr
+   pass_direction \tab character \tab Direction of the pass: "left", "middle" or "right"; null when the play text omits it. \cr
+   tackler_1 \tab character \tab Name of the primary (first-listed) tackler on the play. \cr
+   tackler_2 \tab character \tab Name of the second tackler, when the play text names one. \cr
+   kick_yards \tab integer \tab Yards traveled on a kickoff. \cr
+   return_yards \tab integer \tab Return yards on a kickoff or punt; null on all other plays and on kicks with no return. \cr
+   punt_yards \tab integer \tab Gross yards traveled on a punt, before any return. \cr
+   fg_distance \tab integer \tab Distance in yards of a field goal attempt. \cr
+   fg_made \tab logical \tab TRUE when the play was a successful field goal. \cr
+   is_first_down \tab logical \tab Whether the play resulted in a first down for the offense. \cr
+   is_touchdown \tab logical \tab Whether the play resulted in a touchdown. \cr
+   is_safety \tab logical \tab Whether the play resulted in a safety. \cr
+   is_fumble \tab logical \tab Whether a fumble occurred on the play, regardless of which team recovered it. \cr
+   is_turnover \tab logical \tab TRUE when the play is a turnover; null on most other plays. \cr
+   turnover_type \tab character \tab Kind of turnover: \code{interception}, \code{fumble} or \code{downs}; null when there was none. \cr
+   out_of_bounds \tab logical \tab TRUE when the play text mentions "out of bounds"; null on rows that are not plays. \cr
+   no_play \tab logical \tab Whether the play was wiped out by a penalty. \cr
+   fair_catch \tab logical \tab Whether the returner called a fair catch on a kickoff or punt. \cr
+   penalty_flag \tab logical \tab TRUE when a penalty was called on the play. \cr
+   penalty_team \tab character \tab Abbreviation of the penalized team (e.g., "IND"); null when no penalty was recorded. \cr
+   penalty_type \tab character \tab Name of the penalty called on the play (e.g., "False Start", "Personal Foul"); null when no penalty occurred. \cr
+   penalty_player \tab character \tab Name of the penalized player. \cr
+   penalty_yards \tab integer \tab Yards assessed for the penalty on the play; null when no penalty occurred. \cr
+   end_yard_line \tab character \tab Ball position at the end of the play, written as the abbreviation of the team whose side it is on plus the yard line, such as BSU34. \cr
+   play_text \tab character \tab Play description as written on stats.ncaa.org. \cr
+   espn_game_id \tab character \tab ESPN game id matched to the NCAA contest; null when no match was found. \cr
+   season \tab integer \tab Season, as the year it starts in. \cr
 }
 }
 \description{

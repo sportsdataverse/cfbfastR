@@ -28,11 +28,11 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   contest_id \tab character \tab  \cr
-   role \tab character \tab  \cr
-   official \tab character \tab  \cr
-   espn_game_id \tab character \tab  \cr
-   season \tab integer \tab  \cr
+   contest_id \tab character \tab stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). \cr
+   role \tab character \tab Role of the official; empty in the published files. \cr
+   official \tab character \tab Name of the official. \cr
+   espn_game_id \tab character \tab ESPN game id matched to the NCAA contest; null when no match was found. \cr
+   season \tab integer \tab Season, as the year it starts in. \cr
 }
 }
 \description{

@@ -28,44 +28,44 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   game_id \tab integer \tab  \cr
-   id \tab character \tab  \cr
-   sequenceNumber \tab character \tab  \cr
-   game_play_number \tab integer \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   id \tab character \tab ESPN play id. \cr
+   sequenceNumber \tab character \tab ESPN's sequence number for the play, a large integer used to order plays within a game. \cr
+   game_play_number \tab integer \tab Sequential play number within the game (excludes timeouts/end markers). \cr
    drive.id \tab character \tab ESPN's drive identifier, formed as the game id followed by the drive's sequence number within that game. \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
-   period \tab integer \tab  \cr
-   pos_team \tab integer \tab  \cr
-   def_pos_team \tab integer \tab  \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
+   period \tab integer \tab Period (quarter) number. \cr
+   pos_team \tab integer \tab ESPN team id of the team in possession at the start of the play. \cr
+   def_pos_team \tab integer \tab ESPN team id of the team on defense at the start of the play. \cr
    start.pos_team.name \tab character \tab School name of the team with possession at the snap, taken from ESPN's team location field so it carries no mascot. \cr
    homeTeamId \tab integer \tab ESPN team id of the home team, read off the game header and stamped on every play. \cr
    awayTeamId \tab integer \tab ESPN team id of the away team, read off the game header and stamped on every play. \cr
    homeTeamName \tab character \tab Home team's school name from ESPN's team location field, without the mascot. \cr
    awayTeamName \tab character \tab Away team's school name from ESPN's team location field, without the mascot. \cr
    type.text \tab character \tab ESPN's play-type label, for example Rush, Pass Reception, Sack, Punt, Penalty, or Timeout. \cr
-   text \tab character \tab  \cr
+   text \tab character \tab Full play description. \cr
    start.down \tab integer \tab Down at the snap as ESPN reports it; 0 marks the small share of rows ESPN leaves without a down, overwhelmingly timeouts and penalty administrations. \cr
    start.distance \tab integer \tab Yards the offense needs for a first down at the snap, carried through from ESPN without correction. \cr
    start.yardsToEndzone \tab integer \tab Distance in yards from the offense's spot at the snap to the opponent's end zone, ranging 0 to 100. \cr
-   pos_score_diff_start \tab integer \tab  \cr
+   pos_score_diff_start \tab integer \tab Score differential for the possession team at the start of the play. \cr
    start.TimeSecsRem \tab integer \tab Seconds remaining in the half from ESPN's clock stamp for this play -- the end-of-play time in 2005 and 2007+, the snap time in 2004 and most of 2006; tops out at 1800. \cr
    start.is_home \tab logical \tab True when the team holding possession at the snap is the home team. \cr
    passing_down \tab logical \tab True on second and eight or longer, third and five or longer, or fourth and five or longer, the standard obvious-passing-situation flag. \cr
-   pass \tab logical \tab  \cr
-   rush \tab logical \tab  \cr
-   completion \tab logical \tab  \cr
-   scoring_play \tab logical \tab  \cr
+   pass \tab logical \tab TRUE for a passing play (includes sacks). \cr
+   rush \tab logical \tab TRUE for a rushing play. \cr
+   completion \tab logical \tab TRUE for a completed pass. \cr
+   scoring_play \tab logical \tab TRUE if the play resulted in a score. \cr
    statYardage \tab integer \tab Yards gained on the play as ESPN reports it, negative on plays that lost yardage. \cr
    passer_player_name \tab character \tab Display name of the passer -- the FIRST participant in that role on the play. \cr
-   ep_before \tab double \tab  \cr
-   ep_after \tab double \tab  \cr
-   epa \tab double \tab  \cr
-   wp_before \tab double \tab  \cr
-   wp_after \tab double \tab  \cr
-   wpa \tab double \tab  \cr
+   ep_before \tab double \tab Expected points before the play. \cr
+   ep_after \tab double \tab Expected points after the play. \cr
+   epa \tab double \tab Expected points added on the play (\code{ep_after} minus \code{ep_before}). \cr
+   wp_before \tab double \tab Win probability for the possession team before the play (0-1). \cr
+   wp_after \tab double \tab Win probability for the possession team after the play (0-1). \cr
+   wpa \tab double \tab Win probability added on the play. \cr
    completion_prob \tab double \tab Modeled probability the pass is completed. \cr
-   cpoe \tab double \tab  \cr
+   cpoe \tab double \tab Completion percentage over expected on the pass, the completion result (1 or 0) minus the modeled completion probability, as a fraction where higher is better. \cr
    model_pbp_version \tab character \tab Version of the model-scored play-by-play build. \cr
    cp_model_version \tab character \tab Version of the completion-probability model that scored the play. \cr
    ep_model_version \tab character \tab Version of the expected-points model that scored the play. \cr

@@ -29,7 +29,7 @@ season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    pos_team_id \tab integer \tab ESPN team id of the team on offense. Present for every season 2004+. \cr
-   pos_team \tab character \tab  \cr
+   pos_team \tab character \tab Name of the team the row describes. \cr
    drive_total_available_yards \tab double \tab Sum over the team's drives of each drive's starting distance to the opponent end zone, one row per drive. A drive counts under ESPN's drive team (all its snaps when none are that team's), and a start of 0 counts as missing. \cr
    drive_total_gained_yards \tab integer \tab Sum of ESPN's per-drive yardage over the team's drives, one row per drive. \cr
    avg_field_position \tab double \tab Mean distance to the opponent end zone at drive start over the team's drives with a known start, one row per drive. \cr
@@ -37,9 +37,9 @@ default load skips the current season until its file is published.\tabular{lll}{
    yards_per_drive \tab double \tab Mean of ESPN's per-drive yardage over the team's drives, one row per drive. \cr
    drives \tab integer \tab Number of distinct ESPN drive ids credited to the team: drives ESPN labels with the team on which it ran at least one scrimmage play. \cr
    drive_total_gained_yards_rate \tab double \tab Available-yards conversion as a percentage from 0 to 100: each drive's yardage capped at its available yards, summed over the team's drives and divided by drive_total_available_yards. Null when no drive start is known. \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
 }
 }
 \description{

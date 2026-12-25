@@ -28,20 +28,20 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   team_id \tab character \tab  \cr
-   team_name \tab character \tab  \cr
-   date \tab character \tab  \cr
-   opponent_id \tab character \tab  \cr
-   opponent \tab character \tab  \cr
-   result \tab character \tab  \cr
-   outcome \tab character \tab  \cr
-   team_score \tab integer \tab  \cr
-   opponent_score \tab integer \tab  \cr
-   contest_id \tab character \tab  \cr
-   attendance \tab integer \tab  \cr
-   academic_year \tab integer \tab  \cr
-   espn_game_id \tab character \tab  \cr
-   season \tab integer \tab  \cr
+   team_id \tab character \tab stats.ncaa.org team id for the season; not the ESPN team id. \cr
+   team_name \tab character \tab Team name as shown on its stats.ncaa.org page, which can include the record and a bowl note. \cr
+   date \tab character \tab Game date (MM/DD/YYYY). \cr
+   opponent_id \tab character \tab stats.ncaa.org team id of the opponent; not the ESPN team id. \cr
+   opponent \tab character \tab Opponent as listed on the schedule, with "@ " in front for road games. \cr
+   result \tab character \tab Result as text, such as "L 21-24". \cr
+   outcome \tab character \tab W when the row's team won, L when it lost. \cr
+   team_score \tab integer \tab Final score of the row's team. \cr
+   opponent_score \tab integer \tab Final score of the opponent. \cr
+   contest_id \tab character \tab stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). \cr
+   attendance \tab integer \tab Reported attendance at the game. \cr
+   academic_year \tab integer \tab Academic year of the game, as the year it ends in; \code{season} is the year it starts in. \cr
+   espn_game_id \tab character \tab ESPN game id matched to the NCAA contest; null when no match was found. \cr
+   season \tab integer \tab Season, as the year it starts in. \cr
 }
 }
 \description{

@@ -28,8 +28,8 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   season \tab integer \tab  \cr
-   team_id \tab integer \tab  \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   team_id \tab integer \tab ESPN team id. \cr
    pred_wins \tab double \tab Ridge projection of the team's season win total, fit strictly on prior seasons from talent composite, blue-chip ratio, offensive and defensive returning production, and prior wins. \cr
    pred_margin \tab double \tab Ridge projection of the team's average per-game scoring margin, from the same preseason-known feature set as pred_wins. \cr
    pred_net_epa \tab double \tab Reserved slot for a projected adjusted net EPA; it ships all-null because the adjusted-EPA training target is not currently loadable. \cr

@@ -28,16 +28,16 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   contest_id \tab character \tab  \cr
-   category \tab character \tab  \cr
-   stat \tab character \tab  \cr
-   period \tab character \tab  \cr
-   away_team \tab character \tab  \cr
-   away_value \tab character \tab  \cr
-   home_team \tab character \tab  \cr
-   home_value \tab character \tab  \cr
-   espn_game_id \tab character \tab  \cr
-   season \tab integer \tab  \cr
+   contest_id \tab character \tab stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). \cr
+   category \tab character \tab stats.ncaa.org box-score section the stat belongs to, such as Passing, Rushing or First Downs. \cr
+   stat \tab character \tab Name of the stat as shown on stats.ncaa.org, such as "Yds" or "Completions". \cr
+   period \tab character \tab Period the value covers: "total", or a quarter such as "1st Quarter". \cr
+   away_team \tab character \tab Away team name. \cr
+   away_value \tab character \tab Value of the stat for the away team. \cr
+   home_team \tab character \tab Home team name. \cr
+   home_value \tab character \tab Value of the stat for the home team. \cr
+   espn_game_id \tab character \tab ESPN game id matched to the NCAA contest; null when no match was found. \cr
+   season \tab integer \tab Season, as the year it starts in. \cr
 }
 }
 \description{

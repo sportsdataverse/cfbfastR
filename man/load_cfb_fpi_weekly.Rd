@@ -28,11 +28,11 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   season \tab integer \tab  \cr
-   season_type \tab integer \tab  \cr
-   week \tab integer \tab  \cr
-   team_id \tab integer \tab  \cr
-   last_updated \tab character \tab  \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   season_type \tab integer \tab ESPN season type (2 = regular, 3 = postseason). \cr
+   week \tab integer \tab Game week of the season. \cr
+   team_id \tab integer \tab ESPN team id. \cr
+   last_updated \tab character \tab Timestamp ESPN last refreshed the power index. \cr
    run_date_time_key \tab integer \tab ESPN's run key for the snapshot, as an integer timestamp (e.g. 20241021040000). This is the AS-OF date the snapshot represents, which is not the same as last_updated (when ESPN computed it); the gap between the two is what snapshot_is_contemporaneous flags. \cr
    snapshot_out_of_sequence \tab logical \tab True when this snapshot was computed AFTER one belonging to a later week of the same season type -- so it cannot be read as an as-of-that-week rating. Almost always the week-1 slot, which ESPN overwrites with a late-season computation (2024 week 1 is stamped 2024-12-15). Filter these out for any point-in-time or backtest use. \cr
    fpi \tab double \tab Football Power Index that measures team's true strength on net points scale; expected point margin vs average opponent on neutral field. \cr

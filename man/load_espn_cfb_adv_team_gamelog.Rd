@@ -28,21 +28,21 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
-   season_type \tab integer \tab  \cr
-   game_id \tab integer \tab  \cr
-   start_date \tab character \tab  \cr
-   team_id \tab integer \tab  \cr
-   team \tab character \tab  \cr
-   opponent_id \tab integer \tab  \cr
-   opponent \tab character \tab  \cr
-   is_home \tab logical \tab  \cr
-   neutral_site \tab logical \tab  \cr
-   points_for \tab integer \tab  \cr
-   points_against \tab integer \tab  \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
+   season_type \tab integer \tab ESPN season type (2 = regular, 3 = postseason). \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   start_date \tab character \tab Kickoff date and time (ISO 8601, UTC). \cr
+   team_id \tab integer \tab ESPN team id. \cr
+   team \tab character \tab Team name. \cr
+   opponent_id \tab integer \tab ESPN team id of the opponent. \cr
+   opponent \tab character \tab Opponent team name. \cr
+   is_home \tab logical \tab Whether the team was the home team. \cr
+   neutral_site \tab logical \tab Whether the game was played at a neutral site. \cr
+   points_for \tab integer \tab Final points scored by this team in the game. \cr
+   points_against \tab integer \tab Final points scored by this team's opponent in the game. \cr
    margin \tab integer \tab Final scoring margin from this team's perspective, exactly points_for minus points_against. \cr
-   win \tab logical \tab  \cr
+   win \tab logical \tab Whether the team won the game. \cr
    rushing_highlight_yards_per_opp \tab double \tab Highlight yards per rushing opportunity. \cr
    total_pen_yards \tab integer \tab Total penalty yards assessed. \cr
    EPA_penalty \tab double \tab Total EPA attributed to penalties. \cr
@@ -73,7 +73,7 @@ default load skips the current season until its file is published.\tabular{lll}{
    EPA_non_explosive_rushing_per_play \tab double \tab EPA per rush play with explosive plays excluded. \cr
    passes \tab integer \tab Number of pass plays the team ran. \cr
    pass_yards \tab double \tab Total yards the team gained on pass plays. \cr
-   yards_per_pass \tab double \tab  \cr
+   yards_per_pass \tab double \tab Receiving yards per dropback, with a sack counted as a play of 0 yards. \cr
    sack_yards \tab double \tab Sack yardage on the team's pass plays: the sum of yds_sacked, 0 or negative. passes and yards_per_pass already include sacks, each as 0 yards. \cr
    passing_first_downs_created \tab integer \tab Number of first downs created on pass plays. \cr
    passing_first_downs_created_rate \tab double \tab Share of pass plays that created a first down. \cr

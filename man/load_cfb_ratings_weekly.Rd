@@ -28,8 +28,8 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   season \tab integer \tab  \cr
-   team_id \tab integer \tab  \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   team_id \tab integer \tab ESPN team id. \cr
    adj_off_epa \tab double \tab Opponent-adjusted offensive EPA per play as of the snapshot week: raw per-game EPA on pass and rush plays net of each opponent's ridge-fitted defensive strength. \cr
    adj_def_epa \tab double \tab Opponent-adjusted EPA per play allowed as of the snapshot week, netted the same way as the offensive rating, so lower is better. \cr
    adj_st_epa \tab double \tab Special-teams composite in EPA units as of the snapshot week, summing the league-centered per-play EPA of the field goal, punt, and kick-return units. \cr
@@ -37,7 +37,7 @@ default load skips the current season until its file is published.\tabular{lll}{
    fei_off \tab double \tab Drive-level offensive rating at the snapshot week, from a ridge fit on per-drive EPA. \cr
    fei_def \tab double \tab Drive-level defensive rating at the snapshot week, from the same per-drive ridge fit and on the same scale as fei_off. \cr
    fei_net \tab double \tab fei_off minus fei_def at the snapshot week, the team's overall drive-efficiency rating. \cr
-   games \tab integer \tab  \cr
+   games \tab integer \tab Number of games counted, through the week of the row. \cr
    off_pace \tab double \tab Scrimmage plays per game through the snapshot week, the tempo input consumed by the totals model. \cr
    off_rank \tab integer \tab Dense rank of adj_off_epa in descending order within the snapshot week, so rank 1 is the most efficient offense at that point. \cr
    def_rank \tab integer \tab Dense rank of adj_def_epa in ascending order within the snapshot week, so rank 1 is the stingiest defense at that point. \cr

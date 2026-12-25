@@ -30,8 +30,8 @@ NULL
 #'
 #'    |col_name    |types   |description |
 #'    |------------|--------|:-----------|
-#'    |season      |integer | |
-#'    |team_id     |integer | |
+#'    |season      |integer |Season (4-digit year). |
+#'    |team_id     |integer |ESPN team id. |
 #'    |adj_off_epa |double  |Opponent-adjusted offensive EPA per play: the team's raw per-game EPA on pass and rush plays net of each opponent's ridge-fitted defensive strength, averaged over its games. |
 #'    |adj_def_epa |double  |Opponent-adjusted EPA per play allowed, netted the same way as the offensive rating, so lower is better because it measures EPA surrendered. |
 #'    |adj_st_epa  |double  |Special-teams composite in EPA units: per-play mean EPA on field goals, punts, and kick returns, each centered on that unit's league mean and summed across the three units. |
@@ -39,7 +39,7 @@ NULL
 #'    |fei_off     |double  |Drive-level offensive rating from a ridge fit on per-drive EPA, the Fremeau-style drive-efficiency counterpart to adj_off_epa. |
 #'    |fei_def     |double  |Drive-level defensive rating from the same per-drive ridge fit, on the same scale as fei_off. |
 #'    |fei_net     |double  |fei_off minus fei_def, the team's overall drive-efficiency rating, with the ridge's dropped reference team pinned at zero. |
-#'    |games       |integer | |
+#'    |games       |integer |Number of games counted. |
 #'    |off_pace    |double  |Tempo measure: scrimmage plays (pass plus rush) per game, centering near 65 and used as the pace input to the totals model. |
 #'    |off_rank    |integer |Dense rank of adj_off_epa in descending order, so rank 1 is the season's most efficient offense. |
 #'    |def_rank    |integer |Dense rank of adj_def_epa in ascending order, so rank 1 is the season's stingiest defense. |
@@ -111,8 +111,8 @@ NULL
 #'
 #'    |col_name     |types   |description |
 #'    |-------------|--------|:-----------|
-#'    |season       |integer | |
-#'    |team_id      |integer | |
+#'    |season       |integer |Season (4-digit year). |
+#'    |team_id      |integer |ESPN team id. |
 #'    |adj_off_epa  |double  |Opponent-adjusted offensive EPA per play as of the snapshot week: raw per-game EPA on pass and rush plays net of each opponent's ridge-fitted defensive strength. |
 #'    |adj_def_epa  |double  |Opponent-adjusted EPA per play allowed as of the snapshot week, netted the same way as the offensive rating, so lower is better. |
 #'    |adj_st_epa   |double  |Special-teams composite in EPA units as of the snapshot week, summing the league-centered per-play EPA of the field goal, punt, and kick-return units. |
@@ -120,7 +120,7 @@ NULL
 #'    |fei_off      |double  |Drive-level offensive rating at the snapshot week, from a ridge fit on per-drive EPA. |
 #'    |fei_def      |double  |Drive-level defensive rating at the snapshot week, from the same per-drive ridge fit and on the same scale as fei_off. |
 #'    |fei_net      |double  |fei_off minus fei_def at the snapshot week, the team's overall drive-efficiency rating. |
-#'    |games        |integer | |
+#'    |games        |integer |Number of games counted, through the week of the row. |
 #'    |off_pace     |double  |Scrimmage plays per game through the snapshot week, the tempo input consumed by the totals model. |
 #'    |off_rank     |integer |Dense rank of adj_off_epa in descending order within the snapshot week, so rank 1 is the most efficient offense at that point. |
 #'    |def_rank     |integer |Dense rank of adj_def_epa in ascending order within the snapshot week, so rank 1 is the stingiest defense at that point. |
@@ -193,11 +193,11 @@ NULL
 #'
 #'    |col_name                    |types     |description |
 #'    |----------------------------|----------|:-----------|
-#'    |season                      |integer   | |
-#'    |season_type                 |integer   | |
-#'    |week                        |integer   | |
-#'    |team_id                     |integer   | |
-#'    |last_updated                |character | |
+#'    |season                      |integer   |Season (4-digit year). |
+#'    |season_type                 |integer   |ESPN season type (2 = regular, 3 = postseason). |
+#'    |week                        |integer   |Game week of the season. |
+#'    |team_id                     |integer   |ESPN team id. |
+#'    |last_updated                |character |Timestamp ESPN last refreshed the power index. |
 #'    |run_date_time_key           |integer   |ESPN's run key for the snapshot, as an integer timestamp (e.g. 20241021040000). This is the AS-OF date the snapshot represents, which is not the same as last_updated (when ESPN computed it); the gap between the two is what snapshot_is_contemporaneous flags. |
 #'    |snapshot_out_of_sequence    |logical   |True when this snapshot was computed AFTER one belonging to a later week of the same season type -- so it cannot be read as an as-of-that-week rating. Almost always the week-1 slot, which ESPN overwrites with a late-season computation (2024 week 1 is stamped 2024-12-15). Filter these out for any point-in-time or backtest use. |
 #'    |fpi                         |double    |Football Power Index that measures team's true strength on net points scale; expected point margin vs average opponent on neutral field. |
@@ -353,13 +353,13 @@ NULL
 #'
 #'    |col_name         |types     |description |
 #'    |-----------------|----------|:-----------|
-#'    |season           |integer   | |
-#'    |team_id          |integer   | |
-#'    |team             |character | |
-#'    |talent_composite |double    | |
-#'    |talent_rank      |integer   | |
-#'    |blue_chip_ratio  |double    | |
-#'    |n_recruits       |integer   | |
+#'    |season           |integer   |Season (4-digit year). |
+#'    |team_id          |integer   |ESPN team id. |
+#'    |team             |character |Team name. |
+#'    |talent_composite |double    |Sum of composite recruiting ratings across the counted signing classes (the Team Talent measure). |
+#'    |talent_rank      |integer   |Dense rank of talent_composite within the season (1 = most talented roster). |
+#'    |blue_chip_ratio  |double    |Share of the team's counted signees rated four or five stars over the rolling class window. |
+#'    |n_recruits       |integer   |Number of signees counted in the blue-chip-ratio window. |
 #'
 #' @examples
 #' \donttest{
@@ -426,15 +426,15 @@ NULL
 #'
 #'    |col_name    |types     |description |
 #'    |------------|----------|:-----------|
-#'    |season      |integer   | |
-#'    |team_id     |integer   | |
-#'    |team_id_247 |character | |
-#'    |team        |character | |
-#'    |recruit_id  |character | |
-#'    |player_name |character | |
-#'    |stars       |integer   | |
-#'    |grade       |double    | |
-#'    |position    |character | |
+#'    |season      |integer   |Season (4-digit year). |
+#'    |team_id     |integer   |ESPN team id. |
+#'    |team_id_247 |character |247Sports' own team key for the recruit's committed or signed school; not interchangeable with the ESPN/CFBD team id. |
+#'    |team        |character |Team name. |
+#'    |recruit_id  |character |247Sports key of the recruit. |
+#'    |player_name |character |Full name of the recruit, including suffixes such as "Jr." when present (e.g., "Chris Durr Jr."). |
+#'    |stars       |integer   |Recruit star rating on the 247Sports scale (2-5). |
+#'    |grade       |double    |247Sports rating of the recruit, on a scale that tops out at 100; null when unrated. |
+#'    |position    |character |Position the recruit is listed at. |
 #'
 #' @examples
 #' \donttest{
@@ -501,8 +501,8 @@ NULL
 #'
 #'    |col_name     |types   |description |
 #'    |-------------|--------|:-----------|
-#'    |season       |integer | |
-#'    |team_id      |integer | |
+#'    |season       |integer |Season (4-digit year). |
+#'    |team_id      |integer |ESPN team id. |
 #'    |pred_wins    |double  |Ridge projection of the team's season win total, fit strictly on prior seasons from talent composite, blue-chip ratio, offensive and defensive returning production, and prior wins. |
 #'    |pred_margin  |double  |Ridge projection of the team's average per-game scoring margin, from the same preseason-known feature set as pred_wins. |
 #'    |pred_net_epa |double  |Reserved slot for a projected adjusted net EPA; it ships all-null because the adjusted-EPA training target is not currently loadable. |
@@ -574,12 +574,12 @@ NULL
 #'
 #'    |col_name          |types   |description |
 #'    |------------------|--------|:-----------|
-#'    |season            |integer | |
-#'    |team_id           |integer | |
-#'    |off_returning     |double  | |
-#'    |def_returning     |double  | |
-#'    |overall_returning |double  | |
-#'    |n_returning       |integer | |
+#'    |season            |integer |Season (4-digit year). |
+#'    |team_id           |integer |ESPN team id. |
+#'    |off_returning     |double  |Share of the team's prior-season offensive production returning for the season. |
+#'    |def_returning     |double  |Share of the team's prior-season defensive production returning for the season. |
+#'    |overall_returning |double  |Usage-weighted blend of the offensive and defensive returning-production shares. |
+#'    |n_returning       |integer |Number of returning players counted in the returning-production calculation. |
 #'
 #' @examples
 #' \donttest{
@@ -656,8 +656,8 @@ NULL
 #'    |fox_game_id          |character |Fox Sports game id for the same game. |
 #'    |yahoo_game_id        |character |Yahoo Sports game id for the same game. |
 #'    |yahoo_global_game_id |character |Yahoo's cross-season global game key in `ncaaf.g.NNNN` form, distinct from the date-encoded yahoo_game_id. |
-#'    |home_team            |character | |
-#'    |away_team            |character | |
+#'    |home_team            |character |Home team name. |
+#'    |away_team            |character |Away team name. |
 #'    |espn_date            |character |Kickoff date as YYYY-MM-DD taken from ESPN's schedule, null on games that matched no ESPN row. |
 #'    |fox_date             |character |Kickoff date as YYYY-MM-DD taken from the Fox Sports schedule, null on games that matched no Fox row. |
 #'    |yahoo_date           |character |Kickoff date as YYYY-MM-DD, parsed from Yahoo's RFC-2822 start_time string. |
@@ -892,20 +892,20 @@ NULL
 #'
 #'    |col_name         |types     |description |
 #'    |-----------------|----------|:-----------|
-#'    |espn_team_id     |integer   | |
-#'    |fox_team_id      |character | |
-#'    |person_key       |character | |
-#'    |espn_athlete_id  |integer   | |
-#'    |fox_athlete_id   |character | |
-#'    |yahoo_athlete_id |character | |
-#'    |name             |character | |
-#'    |espn_jersey      |character | |
-#'    |fox_jersey       |character | |
-#'    |espn_position    |character | |
-#'    |fox_position     |character | |
-#'    |yahoo_position   |character | |
-#'    |match_method     |character | |
-#'    |matched_sources  |character | |
+#'    |espn_team_id     |integer   |ESPN team id of the roster the player was matched on. |
+#'    |fox_team_id      |character |Fox Sports team id paired with the ESPN team, stored as text. |
+#'    |person_key       |character |Normalized player name used for the join: lower case, ASCII only, no punctuation, initials merged (e.g. "josh brown"). |
+#'    |espn_athlete_id  |integer   |ESPN athlete id of the player; null when the player is not on the ESPN roster. |
+#'    |fox_athlete_id   |character |Fox Sports athlete id of the player, stored as text; null when the player has no Fox roster match. |
+#'    |yahoo_athlete_id |character |Yahoo Sports player id, such as "ncaaf.p.336280"; null when the player has no Yahoo roster match. |
+#'    |name             |character |Player name. |
+#'    |espn_jersey      |character |Jersey number from the ESPN roster, stored as text. |
+#'    |fox_jersey       |character |Jersey number from the Fox Sports roster; empty in the published file. |
+#'    |espn_position    |character |Position abbreviation from the ESPN roster (e.g., 'QB'); null when the player is not on the ESPN roster. |
+#'    |fox_position     |character |Position abbreviation from the Fox Sports roster (e.g. 'QB', 'OL', 'DB'); null when the player has no Fox roster match or Fox lists no position. |
+#'    |yahoo_position   |character |Position abbreviation from the Yahoo Sports roster; null when the player has no Yahoo roster match. |
+#'    |match_method     |character |How the rosters were joined: "name" when the player was matched on name, "unmatched" when only one roster lists him. |
+#'    |matched_sources  |character |Rosters that list the player, joined with a plus sign, such as "espn+fox+yahoo", "espn+fox" or "yahoo". |
 #'
 #' @examples
 #' \donttest{

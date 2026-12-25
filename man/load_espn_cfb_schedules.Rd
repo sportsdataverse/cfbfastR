@@ -28,26 +28,26 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
-   season_type \tab integer \tab  \cr
-   game_date \tab character \tab  \cr
-   neutral_site \tab logical \tab  \cr
-   conference_competition \tab logical \tab  \cr
-   home_id \tab integer \tab  \cr
-   away_id \tab integer \tab  \cr
-   home_team \tab character \tab  \cr
-   away_team \tab character \tab  \cr
-   home_abbreviation \tab character \tab  \cr
-   away_abbreviation \tab character \tab  \cr
-   home_score \tab character \tab  \cr
-   away_score \tab character \tab  \cr
-   home_winner \tab logical \tab  \cr
-   away_winner \tab logical \tab  \cr
-   venue \tab character \tab  \cr
-   attendance \tab character \tab  \cr
-   status \tab character \tab  \cr
+   game_id \tab integer \tab ESPN game id; one row per game. \cr
+   season \tab integer \tab Season year of the game. Bowl and playoff games played in January belong to the season that began the year before. \cr
+   week \tab integer \tab Week number within the season type; it restarts at 1 in the postseason, so pair it with \code{season_type}. \cr
+   season_type \tab integer \tab Season type as a number: 2 = regular season, 3 = postseason. ESPN labels some early FCS playoff rounds as regular season. \cr
+   game_date \tab character \tab Kickoff date and time (ISO 8601, UTC). \cr
+   neutral_site \tab logical \tab TRUE when the game was played at a neutral site. One team is still listed as home. \cr
+   conference_competition \tab logical \tab ESPN's own flag for whether the game is a conference game; it can differ from \code{conference_game} on a few games a season. \cr
+   home_id \tab integer \tab ESPN team id of the home team; join on this rather than on the name. \cr
+   away_id \tab integer \tab ESPN team id of the away team; join on this rather than on the name. \cr
+   home_team \tab character \tab Full name of the home team as ESPN spells it, such as "Indiana Hoosiers". \cr
+   away_team \tab character \tab Full name of the away team as ESPN spells it. \cr
+   home_abbreviation \tab character \tab ESPN abbreviation of the home team, such as "OSU". Not unique across college football. \cr
+   away_abbreviation \tab character \tab ESPN abbreviation of the away team. Not unique across college football. \cr
+   home_score \tab character \tab Final score of the home team. \cr
+   away_score \tab character \tab Final score of the away team. \cr
+   home_winner \tab logical \tab TRUE when the home team won; null when the game was not completed. \cr
+   away_winner \tab logical \tab TRUE when the away team won; null when the game was not completed. \cr
+   venue \tab character \tab Name of the stadium as ESPN spelled it that season; join on \code{venue_id}, since names change. \cr
+   attendance \tab character \tab Announced attendance; null when none was reported. \cr
+   status \tab character \tab ESPN game status, such as "STATUS_FINAL", "STATUS_SCHEDULED", "STATUS_POSTPONED" or "STATUS_CANCELED". \cr
 }
 }
 \description{

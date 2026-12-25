@@ -29,7 +29,7 @@ season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    pos_team_id \tab integer \tab ESPN team id of the team on offense. Present for every season 2004+. \cr
-   pos_team \tab character \tab  \cr
+   pos_team \tab character \tab Name of the team the row describes. \cr
    passer_player_name \tab character \tab Display name of the passer -- the FIRST participant in that role on the play. \cr
    Comp \tab integer \tab Completed passes recorded in the advanced box score. \cr
    Att \tab integer \tab Pass attempts recorded in the advanced box score. \cr
@@ -38,9 +38,9 @@ default load skips the current season until its file is published.\tabular{lll}{
    Pass_TD \tab integer \tab Passing touchdowns. \cr
    Int \tab integer \tab Interceptions thrown. \cr
    YPA \tab double \tab Yards per pass attempt. \cr
-   EPA \tab double \tab  \cr
+   EPA \tab double \tab Total expected points added on the passer's plays in the game. \cr
    EPA_per_Play \tab double \tab EPA per play on the passer's plays. \cr
-   WPA \tab double \tab  \cr
+   WPA \tab double \tab Total win probability added on the passer's plays in the game, where 1 is a full win. \cr
    SR \tab double \tab Success rate on the passer's plays. \cr
    Sck \tab integer \tab Times the passer was sacked. \cr
    CompPct \tab double \tab Completion percentage from the advanced box score. \cr
@@ -51,15 +51,15 @@ default load skips the current season until its file is published.\tabular{lll}{
    pass_epa \tab double \tab EPA credited to the player's pass plays. \cr
    rush_epa \tab double \tab EPA credited to the player's rush plays. \cr
    pen_epa \tab double \tab EPA attributable to penalties on the player's plays. \cr
-   spread \tab double \tab  \cr
+   spread \tab double \tab Pregame point spread for the passer's team, an input to the QBR model. \cr
    era0 \tab integer \tab Rule-era indicator for the earliest modeled era. \cr
    era1 \tab integer \tab Rule-era indicator for the second modeled era. \cr
    era2 \tab integer \tab Rule-era indicator for the third modeled era. \cr
    era3 \tab integer \tab Rule-era indicator for the most recent modeled era. \cr
    exp_qbr \tab double \tab Expected QBR for the passer. \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
 }
 }
 \description{

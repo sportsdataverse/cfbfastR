@@ -20,20 +20,20 @@ When both \code{dbConnection} and \code{tablename} are supplied, the rows are ap
 to that table and \code{NULL} is returned instead. In that mode, if the file cannot
 be read, the load stops and nothing is written.\tabular{lll}{
    col_name \tab types \tab description \cr
-   espn_team_id \tab integer \tab  \cr
-   fox_team_id \tab character \tab  \cr
-   person_key \tab character \tab  \cr
-   espn_athlete_id \tab integer \tab  \cr
-   fox_athlete_id \tab character \tab  \cr
-   yahoo_athlete_id \tab character \tab  \cr
-   name \tab character \tab  \cr
-   espn_jersey \tab character \tab  \cr
-   fox_jersey \tab character \tab  \cr
-   espn_position \tab character \tab  \cr
-   fox_position \tab character \tab  \cr
-   yahoo_position \tab character \tab  \cr
-   match_method \tab character \tab  \cr
-   matched_sources \tab character \tab  \cr
+   espn_team_id \tab integer \tab ESPN team id of the roster the player was matched on. \cr
+   fox_team_id \tab character \tab Fox Sports team id paired with the ESPN team, stored as text. \cr
+   person_key \tab character \tab Normalized player name used for the join: lower case, ASCII only, no punctuation, initials merged (e.g. "josh brown"). \cr
+   espn_athlete_id \tab integer \tab ESPN athlete id of the player; null when the player is not on the ESPN roster. \cr
+   fox_athlete_id \tab character \tab Fox Sports athlete id of the player, stored as text; null when the player has no Fox roster match. \cr
+   yahoo_athlete_id \tab character \tab Yahoo Sports player id, such as "ncaaf.p.336280"; null when the player has no Yahoo roster match. \cr
+   name \tab character \tab Player name. \cr
+   espn_jersey \tab character \tab Jersey number from the ESPN roster, stored as text. \cr
+   fox_jersey \tab character \tab Jersey number from the Fox Sports roster; empty in the published file. \cr
+   espn_position \tab character \tab Position abbreviation from the ESPN roster (e.g., 'QB'); null when the player is not on the ESPN roster. \cr
+   fox_position \tab character \tab Position abbreviation from the Fox Sports roster (e.g. 'QB', 'OL', 'DB'); null when the player has no Fox roster match or Fox lists no position. \cr
+   yahoo_position \tab character \tab Position abbreviation from the Yahoo Sports roster; null when the player has no Yahoo roster match. \cr
+   match_method \tab character \tab How the rosters were joined: "name" when the player was matched on name, "unmatched" when only one roster lists him. \cr
+   matched_sources \tab character \tab Rosters that list the player, joined with a plus sign, such as "espn+fox+yahoo", "espn+fox" or "yahoo". \cr
 }
 }
 \description{

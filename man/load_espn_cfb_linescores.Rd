@@ -28,11 +28,11 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   team_id \tab integer \tab  \cr
-   period \tab integer \tab  \cr
-   value \tab character \tab  \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
+   team_id \tab integer \tab ESPN team id. \cr
+   period \tab integer \tab Period (quarter) number; 5 and up are overtime. \cr
+   value \tab character \tab Points the team scored in the period. \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
 }
 }
 \description{

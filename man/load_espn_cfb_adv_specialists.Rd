@@ -29,19 +29,19 @@ season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    pos_team_id \tab integer \tab ESPN team id of the team on offense. Present for every season 2004+. \cr
-   pos_team \tab character \tab  \cr
-   player_name \tab character \tab  \cr
+   pos_team \tab character \tab Name of the team the row describes. \cr
+   player_name \tab character \tab Name of the kicker, punter or returner the row describes. \cr
    field_goals \tab integer \tab Field-goal attempts credited to this kicker, counted on field-goal attempts only (never kickoffs or PATs), under the kicking team. \cr
    field_goals_yards \tab integer \tab Sum of the kicker's field-goal attempt distances parsed out of the play text; it stays at zero when no distance could be parsed from the narrative. \cr
    punts \tab integer \tab Punts attempted. \cr
    punts_yards \tab integer \tab Total gross punt yardage parsed from the play text for this punter, working out to roughly 42 yards per punt league-wide. \cr
-   kick_returns \tab integer \tab  \cr
+   kick_returns \tab integer \tab Number of kick returns. \cr
    kick_returns_yards \tab integer \tab Total yards the team gained returning kickoffs. \cr
-   punt_returns \tab integer \tab  \cr
+   punt_returns \tab integer \tab Number of punt returns. \cr
    punt_returns_yards \tab integer \tab Total punt-return yardage credited to this returner, with fair catches, downed punts, and out-of-bounds punts scored as zero. \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
 }
 }
 \description{

@@ -35,9 +35,9 @@ default load skips the current season until its file is published.\tabular{lll}{
    sacks_yards \tab integer \tab Yards lost by the offense on the defender's sacks. Available from 2005 on; null for 2004. \cr
    fumble_recoveries \tab integer \tab Fumbles recovered by the defender. Available for every season 2004+. \cr
    fumble_recoveries_yards \tab integer \tab Yards returned on the defender's fumble recoveries. Available for every season 2004+. \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
    pass_breakups \tab integer \tab Passes broken up by the defender. Available from 2005 on; null for 2004. \cr
    interceptions \tab integer \tab Passes intercepted by the defender. Available from 2014 on; null for 2004-2013, which ESPN ships without interception statistics in this block. \cr
    interceptions_yards \tab integer \tab Yards returned on the defender's interceptions. Available from 2014 on; null for 2004-2013. \cr

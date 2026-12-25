@@ -28,15 +28,15 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   season \tab integer \tab  \cr
-   team_id \tab integer \tab  \cr
-   team_id_247 \tab character \tab  \cr
-   team \tab character \tab  \cr
-   recruit_id \tab character \tab  \cr
-   player_name \tab character \tab  \cr
-   stars \tab integer \tab  \cr
-   grade \tab double \tab  \cr
-   position \tab character \tab  \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   team_id \tab integer \tab ESPN team id. \cr
+   team_id_247 \tab character \tab 247Sports' own team key for the recruit's committed or signed school; not interchangeable with the ESPN/CFBD team id. \cr
+   team \tab character \tab Team name. \cr
+   recruit_id \tab character \tab 247Sports key of the recruit. \cr
+   player_name \tab character \tab Full name of the recruit, including suffixes such as "Jr." when present (e.g., "Chris Durr Jr."). \cr
+   stars \tab integer \tab Recruit star rating on the 247Sports scale (2-5). \cr
+   grade \tab double \tab 247Sports rating of the recruit, on a scale that tops out at 100; null when unrated. \cr
+   position \tab character \tab Position the recruit is listed at. \cr
 }
 }
 \description{

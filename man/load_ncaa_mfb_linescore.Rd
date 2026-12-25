@@ -28,17 +28,17 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   contest_id \tab character \tab  \cr
-   team \tab character \tab  \cr
-   home_away \tab character \tab  \cr
-   period \tab character \tab  \cr
-   points \tab integer \tab  \cr
-   final \tab integer \tab  \cr
-   game_date \tab character \tab  \cr
-   venue \tab character \tab  \cr
-   attendance \tab integer \tab  \cr
-   espn_game_id \tab character \tab  \cr
-   season \tab integer \tab  \cr
+   contest_id \tab character \tab stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). \cr
+   team \tab character \tab Team name. \cr
+   home_away \tab character \tab \code{home} or \code{away}. \cr
+   period \tab character \tab Period: 1 to 4 for the quarters, then \verb{1OT}, \verb{2OT} and so on. \cr
+   points \tab integer \tab Points the team scored in the period. \cr
+   final \tab integer \tab Final score of the team, repeated on each period row. \cr
+   game_date \tab character \tab Scheduled kickoff as listed on stats.ncaa.org, as text ("MM/DD/YYYY HH:MM AM/PM"). \cr
+   venue \tab character \tab Stadium and city. \cr
+   attendance \tab integer \tab Reported attendance at the game. \cr
+   espn_game_id \tab character \tab ESPN game id matched to the NCAA contest; null when no match was found. \cr
+   season \tab integer \tab Season, as the year it starts in. \cr
 }
 }
 \description{

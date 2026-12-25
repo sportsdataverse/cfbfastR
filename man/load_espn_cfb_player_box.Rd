@@ -33,29 +33,29 @@ default load skips the current season until its file is published.\tabular{lll}{
    stat_3 \tab character \tab Third value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. \cr
    stat_4 \tab character \tab Fourth value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. \cr
    stat_5 \tab character \tab Fifth value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. \cr
-   category \tab character \tab  \cr
-   athlete_id \tab integer \tab  \cr
-   athlete_name \tab character \tab  \cr
-   jersey \tab character \tab  \cr
-   team_id \tab integer \tab  \cr
+   category \tab character \tab ESPN box-score category of the row, such as passing, rushing, receiving, defensive or fumbles. Columns of other categories are null. \cr
+   athlete_id \tab integer \tab ESPN athlete id. \cr
+   athlete_name \tab character \tab Full name of the player. \cr
+   jersey \tab character \tab Jersey number. \cr
+   team_id \tab integer \tab ESPN team id. \cr
    rushingAttempts \tab character \tab Rushing attempts. \cr
    rushingYards \tab character \tab Net rushing yards gained. \cr
    yardsPerRushAttempt \tab character \tab Yards gained per rushing attempt. \cr
    rushingTouchdowns \tab character \tab Rushing touchdowns. \cr
    longRushing \tab character \tab Longest rush of the game, in yards. \cr
-   receptions \tab character \tab  \cr
+   receptions \tab character \tab Passes caught by the player in the game; null outside the \code{receiving} category. \cr
    receivingYards \tab character \tab Receiving yards gained. \cr
    yardsPerReception \tab character \tab Yards gained per reception. \cr
    receivingTouchdowns \tab character \tab Receiving touchdowns. \cr
    longReception \tab character \tab Longest reception of the game, in yards. \cr
-   fumbles \tab character \tab  \cr
-   fumblesLost \tab character \tab  \cr
-   fumblesRecovered \tab character \tab  \cr
-   kickReturns \tab character \tab  \cr
-   kickReturnYards \tab character \tab  \cr
-   yardsPerKickReturn \tab character \tab  \cr
-   longKickReturn \tab character \tab  \cr
-   kickReturnTouchdowns \tab character \tab  \cr
+   fumbles \tab character \tab Number of times the player fumbled in the game. \cr
+   fumblesLost \tab character \tab Number of the player's fumbles lost to the opponent. \cr
+   fumblesRecovered \tab character \tab Number of fumbles the player recovered. \cr
+   kickReturns \tab character \tab Number of kickoff returns by the player. \cr
+   kickReturnYards \tab character \tab Total kickoff-return yards by the player. \cr
+   yardsPerKickReturn \tab character \tab Average yards per kickoff return for the player. \cr
+   longKickReturn \tab character \tab Player's longest kickoff return of the game, in yards. \cr
+   kickReturnTouchdowns \tab character \tab Kickoff returns the player took for touchdowns. \cr
    puntReturns \tab character \tab Punt returns attempted. \cr
    puntReturnYards \tab character \tab Yards gained on punt returns. \cr
    yardsPerPuntReturn \tab character \tab Yards gained per punt return. \cr
@@ -72,18 +72,18 @@ default load skips the current season until its file is published.\tabular{lll}{
    touchbacks \tab character \tab Punts or kickoffs that resulted in a touchback. \cr
    puntsInside20 \tab character \tab Punts downed inside the opponent 20-yard line. \cr
    longPunt \tab character \tab Longest punt of the game, in yards. \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
-   interceptions \tab character \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   interceptions \tab character \tab Interceptions thrown on \code{passing} rows, and interceptions made on \code{interceptions} rows. \cr
    interceptionYards \tab character \tab Yards returned on interceptions. \cr
    interceptionTouchdowns \tab character \tab Touchdowns scored on interception returns. \cr
-   totalTackles \tab character \tab  \cr
-   soloTackles \tab character \tab  \cr
-   sacks \tab character \tab  \cr
-   tacklesForLoss \tab character \tab  \cr
-   passesDefended \tab character \tab  \cr
-   hurries \tab character \tab  \cr
-   defensiveTouchdowns \tab character \tab  \cr
+   totalTackles \tab character \tab Player's total tackles, solo plus assisted. \cr
+   soloTackles \tab character \tab Player's solo (unassisted) tackles. \cr
+   sacks \tab character \tab Sacks credited to the player. \cr
+   tacklesForLoss \tab character \tab Player's tackles made behind the line of scrimmage. \cr
+   passesDefended \tab character \tab Passes the player broke up or defended. \cr
+   hurries \tab character \tab Quarterback hurries credited to the player. \cr
+   defensiveTouchdowns \tab character \tab Touchdowns the player scored on defense. \cr
    completions/passingAttempts \tab character \tab Completions and pass attempts, as ESPN's combined string. \cr
    passingYards \tab character \tab Net passing yards gained. \cr
    yardsPerPassAttempt \tab character \tab Yards gained per pass attempt. \cr

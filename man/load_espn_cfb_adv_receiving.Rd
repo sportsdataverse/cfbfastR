@@ -29,22 +29,22 @@ season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    pos_team_id \tab integer \tab ESPN team id of the team on offense. Present for every season 2004+. \cr
-   pos_team \tab character \tab  \cr
+   pos_team \tab character \tab Name of the team the row describes. \cr
    receiver_player_name \tab character \tab Display name of the targeted receiver -- the FIRST participant in that role on the play. \cr
    Rec \tab integer \tab Receptions credited to the receiver, the number of completions on plays where this player was the targeted receiver. \cr
    Tar \tab integer \tab Times the player was targeted on a pass attempt, the denominator behind YPT. \cr
    Yds \tab double \tab Passing yards from the advanced box score. \cr
    Rec_TD \tab integer \tab Receiving touchdowns, the count of the player's targeted plays that ended in a passing touchdown. \cr
    YPT \tab double \tab Receiving yards per target, the mean of receiving yardage over every target rather than over receptions only. \cr
-   EPA \tab double \tab  \cr
+   EPA \tab double \tab Total expected points added on the plays where the player was the targeted receiver. \cr
    EPA_per_Play \tab double \tab EPA per play on the passer's plays. \cr
-   WPA \tab double \tab  \cr
+   WPA \tab double \tab Total win probability added on the plays where the player was the targeted receiver, where 1 is a full win. \cr
    SR \tab double \tab Success rate on the passer's plays. \cr
    Fum \tab integer \tab Count of the receiver's targeted pass plays whose text mentions a fumble; it is a play-level flag, not a fumble charged to this player. \cr
    Fum_Lost \tab integer \tab Count of the receiver's targeted plays on which a fumble was lost to the opponent. \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
 }
 }
 \description{
