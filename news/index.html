@@ -175,6 +175,10 @@
 <ul><li>The play-by-play engine looks past timeouts when assigning possession, drive boundaries, EPA and WPA. A timeout between the final snap and the closing marker no longer hides the result of the game. The legacy ESPN engine also recognizes full team names when charging a timeout.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="catches-that-end-in-a-safety-3-1-0">Catches that end in a safety<a class="anchor" aria-label="anchor" href="#catches-that-end-in-a-safety-3-1-0"></a></h3>
+<ul><li>A completed pass downed in the passer’s own end zone, which ends up typed “Safety”, counts as a completion, an attempt and a target, as <code>sportsdataverse-py</code>’s <code>clean_cfb_pbp()</code> counts it. Five plays in the 2014 to 2026 releases change. A play ruled “NO PLAY” still does not count.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="overtime-plays-with-negative-ids-3-1-0">Overtime plays with negative ids<a class="anchor" aria-label="anchor" href="#overtime-plays-with-negative-ids-3-1-0"></a></h3>
 <ul><li>
 <code><a href="../reference/cfbd_pbp_data.html">cfbd_pbp_data()</a></code> (on its default engine) and <code><a href="../reference/cfbd_pbp_data_v2.html">cfbd_pbp_data_v2()</a></code> place a play with a negative <code>id_play</code> after the game’s other plays. CFBD numbered only the overtime of 13 games in 2025 that way, so those overtimes came out ahead of the opening kickoff and their final score was read as the score at the start of the game. <code>engine = "legacy"</code> still sorts by <code>id_play</code> alone.</li>
