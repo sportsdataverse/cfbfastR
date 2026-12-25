@@ -47,11 +47,16 @@ GAMES = [
     252460251,  # 2005 "UL LAFAYETTE": the shortened-name resolver
     401677188,  # 2024 "two minute" stoppages: charged to nobody
     401761657,  # 2025 an adjacent repeat of a Timeout row: one timeout
-    401754372,  # 2025 two overtimes; OT1 rows under drives 37, 36, 37 (a pairing bug sdv-py and R share)
+    401754372,  # 2025 two overtimes; OT1 rows under drives 37, 36, 37, so a drive counts once
     302540119,  # 2010 timeouts in two overtime periods
     401112081,  # 2019 three overtimes the feed numbers 5: the drive pairing decides the period (#505)
     401236005,  # 2020 four overtimes; an OT4 drive row filed ahead of the OT3 drive
     323152633,  # 2012 four overtimes the feed numbers 5; an overtime drive filed at yard line 0
+    401760426,  # 2025 an OT2 timeout filed under a second-quarter drive, whose number is foreign too
+    401757286,  # 2025 a timeout numbered before the snap it was called after
+    401858496,  # 2026 a timeout sharing the number of the snap it was called before
+    401862694,  # 2026 two timeouts between two two-point tries
+    401866418,  # 2026 an "End of OT." row sharing the next period's first number
 ]
 COLS = {
     "id": "id_play",
@@ -97,6 +102,7 @@ def game_frame(gid):
     teams = header_teams(gid)
     return df.select([pl.col(k).alias(v) for k, v in COLS.items()]).with_columns(
         pl.lit(str(gid)).alias("game_id"),
+        pl.lit(p.json["season"]["year"]).alias("season"),
         pl.col("id_play").cast(pl.Utf8),
         pl.col("drive_id").cast(pl.Utf8),
         *[pl.lit(v).alias(k) for k, v in teams.items()],

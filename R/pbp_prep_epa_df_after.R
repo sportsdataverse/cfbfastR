@@ -17,6 +17,9 @@
 .pbp_prep_epa_df_after <- function(dat, season = NULL) {
   # Kickoff touchback end spot: the 25 from 2012, the 20 through 2011.
   tb_ytg <- .kickoff_touchback_ytg(season)
+  # or, with a flag enforced after the touchback, the spot it moved the ball to
+  dat$.kickoff_tb_end <- if (is.null(dat[["play_text"]])) rep(tb_ytg, nrow(dat)) else
+    .kickoff_touchback_end(dat$play_text, tb_ytg)
   tt                 <- .pbp_play_types()
   turnover_play_type <- tt$turnover_play_type
   turnover_vec       <- tt$turnover
@@ -298,7 +301,8 @@
     dplyr::arrange(.data$play_order, .by_group = TRUE) |>
     # dplyr::select(-.data$play, -.data$half_play, -.data$drive_play) |>
     dplyr::mutate(
-      new_yardline = ifelse(.data$kickoff_play == 1 & .data$kickoff_tb == 1, tb_ytg, .data$new_yardline),
+      new_yardline = ifelse(.data$kickoff_play == 1 & .data$kickoff_tb == 1, .data$.kickoff_tb_end, .data$new_yardline),
+      .kickoff_tb_end = NULL,
       new_yardline = ifelse(.data$end_of_half == 1, 100, .data$new_yardline),
       new_distance = ifelse(.data$new_yardline <= 0, .data$.distance_row2, .data$new_distance),
       new_yardline = ifelse(.data$new_yardline <= 0, .data$lead_yards_to_goal, .data$new_yardline),

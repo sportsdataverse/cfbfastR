@@ -1,5 +1,5 @@
 test_that(".espn_play_order() orders plays as sdv-py does", {
-  # fixtures/parity/play_order_oracle.csv.gz: raw ESPN plays for 45 games chosen to
+  # fixtures/parity/play_order_oracle.csv.gz: raw ESPN plays for 70 games chosen to
   # exercise each repair (late inserts, drive reunite, tries filed after the kickoff,
   # overtime, duplicate ids), with the rank sdv-py's _sort_plays_ot_aware() gives
   # every row. Offline; see fixtures/parity/README.md for the commit.
@@ -8,7 +8,8 @@ test_that(".espn_play_order() orders plays as sdv-py does", {
   bad <- Filter(Negate(is.null), lapply(split(oracle, oracle$game_id), function(d) {
     d <- d[order(as.integer(d$row)), ]
     got <- .espn_play_order(d$id, d$sequence, d$period, d$clock, d$drive_id, d$type,
-                            d$start_text, d$end_text, d$season, d$home_score, d$away_score)
+                            d$start_text, d$end_text, d$season, d$home_score, d$away_score,
+                            wallclock = d$wallclock)
     want <- order(as.integer(d$sdvpy_rank))
     if (!identical(as.integer(got), want)) d$game_id[1]
   }))

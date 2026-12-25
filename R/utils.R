@@ -868,6 +868,56 @@ validate_reqs <- function(...){
   is.na(s) || s >= .KICKOFF_FAIR_CATCH_TOUCHBACK_FROM
 }
 
+#' The text says the kick was fair-caught
+#'
+#' "Illegal fair catch signal" names a foul, not a catch (sdv-py `_is_fair_catch`).
+#' @param play_text Character vector of play text.
+#' @return Logical vector, `FALSE` where the text is missing.
+#' @keywords internal
+#' @noRd
+.is_fair_catch <- function(play_text) {
+  text <- stringr::str_remove_all(play_text, stringr::regex("fair catch signal", ignore_case = TRUE))
+  stringr::str_detect(text, stringr::regex("fair catch|fair caught", ignore_case = TRUE)) %in% TRUE
+}
+
+#' The yard-line number of a kickoff's fair-catch spot, `NA` without one
+#'
+#' "fair catch by #16 C.Cobb at ASU01" is 1. Side-free on purpose: a free kick
+#' travels at least 10 yards from the kicker's 35 (20 after a safety), so a number
+#' of 25 or less is on the receiver's own side (sdv-py `_fair_catch_spot`).
+#' @inheritParams .is_fair_catch
+#' @keywords internal
+#' @noRd
+.fair_catch_spot <- function(play_text) {
+  as.numeric(stringr::str_match(play_text, stringr::regex(
+    "fair (?:catch|caught)(?: by .{0,40}?)? at (?:the )?[A-Za-z&.' ()-]*?(\\d+)", ignore_case = TRUE
+  ))[, 2])
+}
+
+#' Yards to the end zone after a kickoff touchback or fair catch
+#'
+#' The touchback spot, unless a flag was enforced after it: "fair catch ... at
+#' YSU04 PENALTY NDSU Offside 5 yards from YSU25 to YSU30" (401767513) is next
+#' snapped at the 30. The text's last spot is then the receiver's own yard line (a
+#' foul moves the ball at most 15 yards from the 25). A re-kick ("NO PLAY") and a
+#' foul that names no spot keep the touchback (sdv-py `_KICK_PENALTY_ENFORCED_RE`).
+#' @inheritParams .is_fair_catch
+#' @param touchback Yards to the end zone from the season's touchback spot.
+#' @return Numeric vector.
+#' @keywords internal
+#' @noRd
+.kickoff_touchback_end <- function(play_text, touchback) {
+  has <- function(p) stringr::str_detect(play_text, stringr::regex(p, ignore_case = TRUE)) %in% TRUE
+  flagged <- has("penalty.*\\bto (?:the )?[A-Za-z&.'()-]+ ?\\d{1,2}\\b") & !has("\\bno play\\b")
+  end <- rep(as.numeric(touchback), length.out = length(play_text))
+  spots <- stringr::str_extract_all(play_text[flagged], stringr::regex(
+    "\\b(?:at|to) (?:the )?(?:[A-Za-z&.'()-]+ ?){1,3}?\\d{1,2}\\b", ignore_case = TRUE
+  ))
+  last <- vapply(spots, function(s) as.numeric(stringr::str_extract(utils::tail(s, 1L), "\\d+$"))[1], numeric(1))
+  end[flagged] <- dplyr::coalesce(100 - last, end[flagged])
+  end
+}
+
 #' Punt distance from play text, signed
 #'
 #' "punt for 43 yards" is 43; "punt for a loss of 12 yards" is -12, a punt that

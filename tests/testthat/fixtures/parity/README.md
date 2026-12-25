@@ -197,7 +197,12 @@ left out here: its order depends on that relabel, which `.espn_retype_plays()` p
 (`devel-cfb`, after #908) on cfbfastR-cfb-raw `19865a79e3`, adding the 17 games where
 `_place_out_of_scheme_plays` fires: a play filed under a 10-digit `<game_id>0` id among 18-digit
 ids, every such game in the 23,024-game 2004-26 raw corpus (`test-pbp_play_order_out_of_scheme.R`).
-The first 45 games' rows are byte-identical to the 2026-09-30 capture. Re-capture:
+The first 45 games' rows are byte-identical to the 2026-09-30 capture. Re-captured 2026-12-25 from
+sportsdataverse-py `4311f0c2ab`, adding the `wallclock` column and eight 2025+ overtime games
+(sportsdataverse-py #1655, `.merge_ot_sequence()`); of the earlier games only 401762495's two
+overtime timeouts changed place. The replay passes no `scoringPlay` and no scoring summary, so
+sdv-py's later repairs that read them (crossed scoring drives, detached overtime scores) do not run
+here and are not ported. Re-capture:
 `python data-raw/parity_play_order_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not
 hand-edit the file.
 
@@ -355,51 +360,38 @@ older than `cfbfastR.cache_duration` (default 24 hours, counted from the downloa
 pins read the cache whatever its age, so after a `cfb_model_artifacts` republish run
 `cfb_clear_model_cache()` first: otherwise a stale cache fails the md5 pins by name.
 
-`timeouts_oracle.csv.gz` — captured 2026-11-01 from sportsdataverse-py `4b78a45a3d` (`origin/main`,
+`timeouts_oracle.csv.gz` — captured 2026-12-25 from sportsdataverse-py `4311f0c2ab` (`origin/main`,
 `CFBPlayProcess.run_processing_pipeline()` run offline on the ESPN summary payloads banked in
-cfbfastR-cfb-raw `cfb/json/raw/`, `join_participants = False`). One row per play of 19 games, in
-sdv-py's final order: the inputs `.espn_timeouts()` reads (`period`, `type`, `text`, the header's
-`*_abbr` / `*_location` / `*_name` per team, and the play's `drive_id` / `drive_start_yard_line` /
-`drive_start_period`, which decide the overtime window), `start_is_home`, and sdv-py's
-`homeTimeoutCalled` / `awayTimeoutCalled` and start / end timeouts remaining per team (`sdvpy_*`).
-Games, each picked so a
-rule decides at least one Timeout row: a name part (401752665), the clock before the team (252440248),
-the 2004 mascot form with its "remaining" clock tail (243250239), ties that charge both (242620002,
-283332199, 322730166), initialisms (293110009 "SOUTHERN CAL", 283270254 "BRIGHAM YOUNG"), a full name
-match over an initialism (401012682 "OREGON ST"), the shortened-name resolver (252532649, 282430061,
-252460251), media stoppages charged to nobody (401677188), an adjacent repeat (401761657) and five
-overtime games: 302540119; 401112081 and 323152633, whose feeds number every overtime 5, so the window
-comes from pairing the overtime drives (sportsdataverse-py #505); 401236005, four overtimes with an
-OT4 drive row filed ahead of the OT3 drive; and 401754372, below. `.espn_overtime_period()` is a
-literal port of sdv-py's `_overtime_period()`; it matches sdv-py on every row of these games and of
-128 overtime games replayed from the raw corpus.
-
-**Known bug, shared by sdv-py and cfbfastR (401754372, 5 rows; pinned, not exempted).** sdv-py's
-`_overtime_period()` (`cfb/cfb_pbp.py`, used by the timeout block) counts a new overtime drive
-whenever `drive.id` differs from the previous row's, for any drive starting at the 25 / 75, and
-pairs those drives into periods (`5 + (count - 1) // 2`). In 401754372 (California at Virginia
-Tech, 2025, two overtimes) the first overtime is three rows filed under drives 40175437237,
-40175437236, 40175437237, so drive 37 is counted twice. The second overtime's drives 38 and 39
-become the fourth and fifth, and drive 39 opens a third overtime window that never happened.
-Virginia Tech (home) called its one second-overtime timeout at "Timeout Virginia Tech, clock 00:11",
-yet both libraries report `start.homeTeamTimeouts = 1` on the five rows after it (the three
-incompletions, "End of 2 OT." and "Timeout California"); the truth is 0, which sdv-py gives with
-`_overtime_period` replaced by `period.number`. Both Timeout rows ("Virginia Tech" and "California")
-are filed under drive 40175437219, a second-quarter drive starting at yard line 17, which the rule
-does not count. Counting each overtime drive once by id fixes this game but is worse overall: on 128
-replayed overtime games it disagreed with sdv-py in 10, and where the right answer could be told it
-was wrong more often (300062653 files Central Michigan's OT1 touchdown under regulation drive 22;
-401236005 files a row of OT4 drive 40 ahead of OT3 drive 38; 323152633 files an overtime drive at
-yard line 0). A fix needs a rule that survives all of those, in sdv-py first; `test-pbp_timeouts.R`
-pins the five rows at sdv-py's value so a change to either side shows. Re-capture: `python
+cfbfastR-cfb-raw `cfb/json/raw/`, `join_participants = False`). One row per play of 24 games, in
+sdv-py's final order: the inputs `.espn_timeouts()` reads (`season`, `period`, `type`, `text`, the
+header's `*_abbr` / `*_location` / `*_name` per team, and the play's `drive_id` /
+`drive_start_yard_line` / `drive_start_period`, which decide the overtime window), `start_is_home`,
+and sdv-py's `homeTimeoutCalled` / `awayTimeoutCalled` and start / end timeouts remaining per team
+(`sdvpy_*`). Games, each picked so a rule decides at least one Timeout row: a name part (401752665),
+the clock before the team (252440248), the 2004 mascot form with its "remaining" clock tail
+(243250239), ties that charge both (242620002, 283332199, 322730166), initialisms (293110009
+"SOUTHERN CAL", 283270254 "BRIGHAM YOUNG"), a full name match over an initialism (401012682
+"OREGON ST"), the shortened-name resolver (252532649, 282430061, 252460251), media stoppages charged
+to nobody (401677188), an adjacent repeat (401761657) and ten overtime games: 302540119; 401112081
+and 323152633, whose feeds number every overtime 5, so the window comes from pairing the overtime
+drives (sportsdataverse-py #505); 401236005, four overtimes with an OT4 drive row filed ahead of the
+OT3 drive; 401754372, whose first overtime interleaves two drives, so a drive must count once
+(sportsdataverse-py #1053); and five 2025+ games whose timeouts carry a wrong sequence number or
+drive (401760426, 401757286, 401858496, 401862694, 401866418; sportsdataverse-py #1655), the last
+with four overtimes, whose third and fourth share one timeout under the 2025 rule. The 2026-11-01
+capture (`4b78a45a3d`) pinned a wrong count on 401754372. Re-capture: `python
 data-raw/parity_timeouts_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`, and `SDV_PY_SHA` when the
 checkout is an export); do not hand-edit the file.
 
-Known sdv-py divergences copied on purpose (no oracle file): the 2018 fair-catch kickoff touchback
-(`.pbp_clean_pbp_dat()`, `test-pbp_kickoff_touchback.R`) is sdv-py's `kickoff_tb` rule, which its own
-comment limits to a fair catch between the goal line and the receiver's 25 but which reads no catch
-spot, so the 152 fair catches made beyond the 25 in the 2018-2025 raw corpus are placed at the 25 as
-well. Fix it in sdv-py first, then here.
+`kick_fumbler_text_oracle.csv.gz` — captured 2026-12-25 from sportsdataverse-py `4311f0c2ab`
+(`_fumbler_name()`, `_is_fair_catch()`, `_fair_catch_spot()` and the flagged-touchback end spot) on
+play texts of the released `espn_cfb_pbp` files of 2005, 2009, 2013, 2016, 2019, 2022 and 2025. Per
+season: 200 fumble texts, every kickoff fair-caught beyond the 25 and up to 60 touchbacks or fair
+catches with a penalty, drawn by the text's SHA-1. `fumbler` has no fragment to fall back on,
+`fumbler_frag` the fragment "Zz Frag"; `end` is the yards to the end zone from a touchback at the 25.
+The R functions also matched sdv-py on every fumble text (14,132) and every text with "kick" (63,382)
+of those seven files. Re-capture: `python data-raw/parity_kick_fumbler_text_oracle.py` (env
+`SDV_PY_ROOT`, `CFB_PBP_DIR`); do not hand-edit the file.
 
 `game_story_cfb_pbp.parquet`, `game_story_tie_pbp.parquet`, `game_story_edited_pbp.parquet` and
 `game_story_{summary,edges,moment,periods,runs,performers}_oracle.parquet` — captured 2026-11-29 from

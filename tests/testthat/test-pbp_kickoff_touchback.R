@@ -52,3 +52,14 @@ test_that("a bare 'X kickoff' row is a touchback; a returned kick is not", {
   # 401752665 (2025): an explicit touchback
   expect_equal(kickoff_tb("Jake Weinberg kickoff for 65 yds for a touchback", 2025), 1)
 })
+
+test_that("a fair catch beyond the 25 is dead at its spot, not a touchback", {
+  testthat::skip_on_cran()
+  # 2025 vendor feed: next snapped at the 29
+  beyond <- "kickoff 36 yards to the ODU29 fair catch by #5 M.James at ODU29"
+  expect_equal(kickoff_tb(beyond, 2025), 0)
+  # no stated spot keeps the touchback
+  expect_equal(kickoff_tb("X kickoff for 60 yds fair catch by Y", 2025), 1)
+  # an illegal signal is a foul, not a catch
+  expect_equal(kickoff_tb("X kickoff for 60 yds , Y return for no gain Illegal Fair Catch Signal", 2025), 0)
+})
