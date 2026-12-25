@@ -6277,7 +6277,8 @@ espn_cfb_pbp_v2 <- function(game_id,
       # across a marker, adjacent repeats); sdv-py drops them, and so do both
       # returned frames, so epa_wpa = TRUE keeps exactly the epa_wpa = FALSE rows
       feed_df <- plays_df
-      plays_df <- .espn_drop_play_copies(plays_df, game_season)
+      finals <- c(meta$home_final_score %||% NA_real_, meta$away_final_score %||% NA_real_)
+      plays_df <- .espn_drop_play_copies(plays_df, game_season, finals = finals)
 
       if (!isTRUE(epa_wpa)) {
         plays_df <- plays_df |>
@@ -6345,7 +6346,9 @@ espn_cfb_pbp_v2 <- function(game_id,
       # scoringType kicks, ...) feed the engine; context_df keeps ESPN's type_text
       adapter <- plays_df |>
         .espn_fill_spots() |>
-        .espn_retype_frame(game_season, finals = c(meta$home_final_score, meta$away_final_score)) |>
+        .espn_retype_frame(game_season, finals = finals)
+      play_rows <- as.integer(.espn_frame_play_order(adapter, game_season, finals))
+      adapter <- adapter |>
         dplyr::transmute(
           plays_text                   = .data$text,
           plays_type_text              = .data$type_text,
@@ -6362,13 +6365,8 @@ espn_cfb_pbp_v2 <- function(game_id,
           plays_period_number          = .data$period,
           plays_id                     = .data$play_id,
           # sdv-py's play order (late inserts, drive reunite, tries, overtime);
-          # the engine sorts on it -- see .espn_play_order()
-          play_order                   = order(.espn_play_order(
-            .data$play_id, .data$sequence_number, .data$period, .data$clock,
-            .data$drive_drive_id, .data$type_text, .data$start_down_distance_text,
-            .data$end_down_distance_text, !!game_season, .data$home_score, .data$away_score,
-            wallclock = .data$wallclock
-          )),
+          # the engine sorts on it -- see .espn_frame_play_order()
+          play_order                   = order(!!play_rows),
           plays_start_yards_to_endzone = .data$start_yards_to_endzone,
           # ESPN's end-of-play yardline: the air-yards helper learns each game's
           # text abbreviations from it (see .spot_side_map); nothing else reads it.

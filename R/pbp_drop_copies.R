@@ -117,17 +117,30 @@
 #'
 #' Runs [.espn_play_copies()] in play order; returns the frame in its own row
 #' order without the copies, a stub echo's type moved onto the play it repeats.
+#' `finals` are the home and away final scores, `NA` before the game is final.
 #' @keywords internal
 #' @noRd
-.espn_drop_play_copies <- function(df, season) {
+.espn_drop_play_copies <- function(df, season, finals = c(NA_real_, NA_real_)) {
   # an untyped row that is not a play goes before the order is set, as sdv-py does
   admin <- is.na(df$type_text) &
     grepl(.untyped_admin_re, ifelse(is.na(df$text), "", df$text), ignore.case = TRUE, perl = TRUE)
   df <- df[!admin, , drop = FALSE]
   if (nrow(df) < 2L) return(df)
-  o <- .espn_play_order(df$play_id, df$sequence_number, df$period, df$clock, df$drive_drive_id,
-                        df$type_text, df$start_down_distance_text, df$end_down_distance_text,
-                        season, df$home_score, df$away_score, wallclock = df[["wallclock"]])
+  o <- .espn_frame_play_order(df, season, finals)
+  refiled <- attr(o, "refiled")
+  # a block filed after regulation: the rows that repeat plays already in place go, and
+  # the others leave the score they were stamped with there (401757303's 42-23 at 28-23)
+  o <- setdiff(o, attr(o, "reissued"))
+  if (length(refiled)) {
+    plays <- o[!.espn_admin_row(df$type_text[o])]
+    at <- match(refiled, plays)
+    scored <- as.logical(df$scoring_play[plays])
+    for (side in 1:2) {
+      col <- c("home_score", "away_score")[side]
+      fixed <- .espn_repair_scores(as.numeric(df[[col]][plays]), scored, finals[side])[at]
+      df[[col]][refiled] <- if (is.integer(df[[col]])) as.integer(fixed) else fixed
+    }
+  }
   d <- df[o, , drop = FALSE]
   cp <- .espn_play_copies(d$type_text, d$text, d$drive_drive_id, d$period, d$start_team_id,
                           d$start_down, d$start_distance, d$start_yards_to_endzone, d$clock, d$play_id)

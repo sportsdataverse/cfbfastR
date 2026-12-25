@@ -200,9 +200,16 @@ ids, every such game in the 23,024-game 2004-26 raw corpus (`test-pbp_play_order
 The first 45 games' rows are byte-identical to the 2026-09-30 capture. Re-captured 2026-12-25 from
 sportsdataverse-py `4311f0c2ab`, adding the `wallclock` column and eight 2025+ overtime games
 (sportsdataverse-py #1655, `.merge_ot_sequence()`); of the earlier games only 401762495's two
-overtime timeouts changed place. The replay passes no `scoringPlay` and no scoring summary, so
-sdv-py's later repairs that read them (crossed scoring drives, detached overtime scores) do not run
-here and are not ported. Re-capture:
+overtime timeouts changed place. Re-captured later that day from `45b3be718`, adding what sdv-py's later
+repairs read (`scoring`, the drive's start and end period, `text`, `down`, the header's final score)
+and eight games: four with crossed scoring drives (`_restore_crossed_scoring_drives`), 401858206
+(`_restore_late_quarter_rows`), and 401757303, 401761635 and 401762508, which file old plays after
+"End of 4th quarter" (`_flag_stale_post_final`). `sdvpy_rank` is empty for the four rows that sort
+drops as repeats, and `text` is kept only in the games that have one. Of the earlier games only
+401757286 changed: it ends on two second-quarter passes filed after its overtime. The replay passes no scoring
+summary, so `_restore_detached_ot_scores` (one game, 401404065) does not run here and is not ported.
+On 98,741 plays of 503 games (every raw summary among sportsdataverse-py's own test games, 2004-26)
+the R order equals sdv-py's. Re-capture:
 `python data-raw/parity_play_order_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not
 hand-edit the file.
 
