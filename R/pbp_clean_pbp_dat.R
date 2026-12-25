@@ -563,16 +563,17 @@
 # crews' "rush middle , fumble by". Case-sensitive on purpose.
 .RUSH_FUMBLE_TEXT_RE <- "run for|\\brush (?:(?:left|right|middle) )?(?:for\\b|,)"
 
-#' A completion on a Penalty-typed play that stood
+#' A completion on a Penalty-typed play that stood, or that ended in a safety
 #'
 #' sdv-py's `__add_play_category_flags`: such a play ("pass complete ... PENALTY
 #' ... declined") is a pass, a completion, an attempt and a target. A row
 #' flagged rush stays a rush, and a penalty that nullified the play
-#' (`penalty_no_play`, from `penalty_detection()`) leaves it a Penalty row.
+#' (`penalty_no_play`, from `penalty_detection()`) leaves it a Penalty row. So is
+#' a catch downed in the passer's own end zone, typed "Safety".
 #' @keywords internal
 #' @noRd
 .pbp_penalty_completion <- function(play_type, play_text, penalty_no_play, rush) {
-  play_type %in% "Penalty" & !is.na(play_text) &
+  play_type %in% c("Penalty", "Safety") & !is.na(play_text) &
     stringr::str_detect(play_text, stringr::regex("pass complete", ignore_case = TRUE)) &
     penalty_no_play %in% FALSE & rush %in% c(0, FALSE)
 }
