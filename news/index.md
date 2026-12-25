@@ -22,7 +22,8 @@ model notes below before mixing outputs from the two releases.
   (“Ivey,Trexler” becomes “Trexler Ivey”) and the ball carrier of “John
   Clay rush for 21 yards, fumbled”, and is `NA` where the text names
   only a team, a yard line, the player who returned or recovered the
-  ball, or a fumble a review overturned.
+  ball, or a fumble a review overturned. ESPN’s own placeholder “TEAM”
+  (“TEAM fumbled”) stays as it is.
 - A kickoff fair-caught beyond the 25 is no longer a touchback: the next
   state starts at the catch, not the 25. A penalty enforced after a
   touchback or a fair catch moves the next state to where it was
@@ -32,6 +33,18 @@ model notes below before mixing outputs from the two releases.
   overtime and every later one (the 2025 rule). A 2025 or later overtime
   is ordered by ESPN’s sequence numbers with the timeouts placed by
   their wall clock, so a snap after a timeout reads it as used.
+- Three more repairs of the order ESPN files plays in, so that expected
+  points and win probability read the right play before and after:
+  - two scores of one quarter filed in the wrong order swap back, each
+    with its whole drive (2026, 401862844: Army’s field goal was entered
+    after Navy’s tying kick);
+  - from 2025, a play filed in a later quarter returns to its own
+    (401858206);
+  - a block of old plays filed after the end of regulation returns to
+    its place at the score of that point, and the rows that repeat a
+    play are dropped. In 2025 the games 401757303, 401761635 and
+    401762508 ended on such a block. A game still in progress is left as
+    ESPN files it.
 
 ### Column descriptions for the data loaders
 

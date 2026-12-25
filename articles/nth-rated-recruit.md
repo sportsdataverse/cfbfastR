@@ -79,7 +79,7 @@ all.recruits <- purrr::map2_dfr(
 tictoc::toc()
 ```
 
-    ## 20.596 sec elapsed
+    ## 19.859 sec elapsed
 
 ``` r
 

@@ -74,7 +74,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_defensive_players(2004))
 #> ── college football advanced defensive players from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-25 21:44:37 UTC
+#> ℹ Data updated: 2026-12-25 23:06:50 UTC
 #> # A tibble: 1,748 × 10
 #>    def_pos_team_id def_pos_team    player_name interceptions interceptions_yards
 #>              <int> <chr>           <chr>               <int>               <int>

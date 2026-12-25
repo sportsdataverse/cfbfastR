@@ -177,9 +177,14 @@
 <div class="section level3">
 <h3 id="fumblers-kickoff-spots-and-overtime-timeouts-as-in-sportsdataverse-py-3-1-0">Fumblers, kickoff spots and overtime timeouts as in sportsdataverse-py<a class="anchor" aria-label="anchor" href="#fumblers-kickoff-spots-and-overtime-timeouts-as-in-sportsdataverse-py-3-1-0"></a></h3>
 <ul><li>
-<code>fumble_player_name</code> holds the fumbler’s name rather than the 25 characters before “fumble”. It reads “<name> fumbled”, “fumbled by <name>” (“Ivey,Trexler” becomes “Trexler Ivey”) and the ball carrier of “John Clay rush for 21 yards, fumbled”, and is <code>NA</code> where the text names only a team, a yard line, the player who returned or recovered the ball, or a fumble a review overturned.</name></name></li>
+<code>fumble_player_name</code> holds the fumbler’s name rather than the 25 characters before “fumble”. It reads “<name> fumbled”, “fumbled by <name>” (“Ivey,Trexler” becomes “Trexler Ivey”) and the ball carrier of “John Clay rush for 21 yards, fumbled”, and is <code>NA</code> where the text names only a team, a yard line, the player who returned or recovered the ball, or a fumble a review overturned. ESPN’s own placeholder “TEAM” (“TEAM fumbled”) stays as it is.</name></name></li>
 <li>A kickoff fair-caught beyond the 25 is no longer a touchback: the next state starts at the catch, not the 25. A penalty enforced after a touchback or a fair catch moves the next state to where it was enforced.</li>
 <li>Each overtime allots its timeouts by the overtime drives that hold a snap, each counted once, and from 2025 one timeout covers the third overtime and every later one (the 2025 rule). A 2025 or later overtime is ordered by ESPN’s sequence numbers with the timeouts placed by their wall clock, so a snap after a timeout reads it as used.</li>
+<li>Three more repairs of the order ESPN files plays in, so that expected points and win probability read the right play before and after:
+<ul><li>two scores of one quarter filed in the wrong order swap back, each with its whole drive (2026, 401862844: Army’s field goal was entered after Navy’s tying kick);</li>
+<li>from 2025, a play filed in a later quarter returns to its own (401858206);</li>
+<li>a block of old plays filed after the end of regulation returns to its place at the score of that point, and the rows that repeat a play are dropped. In 2025 the games 401757303, 401761635 and 401762508 ended on such a block. A game still in progress is left as ESPN files it.</li>
+</ul></li>
 </ul></div>
 <div class="section level3">
 <h3 id="column-descriptions-for-the-data-loaders-3-1-0">Column descriptions for the data loaders<a class="anchor" aria-label="anchor" href="#column-descriptions-for-the-data-loaders-3-1-0"></a></h3>

@@ -92,7 +92,7 @@ returns a zero-row frame carrying this schema.
     create_qbr(pbp)
   })
 #> ── QBR data ────────────────────────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-25 21:41:13 UTC
+#> ℹ Data updated: 2026-12-25 23:04:10 UTC
 #> # A tibble: 3 × 15
 #>   game_id pos_team athlete_name plays qbr_epa sack_epa pass_epa rush_epa pen_epa
 #>   <chr>   <chr>    <chr>        <int>   <dbl>    <dbl>    <dbl>    <dbl>   <dbl>
