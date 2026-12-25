@@ -18,7 +18,8 @@
 #' * **tries filed after the kickoff** swap back behind their touchdown
 #'   (`_place_tries_filed_after_the_kickoff`);
 #' * **overtime** is ordered separately, by sequence or id -- whichever steps
-#'   the score backwards least.
+#'   the score backwards least; from 2025 by id with the sequence numbers and the
+#'   timeouts' wall clock merged in (`.merge_ot_sequence`).
 #'
 #' The engine sorts by the resulting `play_order` instead of `id_play`, so every
 #' lead/lag reads the same neighbor sdv-py's does. On a 12-game 2024-2026 sample
@@ -33,11 +34,14 @@
 #' @param start_text,end_text Start / end down-and-distance texts.
 #' @param season Season (the late-insert pass runs from 2014).
 #' @param home_score,away_score Scores after the play (overtime order choice).
+#' @param wallclock ISO 8601 wall-clock stamps, or `NULL`; they place the
+#'   overtime timeouts from 2025 on.
 #' @return Integer vector: row indices in play order.
 #' @keywords internal
 #' @noRd
 .espn_play_order <- function(id, sequence, period, clock, drive_id, type,
-                             start_text, end_text, season, home_score, away_score) {
+                             start_text, end_text, season, home_score, away_score,
+                             wallclock = NULL) {
   n <- length(id)
   if (n < 2L) return(seq_len(n))
   num <- function(x) suppressWarnings(as.numeric(x))
@@ -77,7 +81,59 @@
   mn <- suppressWarnings(min(seqn[ot_rows], na.rm = TRUE))
   seq_scheme <- is.finite(mn) && mn >= 1e8
   s_seq <- backsteps(by_seq); s_id <- backsteps(by_id)
-  c(non_ot, if (s_seq < s_id || (s_seq == s_id && seq_scheme)) by_seq else by_id)
+  use_seq <- s_seq < s_id || (s_seq == s_id && seq_scheme)
+  ot_order <- if (use_seq) by_seq else by_id
+  if (is.finite(season) && season >= 2025 && !(use_seq && seq_scheme)) {
+    # scored on the snaps: an admin row's score is stamped when it is entered
+    # (401752764's timeout already reads the touchdown it was called before)
+    snaps <- function(r) r[!.espn_admin_row(type[r])]
+    wall <- if (is.null(wallclock)) rep(NA_character_, n) else as.character(wallclock)
+    merged <- by_id[.merge_ot_sequence(seqn[by_id], per[by_id], type[by_id], wall[by_id])]
+    if (backsteps(snaps(merged)) <= backsteps(snaps(ot_order))) ot_order <- merged
+  }
+  c(non_ot, ot_order)
+}
+
+#' sdv-py `_merge_ot_sequence` on overtime rows in id order; returns a permutation.
+#'
+#' The 2025+ feed's sequence is a running count, right for the snaps, but some
+#' admin rows carry a number from elsewhere ("Timeout New Mexico" at 76 among
+#' snaps at 151-167, 401760426), and `id` misplaces late re-keyed rows instead. A
+#' number inside the snaps' range is trusted; any other row keeps its id slot,
+#' after the largest trusted number before it. On a shared number the earlier
+#' period goes first, then the snap.
+#'
+#' A timeout with a wall clock goes after the last snap stamped before it,
+#' whatever its own number (401757286, 401858496, 401752749, 401862694). A
+#' trusted number moves it at most one slot earlier, and never past a snap of
+#' that number with no stamp.
+#' @param seqn,per,type,wall Sequence number, period, play type and ISO 8601
+#'   wall-clock stamp of the overtime rows.
+#' @keywords internal
+#' @noRd
+.merge_ot_sequence <- function(seqn, per, type, wall) {
+  n <- length(seqn)
+  admin <- .espn_admin_row(type)
+  if (all(is.na(seqn[!admin]))) return(seq_len(n))
+  lo <- min(seqn[!admin], na.rm = TRUE)
+  trusted <- (seqn >= lo & seqn <= max(seqn[!admin], na.rm = TRUE)) %in% TRUE
+  anchor <- pmax(cummax(ifelse(trusted, seqn, -Inf)), lo - 1)
+  key <- ifelse(trusted, seqn * 2, anchor * 2 + 1)
+  snap <- trusted & !admin
+  stamped <- which(snap & !is.na(wall))
+  if (length(stamped)) {
+    # compare the stamps byte by byte, not in the session's collation
+    wall <- match(wall, sort(unique(wall), method = "radix"))
+    unstamped <- seqn[snap & is.na(wall)]
+    for (i in which(type %in% "Timeout" & !is.na(wall))) {
+      # a snap stamped in the same second counts only if its number is not past the timeout's own
+      before <- wall[stamped] < wall[i] | (wall[stamped] == wall[i] & (seqn[stamped] <= seqn[i]) %in% TRUE)
+      after <- max(lo - 1, seqn[stamped][before]) * 2 + 1
+      least <- if (!trusted[i]) -Inf else seqn[i] * 2 + if (seqn[i] %in% unstamped) 1 else -1
+      key[i] <- max(after, least)
+    }
+  }
+  order(key, per, admin, seq_len(n), na.last = FALSE)
 }
 
 .try_types <- c("Extra Point Good", "Extra Point Missed", "Two-Point Conversion Good",

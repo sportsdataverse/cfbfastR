@@ -368,13 +368,8 @@ add_player_cols <- function(pbp) {
     )
 
   ## Fumble player name
-  # Only the legacy fragment capture is ported. sdv-py (cfb_pbp.py, the
-  # fumble_player block after __add_player_cols' extraction, 4b78a45a3d lines
-  # 7462-7480) tries a name-shaped capture first -- an optional #NN, one to
-  # three capitalised words before "fumble(d)", or after "fumbled by" -- and
-  # falls back to this one; its own measurement lifts fumble id joins from 56%
-  # to 79%. Unported here, so this column trails sdv-py on most fumbles, not
-  # only on "N Yd Fumble Return" rows (where sdv-py's capture reads "Yd").
+  # The 25 characters before "fumble" cut names and clauses, so they are only
+  # the last resort of .pbp_fumbler_name().
   pbp <- pbp |>
     dplyr::mutate(
       fumble_player = ifelse(stringr::str_detect(.data$play_text, regex("fumble", ignore_case = TRUE)),
@@ -392,7 +387,9 @@ add_player_cols <- function(pbp) {
       fumble_player = stringr::str_remove(.data$fumble_player, "(.+)(\\d{1,2})"),
       fumble_player = stringr::str_remove(.data$fumble_player, "(\\d{1,2})"),
       fumble_player = stringr::str_remove(.data$fumble_player, ", "),
-      fumble_player = ifelse(.data$play_type == "Penalty", NA_character_, .data$fumble_player)
+      fumble_player = ifelse(.data$play_type == "Penalty", NA_character_,
+        .pbp_fumbler_name(.data$play_text, .data$fumble_player)
+      )
     )
 
   ## Fumble Forced player name
@@ -499,3 +496,87 @@ add_player_cols <- function(pbp) {
   "(?:(?:No[ -]?Huddle|Shotgun)[\\s,\\]-]+)*(?:#\\d{1,3}\\s+)?"
 )
 .RUN_LEFTOVER_RE <- "^.*(?:(?i:huddle|shotgun)[\\s,-]+|snap to |\\d[^,]*, |#\\d{1,3}\\s+)"
+
+.FUMBLER_NAME <- "(?-i:[A-Z][\\w'.\\-]*(?:\\s[A-Z][\\w'.\\-]*){0,2})"
+# "(Original Play: ...)", "The previous play is under review": the overturned call's account
+.FUMBLE_REVIEW_TAIL_RE <- "\\s*(?:The previous play is under|\\(\\s*(?:original|overturned) play\\s*:).*$"
+.FUMBLE_REVIEW_NOTE_RE <- paste0(
+  "\\s*\\(?\\s*(?:originally ruled|initially ruled|ruled [a-z0-9 ]{1,25} on (?:the )?field",
+  "|ruling on (?:the )?field of).*$"
+)
+# a scoring summary, which names the returner or the recoverer and never the fumbler
+.FUMBLE_SUMMARY_RE <- paste0(
+  "\\d+\\s+(?:yds?|yards?)\\.?\\s+(?:pass\\s+)?fumble\\s+(?:return|recovery)|fumble\\s+return\\s+\\d+",
+  "|returned\\s+(?:a\\s+|the\\s+)?fumble|recovery\\s+of\\s+fumble",
+  "|fumble\\s+recovery\\s+in\\s+(?:the\\s+)?end|recovered\\s+fumble\\s+in\\s+(?:the\\s+)?end"
+)
+
+#' The fumbler named by the play text
+#'
+#' Port of sdv-py's `_fumbler_name()`. In order: "<Name> fumbled" (an optional
+#' #NN before it); "fumbled by <Name>", with "Ivey,Trexler" read as "Trexler
+#' Ivey"; the ball carrier of ESPN's own ", fumbled," line (the returner, the
+#' interceptor, the receiver, else the rusher or sacked passer who opens the
+#' text); then `legacy`, only where it starts with a capital. These are not the
+#' fumbler:
+#'
+#' * the returner or recoverer of a scoring summary ("Darron Lee 61 Yd Fumble Return");
+#' * the subject of "<X> fumbled by <Y>", which is a team or a yard line ("to the
+#'   WYO08 fumbled by #13 C.Purdy"). Y is read there only with a jersey, as
+#'   "Last,First" or as 2004's "fumble by Y (TEAM)": a bare Y can be the team;
+#' * a carrier before a lateral or a hand-on chain ("A rush for 20 yards, B for 11
+#'   yards, fumbled");
+#' * a fumble told only in a review's account of the call it overturned.
+#'
+#' @param text,legacy Character vectors: the play text and the fixed-window
+#'   fragment before "fumble".
+#' @return Character vector, `NA` where the text names no fumbler.
+#' @keywords internal
+#' @noRd
+.pbp_fumbler_name <- function(text, legacy) {
+  ci <- function(p) stringr::regex(p, ignore_case = TRUE)
+  name <- .FUMBLER_NAME
+  pick <- function(x, p, group = 1L) stringr::str_match(x, ci(p))[, group + 1L]
+  has <- function(x, p) stringr::str_detect(x, ci(p)) %in% TRUE
+
+  ruling <- stringr::str_remove(stringr::str_remove(text, ci(.FUMBLE_REVIEW_TAIL_RE)), ci(.FUMBLE_REVIEW_NOTE_RE))
+  before <- stringr::str_match(ruling, ci(paste0(
+    "(?:for a (?-i:SAFETY|TD)\\s+)?(?:#\\d+\\s+)?(", name, ")\\s+(?-i:fumbled?|FUMBLED?)(\\s+by\\b)?"
+  )))
+  named <- before[, 2]
+  # stats.ncaa's subject is the yard line, joined ("the WYO08 fumbled by") or spaced ("the TU 10 fumbled by")
+  subject <- !is.na(before[, 3]) |
+    has(ruling, "(?-i:[A-Z][A-Za-z&.]*) \\d{1,2}\\s+(?-i:fumbled?|FUMBLED?)\\s+by\\b")
+
+  lf <- stringr::str_match(ruling, ci(
+    "fumbled? by\\s+(?:#\\d+\\s+)?(?-i:([A-Z][\\w'\\-]*),\\s?([A-Z][\\w'\\-]*))"
+  ))
+  # "fumble by Dix, Jr.,Stephen": a suffix is no first name
+  last_first <- ifelse(is.na(lf[, 3]) | grepl("^(?:Jr|Sr|II|III|IV|V)$", lf[, 3]), NA_character_,
+                       paste(lf[, 3], lf[, 2]))
+  whole <- paste0("fumbled? by\\s+#\\d+\\s+(", name, ")|fumble by\\s+(", name, ")\\s*\\(")
+  whole <- dplyr::coalesce(pick(ruling, whole), pick(ruling, whole, 2L))
+
+  # the carrier is read before the first "fumble": "..., fumbled, recovered by B, returned by B" is A's
+  head <- pick(ruling, "^(.*?)fumble")
+  carrier <- dplyr::coalesce(
+    pick(head, paste0("\\breturned by\\s+(", name, ")")),
+    pick(head, paste0("\\bintercepted by\\s+(", name, ")")),
+    pick(head, paste0("\\bpass complete to\\s+(", name, ")")),
+    pick(head, paste0("^(?:\\(\\d{1,2}:\\d{2}\\)\\s*)?(", name, ")\\s+(?:rush|run|scramble|sacked)\\b"))
+  )
+  handed_on <- has(ruling, "\\blateral") |
+    has(head, paste0(",\\s*", name, "\\s+for\\s+(?:-?\\d|no gain|a loss)")) | tolower(carrier) %in% "team"
+  read_on <- has(ruling, "fumble") & is.na(named) & !has(ruling, .FUMBLE_SUMMARY_RE) & !has(text, .FUMBLE_REVIEW_TAIL_RE)
+  told <- dplyr::coalesce(
+    ifelse(handed_on, NA_character_, carrier),
+    ifelse(grepl("^\\s*[A-Z]", legacy, perl = TRUE), as.character(legacy), NA_character_)
+  )
+
+  ifelse(subject, dplyr::coalesce(whole, last_first), dplyr::coalesce(
+    ifelse(grepl("^(?:Yds?|Yards?|SAFETY|TD)$", named), NA_character_, named),
+    last_first,
+    pick(ruling, paste0("fumbled? by\\s+(?:#\\d+\\s+)?(", name, ")")),
+    ifelse(read_on, told, NA_character_)
+  ))
+}

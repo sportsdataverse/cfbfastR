@@ -5932,7 +5932,7 @@ espn_cfb_pbp <- function(game_id, epa_wpa = FALSE, engine = NULL, output = "defa
           ) |>
           # Use the same timeout caller and window as v2. An abbreviation-only
           # match misses "Timeout Mississippi State, clock 01:49" (401628409).
-          .espn_add_timeouts(legacy = TRUE) |>
+          .espn_add_timeouts(season = .legacy_season, legacy = TRUE) |>
           penalty_detection() |>
           add_play_counts() |>
           clean_pbp_dat() |>
@@ -6366,7 +6366,8 @@ espn_cfb_pbp_v2 <- function(game_id,
           play_order                   = order(.espn_play_order(
             .data$play_id, .data$sequence_number, .data$period, .data$clock,
             .data$drive_drive_id, .data$type_text, .data$start_down_distance_text,
-            .data$end_down_distance_text, !!game_season, .data$home_score, .data$away_score
+            .data$end_down_distance_text, !!game_season, .data$home_score, .data$away_score,
+            wallclock = .data$wallclock
           )),
           plays_start_yards_to_endzone = .data$start_yards_to_endzone,
           # ESPN's end-of-play yardline: the air-yards helper learns each game's
@@ -6397,7 +6398,7 @@ espn_cfb_pbp_v2 <- function(game_id,
           home_team_mascot             = .data$home_team_name,
           away_team_mascot             = .data$away_team_name
         ) |>
-        .espn_to_epa_input(game_id = game_id)
+        .espn_to_epa_input(game_id = game_id, season = game_season)
 
       # Pre-game line for the spread-based WP, two-point and fourth-down stages:
       # the summary pickcenter before 2024, the odds collection after (one or

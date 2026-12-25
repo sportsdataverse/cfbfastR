@@ -226,6 +226,9 @@
   distance
 }
 
+# from this season one timeout covers the third overtime (period 7) and every later one
+.OT_SHARED_TIMEOUT_FROM <- 2025
+
 #' Which team an ESPN Timeout row charges, and the timeouts each team has left
 #'
 #' @description Port of the timeout block of sdv-py's
@@ -245,7 +248,9 @@
 #'   stoppages are logged the same way) nor, in older feeds, which overtime
 #'   period a row belongs to, so the count is bounded rather than trusted: an
 #'   adjacent repeat of the same text is one timeout, each half allots 3 and
-#'   each overtime period 1, and the count never goes below 0.
+#'   each overtime period 1, and the count never goes below 0. From 2025 (rules
+#'   change of April 16, 2025) the third overtime's timeout lasts until the game
+#'   ends, so every later overtime shares its window.
 #'
 #'   The overtime window is `.espn_overtime_period()`: some feeds number every
 #'   overtime 5 (401112081), so the period alone cannot say which one a row is in.
@@ -256,6 +261,8 @@
 #'   ("Seminoles"); scalars or per-play vectors.
 #' @param drive_id,drive_start_yard_line,drive_start_period Per-play drive
 #'   fields, for the overtime window; `NULL` falls back to the period.
+#' @param season Season, for the 2025 overtime rule; `NULL` or `NA` applies the
+#'   rule through 2024.
 #' @return A data frame: `home_called`, `away_called` (logical),
 #'   `start_home`, `start_away`, `end_home`, `end_away` (timeouts remaining) and
 #'   `window` (1 / 2 for the halves, the overtime period after).
@@ -265,7 +272,7 @@
                            home_abbr, home_location, home_name,
                            away_abbr, away_location, away_name,
                            drive_id = NULL, drive_start_yard_line = NULL,
-                           drive_start_period = NULL) {
+                           drive_start_period = NULL, season = NULL) {
   n <- length(text)
   first <- function(x) if (length(x)) as.character(x[[1]]) else NA_character_
   ha <- first(home_abbr); hl <- first(home_location); hn <- first(home_name)
@@ -323,7 +330,8 @@
   home_called <- called("home", hm, am)
   away_called <- called("away", am, hm)
 
-  ot <- .espn_overtime_period(period, drive_id, drive_start_yard_line, drive_start_period)
+  ot <- .espn_overtime_period(period, drive_id, drive_start_yard_line, drive_start_period, type)
+  if (isTRUE(as.numeric(season) >= .OT_SHARED_TIMEOUT_FROM)) ot <- pmin(ot, 7)
   window <- ifelse(period <= 2, 1, ifelse(period <= 4, 2, ot))
   allotted <- ifelse(period <= 4, 3, 1)
   repeated <- c(FALSE, utils::tail(text, -1L) == utils::head(text, -1L))[seq_len(n)]
@@ -351,27 +359,25 @@
 #'   overtime drives are paired; a feed that numbers its periods (or its
 #'   drives' periods) keeps the larger value.
 #'
-#' @details A literal port: a new overtime drive is counted on every drive-id
-#'   CHANGE from the previous row (in play order), for any drive starting at
-#'   the 25 / 75. It matches sdv-py on all 128 overtime games replayed from the
-#'   2004-2025 raw corpus. That rule is wrong on 401754372, and both libraries
-#'   share the error: its first overtime is three rows filed under drives 37,
-#'   36, 37, so drive 37 counts twice and the second overtime's second
-#'   possession opens a third window, handing Virginia Tech back the timeout it
-#'   had just called. Counting each drive once by id fixes that game but breaks
-#'   more (ESPN files a regulation-drive row inside overtime, a later drive's
-#'   row ahead of an earlier one, an overtime drive at yard line 0), so the
-#'   sdv-py rule stays until sdv-py has a better one.
+#' @details Each overtime drive counts once, at its first row: the feed can
+#'   interleave two drives (401754372 files California's first-overtime touchdown
+#'   between two Virginia Tech rows, and counting every drive-id change paired a
+#'   third possession into it). A drive with no overtime snap is not an overtime
+#'   possession: ESPN files some timeout and end-of-period rows under a
+#'   regulation drive that started at the 25 (401760426's "Timeout New Mexico"
+#'   in the second overtime), which would open an overtime nobody played.
 #'
 #' @param period Per-play period.
 #' @param drive_id,drive_start_yard_line,drive_start_period Per-play drive
 #'   fields; with `drive_id` or `drive_start_yard_line` missing the period is
 #'   returned unchanged.
+#' @param type Per-play play type, which tells a snap from a timeout or an
+#'   end-of-period row; every row counts as a snap when it is `NULL`.
 #' @return The overtime period for rows with `period >= 5`, else `period`.
 #' @keywords internal
 #' @noRd
 .espn_overtime_period <- function(period, drive_id = NULL, drive_start_yard_line = NULL,
-                                  drive_start_period = NULL) {
+                                  drive_start_period = NULL, type = NULL) {
   n <- length(period)
   if (!n || is.null(drive_id) || is.null(drive_start_yard_line) ||
       all(is.na(drive_id)) || all(is.na(drive_start_yard_line))) {
@@ -379,14 +385,22 @@
   }
   dsp <- if (is.null(drive_start_period)) rep(NA_real_, n) else as.numeric(drive_start_period)
   drive_id <- as.character(drive_id)
-  # sdv-py: (drive.id != drive.id.shift(1)).fill_null(True)
-  changed <- c(TRUE, utils::tail(drive_id, -1L) != utils::head(drive_id, -1L))
-  changed[is.na(changed)] <- TRUE
-  new_ot_drive <- !is.na(period) & period >= 5 & changed & !is.na(drive_id) &
+  in_ot <- !is.na(period) & period >= 5
+  snap_drives <- drive_id[in_ot & !.espn_admin_row(if (is.null(type)) rep("", n) else type)]
+  ot_start <- in_ot & !is.na(drive_id) & drive_id %in% snap_drives &
     as.numeric(drive_start_yard_line) %in% c(25, 75)
+  new_ot_drive <- ot_start & !duplicated(ifelse(ot_start, drive_id, NA_character_))
   paired <- 5 + pmax(cumsum(new_ot_drive) - 1, 0) %/% 2
   ot <- pmax(period, ifelse(is.na(dsp), -Inf, dsp), paired)
-  ifelse(!is.na(period) & period >= 5, ot, period)
+  ifelse(in_ot, ot, period)
+}
+
+#' Rows with no snap of their own: timeouts, period and game ends, officials' notes
+#' (sdv-py `_ADMIN_ROW_RE`). A missing type is not one.
+#' @keywords internal
+#' @noRd
+.espn_admin_row <- function(type) {
+  grepl("^(?:timeout|end period|end of (?:half|game)|official)", type, ignore.case = TRUE, perl = TRUE)
 }
 
 #' Modular PBP -- adapt an ESPN core-v2 plays frame into the modeling input
@@ -406,13 +420,14 @@
 #'   `home_team` / `away_team` / `home_team_id` / `away_team_id` /
 #'   `home_team_abbreviation` / `away_team_abbreviation`.
 #' @param game_id ESPN game identifier (assigned into the `game_id` column).
+#' @param season Season, for the overtime timeout allotment.
 #' @return The modeling input frame.
 #' @keywords internal
 #' @noRd
 #' @importFrom rlang .data
 #' @importFrom dplyr rename mutate group_by ungroup case_when
 #' @importFrom stringr str_extract str_remove regex
-.espn_to_epa_input <- function(df, game_id) {
+.espn_to_epa_input <- function(df, game_id, season = NULL) {
   df |>
     dplyr::rename(
       "play_text"     = "plays_text",
@@ -512,7 +527,7 @@
       # placeholder so the chain's selects do not error.
       ppa = NA_real_
     ) |>
-    .espn_add_timeouts()
+    .espn_add_timeouts(season = season)
 }
 
 #' Timeouts remaining after each play, charged as sdv-py charges them
@@ -536,10 +551,11 @@
 #'   `end.posTeamTimeouts` take the `otherwise()` (away) branch on a null
 #'   `pos_team.id` the same way (`cfb_pbp.py`), and the two engines are held to
 #'   parity (#203). `home_timeouts` / `away_timeouts` are exact either way.
+#' @param season Season, for the overtime allotment (see `.espn_timeouts()`).
 #' @param legacy Carry the feed-order overtime balances through the legacy clock sort.
 #' @keywords internal
 #' @noRd
-.espn_add_timeouts <- function(df, legacy = FALSE) {
+.espn_add_timeouts <- function(df, season = NULL, legacy = FALSE) {
   ord <- if ("play_order" %in% names(df)) order(df$play_order) else seq_len(nrow(df))
   col <- function(nm) if (nm %in% names(df)) df[[nm]][ord] else NA_character_
   opt <- function(nm) if (nm %in% names(df)) df[[nm]][ord] else NULL
@@ -550,7 +566,7 @@
     away_abbr = col("away_team_abbreviation"), away_location = col("away"),
     away_name = col("away_team_mascot"),
     drive_id = opt("drive_id"), drive_start_yard_line = opt("drive_start_yard_line"),
-    drive_start_period = opt("drive_start_period")
+    drive_start_period = opt("drive_start_period"), season = season
   )
   to[ord, ] <- to
   df$timeout_window <- to$window

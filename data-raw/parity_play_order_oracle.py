@@ -97,6 +97,15 @@ GAMES = [
     401426536,
     401426538,
     401525858,
+    # 2025+ overtime, sequence numbers and timeout wall clocks merged into id order (#1655)
+    401752749,
+    401752764,
+    401754585,
+    401757286,
+    401760426,
+    401858496,
+    401862694,
+    401866418,
 ]
 COLS = [
     "game_id",
@@ -112,6 +121,7 @@ COLS = [
     "season",
     "home_score",
     "away_score",
+    "wallclock",
     "sdvpy_rank",
 ]
 out = []
@@ -152,6 +162,7 @@ for gid in GAMES:
                         "season": season,
                         "homeScore": p.get("homeScore"),
                         "awayScore": p.get("awayScore"),
+                        "wallclock": p.get("wallclock"),
                         "_clock": clk,
                     }
                 )
@@ -176,6 +187,7 @@ for gid in GAMES:
                 r["season"],
                 r["homeScore"],
                 r["awayScore"],
+                r["wallclock"],
                 rank[r["_row"]],
             ]
         )

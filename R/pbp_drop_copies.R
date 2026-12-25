@@ -127,7 +127,7 @@
   if (nrow(df) < 2L) return(df)
   o <- .espn_play_order(df$play_id, df$sequence_number, df$period, df$clock, df$drive_drive_id,
                         df$type_text, df$start_down_distance_text, df$end_down_distance_text,
-                        season, df$home_score, df$away_score)
+                        season, df$home_score, df$away_score, wallclock = df[["wallclock"]])
   d <- df[o, , drop = FALSE]
   cp <- .espn_play_copies(d$type_text, d$text, d$drive_drive_id, d$period, d$start_team_id,
                           d$start_down, d$start_distance, d$start_yards_to_endzone, d$clock, d$play_id)

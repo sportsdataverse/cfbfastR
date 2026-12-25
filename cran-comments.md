@@ -15,7 +15,7 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   column is unchanged.
 * Brings the play-by-play engine's timeout counting and 2018+ fair-catch
   kickoff touchbacks in line with the Python counterpart, and its text parsing
-  closer to it (fumble player names still differ), so some
+  closer to it, so some
   player names and ids, timeouts remaining and kickoff columns change from
   3.0.0, and with them EPA on fair-caught kickoffs and win probability.
   Reading older rush descriptions restores runner names and changes

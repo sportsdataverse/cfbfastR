@@ -44,20 +44,17 @@
       #-- Kicks/Punts----
       kickoff_play = ifelse(.data$play_type %in% kickoff_vec, 1, 0),
       # sdv-py: a touchback, a fair catch from 2018 (a fair catch of a kickoff
-      # is spotted at the 25), or a bare "X kickoff" with no result.
-      # Known sdv-py divergence, copied on purpose: the rule covers a fair catch
-      # between the goal line and the 25 (sdv-py's own comment says so), but
-      # neither library reads the catch spot, so the 152 fair catches made
-      # beyond the 25 in 2018-2025 are placed at the 25 too. Fix in sdv-py first.
+      # is spotted at the 25), or a bare "X kickoff" with no result. A catch
+      # beyond the 25 is dead at its spot (Rule 6-5-1), so it is no touchback.
       kickoff_tb = ifelse((stringr::str_detect(.data$play_text, regex("touchback", ignore_case = TRUE)) |
-        (fair_catch_tb & stringr::str_detect(.data$play_text, regex("fair catch|fair caught", ignore_case = TRUE))) |
+        (fair_catch_tb & .is_fair_catch(.data$play_text) & !(.fair_catch_spot(.data$play_text) > 25) %in% TRUE) |
         stringr::str_detect(.data$play_text, regex("kickoff$", ignore_case = TRUE))) &
         (.data$kickoff_play == 1) & !is.na(.data$play_text), 1, 0),
       kickoff_onside = ifelse(stringr::str_detect(.data$play_text, regex("on-side|onside|on side", ignore_case = TRUE)) &
         (.data$kickoff_play == 1) & !is.na(.data$play_text), 1, 0),
       kickoff_oob = ifelse(stringr::str_detect(.data$play_text, regex("out-of-bounds|out of bounds", ignore_case = TRUE)) &
         (.data$kickoff_play == 1) & !is.na(.data$play_text), 1, 0),
-      kickoff_fair_catch = ifelse(stringr::str_detect(.data$play_text, regex("fair catch|fair caught", ignore_case = TRUE)) &
+      kickoff_fair_catch = ifelse(.is_fair_catch(.data$play_text) &
         (.data$kickoff_play == 1) & !is.na(.data$play_text), 1, 0),
       kickoff_downed = ifelse(stringr::str_detect(.data$play_text, regex("downed", ignore_case = TRUE)) &
         (.data$kickoff_play == 1) & !is.na(.data$play_text), 1, 0),
