@@ -65,3 +65,39 @@ test_that(".untyped_admin_re flags the untyped rows sdv-py drops before ordering
   expect_identical(got, o$sdvpy_admin == "True")
   expect_gte(sum(got), 15L)
 })
+
+test_that("a block of plays filed after regulation keeps no repeat and no score from there", {
+  # 401757303: six fourth-quarter plays filed after "End of 4th quarter" at 42-23, off the final
+  d <- utils::read.csv(test_path("fixtures", "parity", "play_order_oracle.csv.gz"),
+                       colClasses = "character", na.strings = "")
+  d <- d[d$game_id == "401757303", ]
+  d <- d[order(as.integer(d$row)), ]
+  df <- data.frame(
+    play_id = d$id, sequence_number = d$sequence, period = as.integer(d$period), clock = d$clock,
+    drive_drive_id = d$drive_id, type_text = d$type, text = d$text, start_down = as.integer(d$down),
+    start_down_distance_text = d$start_text, end_down_distance_text = d$end_text,
+    home_score = as.integer(d$home_score), away_score = as.integer(d$away_score),
+    scoring_play = d$scoring == "True", drive_start_period = as.integer(d$drive_start_period),
+    drive_end_period = as.integer(d$drive_end_period), wallclock = d$wallclock,
+    # not in this fixture, and without them the copy rules leave these rows alone
+    start_team_id = NA_character_, start_distance = NA_integer_, start_yards_to_endzone = NA_integer_
+  )
+  out <- .espn_drop_play_copies(df, 2025, finals = as.numeric(c(d$home_final[1], d$away_final[1])))
+  expect_false(any(paste0("401757303", c("845", "848", "851")) %in% out$play_id))
+  moved <- out[out$play_id %in% paste0("401757303", c("834", "839", "855")), ]
+  expect_identical(moved$home_score, rep(28L, 3))
+  expect_identical(moved$away_score, rep(23L, 3))
+  # the engine sorts the frame again: with the repaired scores the order must stay the same
+  finals <- as.numeric(c(d$home_final[1], d$away_final[1]))
+  first <- df$play_id[.espn_frame_play_order(df, 2025, finals)]
+  expect_identical(out$play_id[.espn_frame_play_order(out, 2025, finals)], first[first %in% out$play_id])
+  # before the game is final there is no telling a stale block from the game's last plays
+  live <- .espn_drop_play_copies(df, 2025)
+  expect_true(all(paste0("401757303", c("845", "848", "851")) %in% live$play_id))
+  expect_identical(live$home_score[live$play_id == "401757303834"], 42L)
+  # an official's note in the block (one row's type swapped for it) keeps ESPN's score
+  df$type_text[df$play_id == "401757303834"] <- "Official Note"
+  noted <- .espn_drop_play_copies(df, 2025, finals = as.numeric(c(d$home_final[1], d$away_final[1])))
+  expect_identical(noted$home_score[noted$play_id == "401757303834"], 42L)
+  expect_false(anyNA(noted$home_score))
+})

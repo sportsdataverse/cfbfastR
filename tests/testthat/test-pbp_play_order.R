@@ -1,17 +1,27 @@
+oracle_order <- function(d) {
+  .espn_play_order(d$id, d$sequence, d$period, d$clock, d$drive_id, d$type,
+                   d$start_text, d$end_text, d$season, d$home_score, d$away_score,
+                   wallclock = d$wallclock, scoring = d$scoring,
+                   drive_start_period = d$drive_start_period, drive_end_period = d$drive_end_period,
+                   text = d$text, down = d$down, finals = as.numeric(c(d$home_final[1], d$away_final[1])))
+}
+
 test_that(".espn_play_order() orders plays as sdv-py does", {
-  # fixtures/parity/play_order_oracle.csv.gz: raw ESPN plays for 70 games chosen to
+  # fixtures/parity/play_order_oracle.csv.gz: raw ESPN plays for 78 games chosen to
   # exercise each repair (late inserts, drive reunite, tries filed after the kickoff,
-  # overtime, duplicate ids), with the rank sdv-py's _sort_plays_ot_aware() gives
+  # crossed scoring drives, late quarter rows, rows filed after regulation, overtime,
+  # duplicate ids), with the rank sdv-py's _sort_plays_ot_aware() gives
   # every row. Offline; see fixtures/parity/README.md for the commit.
   oracle <- utils::read.csv(test_path("fixtures", "parity", "play_order_oracle.csv.gz"),
                             colClasses = "character", na.strings = "")
   bad <- Filter(Negate(is.null), lapply(split(oracle, oracle$game_id), function(d) {
     d <- d[order(as.integer(d$row)), ]
-    got <- .espn_play_order(d$id, d$sequence, d$period, d$clock, d$drive_id, d$type,
-                            d$start_text, d$end_text, d$season, d$home_score, d$away_score,
-                            wallclock = d$wallclock)
-    want <- order(as.integer(d$sdvpy_rank))
-    if (!identical(as.integer(got), want)) d$game_id[1]
+    got <- oracle_order(d)
+    # sdv-py drops a repeat filed after regulation: it has no rank there, and is listed here
+    repeats <- which(is.na(d$sdvpy_rank))
+    want <- setdiff(order(as.integer(d$sdvpy_rank)), repeats)
+    ok <- identical(setdiff(as.integer(got), repeats), want) && setequal(attr(got, "reissued"), repeats)
+    if (!ok) d$game_id[1]
   }))
   expect_identical(unlist(bad), NULL)
   # the fixture must be one plain id order gets wrong, or it proves nothing
@@ -20,6 +30,33 @@ test_that(".espn_play_order() orders plays as sdv-py does", {
     !identical(order(nchar(d$id), d$id, method = "radix"), order(as.integer(d$sdvpy_rank)))
   }, logical(1))
   expect_gte(sum(moved), 30L)
+})
+
+test_that("the repairs that read the score, the drive's periods and the final change their games", {
+  oracle <- utils::read.csv(test_path("fixtures", "parity", "play_order_oracle.csv.gz"),
+                            colClasses = "character", na.strings = "")
+  game <- function(g) {
+    d <- oracle[oracle$game_id == g, ]
+    d[order(as.integer(d$row)), ]
+  }
+  ids <- function(d) d$id[oracle_order(d)]
+  # Army's field goal (17-14) was entered after Navy's tying kick
+  d <- game("401862844")
+  expect_lt(match("401862844325", ids(d)), match("401862844316", ids(d)))
+  # without ESPN's scoring flag there is nothing to judge the two drives by
+  expect_gt(match("401862844325", ids(transform(d, scoring = NA))), match("401862844316", ids(transform(d, scoring = NA))))
+  # a third-quarter completion with an id among the fourth quarter's
+  d <- game("401858206")
+  o <- ids(d)
+  expect_identical(o[match("401858206878", o) + 1L], "401858206654")
+  # Memphis' last three downs of the first half, filed after "End of 4th quarter"
+  d <- game("401762508")
+  o <- ids(d)
+  expect_false(is.unsorted(as.integer(d$period[oracle_order(d)])))
+  # the repeats of plays already in place, and none of them before the game is final
+  d <- game("401757303")
+  expect_length(attr(oracle_order(d), "reissued"), 3L)
+  expect_null(attr(oracle_order(transform(d, home_final = NA)), "reissued"))
 })
 
 test_that(".pbp_ensure_play_order() falls back to exact id order", {

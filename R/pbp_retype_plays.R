@@ -156,9 +156,7 @@
 .espn_retype_frame <- function(df, season, finals = c(NA_real_, NA_real_)) {
   if (!nrow(df)) return(df)
   stopifnot(c("scoring_type_display_name", "scoring_play") %in% names(df))
-  o <- .espn_play_order(df$play_id, df$sequence_number, df$period, df$clock, df$drive_drive_id,
-                        df$type_text, df$start_down_distance_text, df$end_down_distance_text,
-                        season, df$home_score, df$away_score, wallclock = df[["wallclock"]])
+  o <- .espn_frame_play_order(df, season, finals)
   rt <- .espn_retype_plays(df$type_text[o], df$text[o], df$scoring_type_display_name[o],
                            df$period[o], df$scoring_play[o], df$clock[o],
                            df$start_team_id[o], df$end_team_id[o], df$start_yards_to_endzone[o],

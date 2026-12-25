@@ -1,8 +1,9 @@
 """Re-capture cfbfastR's ESPN play-order parity oracle from sdv-py (offline, raw payloads on disk).
 
 Replays sdv-py's final `_sort_plays_ot_aware` call (id sort, late inserts, drive reunite, tries filed
-after the kickoff, overtime order) on each game's raw ESPN plays, and records the inputs
-`.espn_play_order()` reads plus the rank sdv-py gives each row (`sdvpy_rank`, 0-based).
+after the kickoff, crossed scoring drives, late quarter rows, overtime order) on each game's raw ESPN
+plays, and records the inputs `.espn_play_order()` reads plus the rank sdv-py gives each row
+(`sdvpy_rank`, 0-based; empty for a row that sort drops as a repeat).
 """
 
 import csv, gzip, io, json, os, pathlib, subprocess, sys
@@ -106,6 +107,17 @@ GAMES = [
     401858496,
     401862694,
     401866418,
+    # crossed scoring drives (sportsdataverse-py #1738)
+    401309542,
+    401862844,
+    401864443,
+    401869933,
+    # a row whose id sorts it into a later quarter (sportsdataverse-py #1725)
+    401858206,
+    # a stale block filed after "End of 4th quarter"
+    401757303,
+    401761635,
+    401762508,
 ]
 COLS = [
     "game_id",
@@ -122,12 +134,25 @@ COLS = [
     "home_score",
     "away_score",
     "wallclock",
+    "scoring",
+    "drive_start_period",
+    "drive_end_period",
+    "text",
+    "down",
+    "home_final",
+    "away_final",
     "sdvpy_rank",
 ]
 out = []
 for gid in GAMES:
     d = json.loads((RAW / f"{gid}.json").read_text(encoding="utf-8"))
     season = ((d.get("header") or {}).get("season") or {}).get("year")
+    comp = ((d.get("header") or {}).get("competitions") or [{}])[0]
+    done = ((comp.get("status") or {}).get("type") or {}).get("completed", True)
+    final = {
+        c["homeAway"]: int(c["score"]) if done and c.get("score") not in (None, "") else None
+        for c in comp.get("competitors") or []
+    }
     rows = []
     for key in sorted((d.get("drives") or {}).keys(), key=lambda k: k == "current"):
         drives = (
@@ -163,6 +188,17 @@ for gid in GAMES:
                         "homeScore": p.get("homeScore"),
                         "awayScore": p.get("awayScore"),
                         "wallclock": p.get("wallclock"),
+                        "scoringPlay": p.get("scoringPlay"),
+                        "drive.start.period.number": (
+                            (dr.get("start") or {}).get("period") or {}
+                        ).get("number"),
+                        "drive.end.period.number": (
+                            (dr.get("end") or {}).get("period") or {}
+                        ).get("number"),
+                        "text": p.get("text"),
+                        "start.down": (p.get("start") or {}).get("down"),
+                        "homeFinalScore": final.get("home"),
+                        "awayFinalScore": final.get("away"),
                         "_clock": clk,
                     }
                 )
@@ -188,7 +224,15 @@ for gid in GAMES:
                 r["homeScore"],
                 r["awayScore"],
                 r["wallclock"],
-                rank[r["_row"]],
+                r["scoringPlay"],
+                r["drive.start.period.number"],
+                r["drive.end.period.number"],
+                # only a dropped repeat is judged by its text; the other games' would double the file
+                r["text"] if len(rank) < df.height else None,
+                r["start.down"],
+                r["homeFinalScore"],
+                r["awayFinalScore"],
+                rank.get(r["_row"]),
             ]
         )
 sha = (
