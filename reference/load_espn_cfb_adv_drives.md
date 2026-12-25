@@ -49,7 +49,7 @@ current season until its file is published.
 |----|----|----|
 | col_name | types | description |
 | pos_team_id | integer | ESPN team id of the team on offense. Present for every season 2004+. |
-| pos_team | character |  |
+| pos_team | character | Name of the team the row describes. |
 | drive_total_available_yards | double | Sum over the team's drives of each drive's starting distance to the opponent end zone, one row per drive. A drive counts under ESPN's drive team (all its snaps when none are that team's), and a start of 0 counts as missing. |
 | drive_total_gained_yards | integer | Sum of ESPN's per-drive yardage over the team's drives, one row per drive. |
 | avg_field_position | double | Mean distance to the opponent end zone at drive start over the team's drives with a known start, one row per drive. |
@@ -57,9 +57,9 @@ current season until its file is published.
 | yards_per_drive | double | Mean of ESPN's per-drive yardage over the team's drives, one row per drive. |
 | drives | integer | Number of distinct ESPN drive ids credited to the team: drives ESPN labels with the team on which it ran at least one scrimmage play. |
 | drive_total_gained_yards_rate | double | Available-yards conversion as a percentage from 0 to 100: each drive's yardage capped at its available yards, summed over the team's drives and divided by drive_total_available_yards. Null when no drive start is known. |
-| game_id | integer |  |
-| season | integer |  |
-| week | integer |  |
+| game_id | integer | ESPN game identifier. |
+| season | integer | Season (4-digit year). |
+| week | integer | Game week of the season. |
 
 ## Author
 
@@ -71,7 +71,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_drives(2004))
 #> ── college football advanced drives from the SportsDataverse data repo ─────────
-#> ℹ Data updated: 2026-12-25 02:01:22 UTC
+#> ℹ Data updated: 2026-12-25 09:39:17 UTC
 #> # A tibble: 926 × 13
 #>    pos_team_id pos_team            drive_total_availabl…¹ drive_total_gained_y…²
 #>          <int> <chr>                                <dbl>                  <int>

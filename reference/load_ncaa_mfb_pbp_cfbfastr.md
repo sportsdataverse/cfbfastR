@@ -51,111 +51,111 @@ current season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| game_id | integer |  |
+| game_id | integer | stats.ncaa.org contest id of the game, as an integer. The ESPN id is in `espn_game_id`. |
 | id_play | character | Play id, returned as character (the release stores it as Int64) to match the other pbp loaders. |
-| drive_id | integer |  |
-| game_play_number | integer |  |
-| half_play_number | integer |  |
-| drive_play_number | integer |  |
-| drive_number | integer |  |
-| season | integer |  |
-| year | integer |  |
-| week | integer |  |
-| period | integer |  |
-| half | integer |  |
-| clock.minutes | integer |  |
-| clock.seconds | integer |  |
-| TimeSecsRem | integer |  |
-| Under_two | logical |  |
-| pos_team | character |  |
-| def_pos_team | character |  |
-| offense_play | character |  |
-| defense_play | character |  |
-| home | character |  |
-| away | character |  |
-| pos_team_score | integer |  |
-| def_pos_team_score | integer |  |
-| offense_score | integer |  |
-| defense_score | integer |  |
-| pos_score_diff | integer |  |
-| score_pts | integer |  |
-| scoring_play | logical |  |
-| scoring | logical |  |
-| down | integer |  |
-| distance | integer |  |
-| yard_line | character |  |
-| yards_to_goal | integer |  |
-| yards_to_goal_end | integer |  |
-| Goal_To_Go | logical |  |
-| log_ydstogo | double |  |
-| yards_gained | integer |  |
-| play_type | character |  |
-| orig_play_type | character |  |
-| play_text | character |  |
-| rush | logical |  |
-| rush_td | logical |  |
-| pass | logical |  |
-| pass_td | logical |  |
-| pass_attempt | logical |  |
-| completion | logical |  |
-| target | logical |  |
-| sack | logical |  |
-| sack_vec | logical |  |
-| int | logical |  |
-| int_td | logical |  |
-| turnover_vec | logical |  |
-| downs_turnover | logical |  |
-| touchdown | logical |  |
-| td_play | logical |  |
-| safety | logical |  |
-| fumble_vec | logical |  |
-| punt | logical |  |
-| punt_play | logical |  |
-| kickoff_play | logical |  |
-| kick_play | logical |  |
-| fg_inds | logical |  |
-| fg_made | logical |  |
-| punt_blocked | logical |  |
-| punt_fair_catch | logical |  |
-| firstD_by_yards | logical |  |
-| firstD_by_penalty | logical |  |
-| penalty_flag | logical |  |
-| penalty_no_play | logical |  |
-| penalty_declined | logical |  |
-| penalty_offset | logical |  |
-| penalty_text | character |  |
-| yds_penalty | integer |  |
-| rusher_player_name | character |  |
-| passer_player_name | character |  |
-| receiver_player_name | character |  |
-| interception_player_name | character |  |
-| punter_player_name | character |  |
-| punt_returner_player_name | character |  |
-| fg_kicker_player_name | character |  |
-| kickoff_player_name | character |  |
-| kickoff_returner_player_name | character |  |
-| yds_rushed | integer |  |
-| yds_receiving | integer |  |
-| yds_sacked | integer |  |
-| yds_punted | integer |  |
-| yds_punt_return | integer |  |
-| yds_kickoff | integer |  |
-| yds_kickoff_return | integer |  |
-| yds_int_return | integer |  |
-| yds_fg | integer |  |
-| drive_result | character |  |
-| drive_scoring | logical |  |
-| ot_synthesized | logical |  |
-| lag_pos_team | character |  |
-| lead_pos_team | character |  |
-| lag_play_type | character |  |
-| lead_play_type | character |  |
-| lag_play_text | character |  |
-| lead_play_text | character |  |
-| change_of_pos_team | logical |  |
-| play_after_turnover | logical |  |
-| n_plays_in_game | integer |  |
-| espn_game_id | character |  |
+| drive_id | integer | Drive id: the `game_id` followed by the `drive_number` padded to two digits. |
+| game_play_number | integer | Sequential play number within the game (excludes timeouts/end markers). |
+| half_play_number | integer | Sequential play number within the half. |
+| drive_play_number | integer | Sequential play number within the drive. |
+| drive_number | integer | Sequential drive number within the game, counting both teams' drives. |
+| season | integer | Season, as the year it starts in. |
+| year | integer | Season, as the year it starts in. |
+| week | integer | Game week of the season. |
+| period | integer | Period (quarter) number. |
+| half | integer | Half of the game: 1 or 2, and 3 for overtime. |
+| clock.minutes | integer | Minutes left on the game clock at the start of the play. |
+| clock.seconds | integer | Seconds left on the game clock within the minute at the start of the play. |
+| TimeSecsRem | integer | Seconds remaining in regulation at the start of the play, counting down from 3600 across all four quarters. |
+| Under_two | logical | TRUE when under two minutes remain in the half. |
+| pos_team | character | Name of the team with possession on the play. |
+| def_pos_team | character | Name of the team defending against the team with possession (`pos_team`). |
+| offense_play | character | Name of the team on offense for the play. |
+| defense_play | character | Name of the team on defense for the play. |
+| home | character | Home team name. |
+| away | character | Away team name. |
+| pos_team_score | integer | Game score of the team with possession (`pos_team`). |
+| def_pos_team_score | integer | Game score of the team defending against the team with possession (`def_pos_team`). |
+| offense_score | integer | Game score of the team on offense (`offense_play`). |
+| defense_score | integer | Game score of the team on defense (`defense_play`). |
+| pos_score_diff | integer | Score margin for the team with possession, `pos_team_score` minus `def_pos_team_score`, negative when it trails. |
+| score_pts | integer | Net points on the play for the team in `pos_team`, its points minus the opponent's, such as 6, 3 or 1. Negative when the opponent scores, as on a defensive touchdown or a safety, and 0 when neither team scores. |
+| scoring_play | logical | TRUE if the play resulted in a score. |
+| scoring | logical | TRUE when the play results in a score (TD, FG, safety, two-point conversion). |
+| down | integer | Down of the play, from 1 to 4. |
+| distance | integer | Yards to gain for a first down (or to the goal line in goal-to-go situations). |
+| yard_line | character | Field position at the start of the play, as the abbreviation of the team whose side of the field it is on plus the yard line, such as ISU35. |
+| yards_to_goal | integer | Yards from the line of scrimmage to the opponent's goal line at the start of the play. |
+| yards_to_goal_end | integer | Yards remaining to the goal line at the end of the play. |
+| Goal_To_Go | logical | TRUE when the play is a goal-to-go situation. |
+| log_ydstogo | double | Natural logarithm of the yards to go, so 0.0 means 1 yard to go. |
+| yards_gained | integer | Yards gained on the play, negative for a loss. |
+| play_type | character | Play type label, such as "Rush" or "Pass Reception". |
+| orig_play_type | character | Play type as a lowercase category label, such as `rush`, `extra_point` or `period_marker`. |
+| play_text | character | Play description as written on stats.ncaa.org. |
+| rush | logical | TRUE when the play is a rush. |
+| rush_td | logical | TRUE when the play is a rushing touchdown. |
+| pass | logical | TRUE when the play is a pass play. |
+| pass_td | logical | TRUE when the play is a passing touchdown. |
+| pass_attempt | logical | TRUE when the play counts as a pass attempt. |
+| completion | logical | TRUE when the play is a completed pass. |
+| target | logical | TRUE when the play has a pass target, meaning a pass thrown to a receiver. |
+| sack | logical | TRUE when the quarterback was sacked on the play. |
+| sack_vec | logical | TRUE when the quarterback was sacked on the play. |
+| int | logical | TRUE when a pass was intercepted on the play. |
+| int_td | logical | TRUE when the play had both an interception and a touchdown. Which team scored is not checked. |
+| turnover_vec | logical | TRUE when the play is flagged as a turnover. |
+| downs_turnover | logical | TRUE when the play ended in a turnover on downs. |
+| touchdown | logical | TRUE when a touchdown was scored on the play. |
+| td_play | logical | TRUE when a touchdown was scored on the play. |
+| safety | logical | TRUE when the play resulted in a safety. |
+| fumble_vec | logical | TRUE when there was a fumble on the play. |
+| punt | logical | TRUE when the play was a punt. |
+| punt_play | logical | TRUE when the play was a punting play. |
+| kickoff_play | logical | TRUE when the play was a kickoff. |
+| kick_play | logical | TRUE for a kicking play. |
+| fg_inds | logical | TRUE when the play was a field goal attempt. |
+| fg_made | logical | TRUE when the field goal attempt was good, and FALSE when it was not. |
+| punt_blocked | logical | TRUE when the punt was blocked. |
+| punt_fair_catch | logical | TRUE when the punt was fielded with a fair catch. |
+| firstD_by_yards | logical | TRUE when the play was a first down and no penalty was flagged on it. |
+| firstD_by_penalty | logical | TRUE when the play was a first down and a penalty was flagged on it. Whether the penalty caused the first down is not checked. |
+| penalty_flag | logical | TRUE when a penalty was called on the play. |
+| penalty_no_play | logical | TRUE when a penalty caused the down to be ruled no play. |
+| penalty_declined | logical | TRUE when a penalty on the play was declined. |
+| penalty_offset | logical | TRUE when penalties on the play offset each other. |
+| penalty_text | character | Name of the penalty called on the play, such as Pass Interference. |
+| yds_penalty | integer | Length of the penalty on the play, in yards. |
+| rusher_player_name | character | Player who ran the ball on the play, as First Last. |
+| passer_player_name | character | Player who threw the pass on the play, as First Last. |
+| receiver_player_name | character | Receiver the play text names on a pass play, as First Last. |
+| interception_player_name | character | Defender who intercepted the pass, as First Last. |
+| punter_player_name | character | Player who punted the ball, as First Last. |
+| punt_returner_player_name | character | Player named as the returner on a punt, as First Last; can be filled when `yds_punt_return` is null. |
+| fg_kicker_player_name | character | Kicker on a field goal attempt, as First Last; can also be filled on rows where `yds_fg` is null. |
+| kickoff_player_name | character | Player who kicked off, as First Last. |
+| kickoff_returner_player_name | character | Player named as the returner on a kickoff, as First Last. |
+| yds_rushed | integer | Yards gained on the rush, negative when the play lost yardage. |
+| yds_receiving | integer | Receiving yards gained on the play, negative when the catch lost yardage. |
+| yds_sacked | integer | Yards lost on the sack, given as a positive number. |
+| yds_punted | integer | Distance of the punt in yards, separate from any return yardage in `yds_punt_return`. |
+| yds_punt_return | integer | Yards gained on the punt return. |
+| yds_kickoff | integer | Distance of the kickoff in yards, separate from any return yardage in `yds_kickoff_return`. |
+| yds_kickoff_return | integer | Yards gained on the kickoff return. |
+| yds_int_return | integer | Yards gained on the interception return. |
+| yds_fg | integer | Distance of the field goal attempt in yards. |
+| drive_result | character | Short code for how the drive ended, such as PUNT, TD or DOWNS. |
+| drive_scoring | logical | TRUE when the drive ended in a score. |
+| ot_synthesized | logical | Whether the clock and period on an overtime row were filled in, since stats.ncaa.org gives no clock in overtime. |
+| lag_pos_team | character | Team in possession on the previous play, the prior row's `pos_team`. |
+| lead_pos_team | character | Name of the team in `pos_team` on the next play. |
+| lag_play_type | character | Play type description of the previous play, such as Pass Reception. |
+| lead_play_type | character | Play type description of the next play, such as Pass Incompletion. |
+| lag_play_text | character | Play description text of the previous play. |
+| lead_play_text | character | Play description text of the next play. |
+| change_of_pos_team | logical | TRUE when possession changes on the play. |
+| play_after_turnover | logical | TRUE when the play comes right after a turnover. |
+| n_plays_in_game | integer | Number of plays in the game, repeated on every row. |
+| espn_game_id | character | ESPN game id matched to the NCAA contest; null when no match was found. |
 
 ## Author
 
@@ -167,7 +167,7 @@ Saiem Gilani
 # Downloads and parses a whole season of play-by-play.
 try(load_ncaa_mfb_pbp_cfbfastr(2013))
 #> ── NCAA men's football play-by-play, cfbfastR-shaped from the SportsDataverse da
-#> ℹ Data updated: 2026-12-25 02:02:17 UTC
+#> ℹ Data updated: 2026-12-25 09:39:52 UTC
 #> # A tibble: 303,880 × 158
 #>    game_id id_play  drive_id game_play_number half_play_number drive_play_number
 #>      <int> <chr>       <int>            <int>            <int>             <int>

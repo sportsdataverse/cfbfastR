@@ -50,7 +50,7 @@ current season until its file is published.
 |----|----|----|
 | col_name | types | description |
 | pos_team_id | integer | ESPN team id of the team on offense. Present for every season 2004+. |
-| pos_team | character |  |
+| pos_team | character | Name of the team the row describes. |
 | rushing_highlight_yards_per_opp | double | Highlight yards per rushing opportunity. |
 | total_pen_yards | integer | Total penalty yards assessed. |
 | EPA_penalty | double | Total EPA attributed to penalties. |
@@ -81,7 +81,7 @@ current season until its file is published.
 | EPA_non_explosive_rushing_per_play | double | EPA per rush play with explosive plays excluded. |
 | passes | integer | Number of pass plays the team ran. |
 | pass_yards | double | Total yards the team gained on pass plays. |
-| yards_per_pass | double |  |
+| yards_per_pass | double | Receiving yards per dropback, with a sack counted as a play of 0 yards. |
 | sack_yards | double | Sack yardage on the team's pass plays: the sum of yds_sacked, 0 or negative. passes and yards_per_pass already include sacks, each as 0 yards. |
 | passing_first_downs_created | integer | Number of first downs created on pass plays. |
 | passing_first_downs_created_rate | double | Share of pass plays that created a first down. |
@@ -127,9 +127,9 @@ current season until its file is published.
 | line_yards_per_carry | double | Line yards per rushing attempt. |
 | second_level_yards | double | Second-level yards – rushing yardage earned just beyond the line of scrimmage. |
 | open_field_yards | double | Open-field yards – rushing yardage earned well downfield, past the second level. |
-| game_id | integer |  |
-| season | integer |  |
-| week | integer |  |
+| game_id | integer | ESPN game identifier. |
+| season | integer | Season (4-digit year). |
+| week | integer | Game week of the season. |
 
 ## Author
 
@@ -141,7 +141,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_team(2004))
 #> ── college football advanced team from the SportsDataverse data repo ───────────
-#> ℹ Data updated: 2026-12-25 02:01:31 UTC
+#> ℹ Data updated: 2026-12-25 09:39:23 UTC
 #> # A tibble: 926 × 84
 #>    pos_team_id pos_team       rushing_highlight_ya…¹ total_pen_yards EPA_penalty
 #>          <int> <chr>                           <dbl>           <int>       <dbl>

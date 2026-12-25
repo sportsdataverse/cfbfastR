@@ -49,12 +49,12 @@ current season until its file is published.
 |----|----|----|
 | col_name | types | description |
 | def_pos_team_id | integer | ESPN team id of the team on defense. Present for every season 2004+. |
-| def_pos_team | character |  |
+| def_pos_team | character | Name of the team the row describes (the defense). |
 | scrimmage_plays | integer | Number of plays from scrimmage (rushes plus passes), excluding special teams. |
 | TFL | integer | Count of scrimmage plays the defense held to negative yardage (non-penalty, non-special-teams, ESPN statYardage below zero) plus every sack. |
 | TFL_pass | integer | The TFL count restricted to plays classified as passes, so it covers sacks together with completions and laterals stopped behind the line. |
 | TFL_rush | integer | The TFL count restricted to plays classified as rushes, that is rushing attempts the defense stopped for negative yardage. |
-| havoc_total | integer |  |
+| havoc_total | integer | Havoc plays by the defense. |
 | havoc_total_rate | double | Share of the defense's scrimmage plays producing a havoc event, a 0-to-1 fraction equal to havoc_total divided by scrimmage_plays. |
 | fumbles | integer | Fumbles the defense forced, counted from plays whose narrative contains the phrase forced by, not the total number of fumbles on the play. |
 | def_int | integer | Interceptions the defense recorded, counted from plays ESPN types as Interception Return or Interception Return Touchdown. |
@@ -62,14 +62,14 @@ current season until its file is published.
 | num_pass_plays | integer | Number of pass scrimmage plays the defense faced, the denominator behind havoc_total_pass_rate and sacks_rate. |
 | havoc_total_pass | integer | Havoc events (tackle for loss, sack, interception, forced fumble, or pass breakup) recorded on the pass plays the defense faced. |
 | havoc_total_pass_rate | double | havoc_total_pass divided by num_pass_plays, the defense's havoc rate against the pass as a 0-to-1 fraction. |
-| sacks | integer |  |
+| sacks | integer | Sacks by the defense. |
 | sacks_rate | double | Sacks divided by pass plays faced, the defense's per-pass-play sack rate as a 0-to-1 fraction. |
 | pass_breakups | integer | Passes the defense broke up, counted from plays whose narrative contains the phrase broken up by. |
 | havoc_total_rush | integer | Havoc events recorded on the rush plays the defense faced, in practice tackles for loss and forced fumbles. |
 | havoc_total_rush_rate | double | Havoc events per rush play faced, the mean of the havoc flag over the defense's rush scrimmage plays. |
-| game_id | integer |  |
-| season | integer |  |
-| week | integer |  |
+| game_id | integer | ESPN game identifier. |
+| season | integer | Season (4-digit year). |
+| week | integer | Game week of the season. |
 
 ## Author
 
@@ -81,7 +81,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_defensive(2004))
 #> ── college football advanced defensive from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-25 02:01:19 UTC
+#> ℹ Data updated: 2026-12-25 09:39:15 UTC
 #> # A tibble: 926 × 22
 #>    def_pos_team_id def_pos_team          scrimmage_plays   TFL TFL_pass TFL_rush
 #>              <int> <chr>                           <int> <int>    <int>    <int>

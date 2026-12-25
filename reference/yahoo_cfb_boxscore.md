@@ -15012,7 +15012,7 @@ Other Yahoo CFB Functions:
 #> [1] "ncaaf.t.23"
 #> 
 #> $data$games[[1]]$homeTeamLineup[[21]]$player$uniformNumber
-#> [1] "2"
+#> NULL
 #> 
 #> $data$games[[1]]$homeTeamLineup[[21]]$player$positionIds
 #> $data$games[[1]]$homeTeamLineup[[21]]$player$positionIds[[1]]

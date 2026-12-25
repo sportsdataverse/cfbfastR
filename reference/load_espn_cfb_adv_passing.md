@@ -49,7 +49,7 @@ current season until its file is published.
 |----|----|----|
 | col_name | types | description |
 | pos_team_id | integer | ESPN team id of the team on offense. Present for every season 2004+. |
-| pos_team | character |  |
+| pos_team | character | Name of the team the row describes. |
 | passer_player_name | character | Display name of the passer – the FIRST participant in that role on the play. |
 | Comp | integer | Completed passes recorded in the advanced box score. |
 | Att | integer | Pass attempts recorded in the advanced box score. |
@@ -58,9 +58,9 @@ current season until its file is published.
 | Pass_TD | integer | Passing touchdowns. |
 | Int | integer | Interceptions thrown. |
 | YPA | double | Yards per pass attempt. |
-| EPA | double |  |
+| EPA | double | Total expected points added on the passer's plays in the game. |
 | EPA_per_Play | double | EPA per play on the passer's plays. |
-| WPA | double |  |
+| WPA | double | Total win probability added on the passer's plays in the game, where 1 is a full win. |
 | SR | double | Success rate on the passer's plays. |
 | Sck | integer | Times the passer was sacked. |
 | CompPct | double | Completion percentage from the advanced box score. |
@@ -71,15 +71,15 @@ current season until its file is published.
 | pass_epa | double | EPA credited to the player's pass plays. |
 | rush_epa | double | EPA credited to the player's rush plays. |
 | pen_epa | double | EPA attributable to penalties on the player's plays. |
-| spread | double |  |
+| spread | double | Pregame point spread for the passer's team, an input to the QBR model. |
 | era0 | integer | Rule-era indicator for the earliest modeled era. |
 | era1 | integer | Rule-era indicator for the second modeled era. |
 | era2 | integer | Rule-era indicator for the third modeled era. |
 | era3 | integer | Rule-era indicator for the most recent modeled era. |
 | exp_qbr | double | Expected QBR for the passer. |
-| game_id | integer |  |
-| season | integer |  |
-| week | integer |  |
+| game_id | integer | ESPN game identifier. |
+| season | integer | Season (4-digit year). |
+| week | integer | Game week of the season. |
 
 ## Author
 
@@ -91,7 +91,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_passing(2004))
 #> ── college football advanced passing from the SportsDataverse data repo ────────
-#> ℹ Data updated: 2026-12-25 02:01:24 UTC
+#> ℹ Data updated: 2026-12-25 09:39:18 UTC
 #> # A tibble: 1,517 × 37
 #>    pos_team_id pos_team passer_player_name  Comp   Att xComp   Yds Pass_TD   Int
 #>          <int> <chr>    <chr>              <int> <int> <dbl> <dbl>   <int> <int>

@@ -50,8 +50,8 @@ current season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| season | integer |  |
-| team_id | integer |  |
+| season | integer | Season (4-digit year). |
+| team_id | integer | ESPN team id. |
 | pred_wins | double | Ridge projection of the team's season win total, fit strictly on prior seasons from talent composite, blue-chip ratio, offensive and defensive returning production, and prior wins. |
 | pred_margin | double | Ridge projection of the team's average per-game scoring margin, from the same preseason-known feature set as pred_wins. |
 | pred_net_epa | double | Reserved slot for a projected adjusted net EPA; it ships all-null because the adjusted-EPA training target is not currently loadable. |
@@ -66,7 +66,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_recruiting_proj(2016))
 #> ── college football recruiting projections from the SportsDataverse data repo ──
-#> ℹ Data updated: 2026-12-25 02:00:15 UTC
+#> ℹ Data updated: 2026-12-25 09:38:51 UTC
 #> # A tibble: 201 × 5
 #>    season team_id pred_wins pred_margin pred_net_epa
 #>     <int>   <int>     <dbl>       <dbl>        <dbl>

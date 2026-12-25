@@ -45,23 +45,23 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
-|                |           |             |
-|----------------|-----------|-------------|
-| col_name       | types     | description |
-| team_id        | character |             |
-| team_name      | character |             |
-| date           | character |             |
-| opponent_id    | character |             |
-| opponent       | character |             |
-| result         | character |             |
-| outcome        | character |             |
-| team_score     | integer   |             |
-| opponent_score | integer   |             |
-| contest_id     | character |             |
-| attendance     | integer   |             |
-| academic_year  | integer   |             |
-| espn_game_id   | character |             |
-| season         | integer   |             |
+|  |  |  |
+|----|----|----|
+| col_name | types | description |
+| team_id | character | stats.ncaa.org team id for the season; not the ESPN team id. |
+| team_name | character | Team name as shown on its stats.ncaa.org page, which can include the record and a bowl note. |
+| date | character | Game date (MM/DD/YYYY). |
+| opponent_id | character | stats.ncaa.org team id of the opponent; not the ESPN team id. |
+| opponent | character | Opponent as listed on the schedule, with "@ " in front for road games. |
+| result | character | Result as text, such as "L 21-24". |
+| outcome | character | W when the row's team won, L when it lost. |
+| team_score | integer | Final score of the row's team. |
+| opponent_score | integer | Final score of the opponent. |
+| contest_id | character | stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). |
+| attendance | integer | Reported attendance at the game. |
+| academic_year | integer | Academic year of the game, as the year it ends in; `season` is the year it starts in. |
+| espn_game_id | character | ESPN game id matched to the NCAA contest; null when no match was found. |
+| season | integer | Season, as the year it starts in. |
 
 ## Author
 
@@ -73,7 +73,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_schedule(2013))
 #> ── NCAA men's football schedules (stats.ncaa.org) from the SportsDataverse data 
-#> ℹ Data updated: 2026-12-25 02:02:22 UTC
+#> ℹ Data updated: 2026-12-25 09:39:55 UTC
 #> # A tibble: 3,349 × 13
 #>    team_id team_name  date       opponent_id opponent  result outcome team_score
 #>    <chr>   <chr>      <chr>      <chr>       <chr>     <chr>  <chr>        <int>

@@ -48,8 +48,8 @@ current season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| season | integer |  |
-| team_id | integer |  |
+| season | integer | Season (4-digit year). |
+| team_id | integer | ESPN team id. |
 | adj_off_epa | double | Opponent-adjusted offensive EPA per play as of the snapshot week: raw per-game EPA on pass and rush plays net of each opponent's ridge-fitted defensive strength. |
 | adj_def_epa | double | Opponent-adjusted EPA per play allowed as of the snapshot week, netted the same way as the offensive rating, so lower is better. |
 | adj_st_epa | double | Special-teams composite in EPA units as of the snapshot week, summing the league-centered per-play EPA of the field goal, punt, and kick-return units. |
@@ -57,7 +57,7 @@ current season until its file is published.
 | fei_off | double | Drive-level offensive rating at the snapshot week, from a ridge fit on per-drive EPA. |
 | fei_def | double | Drive-level defensive rating at the snapshot week, from the same per-drive ridge fit and on the same scale as fei_off. |
 | fei_net | double | fei_off minus fei_def at the snapshot week, the team's overall drive-efficiency rating. |
-| games | integer |  |
+| games | integer | Number of games counted, through the week of the row. |
 | off_pace | double | Scrimmage plays per game through the snapshot week, the tempo input consumed by the totals model. |
 | off_rank | integer | Dense rank of adj_off_epa in descending order within the snapshot week, so rank 1 is the most efficient offense at that point. |
 | def_rank | integer | Dense rank of adj_def_epa in ascending order within the snapshot week, so rank 1 is the stingiest defense at that point. |
@@ -75,7 +75,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_ratings_weekly(2004))
 #> ── college football weekly power ratings from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-25 02:00:14 UTC
+#> ℹ Data updated: 2026-12-25 09:38:50 UTC
 #> # A tibble: 1,585 × 19
 #>    season team_id adj_off_epa adj_def_epa adj_st_epa adj_net fei_off fei_def
 #>     <int>   <int>       <dbl>       <dbl>      <dbl>   <dbl>   <dbl>   <dbl>

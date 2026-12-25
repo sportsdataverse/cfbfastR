@@ -96,7 +96,7 @@ lists every function in this family.
 # \donttest{
   try(espn_cfb_game_team_leaders(game_id = 401628339))
 #> ── Game team leaders data from ESPN ────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-25 01:58:07 UTC
+#> ℹ Data updated: 2026-12-25 09:37:35 UTC
 #> # A tibble: 193 × 35
 #>    game_id   team_id team_name team_abbreviation team_location team_display_name
 #>    <chr>     <chr>   <chr>     <chr>             <chr>         <chr>            
@@ -120,7 +120,7 @@ lists every function in this family.
   try(espn_cfb_game_team_leaders(game_id = 401628339,
                                  team_detail = FALSE))
 #> ── Game team leaders data from ESPN ────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-25 01:58:08 UTC
+#> ℹ Data updated: 2026-12-25 09:37:36 UTC
 #> # A tibble: 193 × 15
 #>    game_id   team_id home_away category_name   category_display
 #>    <chr>     <chr>   <chr>     <chr>           <chr>           

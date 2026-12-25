@@ -55,8 +55,8 @@ current season until its file is published.
 | fox_game_id | character | Fox Sports game id for the same game. |
 | yahoo_game_id | character | Yahoo Sports game id for the same game. |
 | yahoo_global_game_id | character | Yahoo's cross-season global game key in `ncaaf.g.NNNN` form, distinct from the date-encoded yahoo_game_id. |
-| home_team | character |  |
-| away_team | character |  |
+| home_team | character | Home team name. |
+| away_team | character | Away team name. |
 | espn_date | character | Kickoff date as YYYY-MM-DD taken from ESPN's schedule, null on games that matched no ESPN row. |
 | fox_date | character | Kickoff date as YYYY-MM-DD taken from the Fox Sports schedule, null on games that matched no Fox row. |
 | yahoo_date | character | Kickoff date as YYYY-MM-DD, parsed from Yahoo's RFC-2822 start_time string. |
@@ -72,7 +72,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_schedule_crosswalk(2014))
 #> ── college football schedule id crosswalk from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-25 02:00:36 UTC
+#> ℹ Data updated: 2026-12-25 09:38:57 UTC
 #> # A tibble: 1,633 × 11
 #>    matchup_key       espn_game_id fox_game_id yahoo_game_id yahoo_global_game_id
 #>    <chr>                    <int> <chr>       <chr>         <chr>               

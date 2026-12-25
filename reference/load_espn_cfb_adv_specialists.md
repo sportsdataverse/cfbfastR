@@ -50,19 +50,19 @@ current season until its file is published.
 |----|----|----|
 | col_name | types | description |
 | pos_team_id | integer | ESPN team id of the team on offense. Present for every season 2004+. |
-| pos_team | character |  |
-| player_name | character |  |
+| pos_team | character | Name of the team the row describes. |
+| player_name | character | Name of the kicker, punter or returner the row describes. |
 | field_goals | integer | Field-goal attempts credited to this kicker, counted on field-goal attempts only (never kickoffs or PATs), under the kicking team. |
 | field_goals_yards | integer | Sum of the kicker's field-goal attempt distances parsed out of the play text; it stays at zero when no distance could be parsed from the narrative. |
 | punts | integer | Punts attempted. |
 | punts_yards | integer | Total gross punt yardage parsed from the play text for this punter, working out to roughly 42 yards per punt league-wide. |
-| kick_returns | integer |  |
+| kick_returns | integer | Number of kick returns. |
 | kick_returns_yards | integer | Total yards the team gained returning kickoffs. |
-| punt_returns | integer |  |
+| punt_returns | integer | Number of punt returns. |
 | punt_returns_yards | integer | Total punt-return yardage credited to this returner, with fair catches, downed punts, and out-of-bounds punts scored as zero. |
-| game_id | integer |  |
-| season | integer |  |
-| week | integer |  |
+| game_id | integer | ESPN game identifier. |
+| season | integer | Season (4-digit year). |
+| week | integer | Game week of the season. |
 
 ## Author
 
@@ -74,7 +74,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_specialists(2004))
 #> ── college football advanced specialists from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-25 02:01:30 UTC
+#> ℹ Data updated: 2026-12-25 09:39:22 UTC
 #> # A tibble: 5,613 × 14
 #>    pos_team_id pos_team          player_name field_goals field_goals_yards punts
 #>          <int> <chr>             <chr>             <int>             <int> <int>

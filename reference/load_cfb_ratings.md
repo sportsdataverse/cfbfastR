@@ -49,8 +49,8 @@ current season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| season | integer |  |
-| team_id | integer |  |
+| season | integer | Season (4-digit year). |
+| team_id | integer | ESPN team id. |
 | adj_off_epa | double | Opponent-adjusted offensive EPA per play: the team's raw per-game EPA on pass and rush plays net of each opponent's ridge-fitted defensive strength, averaged over its games. |
 | adj_def_epa | double | Opponent-adjusted EPA per play allowed, netted the same way as the offensive rating, so lower is better because it measures EPA surrendered. |
 | adj_st_epa | double | Special-teams composite in EPA units: per-play mean EPA on field goals, punts, and kick returns, each centered on that unit's league mean and summed across the three units. |
@@ -58,7 +58,7 @@ current season until its file is published.
 | fei_off | double | Drive-level offensive rating from a ridge fit on per-drive EPA, the Fremeau-style drive-efficiency counterpart to adj_off_epa. |
 | fei_def | double | Drive-level defensive rating from the same per-drive ridge fit, on the same scale as fei_off. |
 | fei_net | double | fei_off minus fei_def, the team's overall drive-efficiency rating, with the ridge's dropped reference team pinned at zero. |
-| games | integer |  |
+| games | integer | Number of games counted. |
 | off_pace | double | Tempo measure: scrimmage plays (pass plus rush) per game, centering near 65 and used as the pace input to the totals model. |
 | off_rank | integer | Dense rank of adj_off_epa in descending order, so rank 1 is the season's most efficient offense. |
 | def_rank | integer | Dense rank of adj_def_epa in ascending order, so rank 1 is the season's stingiest defense. |
@@ -75,7 +75,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_ratings(2004))
 #> ── college football season power ratings from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-25 02:00:12 UTC
+#> ℹ Data updated: 2026-12-25 09:38:48 UTC
 #> # A tibble: 118 × 18
 #>    season team_id adj_off_epa adj_def_epa adj_st_epa  adj_net fei_off fei_def
 #>     <int>   <int>       <dbl>       <dbl>      <dbl>    <dbl>   <dbl>   <dbl>

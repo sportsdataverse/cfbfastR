@@ -120,9 +120,9 @@ current season until its file is published.
 | EPA_passing_down | double | Total EPA the team generated on passing downs (the team behind schedule for the series). |
 | EPA_passing_down_per_play | double | EPA per play on passing downs (the team behind schedule for the series). |
 | passing_downs | integer | Number of plays the team ran on passing downs (the team behind schedule for the series). |
-| game_id | integer |  |
-| season | integer |  |
-| week | integer |  |
+| game_id | integer | ESPN game identifier. |
+| season | integer | Season (4-digit year). |
+| week | integer | Game week of the season. |
 
 ## Author
 
@@ -134,7 +134,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_situational(2004))
 #> ── college football advanced situational from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-25 02:01:28 UTC
+#> ℹ Data updated: 2026-12-25 09:39:21 UTC
 #> # A tibble: 926 × 74
 #>    pos_team_id pos_team            EPA_success EPA_success_rate EPA_success_pass
 #>          <int> <chr>                     <int>            <dbl>            <int>

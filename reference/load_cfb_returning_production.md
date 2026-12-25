@@ -46,15 +46,15 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
-|                   |         |             |
-|-------------------|---------|-------------|
-| col_name          | types   | description |
-| season            | integer |             |
-| team_id           | integer |             |
-| off_returning     | double  |             |
-| def_returning     | double  |             |
-| overall_returning | double  |             |
-| n_returning       | integer |             |
+|  |  |  |
+|----|----|----|
+| col_name | types | description |
+| season | integer | Season (4-digit year). |
+| team_id | integer | ESPN team id. |
+| off_returning | double | Share of the team's prior-season offensive production returning for the season. |
+| def_returning | double | Share of the team's prior-season defensive production returning for the season. |
+| overall_returning | double | Usage-weighted blend of the offensive and defensive returning-production shares. |
+| n_returning | integer | Number of returning players counted in the returning-production calculation. |
 
 ## Author
 
@@ -66,7 +66,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_returning_production(2005))
 #> ── college football returning production from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-25 02:00:18 UTC
+#> ℹ Data updated: 2026-12-25 09:38:53 UTC
 #> # A tibble: 161 × 9
 #>    season team_id off_returning def_returning overall_returning n_returning
 #>     <int>   <int>         <dbl>         <dbl>             <dbl>       <int>

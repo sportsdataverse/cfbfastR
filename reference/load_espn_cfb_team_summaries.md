@@ -62,11 +62,11 @@ season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| team_id | integer |  |
-| pos_team | character |  |
-| division | character |  |
-| conference | character |  |
-| season | integer |  |
+| team_id | integer | ESPN team id. |
+| pos_team | character | Name of the team the row describes. |
+| division | character | Division of the team, such as "fbs". |
+| conference | character | Conference of the team. |
+| season | integer | Season (4-digit year). |
 | plays_off | integer | Plays run, with the team on offense. |
 | passrate_off | double | Share of plays that were pass plays, with the team on offense. |
 | rushrate_off | double | Share of plays that were rush plays, with the team on offense. |
@@ -457,7 +457,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_team_summaries(2004))
 #> ── college football team season summaries from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-25 02:02:03 UTC
+#> ℹ Data updated: 2026-12-25 09:39:43 UTC
 #> # A tibble: 118 × 804
 #>    team_id pos_team     division conference season passrate_off_n rushrate_off_n
 #>      <int> <chr>        <chr>    <chr>       <int>          <int>          <int>
@@ -482,7 +482,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_team_summaries_weekly(2004))
 #> ── college football weekly team summaries from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-25 02:02:04 UTC
+#> ℹ Data updated: 2026-12-25 09:39:44 UTC
 #> # A tibble: 1,585 × 805
 #>    team_id pos_team     division conference season passrate_off_n rushrate_off_n
 #>      <int> <chr>        <chr>    <chr>       <int>          <int>          <int>

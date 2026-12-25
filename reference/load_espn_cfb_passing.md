@@ -49,24 +49,24 @@ current season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| team_id | integer |  |
-| pos_team | character |  |
-| division | character |  |
-| conference | character |  |
-| season | integer |  |
-| player_id | integer |  |
+| team_id | integer | ESPN team id. |
+| pos_team | character | Name of the team the row describes. |
+| division | character | Division of the team, such as "fbs". |
+| conference | character | Conference of the team. |
+| season | integer | Season (4-digit year). |
+| player_id | integer | ESPN athlete id of the player; negative when the plays are filed to the team. |
 | passer_player_name | character | Display name of the passer – the FIRST participant in that role on the play. |
-| plays | integer |  |
-| games | integer |  |
+| plays | integer | Passing plays counted for the season. |
+| games | integer | Number of games counted. |
 | team_games | integer | Games the team played, used as the per-game denominator. |
 | TEPA | double | Total EPA summed over every play. |
 | EPAplay | double | EPA generated per play. |
-| yards | double |  |
+| yards | double | Total passing yards for the season. |
 | success | double | Success rate over the passer's dropbacks (completions, incompletions, sacks and interceptions), like EPAplay. A sack keeps its own success value; an interception is never a success. |
 | comp | double | Completed passes. |
 | att | double | Pass attempts thrown. |
 | comppct | double | Completion percentage. |
-| passing_td | double |  |
+| passing_td | double | Passing touchdowns. |
 | playsgame | double | Plays per game. |
 | EPAgame | double | EPA generated per game. |
 | yardsplay | double | Yards per play. |
@@ -105,20 +105,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_passing(2004))
 #> ── college football passing EPA splits from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-25 02:01:45 UTC
+#> ℹ Data updated: 2026-12-25 09:39:32 UTC
 #> # A tibble: 373 × 98
 #>    team_id pos_team      division conference season player_id passer_player_name
 #>      <int> <chr>         <chr>    <chr>       <int>     <int> <chr>             
-#>  1     228 Clemson       fbs      ACC          2004    116343 Charlie Whitehurst
-#>  2    2628 TCU           fbs      Conferenc…   2004    104785 Brandon Hassell   
-#>  3     344 Mississippi … fbs      SEC          2004    122208 Kyle York         
-#>  4    2653 Troy          fbs      Sun Belt     2004    164451 D.T. McDowell     
-#>  5     195 Ohio          fbs      Mid-Ameri…   2004    162712 Brooks Rossman    
-#>  6      57 Florida       fbs      SEC          2004    134551 DeShawn Wynn      
-#>  7      25 California    fbs      Pac-10       2004    144994 Aaron Rodgers     
-#>  8     277 West Virginia fbs      Big East     2004    134842 Dwayne Thompson   
-#>  9    2711 Western Mich… fbs      Mid-Ameri…   2004    115462 Blayne Baggett    
-#> 10     264 Washington    fbs      Pac-10       2004    145195 Sean Douglas      
+#>  1    2433 Louisiana Mo… fbs      Sun Belt     2004    136243 Steven Jyles      
+#>  2     153 North Caroli… fbs      ACC          2004    108523 Darian Durant     
+#>  3     248 Houston       fbs      Conferenc…   2004    147493 Kevin Kolb        
+#>  4       8 Arkansas      fbs      SEC          2004    166182 Jeremy Davis      
+#>  5     189 Bowling Green fbs      Mid-Ameri…   2004    134244 Omar Jacobs       
+#>  6    2348 Louisiana Te… fbs      Western A…   2004    150697 Zac Champion      
+#>  7    2483 Oregon        fbs      Pac-10       2004    120702 Kellen Clemens    
+#>  8    2199 Eastern Mich… fbs      Mid-Ameri…   2004    116236 Matt Bohnet       
+#>  9     142 Missouri      fbs      Big 12       2004    138110 Brandon Coleman   
+#> 10     259 Virginia Tech fbs      ACC          2004    116153 Richard Johnson   
 #> # ℹ 363 more rows
 #> # ℹ 91 more variables: plays <int>, games <int>, team_games <int>, TEPA <dbl>,
 #> #   EPAplay <dbl>, yards <dbl>, success <dbl>, comp <dbl>, att <dbl>,

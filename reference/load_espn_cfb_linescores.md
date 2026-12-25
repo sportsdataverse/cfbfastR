@@ -45,14 +45,14 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
-|          |           |             |
-|----------|-----------|-------------|
-| col_name | types     | description |
-| team_id  | integer   |             |
-| period   | integer   |             |
-| value    | character |             |
-| game_id  | integer   |             |
-| season   | integer   |             |
+|          |           |                                                 |
+|----------|-----------|-------------------------------------------------|
+| col_name | types     | description                                     |
+| team_id  | integer   | ESPN team id.                                   |
+| period   | integer   | Period (quarter) number; 5 and up are overtime. |
+| value    | character | Points the team scored in the period.           |
+| game_id  | integer   | ESPN game identifier.                           |
+| season   | integer   | Season (4-digit year).                          |
 
 ## Author
 
@@ -64,7 +64,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_linescores(2004))
 #> ── ESPN college football linescores from the SportsDataverse data repo ─────────
-#> ℹ Data updated: 2026-12-25 02:01:41 UTC
+#> ℹ Data updated: 2026-12-25 09:39:30 UTC
 #> # A tibble: 5,720 × 5
 #>    team_id period value   game_id season
 #>      <int>  <int> <chr>     <int>  <int>

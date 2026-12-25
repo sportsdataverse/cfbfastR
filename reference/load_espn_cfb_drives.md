@@ -48,26 +48,26 @@ current season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| drive_id | character |  |
-| team_id | integer |  |
-| result | character |  |
-| display_result | character |  |
-| short_display_result | character |  |
-| description | character |  |
-| yards | integer |  |
-| offensive_plays | integer |  |
-| is_score | logical |  |
-| start_period | integer |  |
-| start_yard_line | integer |  |
-| start_clock | character |  |
-| start_text | character |  |
-| end_period | integer |  |
-| end_yard_line | integer |  |
-| end_clock | character |  |
-| time_elapsed | character |  |
+| drive_id | character | ESPN drive id, unique within the season. |
+| team_id | integer | ESPN team id. |
+| result | character | Drive result code (e.g. `PUNT`, `TD`). |
+| display_result | character | Drive-result label (e.g. `Punt`, `Touchdown`). |
+| short_display_result | character | Short drive-result label. |
+| description | character | Summary of the drive, for example "8 plays, 75 yards, 3:28". |
+| yards | integer | Total yards gained on the drive. |
+| offensive_plays | integer | Number of offensive plays on the drive. |
+| is_score | logical | TRUE if the drive resulted in a score. |
+| start_period | integer | Period (quarter) in which the drive starts. |
+| start_yard_line | integer | Yard line where the drive started, measured from the home team's goal line (0-100). |
+| start_clock | character | Game clock display value at the start of the drive. |
+| start_text | character | Field-position text at the start of the drive. |
+| end_period | integer | Period (quarter) in which the drive ends. |
+| end_yard_line | integer | Yard line where the drive ended, measured from the home team's goal line (0-100). |
+| end_clock | character | Game clock display value at the end of the drive. |
+| time_elapsed | character | Elapsed game time for the drive (`MM:SS`). |
 | n_plays | integer | Number of entries in ESPN's raw plays array for the drive, which is generally at least offensive_plays because it also counts penalties and other non-offensive snaps. |
-| game_id | integer |  |
-| season | integer |  |
+| game_id | integer | ESPN game identifier. |
+| season | integer | Season (4-digit year). |
 
 ## Author
 
@@ -79,7 +79,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_drives(2004))
 #> ── ESPN college football drives from the SportsDataverse data repo ─────────────
-#> ℹ Data updated: 2026-12-25 02:01:38 UTC
+#> ℹ Data updated: 2026-12-25 09:39:27 UTC
 #> # A tibble: 16,414 × 20
 #>    drive_id team_id result display_result short_display_result description yards
 #>    <chr>      <int> <chr>  <chr>          <chr>                <chr>       <int>

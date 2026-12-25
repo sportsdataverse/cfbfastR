@@ -55,60 +55,60 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
-|                  |           |             |
-|------------------|-----------|-------------|
-| col_name         | types     | description |
-| contest_id       | character |             |
-| drive_number     | integer   |             |
-| play_number      | integer   |             |
-| offense          | character |             |
-| drive_result     | character |             |
-| drive_scored     | logical   |             |
-| down             | integer   |             |
-| distance         | integer   |             |
-| yard_line        | character |             |
-| yard_line_side   | character |             |
-| yard_line_number | integer   |             |
-| play_type        | character |             |
-| clock            | character |             |
-| yards_gained     | integer   |             |
-| formation        | character |             |
-| passer           | character |             |
-| rusher           | character |             |
-| receiver         | character |             |
-| kicker           | character |             |
-| punter           | character |             |
-| returner         | character |             |
-| run_direction    | character |             |
-| qb_scramble      | logical   |             |
-| pass_complete    | logical   |             |
-| pass_depth       | character |             |
-| pass_direction   | character |             |
-| tackler_1        | character |             |
-| tackler_2        | character |             |
-| kick_yards       | integer   |             |
-| return_yards     | integer   |             |
-| punt_yards       | integer   |             |
-| fg_distance      | integer   |             |
-| fg_made          | logical   |             |
-| is_first_down    | logical   |             |
-| is_touchdown     | logical   |             |
-| is_safety        | logical   |             |
-| is_fumble        | logical   |             |
-| is_turnover      | logical   |             |
-| turnover_type    | character |             |
-| out_of_bounds    | logical   |             |
-| no_play          | logical   |             |
-| fair_catch       | logical   |             |
-| penalty_flag     | logical   |             |
-| penalty_team     | character |             |
-| penalty_type     | character |             |
-| penalty_player   | character |             |
-| penalty_yards    | integer   |             |
-| end_yard_line    | character |             |
-| play_text        | character |             |
-| espn_game_id     | character |             |
-| season           | integer   |             |
+|  |  |  |
+|----|----|----|
+| col_name | types | description |
+| contest_id | character | stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). |
+| drive_number | integer | Sequence number of the drive within the game, starting at 1 and counting both teams' possessions. |
+| play_number | integer | Sequence number of the play within its drive, starting at 1. |
+| offense | character | Name of the team in possession on the drive, such as Boise St. |
+| drive_result | character | Short code for how the drive containing the play ended, such as TD, PUNT or DOWNS. |
+| drive_scored | logical | Whether the possession containing this play ended in points for the offense. |
+| down | integer | Down on which the play was run, from 1 to 4. |
+| distance | integer | Yards to gain for a first down (or to the goal line in goal-to-go situations). |
+| yard_line | character | Ball position at the snap, written as the abbreviation of the team whose side it is on plus the yard line, such as BSU42. |
+| yard_line_side | character | Abbreviation of the team whose side of the field the ball is on at the snap, such as MSU. |
+| yard_line_number | integer | Yard line at the snap (0-50), on the side given by `yard_line_side`. |
+| play_type | character | Play type as a lower-case label, such as `rush`, `pass`, `kickoff`, `punt`, `extra_point` or `drive_start`. |
+| clock | character | Game clock display value at the play (`MM:SS`). |
+| yards_gained | integer | Yards gained by the offense on the play, negative for a loss. |
+| formation | character | Formation named in the play text: "Shotgun", "No Huddle" or "No Huddle-Shotgun". |
+| passer | character | Name of the player who threw the pass on the play, usually in "Last,First" form (e.g., "Rourke,Kurtis"). |
+| rusher | character | Name of the ball carrier on a rushing play, usually in "Last,First" form (e.g., "Joseph,Lexington"). |
+| receiver | character | Name of the targeted or receiving player on a pass play, usually in "Last,First" form (e.g., "Sarratt,Elijah"). |
+| kicker | character | Name of the player who kicked off, punted, or attempted the field goal/PAT on this play. |
+| punter | character | Name of the player who punted on this play. |
+| returner | character | Name of the player who fielded or returned the kickoff or punt on this play. |
+| run_direction | character | Direction of the run: "left", "middle" or "right"; null when the play text omits it. |
+| qb_scramble | logical | Whether the play was a quarterback scramble; null on plays where it does not apply. |
+| pass_complete | logical | Whether a pass attempt on this play was completed. |
+| pass_depth | character | Depth of the pass, such as "short" or "deep"; null when the play text omits it. |
+| pass_direction | character | Direction of the pass: "left", "middle" or "right"; null when the play text omits it. |
+| tackler_1 | character | Name of the primary (first-listed) tackler on the play. |
+| tackler_2 | character | Name of the second tackler, when the play text names one. |
+| kick_yards | integer | Yards traveled on a kickoff. |
+| return_yards | integer | Return yards on a kickoff or punt; null on all other plays and on kicks with no return. |
+| punt_yards | integer | Gross yards traveled on a punt, before any return. |
+| fg_distance | integer | Distance in yards of a field goal attempt. |
+| fg_made | logical | TRUE when the play was a successful field goal. |
+| is_first_down | logical | Whether the play resulted in a first down for the offense. |
+| is_touchdown | logical | Whether the play resulted in a touchdown. |
+| is_safety | logical | Whether the play resulted in a safety. |
+| is_fumble | logical | Whether a fumble occurred on the play, regardless of which team recovered it. |
+| is_turnover | logical | TRUE when the play is a turnover; null on most other plays. |
+| turnover_type | character | Kind of turnover: `interception`, `fumble` or `downs`; null when there was none. |
+| out_of_bounds | logical | TRUE when the play text mentions "out of bounds"; null on rows that are not plays. |
+| no_play | logical | Whether the play was wiped out by a penalty. |
+| fair_catch | logical | Whether the returner called a fair catch on a kickoff or punt. |
+| penalty_flag | logical | TRUE when a penalty was called on the play. |
+| penalty_team | character | Abbreviation of the penalized team (e.g., "IND"); null when no penalty was recorded. |
+| penalty_type | character | Name of the penalty called on the play (e.g., "False Start", "Personal Foul"); null when no penalty occurred. |
+| penalty_player | character | Name of the penalized player. |
+| penalty_yards | integer | Yards assessed for the penalty on the play; null when no penalty occurred. |
+| end_yard_line | character | Ball position at the end of the play, written as the abbreviation of the team whose side it is on plus the yard line, such as BSU34. |
+| play_text | character | Play description as written on stats.ncaa.org. |
+| espn_game_id | character | ESPN game id matched to the NCAA contest; null when no match was found. |
+| season | integer | Season, as the year it starts in. |
 
 ## Author
 
@@ -120,7 +120,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_pbp(2013))
 #> ── NCAA men's football play-by-play (stats.ncaa.org) from the SportsDataverse da
-#> ℹ Data updated: 2026-12-25 02:02:12 UTC
+#> ℹ Data updated: 2026-12-25 09:39:49 UTC
 #> # A tibble: 344,180 × 51
 #>    contest_id drive_number play_number offense drive_result drive_scored  down
 #>    <chr>             <int>       <int> <chr>   <chr>        <lgl>        <int>

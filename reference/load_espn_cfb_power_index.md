@@ -48,9 +48,9 @@ current season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| season | integer |  |
-| game_id | integer |  |
-| team_id | integer |  |
+| season | integer | Season (4-digit year). |
+| game_id | integer | ESPN game identifier. |
+| team_id | integer | ESPN team id. |
 | teampredptdiff | double | Expected margin of victory for the FPI favorite. |
 | gameprojection | double | Team's predicted win percentage in this game at time of given BPI run. |
 | matchupquality | double | A measure of projected competitiveness and excitement in the game, using a 0 to 100 scale, with 100 as the most exciting. |
@@ -66,7 +66,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_power_index(2015))
 #> ── ESPN college football FPI power index from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-25 02:01:55 UTC
+#> ℹ Data updated: 2026-12-25 09:39:38 UTC
 #> # A tibble: 1,746 × 7
 #>    season   game_id team_id teampredptdiff gameprojection matchupquality
 #>     <int>     <int>   <int>          <dbl>          <dbl>          <dbl>

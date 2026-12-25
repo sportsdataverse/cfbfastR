@@ -45,26 +45,26 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
-|                 |           |             |
-|-----------------|-----------|-------------|
-| col_name        | types     | description |
-| contest_id      | character |             |
-| drive_number    | integer   |             |
-| quarter         | integer   |             |
-| period          | integer   |             |
-| team            | character |             |
-| start_period    | integer   |             |
-| start_how       | character |             |
-| start_clock     | character |             |
-| start_yard_line | character |             |
-| end_period      | integer   |             |
-| end_how         | character |             |
-| end_clock       | character |             |
-| end_yard_line   | character |             |
-| n_plays         | integer   |             |
-| yards           | integer   |             |
-| espn_game_id    | character |             |
-| season          | integer   |             |
+|  |  |  |
+|----|----|----|
+| col_name | types | description |
+| contest_id | character | stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). |
+| drive_number | integer | Sequence number of the drive within the game, counted across both teams and starting at 1. |
+| quarter | integer | Quarter in which the drive started (1-4 for regulation, 5+ for overtime periods). |
+| period | integer | Period of the drive; 5 and up are overtime. |
+| team | character | Name of the team in possession on the drive. |
+| start_period | integer | Period of the game in which the drive started, with 1-4 for the four quarters. |
+| start_how | character | How the drive began: KO (kickoff), PUNT, DOWNS, INT (interception), FUMB (fumble), FGA (field goal attempt) or UNKNOWN. |
+| start_clock | character | Game clock when the drive started, as time remaining in the period in MM:SS format. |
+| start_yard_line | character | Field position where the drive started, as a team abbreviation for the side of the field followed by the yard line, such as MSU25. |
+| end_period | integer | Period of the game in which the drive ended, with 1-4 for the four quarters. |
+| end_how | character | How the drive ended, such as PUNT, TD, FG, DOWNS, INT, FUMB or HALF. |
+| end_clock | character | Game clock when the drive ended, as time remaining in the period in MM:SS format. |
+| end_yard_line | character | Field position where the drive ended, as a team abbreviation for the side of the field followed by the yard line, such as DUQ31. |
+| n_plays | integer | Number of plays run during the drive. |
+| yards | integer | Net yards gained on the drive, negative when the team lost ground. |
+| espn_game_id | character | ESPN game id matched to the NCAA contest; null when no match was found. |
+| season | integer | Season, as the year it starts in. |
 
 ## Author
 
@@ -76,7 +76,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_drives(2013))
 #> ── NCAA men's football drives (stats.ncaa.org) from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-25 02:02:06 UTC
+#> ℹ Data updated: 2026-12-25 09:39:45 UTC
 #> # A tibble: 42,185 × 17
 #>    contest_id drive_number quarter period team  start_period start_how
 #>    <chr>             <int>   <int>  <int> <chr>        <int> <chr>    

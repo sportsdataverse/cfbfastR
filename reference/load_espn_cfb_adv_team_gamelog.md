@@ -49,21 +49,21 @@ current season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| season | integer |  |
-| week | integer |  |
-| season_type | integer |  |
-| game_id | integer |  |
-| start_date | character |  |
-| team_id | integer |  |
-| team | character |  |
-| opponent_id | integer |  |
-| opponent | character |  |
-| is_home | logical |  |
-| neutral_site | logical |  |
-| points_for | integer |  |
-| points_against | integer |  |
+| season | integer | Season (4-digit year). |
+| week | integer | Game week of the season. |
+| season_type | integer | ESPN season type (2 = regular, 3 = postseason). |
+| game_id | integer | ESPN game identifier. |
+| start_date | character | Kickoff date and time (ISO 8601, UTC). |
+| team_id | integer | ESPN team id. |
+| team | character | Team name. |
+| opponent_id | integer | ESPN team id of the opponent. |
+| opponent | character | Opponent team name. |
+| is_home | logical | Whether the team was the home team. |
+| neutral_site | logical | Whether the game was played at a neutral site. |
+| points_for | integer | Final points scored by this team in the game. |
+| points_against | integer | Final points scored by this team's opponent in the game. |
 | margin | integer | Final scoring margin from this team's perspective, exactly points_for minus points_against. |
-| win | logical |  |
+| win | logical | Whether the team won the game. |
 | rushing_highlight_yards_per_opp | double | Highlight yards per rushing opportunity. |
 | total_pen_yards | integer | Total penalty yards assessed. |
 | EPA_penalty | double | Total EPA attributed to penalties. |
@@ -94,7 +94,7 @@ current season until its file is published.
 | EPA_non_explosive_rushing_per_play | double | EPA per rush play with explosive plays excluded. |
 | passes | integer | Number of pass plays the team ran. |
 | pass_yards | double | Total yards the team gained on pass plays. |
-| yards_per_pass | double |  |
+| yards_per_pass | double | Receiving yards per dropback, with a sack counted as a play of 0 yards. |
 | sack_yards | double | Sack yardage on the team's pass plays: the sum of yds_sacked, 0 or negative. passes and yards_per_pass already include sacks, each as 0 yards. |
 | passing_first_downs_created | integer | Number of first downs created on pass plays. |
 | passing_first_downs_created_rate | double | Share of pass plays that created a first down. |
@@ -151,7 +151,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_team_gamelog(2004))
 #> ── college football advanced team gamelog from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-25 02:01:33 UTC
+#> ℹ Data updated: 2026-12-25 09:39:24 UTC
 #> # A tibble: 926 × 94
 #>    season  week season_type   game_id start_date       team_id team  opponent_id
 #>     <int> <int>       <int>     <int> <chr>              <int> <chr>       <int>

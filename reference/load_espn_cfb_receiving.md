@@ -48,23 +48,23 @@ current season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| team_id | integer |  |
-| pos_team | character |  |
-| division | character |  |
-| conference | character |  |
-| season | integer |  |
-| player_id | integer |  |
+| team_id | integer | ESPN team id. |
+| pos_team | character | Name of the team the row describes. |
+| division | character | Division of the team, such as "fbs". |
+| conference | character | Conference of the team. |
+| season | integer | Season (4-digit year). |
+| player_id | integer | ESPN athlete id of the player; negative when the plays are filed to the team. |
 | receiver_player_name | character | Display name of the targeted receiver – the FIRST participant in that role on the play. |
 | plays | integer | Attributed targets: pass plays naming the receiver as the target or the catcher. |
-| games | integer |  |
+| games | integer | Number of games counted. |
 | team_games | integer | Games the team played, used as the per-game denominator. |
 | TEPA | double | Total EPA summed over every play. |
 | EPAplay | double | EPA per target. Null, with any \_rank, \_pct and \_pos_pct, in seasons where more than 30% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. |
-| yards | integer |  |
+| yards | integer | Total receiving yards for the season. |
 | success | double | Success rate over the receiver's targets. Null, with any \_rank, \_pct and \_pos_pct, in seasons where more than 30% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. |
 | comp | integer | Completed passes. |
 | targets | integer | Attributed targets: passes ESPN charts to this receiver. An incompletion that names no receiver counts for nobody, so this undercounts real targets: 22-24% of incompletions name no receiver in 2014-2020, 42-77% in 2021-2024 and under 10% from 2025. |
-| passing_td | double |  |
+| passing_td | double | Receiving touchdowns. |
 | fumbles | double | Count of the receiver's targeted pass plays across the season whose play text mentions a fumble by either team. |
 | playsgame | double | Plays per game. |
 | EPAgame | double | EPA generated per game. |
@@ -91,20 +91,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_receiving(2004))
 #> ── college football receiving EPA splits from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-25 02:01:56 UTC
+#> ℹ Data updated: 2026-12-25 09:39:39 UTC
 #> # A tibble: 1,418 × 77
 #>    team_id pos_team    division conference season player_id receiver_player_name
 #>      <int> <chr>       <chr>    <chr>       <int>     <int> <chr>               
-#>  1      25 California  fbs      Pac-10       2004    138327 Chris Manderino     
-#>  2    2459 Northern I… fbs      Mid-Ameri…   2004    138231 Shatone Powers      
-#>  3    2305 Kansas      fbs      Big 12       2004    165700 Marcus Henry        
-#>  4      25 California  fbs      Pac-10       2004    116589 Terrell Williams    
-#>  5      25 California  fbs      Pac-10       2004    130676 Burl Toler          
-#>  6       2 Auburn      fbs      SEC          2004    134996 Courtney Taylor     
-#>  7      26 UCLA        fbs      Pac-10       2004    105269 Tab Perry           
-#>  8    2116 UCF         fbs      Mid-Ameri…   2004    157893 Curtis Francis      
-#>  9     259 Virginia T… fbs      ACC          2004    116180 Justin Hamilton     
-#> 10    2483 Oregon      fbs      Pac-10       2004    105395 Keith Allen         
+#>  1     228 Clemson     fbs      ACC          2004    135822 Chansi Stuckey      
+#>  2     248 Houston     fbs      Conferenc…   2004    116946 Ryan Gilbert        
+#>  3      97 Louisville  fbs      Conferenc…   2004    137150 Robert Haskins      
+#>  4     264 Washington  fbs      Pac-10       2004    145203 Anthony Russo       
+#>  5    2633 Tennessee   fbs      SEC          2004    128436 Justin Reed         
+#>  6    2005 Air Force   fbs      Mountain …   2004    147780 Robert McMenomy     
+#>  7     265 Washington… fbs      Pac-10       2004    164338 Greg Prator         
+#>  8     103 Boston Col… fbs      Big East     2004    146259 L.V. Whitworth      
+#>  9     201 Oklahoma    fbs      Big 12       2004    161717 Adrian Peterson     
+#> 10      24 Stanford    fbs      Pac-10       2004    145086 Mark Bradford       
 #> # ℹ 1,408 more rows
 #> # ℹ 70 more variables: plays <int>, games <int>, team_games <int>, TEPA <dbl>,
 #> #   EPAplay <dbl>, yards <int>, success <dbl>, comp <int>, targets <int>,

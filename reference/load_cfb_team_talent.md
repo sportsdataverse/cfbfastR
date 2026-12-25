@@ -48,16 +48,16 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
-|                  |           |             |
-|------------------|-----------|-------------|
-| col_name         | types     | description |
-| season           | integer   |             |
-| team_id          | integer   |             |
-| team             | character |             |
-| talent_composite | double    |             |
-| talent_rank      | integer   |             |
-| blue_chip_ratio  | double    |             |
-| n_recruits       | integer   |             |
+|  |  |  |
+|----|----|----|
+| col_name | types | description |
+| season | integer | Season (4-digit year). |
+| team_id | integer | ESPN team id. |
+| team | character | Team name. |
+| talent_composite | double | Sum of composite recruiting ratings across the counted signing classes (the Team Talent measure). |
+| talent_rank | integer | Dense rank of talent_composite within the season (1 = most talented roster). |
+| blue_chip_ratio | double | Share of the team's counted signees rated four or five stars over the rolling class window. |
+| n_recruits | integer | Number of signees counted in the blue-chip-ratio window. |
 
 ## Author
 
@@ -69,7 +69,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_team_talent(2004))
 #> ── college football team talent composite from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-25 02:00:56 UTC
+#> ℹ Data updated: 2026-12-25 09:39:01 UTC
 #> # A tibble: 121 × 7
 #>    season team_id team   talent_composite talent_rank blue_chip_ratio n_recruits
 #>     <int>   <int> <chr>             <dbl>       <int>           <dbl>      <int>

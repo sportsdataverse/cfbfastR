@@ -53,29 +53,29 @@ current season until its file is published.
 | stat_3 | character | Third value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. |
 | stat_4 | character | Fourth value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. |
 | stat_5 | character | Fifth value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. |
-| category | character |  |
-| athlete_id | integer |  |
-| athlete_name | character |  |
-| jersey | character |  |
-| team_id | integer |  |
+| category | character | ESPN box-score category of the row, such as passing, rushing, receiving, defensive or fumbles. Columns of other categories are null. |
+| athlete_id | integer | ESPN athlete id. |
+| athlete_name | character | Full name of the player. |
+| jersey | character | Jersey number. |
+| team_id | integer | ESPN team id. |
 | rushingAttempts | character | Rushing attempts. |
 | rushingYards | character | Net rushing yards gained. |
 | yardsPerRushAttempt | character | Yards gained per rushing attempt. |
 | rushingTouchdowns | character | Rushing touchdowns. |
 | longRushing | character | Longest rush of the game, in yards. |
-| receptions | character |  |
+| receptions | character | Passes caught by the player in the game; null outside the `receiving` category. |
 | receivingYards | character | Receiving yards gained. |
 | yardsPerReception | character | Yards gained per reception. |
 | receivingTouchdowns | character | Receiving touchdowns. |
 | longReception | character | Longest reception of the game, in yards. |
-| fumbles | character |  |
-| fumblesLost | character |  |
-| fumblesRecovered | character |  |
-| kickReturns | character |  |
-| kickReturnYards | character |  |
-| yardsPerKickReturn | character |  |
-| longKickReturn | character |  |
-| kickReturnTouchdowns | character |  |
+| fumbles | character | Number of times the player fumbled in the game. |
+| fumblesLost | character | Number of the player's fumbles lost to the opponent. |
+| fumblesRecovered | character | Number of fumbles the player recovered. |
+| kickReturns | character | Number of kickoff returns by the player. |
+| kickReturnYards | character | Total kickoff-return yards by the player. |
+| yardsPerKickReturn | character | Average yards per kickoff return for the player. |
+| longKickReturn | character | Player's longest kickoff return of the game, in yards. |
+| kickReturnTouchdowns | character | Kickoff returns the player took for touchdowns. |
 | puntReturns | character | Punt returns attempted. |
 | puntReturnYards | character | Yards gained on punt returns. |
 | yardsPerPuntReturn | character | Yards gained per punt return. |
@@ -92,18 +92,18 @@ current season until its file is published.
 | touchbacks | character | Punts or kickoffs that resulted in a touchback. |
 | puntsInside20 | character | Punts downed inside the opponent 20-yard line. |
 | longPunt | character | Longest punt of the game, in yards. |
-| game_id | integer |  |
-| season | integer |  |
-| interceptions | character |  |
+| game_id | integer | ESPN game identifier. |
+| season | integer | Season (4-digit year). |
+| interceptions | character | Interceptions thrown on `passing` rows, and interceptions made on `interceptions` rows. |
 | interceptionYards | character | Yards returned on interceptions. |
 | interceptionTouchdowns | character | Touchdowns scored on interception returns. |
-| totalTackles | character |  |
-| soloTackles | character |  |
-| sacks | character |  |
-| tacklesForLoss | character |  |
-| passesDefended | character |  |
-| hurries | character |  |
-| defensiveTouchdowns | character |  |
+| totalTackles | character | Player's total tackles, solo plus assisted. |
+| soloTackles | character | Player's solo (unassisted) tackles. |
+| sacks | character | Sacks credited to the player. |
+| tacklesForLoss | character | Player's tackles made behind the line of scrimmage. |
+| passesDefended | character | Passes the player broke up or defended. |
+| hurries | character | Quarterback hurries credited to the player. |
+| defensiveTouchdowns | character | Touchdowns the player scored on defense. |
 | completions/passingAttempts | character | Completions and pass attempts, as ESPN's combined string. |
 | passingYards | character | Net passing yards gained. |
 | yardsPerPassAttempt | character | Yards gained per pass attempt. |
@@ -120,7 +120,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_player_box(2004))
 #> ── ESPN college football player box scores from the SportsDataverse data repo ──
-#> ℹ Data updated: 2026-12-25 02:01:53 UTC
+#> ℹ Data updated: 2026-12-25 09:39:37 UTC
 #> # A tibble: 23,981 × 41
 #>    completions/passingAttem…¹ passingYards yardsPerPassAttempt passingTouchdowns
 #>    <chr>                      <chr>        <chr>               <chr>            

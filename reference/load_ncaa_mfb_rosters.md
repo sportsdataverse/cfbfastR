@@ -45,25 +45,25 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
-|                 |           |             |
-|-----------------|-----------|-------------|
-| col_name        | types     | description |
-| team_id         | character |             |
-| team_name       | character |             |
-| player_id       | character |             |
-| player_name     | character |             |
-| jersey          | character |             |
-| statcrew_jersey | character |             |
-| player_class    | character |             |
-| position        | character |             |
-| height          | character |             |
-| weight          | integer   |             |
-| hometown        | character |             |
-| high_school     | character |             |
-| games_played    | integer   |             |
-| games_started   | integer   |             |
-| academic_year   | integer   |             |
-| season          | integer   |             |
+|  |  |  |
+|----|----|----|
+| col_name | types | description |
+| team_id | character | stats.ncaa.org team id for the season; not the ESPN team id. |
+| team_name | character | Team name. |
+| player_id | character | stats.ncaa.org player id. |
+| player_name | character | Name of the player as listed on the roster. |
+| jersey | character | Jersey number. |
+| statcrew_jersey | character | Jersey number in the NCAA StatCrew feed; it can differ from the number worn. |
+| player_class | character | Class year, such as "Fr.", "So.", "Jr." or "Sr."; "—" when not listed. |
+| position | character | Position listed on the roster. |
+| height | character | Height as feet and inches ("6-2"); "-" when not listed. |
+| weight | integer | Listed weight (lbs). |
+| hometown | character | Hometown, such as "Houston, TX". |
+| high_school | character | High school the player attended; null when not listed. |
+| games_played | integer | Games played in the season. |
+| games_started | integer | Games started in the season. |
+| academic_year | integer | Academic year of the roster, as the year it ends in; `season` is the year it starts in. |
+| season | integer | Season, as the year it starts in. |
 
 ## Author
 
@@ -75,7 +75,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_rosters(2013))
 #> ── NCAA men's football rosters (stats.ncaa.org) from the SportsDataverse data re
-#> ℹ Data updated: 2026-12-25 02:02:20 UTC
+#> ℹ Data updated: 2026-12-25 09:39:54 UTC
 #> # A tibble: 25,041 × 16
 #>    team_id team_name  player_id player_name  jersey statcrew_jersey player_class
 #>    <chr>   <chr>      <chr>     <chr>        <chr>  <chr>           <chr>       

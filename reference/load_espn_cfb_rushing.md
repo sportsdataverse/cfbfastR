@@ -49,21 +49,21 @@ current season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| team_id | integer |  |
-| pos_team | character |  |
-| division | character |  |
-| conference | character |  |
-| season | integer |  |
-| player_id | integer |  |
+| team_id | integer | ESPN team id. |
+| pos_team | character | Name of the team the row describes. |
+| division | character | Division of the team, such as "fbs". |
+| conference | character | Conference of the team. |
+| season | integer | Season (4-digit year). |
+| player_id | integer | ESPN athlete id of the player; negative when the plays are filed to the team. |
 | rusher_player_name | character | Display name of the ball carrier on a rush – the FIRST participant in that role on the play. |
-| plays | integer |  |
-| games | integer |  |
+| plays | integer | Rushing plays counted for the season. |
+| games | integer | Number of games counted. |
 | team_games | integer | Games the team played, used as the per-game denominator. |
 | TEPA | double | Total EPA summed over every play. |
 | EPAplay | double | EPA generated per play. |
-| yards | integer |  |
+| yards | integer | Total rushing yards for the season. |
 | success | double | Success rate across the team plays. |
-| rushing_td | double |  |
+| rushing_td | double | Rushing touchdowns. |
 | fumbles | double | Count of the ball carrier's rush attempts across the season whose play text mentions a fumble by either team. |
 | playsgame | double | Plays per game. |
 | EPAgame | double | EPA generated per game. |
@@ -88,20 +88,20 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_rushing(2004))
 #> ── college football rushing EPA splits from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-25 02:01:58 UTC
+#> ℹ Data updated: 2026-12-25 09:39:40 UTC
 #> # A tibble: 1,122 × 78
-#>    team_id pos_team    division conference   season player_id rusher_player_name
-#>      <int> <chr>       <chr>    <chr>         <int>     <int> <chr>             
-#>  1      99 LSU         fbs      SEC            2004    116954 Joseph Addai      
-#>  2    2628 TCU         fbs      Conference …   2004    113659 Tye Gunn          
-#>  3      25 California  fbs      Pac-10         2004    163355 Justin Forsett    
-#>  4      97 Louisville  fbs      Conference …   2004    164609 Brian Brohm       
-#>  5    2483 Oregon      fbs      Pac-10         2004    120705 Jared Siegel      
-#>  6      61 Georgia     fbs      SEC            2004    146671 Danny Ware        
-#>  7     264 Washington  fbs      Pac-10         2004    119026 Chris Singleton   
-#>  8      68 Boise State fbs      Western Ath…   2004    134779 Legedu Naanee     
-#>  9     264 Washington  fbs      Pac-10         2004    154149 Carl Bonnell      
-#> 10     245 Texas A&M   fbs      Big 12         2004    138583 Reggie McNeal     
+#>    team_id pos_team      division conference season player_id rusher_player_name
+#>      <int> <chr>         <chr>    <chr>       <int>     <int> <chr>             
+#>  1     344 Mississippi … fbs      SEC          2004    134627 Jerious Norwood   
+#>  2      66 Iowa State    fbs      Big 12       2004    145396 Todd Blythe       
+#>  3     254 Utah          fbs      Mountain …   2004    146935 Joe Johnson       
+#>  4    2309 Kent State    fbs      Mid-Ameri…   2004    116199 Joshua Cribbs     
+#>  5     356 Illinois      fbs      Big Ten      2004    145959 Pierre Thomas     
+#>  6     276 Marshall      fbs      Mid-Ameri…   2004    149495 Ian O'Connor      
+#>  7      62 Hawai'i       fbs      Western A…   2004    105182 Timmy Chang       
+#>  8      30 USC           fbs      Pac-10       2004    123261 Andre Woodert     
+#>  9    2633 Tennessee     fbs      SEC          2004    123454 Jabari Davis      
+#> 10      68 Boise State   fbs      Western A…   2004    134783 Jeff Carpenter    
 #> # ℹ 1,112 more rows
 #> # ℹ 71 more variables: plays <int>, games <int>, team_games <int>, TEPA <dbl>,
 #> #   EPAplay <dbl>, yards <int>, success <dbl>, rushing_td <dbl>, fumbles <dbl>,

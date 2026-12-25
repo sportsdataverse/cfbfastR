@@ -46,18 +46,18 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
-|                       |           |             |
-|-----------------------|-----------|-------------|
-| col_name              | types     | description |
-| game_id               | integer   |             |
-| season                | integer   |             |
-| week                  | integer   |             |
-| game_spread           | double    |             |
-| over_under            | double    |             |
-| home_favorite         | logical   |             |
-| home_team_spread      | double    |             |
-| game_spread_available | logical   |             |
-| odds_source           | character |             |
+|  |  |  |
+|----|----|----|
+| col_name | types | description |
+| game_id | integer | ESPN game identifier. |
+| season | integer | Season (4-digit year). |
+| week | integer | Game week of the season. |
+| game_spread | double | Point spread for the game in points, signed from the home team's side, so a positive value means the home team is the underdog. |
+| over_under | double | Pregame over/under total. |
+| home_favorite | logical | TRUE if the home team is the favorite. |
+| home_team_spread | double | Point spread for the game expressed from the home team's side, in points (e.g., -13.5). |
+| game_spread_available | logical | TRUE when a point spread was available for the game from an odds source. |
+| odds_source | character | Where the spread and total came from: `summary_pickcenter` (ESPN's game page), `core_odds_api` (ESPN's odds endpoint), `injected` (filled in later) or `default` (no odds found). |
 
 ## Author
 
@@ -69,8 +69,8 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_betting(2004))
 #> ── ESPN college football betting lines from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-25 02:01:36 UTC
-#> # A tibble: 712 × 9
+#> ℹ Data updated: 2026-12-25 09:39:26 UTC
+#> # A tibble: 712 × 12
 #>      game_id season  week game_spread over_under home_favorite home_team_spread
 #>        <int>  <int> <int>       <dbl>      <dbl> <lgl>                    <dbl>
 #>  1 242410259   2004     1         2.5       55.5 TRUE                      -2.5
@@ -84,6 +84,7 @@ Saiem Gilani
 #>  9 242470167   2004     2         2.5       55.5 TRUE                      -2.5
 #> 10 242480201   2004     2         2.5       55.5 TRUE                      -2.5
 #> # ℹ 702 more rows
-#> # ℹ 2 more variables: game_spread_available <lgl>, odds_source <chr>
+#> # ℹ 5 more variables: game_spread_available <lgl>, over_under_available <lgl>,
+#> #   odds_source <chr>, odds_provider <chr>, odds_line_type <chr>
 # }
 ```

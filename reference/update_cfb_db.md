@@ -94,15 +94,15 @@ Other loaders:
 # Builds every season from 2014 on, several GB, in a SQLite file.
 try(update_cfb_db(dbdir = tempdir()))
 #> ── Update cfbfastR Play-by-Play Database ───────────── cfbfastR version 3.1.0 ──
-#> ℹ 02:02:29 | Can't find the data table "cfbfastR_pbp" in your database. Will load the play by play data from scratch.
-#> • 02:02:29 | Starting download of 13 seasons between 2014 and 2026...
-#> • 02:05:02 | Checking for missing completed games...
-#> ℹ 02:05:17 | You have 14524 games and are missing 84.
-#> • 02:05:17 | Starting download of the seasons 2024, 2023, 2025, 2022, and
+#> ℹ 09:40:00 | Can't find the data table "cfbfastR_pbp" in your database. Will load the play by play data from scratch.
+#> • 09:40:00 | Starting download of 13 seasons between 2014 and 2026...
+#> • 09:41:32 | Checking for missing completed games...
+#> ℹ 09:41:46 | You have 14524 games and are missing 84.
+#> • 09:41:47 | Starting download of the seasons 2024, 2023, 2025, 2022, and
 #> 2020...
-#> ℹ 02:06:56 | You have 14524 games and are missing 84.
-#> ℹ 02:06:56 | There are still 84 missing games because the data repo isn't ready. Please try again later.
-#> ✔ 02:06:56 | Database update completed
-#> ℹ 02:06:56 | Path to your db: /tmp/RtmpBeBx00/cfb_pbp_db
+#> ℹ 09:42:45 | You have 14524 games and are missing 84.
+#> ℹ 09:42:45 | There are still 84 missing games because the data repo isn't ready. Please try again later.
+#> ✔ 09:42:45 | Database update completed
+#> ℹ 09:42:45 | Path to your db: /tmp/Rtmp94TcKz/cfb_pbp_db
 #> ── DONE ────────────────────────────────────────────────────────────────────────
 ```

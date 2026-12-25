@@ -15,6 +15,16 @@ model notes below before mixing outputs from the two releases.
   the closing marker no longer hides the result of the game. The legacy
   ESPN engine also recognizes full team names when charging a timeout.
 
+### Column descriptions for the data loaders
+
+- The help pages of 44 `load_*()` functions now describe every column
+  they list. 848 of those columns had a name and a type but no
+  description. The text was checked against the 2025 release files, so
+  it says, for example, which columns hold ESPN team ids rather than
+  names and that `yds_punt_gained` in
+  [`load_espn_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.md)
+  is ESPN’s yardage for the play, not the net punt.
+
 ### Catches that end in a safety
 
 - A completed pass downed in the passer’s own end zone, which ends up

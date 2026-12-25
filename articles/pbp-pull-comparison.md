@@ -97,4 +97,4 @@ progressr::with_progress({
 tictoc::toc()
 ```
 
-    ## 40.362 sec elapsed
+    ## 24.739 sec elapsed

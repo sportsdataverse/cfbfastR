@@ -45,20 +45,20 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
-|              |           |             |
-|--------------|-----------|-------------|
-| col_name     | types     | description |
-| contest_id   | character |             |
-| team         | character |             |
-| home_away    | character |             |
-| period       | character |             |
-| points       | integer   |             |
-| final        | integer   |             |
-| game_date    | character |             |
-| venue        | character |             |
-| attendance   | integer   |             |
-| espn_game_id | character |             |
-| season       | integer   |             |
+|  |  |  |
+|----|----|----|
+| col_name | types | description |
+| contest_id | character | stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). |
+| team | character | Team name. |
+| home_away | character | `home` or `away`. |
+| period | character | Period: 1 to 4 for the quarters, then `1OT`, `2OT` and so on. |
+| points | integer | Points the team scored in the period. |
+| final | integer | Final score of the team, repeated on each period row. |
+| game_date | character | Scheduled kickoff as listed on stats.ncaa.org, as text ("MM/DD/YYYY HH:MM AM/PM"). |
+| venue | character | Stadium and city. |
+| attendance | integer | Reported attendance at the game. |
+| espn_game_id | character | ESPN game id matched to the NCAA contest; null when no match was found. |
+| season | integer | Season, as the year it starts in. |
 
 ## Author
 
@@ -70,7 +70,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_linescore(2013))
 #> ── NCAA men's football linescores (stats.ncaa.org) from the SportsDataverse data
-#> ℹ Data updated: 2026-12-25 02:02:07 UTC
+#> ℹ Data updated: 2026-12-25 09:39:46 UTC
 #> # A tibble: 12,496 × 11
 #>    contest_id team      home_away period points final game_date venue attendance
 #>    <chr>      <chr>     <chr>     <chr>   <int> <int> <chr>     <chr>      <int>

@@ -45,19 +45,19 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
-|              |           |             |
-|--------------|-----------|-------------|
-| col_name     | types     | description |
-| contest_id   | character |             |
-| category     | character |             |
-| stat         | character |             |
-| period       | character |             |
-| away_team    | character |             |
-| away_value   | character |             |
-| home_team    | character |             |
-| home_value   | character |             |
-| espn_game_id | character |             |
-| season       | integer   |             |
+|  |  |  |
+|----|----|----|
+| col_name | types | description |
+| contest_id | character | stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). |
+| category | character | stats.ncaa.org box-score section the stat belongs to, such as Passing, Rushing or First Downs. |
+| stat | character | Name of the stat as shown on stats.ncaa.org, such as "Yds" or "Completions". |
+| period | character | Period the value covers: "total", or a quarter such as "1st Quarter". |
+| away_team | character | Away team name. |
+| away_value | character | Value of the stat for the away team. |
+| home_team | character | Home team name. |
+| home_value | character | Value of the stat for the home team. |
+| espn_game_id | character | ESPN game id matched to the NCAA contest; null when no match was found. |
+| season | integer | Season, as the year it starts in. |
 
 ## Author
 
@@ -69,7 +69,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_team_stats(2013))
 #> ── NCAA men's football team stats (stats.ncaa.org) from the SportsDataverse data
-#> ℹ Data updated: 2026-12-25 02:02:24 UTC
+#> ℹ Data updated: 2026-12-25 09:39:56 UTC
 #> # A tibble: 207,164 × 10
 #>    contest_id category stat     period away_team away_value home_team home_value
 #>    <chr>      <chr>    <chr>    <chr>  <chr>     <chr>      <chr>     <chr>     

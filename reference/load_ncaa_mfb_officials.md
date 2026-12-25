@@ -45,14 +45,14 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
-|              |           |             |
-|--------------|-----------|-------------|
-| col_name     | types     | description |
-| contest_id   | character |             |
-| role         | character |             |
-| official     | character |             |
-| espn_game_id | character |             |
-| season       | integer   |             |
+|  |  |  |
+|----|----|----|
+| col_name | types | description |
+| contest_id | character | stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). |
+| role | character | Role of the official; empty in the published files. |
+| official | character | Name of the official. |
+| espn_game_id | character | ESPN game id matched to the NCAA contest; null when no match was found. |
+| season | integer | Season, as the year it starts in. |
 
 ## Author
 
@@ -64,7 +64,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_officials(2013))
 #> ── NCAA men's football officials (stats.ncaa.org) from the SportsDataverse data 
-#> ℹ Data updated: 2026-12-25 02:02:09 UTC
+#> ℹ Data updated: 2026-12-25 09:39:47 UTC
 #> # A tibble: 11,334 × 5
 #>    contest_id role  official        espn_game_id season
 #>    <chr>      <chr> <chr>           <chr>         <int>

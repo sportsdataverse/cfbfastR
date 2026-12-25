@@ -45,18 +45,18 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
-|             |           |             |
-|-------------|-----------|-------------|
-| col_name    | types     | description |
-| season      | integer   |             |
-| team_id     | integer   |             |
-| team_id_247 | character |             |
-| team        | character |             |
-| recruit_id  | character |             |
-| player_name | character |             |
-| stars       | integer   |             |
-| grade       | double    |             |
-| position    | character |             |
+|  |  |  |
+|----|----|----|
+| col_name | types | description |
+| season | integer | Season (4-digit year). |
+| team_id | integer | ESPN team id. |
+| team_id_247 | character | 247Sports' own team key for the recruit's committed or signed school; not interchangeable with the ESPN/CFBD team id. |
+| team | character | Team name. |
+| recruit_id | character | 247Sports key of the recruit. |
+| player_name | character | Full name of the recruit, including suffixes such as "Jr." when present (e.g., "Chris Durr Jr."). |
+| stars | integer | Recruit star rating on the 247Sports scale (2-5). |
+| grade | double | 247Sports rating of the recruit, on a scale that tops out at 100; null when unrated. |
+| position | character | Position the recruit is listed at. |
 
 ## Author
 
@@ -68,7 +68,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_recruits(2002))
 #> ── college football recruiting rankings from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-25 02:00:17 UTC
+#> ℹ Data updated: 2026-12-25 09:38:52 UTC
 #> # A tibble: 2,058 × 9
 #>    season team_id team_id_247 team   recruit_id player_name stars grade position
 #>     <int> <chr>   <chr>       <chr>  <chr>      <chr>       <int> <dbl> <chr>   

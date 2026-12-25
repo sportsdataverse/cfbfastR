@@ -59,16 +59,16 @@ current season until its file is published.
 | rushingAttempts | character | Rushing attempts. |
 | yardsPerRushAttempt | character | Yards gained per rushing attempt. |
 | totalPenaltiesYards | character | Penalties and penalty yards as a hyphen-separated string, for example 7-64. |
-| turnovers | character |  |
+| turnovers | character | Turnovers committed by the team. |
 | fumblesLost | character | Number of fumbles the team lost to the opponent, carried as a string. |
-| interceptions | character |  |
+| interceptions | character | Interceptions thrown by the team. |
 | possessionTime | character | Time of possession as mm:ss; the two teams' values add up to 60 minutes in a regulation game. |
-| team_id | integer |  |
-| team_abbreviation | character |  |
-| team_name | character |  |
-| home_away | character |  |
-| game_id | integer |  |
-| season | integer |  |
+| team_id | integer | ESPN team id. |
+| team_abbreviation | character | Team abbreviation. |
+| team_name | character | Full team name, such as "Indiana Hoosiers". |
+| home_away | character | `home` or `away`. |
+| game_id | integer | ESPN game identifier. |
+| season | integer | Season (4-digit year). |
 
 ## Author
 
@@ -80,7 +80,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_team_box(2004))
 #> ── ESPN college football team box scores from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-25 02:02:01 UTC
+#> ℹ Data updated: 2026-12-25 09:39:42 UTC
 #> # A tibble: 1,424 × 21
 #>    firstDowns thirdDownEff fourthDownEff totalYards netPassingYards
 #>    <chr>      <chr>        <chr>         <chr>      <chr>          

@@ -35,23 +35,23 @@ Returns a `cfbfastR_data` tibble. When both `dbConnection` and
 is returned instead. In that mode, if the file cannot be read, the load
 stops and nothing is written.
 
-|                  |           |             |
-|------------------|-----------|-------------|
-| col_name         | types     | description |
-| espn_team_id     | integer   |             |
-| fox_team_id      | character |             |
-| person_key       | character |             |
-| espn_athlete_id  | integer   |             |
-| fox_athlete_id   | character |             |
-| yahoo_athlete_id | character |             |
-| name             | character |             |
-| espn_jersey      | character |             |
-| fox_jersey       | character |             |
-| espn_position    | character |             |
-| fox_position     | character |             |
-| yahoo_position   | character |             |
-| match_method     | character |             |
-| matched_sources  | character |             |
+|  |  |  |
+|----|----|----|
+| col_name | types | description |
+| espn_team_id | integer | ESPN team id of the roster the player was matched on. |
+| fox_team_id | character | Fox Sports team id paired with the ESPN team, stored as text. |
+| person_key | character | Normalized player name used for the join: lower case, ASCII only, no punctuation, initials merged (e.g. "josh brown"). |
+| espn_athlete_id | integer | ESPN athlete id of the player; null when the player is not on the ESPN roster. |
+| fox_athlete_id | character | Fox Sports athlete id of the player, stored as text; null when the player has no Fox roster match. |
+| yahoo_athlete_id | character | Yahoo Sports player id, such as "ncaaf.p.336280"; null when the player has no Yahoo roster match. |
+| name | character | Player name. |
+| espn_jersey | character | Jersey number from the ESPN roster, stored as text. |
+| fox_jersey | character | Jersey number from the Fox Sports roster; empty in the published file. |
+| espn_position | character | Position abbreviation from the ESPN roster (e.g., 'QB'); null when the player is not on the ESPN roster. |
+| fox_position | character | Position abbreviation from the Fox Sports roster (e.g. 'QB', 'OL', 'DB'); null when the player has no Fox roster match or Fox lists no position. |
+| yahoo_position | character | Position abbreviation from the Yahoo Sports roster; null when the player has no Yahoo roster match. |
+| match_method | character | How the rosters were joined: "name" when the player was matched on name, "unmatched" when only one roster lists him. |
+| matched_sources | character | Rosters that list the player, joined with a plus sign, such as "espn+fox+yahoo", "espn+fox" or "yahoo". |
 
 ## Author
 
@@ -63,7 +63,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_rosters_crosswalk())
 #> ── college football roster id crosswalk from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-25 02:00:35 UTC
+#> ℹ Data updated: 2026-12-25 09:38:56 UTC
 #> # A tibble: 47,866 × 14
 #>    espn_team_id fox_team_id person_key      espn_athlete_id fox_athlete_id
 #>           <int> <chr>       <chr>                     <int> <chr>         

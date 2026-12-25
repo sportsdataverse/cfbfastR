@@ -175,6 +175,10 @@
 <ul><li>The play-by-play engine looks past timeouts when assigning possession, drive boundaries, EPA and WPA. A timeout between the final snap and the closing marker no longer hides the result of the game. The legacy ESPN engine also recognizes full team names when charging a timeout.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="column-descriptions-for-the-data-loaders-3-1-0">Column descriptions for the data loaders<a class="anchor" aria-label="anchor" href="#column-descriptions-for-the-data-loaders-3-1-0"></a></h3>
+<ul><li>The help pages of 44 <code>load_*()</code> functions now describe every column they list. 848 of those columns had a name and a type but no description. The text was checked against the 2025 release files, so it says, for example, which columns hold ESPN team ids rather than names and that <code>yds_punt_gained</code> in <code><a href="../reference/load_espn_cfb_pbp.html">load_espn_cfb_pbp()</a></code> is ESPN’s yardage for the play, not the net punt.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="catches-that-end-in-a-safety-3-1-0">Catches that end in a safety<a class="anchor" aria-label="anchor" href="#catches-that-end-in-a-safety-3-1-0"></a></h3>
 <ul><li>A completed pass downed in the passer’s own end zone, which ends up typed “Safety”, counts as a completion, an attempt and a target, as <code>sportsdataverse-py</code>’s <code>clean_cfb_pbp()</code> counts it. Five plays in the 2014 to 2026 releases change. A play ruled “NO PLAY” still does not count.</li>
 </ul></div>

@@ -50,21 +50,21 @@ current season until its file is published.
 |----|----|----|
 | col_name | types | description |
 | pos_team_id | integer | ESPN team id of the team on offense. Present for every season 2004+. |
-| pos_team | character |  |
+| pos_team | character | Name of the team the row describes. |
 | rusher_player_name | character | Display name of the ball carrier on a rush – the FIRST participant in that role on the play. |
 | Car | integer | Rushing attempts credited to this ball carrier in the game. |
 | Yds | double | Passing yards from the advanced box score. |
 | Rush_TD | integer | Rushing touchdowns scored by this ball carrier in the game. |
 | YPC | double | Yards per carry, the mean rushing yardage across the player's attempts in the game. |
-| EPA | double |  |
+| EPA | double | Total expected points added on the player's rushes in the game. |
 | EPA_per_Play | double | EPA per play on the passer's plays. |
-| WPA | double |  |
+| WPA | double | Total win probability added on the player's rushes in the game, where 1 is a full win. |
 | SR | double | Success rate on the passer's plays. |
 | Fum | integer | Count of the carrier's rush attempts whose play text mentions a fumble; it is a play-level flag, not a fumble charged to this player. |
 | Fum_Lost | integer | Count of the carrier's rush attempts on which a fumble was lost to the opponent. |
-| game_id | integer |  |
-| season | integer |  |
-| week | integer |  |
+| game_id | integer | ESPN game identifier. |
+| season | integer | Season (4-digit year). |
+| week | integer | Game week of the season. |
 
 ## Author
 
@@ -76,7 +76,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_rushing(2004))
 #> ── college football advanced rushing from the SportsDataverse data repo ────────
-#> ℹ Data updated: 2026-12-25 02:01:27 UTC
+#> ℹ Data updated: 2026-12-25 09:39:20 UTC
 #> # A tibble: 4,802 × 16
 #>    pos_team_id pos_team       rusher_player_name   Car   Yds Rush_TD   YPC   EPA
 #>          <int> <chr>          <chr>              <int> <dbl>   <int> <dbl> <dbl>

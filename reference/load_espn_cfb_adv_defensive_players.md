@@ -56,9 +56,9 @@ current season until its file is published.
 | sacks_yards | integer | Yards lost by the offense on the defender's sacks. Available from 2005 on; null for 2004. |
 | fumble_recoveries | integer | Fumbles recovered by the defender. Available for every season 2004+. |
 | fumble_recoveries_yards | integer | Yards returned on the defender's fumble recoveries. Available for every season 2004+. |
-| game_id | integer |  |
-| season | integer |  |
-| week | integer |  |
+| game_id | integer | ESPN game identifier. |
+| season | integer | Season (4-digit year). |
+| week | integer | Game week of the season. |
 | pass_breakups | integer | Passes broken up by the defender. Available from 2005 on; null for 2004. |
 | interceptions | integer | Passes intercepted by the defender. Available from 2014 on; null for 2004-2013, which ESPN ships without interception statistics in this block. |
 | interceptions_yards | integer | Yards returned on the defender's interceptions. Available from 2014 on; null for 2004-2013. |
@@ -74,8 +74,8 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_defensive_players(2004))
 #> ── college football advanced defensive players from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-25 02:01:21 UTC
-#> # A tibble: 1,744 × 10
+#> ℹ Data updated: 2026-12-25 09:39:16 UTC
+#> # A tibble: 1,748 × 10
 #>    def_pos_team_id def_pos_team    player_name interceptions interceptions_yards
 #>              <int> <chr>           <chr>               <int>               <int>
 #>  1              30 USC Trojans     Lofa Tatupu             1                  32
@@ -88,7 +88,7 @@ Saiem Gilani
 #>  8               9 Arizona State … Emmanuel F…             2                  75
 #>  9               9 Arizona State … Josh Barre…             0                   0
 #> 10               9 Arizona State … Mike Davis…             1                   8
-#> # ℹ 1,734 more rows
+#> # ℹ 1,738 more rows
 #> # ℹ 5 more variables: fumble_recoveries <int>, fumble_recoveries_yards <int>,
 #> #   game_id <int>, season <int>, week <int>
 # }

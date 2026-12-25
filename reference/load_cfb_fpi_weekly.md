@@ -48,11 +48,11 @@ current season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| season | integer |  |
-| season_type | integer |  |
-| week | integer |  |
-| team_id | integer |  |
-| last_updated | character |  |
+| season | integer | Season (4-digit year). |
+| season_type | integer | ESPN season type (2 = regular, 3 = postseason). |
+| week | integer | Game week of the season. |
+| team_id | integer | ESPN team id. |
+| last_updated | character | Timestamp ESPN last refreshed the power index. |
 | run_date_time_key | integer | ESPN's run key for the snapshot, as an integer timestamp (e.g. 20241021040000). This is the AS-OF date the snapshot represents, which is not the same as last_updated (when ESPN computed it); the gap between the two is what snapshot_is_contemporaneous flags. |
 | snapshot_out_of_sequence | logical | True when this snapshot was computed AFTER one belonging to a later week of the same season type – so it cannot be read as an as-of-that-week rating. Almost always the week-1 slot, which ESPN overwrites with a late-season computation (2024 week 1 is stamped 2024-12-15). Filter these out for any point-in-time or backtest use. |
 | fpi | double | Football Power Index that measures team's true strength on net points scale; expected point margin vs average opponent on neutral field. |
@@ -110,7 +110,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_fpi_weekly(2005))
 #> ── college football weekly ESPN FPI ratings from the SportsDataverse data repo ─
-#> ℹ Data updated: 2026-12-25 01:59:49 UTC
+#> ℹ Data updated: 2026-12-25 09:38:34 UTC
 #> # A tibble: 2,023 × 51
 #>    season season_type  week team_id last_updated      run_date_time_key
 #>     <int>       <int> <int>   <int> <chr>                         <dbl>
