@@ -37,7 +37,8 @@ outputs from the two releases.
     * from 2025, a play filed in a later quarter returns to its own (401858206);
     * a block of old plays filed after the end of regulation returns to its place at
       the score of that point, and the rows that repeat a play are dropped. In 2025
-      the games 401757303, 401761635 and 401762508 ended on such a block.
+      the games 401757303, 401761635 and 401762508 ended on such a block. A
+      game still in progress is left as ESPN files it.
 
 ## Column descriptions for the data loaders
 

@@ -725,6 +725,8 @@
         # lookup is fetched at most once per call and cached by memoise.
         team_lookup <- NULL
         competitors <- comp1[["competitors"]] %||% list()
+        # before the end the feed's score is the score so far, not a final one
+        final <- tryCatch(isTRUE(.espn_cfb_game_state(game_id)[["completed"]]), error = function(e) FALSE)
         for (c in competitors) {
           side    <- if (isTRUE(c[["homeAway"]] == "home")) "home" else "away"
           team    <- c[["team"]] %||% list()
@@ -763,23 +765,7 @@
           meta[[paste0(side, "_team_color")]]           <- colr
           meta[[paste0(side, "_team_alternate_color")]] <- altc
           meta[[paste0(side, "_team_rank")]]            <- rank
-          # core-v2 files the score as a $ref; one small request per side, NA if it fails
-          sc <- c[["score"]]
-          meta[[paste0(side, "_final_score")]] <- suppressWarnings(as.numeric(
-            if (is.list(sc) && !is.null(sc[["value"]])) {
-              sc[["value"]]
-            } else if (is.list(sc) && !is.null(sc[["$ref"]])) {
-              tryCatch({
-                r <- httr2::request(sc[["$ref"]]) |>
-                  httr2::req_headers(!!!headers) |>
-                  httr2::req_retry(max_tries = 3) |>
-                  httr2::req_perform()
-                httr2::resp_body_json(r)[["value"]] %||% NA
-              }, error = function(e) NA)
-            } else {
-              NA
-            }
-          ))
+          meta[[paste0(side, "_final_score")]] <- if (final) .espn_core_score(c[["score"]], headers) else NA_real_
         }
       } else {
         meta$game_date <- as.character(raw[["date"]] %||% NA)
@@ -793,4 +779,21 @@
   )
 
   meta
+}
+
+#' A core-v2 competitor's score: the value, or one small request for its `$ref`.
+#' `NA` when it is missing or the request fails.
+#' @keywords internal
+#' @noRd
+.espn_core_score <- function(score, headers = list()) {
+  if (is.list(score) && is.null(score[["value"]]) && !is.null(score[["$ref"]])) {
+    score <- tryCatch({
+      httr2::request(score[["$ref"]]) |>
+        httr2::req_headers(!!!headers) |>
+        httr2::req_retry(max_tries = 3) |>
+        httr2::req_perform() |>
+        httr2::resp_body_json()
+    }, error = function(e) NULL)
+  }
+  suppressWarnings(as.numeric((if (is.list(score)) score[["value"]]) %||% NA))
 }

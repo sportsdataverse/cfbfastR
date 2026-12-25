@@ -654,3 +654,38 @@ test_that("a page whose one item is a bare $ref never errors", {
   expect_identical(unname(out[c("espn_cfb_game_team_statistics", "espn_cfb_game_team_leaders",
                                 "espn_cfb_game_player_box")]), rep("ok", 3))
 })
+
+test_that("the play-by-play header has a final score only once the game is over", {
+  # ESPN files a 0-0 score for a game that has not started, and the score so far during one
+  serve <- function(id, state) {
+    function(url) {
+      f <- if (grepl("/status", url)) {
+        paste0("core_status_", id, "_", state)
+      } else if (grepl("/score", url)) {
+        ids <- vapply(event[["competitions"]][[1]][["competitors"]], function(c) c[["id"]], "")
+        side <- vapply(event[["competitions"]][[1]][["competitors"]], function(c) c[["homeAway"]], "")
+        paste0("core_score_", id, "_", side[ids == sub(".*/competitors/([0-9]+)/.*", "\\1", url)])
+      } else if (grepl(paste0("/events/", id, "[?]"), url)) {
+        paste0("core_event_", id)
+      }
+      if (!is.null(f)) list(status = 200L, body = .espn_fixture(paste0(f, ".json.gz")))
+    }
+  }
+  event <- jsonlite::fromJSON(.espn_fixture("core_event_401757303.json.gz"), simplifyVector = FALSE)
+  .local_espn(404L, "{}", route = serve("401757303", "final"))
+  meta <- suppressMessages(.espn_pbp_game_meta(401757303))
+  expect_identical(c(meta$home_final_score, meta$away_final_score), c(42, 26))
+  expect_identical(meta$season, 2025L)
+
+  event <- jsonlite::fromJSON(.espn_fixture("core_event_401874417.json.gz"), simplifyVector = FALSE)
+  .local_espn(404L, "{}", route = serve("401874417", "scheduled"))
+  meta <- suppressMessages(.espn_pbp_game_meta(401874417))
+  expect_identical(c(meta$home_final_score, meta$away_final_score), c(NA_real_, NA_real_))
+  expect_identical(meta$season, 2026L)
+  expect_identical(.espn_core_score(event[["competitions"]][[1]][["competitors"]][[1]][["score"]]), 0)
+  expect_identical(.espn_core_score(NULL), NA_real_)
+
+  # a status or score that cannot be read leaves the score unknown
+  .local_espn(404L, "{}")
+  expect_identical(.espn_core_score(list(`$ref` = "https://sports.core.api.espn.com/x/score")), NA_real_)
+})

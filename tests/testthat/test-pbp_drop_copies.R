@@ -87,8 +87,17 @@ test_that("a block of plays filed after regulation keeps no repeat and no score 
   moved <- out[out$play_id %in% paste0("401757303", c("834", "839", "855")), ]
   expect_identical(moved$home_score, rep(28L, 3))
   expect_identical(moved$away_score, rep(23L, 3))
+  # the engine sorts the frame again: with the repaired scores the order must stay the same
+  finals <- as.numeric(c(d$home_final[1], d$away_final[1]))
+  first <- df$play_id[.espn_frame_play_order(df, 2025, finals)]
+  expect_identical(out$play_id[.espn_frame_play_order(out, 2025, finals)], first[first %in% out$play_id])
   # before the game is final there is no telling a stale block from the game's last plays
   live <- .espn_drop_play_copies(df, 2025)
   expect_true(all(paste0("401757303", c("845", "848", "851")) %in% live$play_id))
   expect_identical(live$home_score[live$play_id == "401757303834"], 42L)
+  # an official's note in the block (one row's type swapped for it) keeps ESPN's score
+  df$type_text[df$play_id == "401757303834"] <- "Official Note"
+  noted <- .espn_drop_play_copies(df, 2025, finals = as.numeric(c(d$home_final[1], d$away_final[1])))
+  expect_identical(noted$home_score[noted$play_id == "401757303834"], 42L)
+  expect_false(anyNA(noted$home_score))
 })

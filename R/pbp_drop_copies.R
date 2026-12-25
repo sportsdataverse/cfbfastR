@@ -128,6 +128,8 @@
   if (nrow(df) < 2L) return(df)
   o <- .espn_frame_play_order(df, season, finals)
   refiled <- attr(o, "refiled")
+  # an official's note has no place among the plays the scores are repaired on
+  refiled <- refiled[!.espn_admin_row(df$type_text[refiled])]
   # a block filed after regulation: the rows that repeat plays already in place go, and
   # the others leave the score they were stamped with there (401757303's 42-23 at 28-23)
   o <- setdiff(o, attr(o, "reissued"))
