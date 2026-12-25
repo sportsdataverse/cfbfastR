@@ -15,6 +15,24 @@ model notes below before mixing outputs from the two releases.
   the closing marker no longer hides the result of the game. The legacy
   ESPN engine also recognizes full team names when charging a timeout.
 
+### Fumblers, kickoff spots and overtime timeouts as in sportsdataverse-py
+
+- `fumble_player_name` holds the fumbler’s name rather than the 25
+  characters before “fumble”. It reads “ fumbled”, “fumbled by ”
+  (“Ivey,Trexler” becomes “Trexler Ivey”) and the ball carrier of “John
+  Clay rush for 21 yards, fumbled”, and is `NA` where the text names
+  only a team, a yard line, the player who returned or recovered the
+  ball, or a fumble a review overturned.
+- A kickoff fair-caught beyond the 25 is no longer a touchback: the next
+  state starts at the catch, not the 25. A penalty enforced after a
+  touchback or a fair catch moves the next state to where it was
+  enforced.
+- Each overtime allots its timeouts by the overtime drives that hold a
+  snap, each counted once, and from 2025 one timeout covers the third
+  overtime and every later one (the 2025 rule). A 2025 or later overtime
+  is ordered by ESPN’s sequence numbers with the timeouts placed by
+  their wall clock, so a snap after a timeout reads it as used.
+
 ### Column descriptions for the data loaders
 
 - The help pages of 44 `load_*()` functions now describe every column
@@ -817,11 +835,7 @@ equivalents across all four rule eras — 20 output columns, agreeing to
   the receiver-is-not-sacked captures read “Fumble” and “SACKED” too
   (“Fumble recovered by CCaro Roderick Holder” now names him). A “N Yd
   Fumble Return” touchdown still has no fumble player: the player it
-  names is the returner. sportsdataverse-py’s name-shaped fumbler
-  capture (one to three capitalized words before “fumble(d)” or after
-  “fumbled by”, which it measures lifting fumble id joins from 56% to
-  79%) is not ported yet, so `fumble_player_name` / `fumble_player_id`
-  still trail it on most fumbles.
+  names is the returner.
 - Captured player names lose a clause the capture ran into before the
   roster join, as sportsdataverse-py’s `__attach_player_ids` does: a “N
   Yd” yardage (“Ale Kaho 0 Yd” -\> “Ale Kaho”), a glued “tackled” /
@@ -846,18 +860,13 @@ equivalents across all four rule eras — 20 output columns, agreeing to
   `wp_after`, `wpa` and `vegas_wp`** (on 2024’s 401628409, 11 of 175
   plays, by up to 0.019). EP and EPA do not read timeouts. A new oracle
   (`tests/testthat/test-pbp_timeouts.R`) checks the charges and counts
-  against sportsdataverse-py on all 3,695 plays of 19 games. Both
-  libraries share one known overtime error: when ESPN files an overtime
-  drive’s rows around another drive (2025’s 401754372), the drive
-  pairing counts it twice and hands a team back a timeout it had called.
+  against sportsdataverse-py on all 4,590 plays of 24 games.
 - The v2 engine’s `kickoff_tb` follows the 2018 rule that a fair-caught
   kickoff is a touchback, and treats a bare “X kickoff” row with no
-  result as one, as sportsdataverse-py does. 1,122 fair-caught kickoffs
-  in 2018-2025 (567 in 2025) now have `kickoff_tb = 1`,
+  result as one, as sportsdataverse-py does. A catch beyond the 25 stays
+  at its spot. Such rows now have `kickoff_tb = 1`,
   `yds_kickoff_return = 25` (0 before) and the next state at the
-  receiver’s 25; earlier seasons are unchanged. Like sportsdataverse-py,
-  the rule does not read the catch spot, so the 152 of those caught
-  beyond the 25 are also placed at the 25.
+  receiver’s 25; earlier seasons are unchanged.
 - `yds_punted` reads “punt for a loss of 12 yards” as -12, not +12, on
   both engines, as sportsdataverse-py does: the punt ended behind the
   line of scrimmage, which ESPN’s next snap confirms. 16 punts in a

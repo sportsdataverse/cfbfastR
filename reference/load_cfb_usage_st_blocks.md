@@ -68,7 +68,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_st_blocks(2024))
 #> ── ESPN college football special teams blocks from the SportsDataverse data repo
-#> ℹ Data updated: 2026-12-25 09:39:08 UTC
+#> ℹ Data updated: 2026-12-25 21:44:27 UTC
 #> # A tibble: 80 × 9
 #>    season def_pos_team_id def_pos_team         player_id player_name punt_blocks
 #>     <int>           <int> <chr>                    <int> <chr>             <int>
