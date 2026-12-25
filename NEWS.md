@@ -13,6 +13,13 @@ outputs from the two releases.
   closing marker no longer hides the result of the game. The legacy ESPN
   engine also recognizes full team names when charging a timeout.
 
+## Catches that end in a safety
+
+* A completed pass downed in the passer's own end zone, which ends up typed
+  "Safety", counts as a completion, an attempt and a target, as
+  `sportsdataverse-py`'s `clean_cfb_pbp()` counts it. Five plays in the 2014 to
+  2026 releases change. A play ruled "NO PLAY" still does not count.
+
 ## Overtime plays with negative ids
 
 * `cfbd_pbp_data()` (on its default engine) and `cfbd_pbp_data_v2()` place a

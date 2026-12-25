@@ -174,3 +174,19 @@ test_that("a Penalty-typed completion is credited after the play-type fixes, so 
   expect_equal(out$play_type, c("Penalty", "Penalty"))
   expect_equal(out$pass, c(1, 1))
 })
+
+test_that("a catch that ends in a safety is a completion, unless a foul wiped it out", {
+  # Virginia 2020 (kept) and UTSA 2015 (the holding was the safety), from the release
+  text <- c(
+    "Keytaon Thompson pass complete for a SAFETY to Lindell Stone for a loss of 3 yards for a SAFETY VIRGINIA Penalty, substitution infraction ( Yards) declined",
+    "Bogenschutz crossing pass complete to Thomas Jr. for 6 yards to the UTSA7 (Elliott), PENALTY UTSA holding (Anzaldua) 1 yards to the UTSA0, NO PLAY, Team safety, clock 04:25. for a SAFETY",
+    "T.Bell pass incomplete short right. SAFETY, clock 03:25. The previous play is under review. PLAY OVERTURNED. (Original Play: T.Bell pass complete short right to K.Jones for 2 yards loss)",
+    "Garrett Grayson pass incomplete, PENALTY CSU grounding, for a SAFETY",
+    "Garrett Grayson sacked by Joe Smith for a loss of 9 yards for a SAFETY"
+  )
+  pd <- penalty_detection(data.frame(play_type = "Safety", play_text = text, game_id = 1, down = 1, period = 1))
+  expect_equal(
+    .pbp_penalty_completion(rep("Safety", 5), text, pd$penalty_no_play, rep(0L, 5)),
+    c(TRUE, FALSE, FALSE, FALSE, FALSE)
+  )
+})
