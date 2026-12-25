@@ -28,15 +28,15 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
-   game_spread \tab double \tab  \cr
-   over_under \tab double \tab  \cr
-   home_favorite \tab logical \tab  \cr
-   home_team_spread \tab double \tab  \cr
-   game_spread_available \tab logical \tab  \cr
-   odds_source \tab character \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
+   game_spread \tab double \tab Point spread for the game in points, signed from the home team's side, so a positive value means the home team is the underdog. \cr
+   over_under \tab double \tab Pregame over/under total. \cr
+   home_favorite \tab logical \tab TRUE if the home team is the favorite. \cr
+   home_team_spread \tab double \tab Point spread for the game expressed from the home team's side, in points (e.g., -13.5). \cr
+   game_spread_available \tab logical \tab TRUE when a point spread was available for the game from an odds source. \cr
+   odds_source \tab character \tab Where the spread and total came from: \code{summary_pickcenter} (ESPN's game page), \code{core_odds_api} (ESPN's odds endpoint), \code{injected} (filled in later) or \code{default} (no odds found). \cr
 }
 }
 \description{

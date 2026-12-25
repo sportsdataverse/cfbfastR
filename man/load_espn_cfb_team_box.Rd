@@ -39,16 +39,16 @@ default load skips the current season until its file is published.\tabular{lll}{
    rushingAttempts \tab character \tab Rushing attempts. \cr
    yardsPerRushAttempt \tab character \tab Yards gained per rushing attempt. \cr
    totalPenaltiesYards \tab character \tab Penalties and penalty yards as a hyphen-separated string, for example 7-64. \cr
-   turnovers \tab character \tab  \cr
+   turnovers \tab character \tab Turnovers committed by the team. \cr
    fumblesLost \tab character \tab Number of fumbles the team lost to the opponent, carried as a string. \cr
-   interceptions \tab character \tab  \cr
+   interceptions \tab character \tab Interceptions thrown by the team. \cr
    possessionTime \tab character \tab Time of possession as mm:ss; the two teams' values add up to 60 minutes in a regulation game. \cr
-   team_id \tab integer \tab  \cr
-   team_abbreviation \tab character \tab  \cr
-   team_name \tab character \tab  \cr
-   home_away \tab character \tab  \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
+   team_id \tab integer \tab ESPN team id. \cr
+   team_abbreviation \tab character \tab Team abbreviation. \cr
+   team_name \tab character \tab Full team name, such as "Indiana Hoosiers". \cr
+   home_away \tab character \tab \code{home} or \code{away}. \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
 }
 }
 \description{

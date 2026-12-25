@@ -28,56 +28,56 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   contest_id \tab character \tab  \cr
-   team_id \tab character \tab  \cr
-   number \tab character \tab  \cr
-   name \tab character \tab  \cr
-   position \tab character \tab  \cr
-   rush_attempts \tab character \tab  \cr
-   rush_yds_gained \tab character \tab  \cr
-   rush_yds_lost \tab character \tab  \cr
-   yds_rush \tab character \tab  \cr
-   rush_tds \tab character \tab  \cr
-   rush_long \tab character \tab  \cr
-   category \tab character \tab  \cr
-   espn_game_id \tab character \tab  \cr
-   pass_attempts \tab character \tab  \cr
-   completions \tab character \tab  \cr
-   pass_yards \tab character \tab  \cr
-   interceptions \tab character \tab  \cr
-   pass_tds \tab character \tab  \cr
-   pass_eff \tab character \tab  \cr
-   yds_per_completion \tab character \tab  \cr
-   pct \tab character \tab  \cr
-   long_pass \tab character \tab  \cr
-   rec \tab character \tab  \cr
-   receiving_yards \tab character \tab  \cr
-   yards_per_reception \tab character \tab  \cr
-   rec_td \tab character \tab  \cr
-   long_rec \tab character \tab  \cr
-   yds \tab character \tab  \cr
-   plays \tab character \tab  \cr
-   pbu \tab character \tab  \cr
-   int \tab character \tab  \cr
-   intyds \tab character \tab  \cr
-   int_ret_tds \tab character \tab  \cr
-   pdef \tab character \tab  \cr
-   ko_ret \tab character \tab  \cr
-   ko_ret_yds \tab character \tab  \cr
-   kick_ret_tds \tab character \tab  \cr
-   long_kor \tab character \tab  \cr
-   sacks \tab character \tab  \cr
-   solo_tack \tab character \tab  \cr
-   asst_tack \tab character \tab  \cr
-   tackles \tab character \tab  \cr
-   fgm \tab character \tab  \cr
-   fga \tab character \tab  \cr
-   fg_blocks_allowed \tab character \tab  \cr
-   punt_ret \tab character \tab  \cr
-   punt_ret_yds \tab character \tab  \cr
-   punt_ret_tds \tab character \tab  \cr
-   long_pr \tab character \tab  \cr
-   season \tab integer \tab  \cr
+   contest_id \tab character \tab stats.ncaa.org contest id of the game, stored as text (e.g. "5336664"). \cr
+   team_id \tab character \tab stats.ncaa.org team id, which changes every season; not the ESPN team id. \cr
+   number \tab character \tab Jersey number. \cr
+   name \tab character \tab Player name; "TEAM" and team-name rows hold team totals. \cr
+   position \tab character \tab Position of the player as listed in the box score. \cr
+   rush_attempts \tab character \tab Rushing attempts. \cr
+   rush_yds_gained \tab character \tab Rushing yards gained, before yards lost are taken off. \cr
+   rush_yds_lost \tab character \tab Rushing yards lost. \cr
+   yds_rush \tab character \tab Net rushing yards (rush_yds_gained minus rush_yds_lost). \cr
+   rush_tds \tab character \tab Rushing touchdowns. \cr
+   rush_long \tab character \tab Longest single rush of the game. \cr
+   category \tab character \tab stats.ncaa.org box-score section of the row, such as passing, rushing, receiving, defense, kicking or other. Columns of other sections are null. \cr
+   espn_game_id \tab character \tab ESPN game id matched to the NCAA contest; null when no match was found. \cr
+   pass_attempts \tab character \tab Pass attempts. \cr
+   completions \tab character \tab Pass completions. \cr
+   pass_yards \tab character \tab Passing yards. \cr
+   interceptions \tab character \tab Interceptions thrown. \cr
+   pass_tds \tab character \tab Passing touchdowns. \cr
+   pass_eff \tab character \tab Passer efficiency rating for the game (NCAA formula). \cr
+   yds_per_completion \tab character \tab Passing yards divided by completions. \cr
+   pct \tab character \tab Completion percentage as a fraction (0.500 = 50\%). \cr
+   long_pass \tab character \tab Longest completed pass of the game. \cr
+   rec \tab character \tab Receptions. \cr
+   receiving_yards \tab character \tab Receiving yards. \cr
+   yards_per_reception \tab character \tab Receiving yards divided by receptions. \cr
+   rec_td \tab character \tab Receiving touchdowns. \cr
+   long_rec \tab character \tab Longest reception of the game. \cr
+   yds \tab character \tab Total offense yards, rushing and passing together (can be negative). \cr
+   plays \tab character \tab Total offense plays. \cr
+   pbu \tab character \tab Passes broken up. \cr
+   int \tab character \tab Interceptions made on defense. \cr
+   intyds \tab character \tab Interception return yards (can be negative). \cr
+   int_ret_tds \tab character \tab Touchdowns scored on interception returns. \cr
+   pdef \tab character \tab Passes defended. \cr
+   ko_ret \tab character \tab Kickoff returns. \cr
+   ko_ret_yds \tab character \tab Kickoff return yards. \cr
+   kick_ret_tds \tab character \tab Touchdowns scored on kick returns. \cr
+   long_kor \tab character \tab Longest kickoff return, in yards. \cr
+   sacks \tab character \tab Sacks, with a shared sack counted as 0.5. \cr
+   solo_tack \tab character \tab Solo (unassisted) tackles. \cr
+   asst_tack \tab character \tab Assisted tackles. \cr
+   tackles \tab character \tab Tackles, solo and assisted together. \cr
+   fgm \tab character \tab Field goals made. \cr
+   fga \tab character \tab Field goals attempted. \cr
+   fg_blocks_allowed \tab character \tab Field goal attempts that were blocked. \cr
+   punt_ret \tab character \tab Punt returns fielded by the player. \cr
+   punt_ret_yds \tab character \tab Punt return yards (can be negative). \cr
+   punt_ret_tds \tab character \tab Touchdowns scored on punt returns. \cr
+   long_pr \tab character \tab Longest punt return, in yards. \cr
+   season \tab integer \tab Season, as the year it starts in. \cr
 }
 }
 \description{

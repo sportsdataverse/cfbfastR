@@ -28,13 +28,13 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   season \tab integer \tab  \cr
-   team_id \tab integer \tab  \cr
-   team \tab character \tab  \cr
-   talent_composite \tab double \tab  \cr
-   talent_rank \tab integer \tab  \cr
-   blue_chip_ratio \tab double \tab  \cr
-   n_recruits \tab integer \tab  \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   team_id \tab integer \tab ESPN team id. \cr
+   team \tab character \tab Team name. \cr
+   talent_composite \tab double \tab Sum of composite recruiting ratings across the counted signing classes (the Team Talent measure). \cr
+   talent_rank \tab integer \tab Dense rank of talent_composite within the season (1 = most talented roster). \cr
+   blue_chip_ratio \tab double \tab Share of the team's counted signees rated four or five stars over the rolling class window. \cr
+   n_recruits \tab integer \tab Number of signees counted in the blue-chip-ratio window. \cr
 }
 }
 \description{

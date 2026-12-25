@@ -29,15 +29,15 @@ season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    pos_team_id \tab integer \tab ESPN team id of the team on offense. Present for every season 2004+. \cr
-   pos_team \tab character \tab  \cr
-   turnovers \tab integer \tab  \cr
+   pos_team \tab character \tab Name of the team the row describes. \cr
+   turnovers \tab integer \tab Turnovers committed by the team. \cr
    st_turnovers_lost \tab integer \tab Turnovers the team lost on special-teams plays. \cr
    Int \tab integer \tab Interceptions thrown. \cr
    fumbles_lost \tab integer \tab Fumbles this team lost to the opponent on every play, special teams included: ESPN's team box fumblesLost where the game has one, else the play-by-play count (fumbles_lost_pbp). \cr
    pass_breakups \tab integer \tab Passes thrown by this offense that the opposing defense broke up; it equals the opponent's row in the advanced defensive table exactly. \cr
    total_fumbles \tab integer \tab Fumbles by this team on every play, special teams included, charged to the team that fumbled (a returner's muffed punt counts against the return team): the same plays fumbles_lost counts. \cr
    fumbles_recovered \tab integer \tab Of total_fumbles, the ones this team recovered itself. \cr
-   team_id \tab integer \tab  \cr
+   team_id \tab integer \tab ESPN team id. \cr
    turnovers_pbp \tab integer \tab Turnover count derived from the play-by-play, retained unchanged so it can be reconciled against the ESPN-sourced turnovers total. \cr
    Int_pbp \tab integer \tab Interception count derived from the play-by-play, kept alongside the ESPN-sourced Int for reconciliation. \cr
    fumbles_lost_pbp \tab integer \tab Fumbles-lost count derived from the play-by-play, kept alongside the ESPN-sourced fumbles_lost for reconciliation. \cr
@@ -47,12 +47,12 @@ default load skips the current season until its file is published.\tabular{lll}{
    expected_turnover_margin \tab double \tab The opponent's expected_turnovers minus this team's, so positive means the team was expected to win the turnover battle. \cr
    turnover_margin \tab integer \tab The opponent's turnovers minus this team's turnovers, positive when the team gained more possessions than it gave away. \cr
    turnover_luck \tab double \tab Points of scoring luck attributed to turnovers, five points per turnover times the gap between turnover_margin and expected_turnover_margin. \cr
-   takeaways \tab integer \tab  \cr
+   takeaways \tab integer \tab Turnovers the team gained from the opponent. \cr
    st_turnovers_gained \tab integer \tab Special-teams turnovers this team recovered, taken as the opponent's st_turnovers_lost. \cr
    fumble_recoveries_gained \tab integer \tab Opponent fumbles this team recovered, taken as the opponent's fumbles_lost. \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
 }
 }
 \description{

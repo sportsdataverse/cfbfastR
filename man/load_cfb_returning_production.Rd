@@ -28,12 +28,12 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   season \tab integer \tab  \cr
-   team_id \tab integer \tab  \cr
-   off_returning \tab double \tab  \cr
-   def_returning \tab double \tab  \cr
-   overall_returning \tab double \tab  \cr
-   n_returning \tab integer \tab  \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   team_id \tab integer \tab ESPN team id. \cr
+   off_returning \tab double \tab Share of the team's prior-season offensive production returning for the season. \cr
+   def_returning \tab double \tab Share of the team's prior-season defensive production returning for the season. \cr
+   overall_returning \tab double \tab Usage-weighted blend of the offensive and defensive returning-production shares. \cr
+   n_returning \tab integer \tab Number of returning players counted in the returning-production calculation. \cr
 }
 }
 \description{

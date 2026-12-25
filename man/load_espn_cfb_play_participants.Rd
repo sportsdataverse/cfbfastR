@@ -28,7 +28,7 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   game_id \tab integer \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
    play_id \tab character \tab ESPN play id, kept exact as character (up to 18 digits, beyond double precision). \cr
    kicker_player_name \tab character \tab Display name of the kicker -- the FIRST participant in that role on the play. \cr
    tackler_player_name \tab character \tab Display name of a defender credited with the tackle -- the FIRST participant in that role on the play. \cr
@@ -78,20 +78,20 @@ default load skips the current season until its file is published.\tabular{lll}{
    scorer_player_ids \tab character \tab List of the athlete ids of EVERY participant credited as the player credited with the score on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    pat_scorer_player_ids \tab character \tab List of the athlete ids of EVERY participant credited as the player credited with the point-after score on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    sacked_by_player_ids \tab character \tab List of the athlete ids of EVERY participant credited as a defender credited with the sack on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
    pass_defender_player_name \tab character \tab Display name of the defender credited with defending the pass -- the FIRST participant in that role on the play. \cr
    pass_defender_player_id \tab character \tab ESPN athlete id of the defender credited with defending the pass -- the FIRST participant in that role on the play. \cr
    pass_defender_player_names \tab character \tab List of the display names of EVERY participant credited as the defender credited with defending the pass on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    pass_defender_player_ids \tab character \tab List of the athlete ids of EVERY participant credited as the defender credited with defending the pass on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    recoverer_player_name \tab character \tab Display name of the player who recovered the fumble -- the FIRST participant in that role on the play. \cr
-   fumbler_player_name \tab character \tab  \cr
+   fumbler_player_name \tab character \tab Display name of the first (primary) player who fumbled on the play, from ESPN's per-play participants. \cr
    recoverer_player_id \tab character \tab ESPN athlete id of the player who recovered the fumble -- the FIRST participant in that role on the play. \cr
-   fumbler_player_id \tab character \tab  \cr
+   fumbler_player_id \tab character \tab ESPN athlete id of the first (primary) player who fumbled on the play. \cr
    recoverer_player_names \tab character \tab List of the display names of EVERY participant credited as the player who recovered the fumble on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
-   fumbler_player_names \tab character \tab  \cr
+   fumbler_player_names \tab character \tab Display names of every player who fumbled on the play, as a list. \cr
    recoverer_player_ids \tab character \tab List of the athlete ids of EVERY participant credited as the player who recovered the fumble on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
-   fumbler_player_ids \tab character \tab  \cr
+   fumbler_player_ids \tab character \tab ESPN athlete ids of every player who fumbled on the play, as a list. \cr
    forced_by_player_name \tab character \tab Display name of the defender who forced the fumble -- the FIRST participant in that role on the play. \cr
    forced_by_player_id \tab character \tab ESPN athlete id of the defender who forced the fumble -- the FIRST participant in that role on the play. \cr
    forced_by_player_names \tab character \tab List of the display names of EVERY participant credited as the defender who forced the fumble on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr

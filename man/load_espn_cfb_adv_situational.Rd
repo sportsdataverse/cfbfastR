@@ -99,9 +99,9 @@ default load skips the current season until its file is published.\tabular{lll}{
    EPA_passing_down \tab double \tab Total EPA the team generated on passing downs (the team behind schedule for the series). \cr
    EPA_passing_down_per_play \tab double \tab EPA per play on passing downs (the team behind schedule for the series). \cr
    passing_downs \tab integer \tab Number of plays the team ran on passing downs (the team behind schedule for the series). \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
 }
 }
 \description{

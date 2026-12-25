@@ -33,8 +33,8 @@ default load skips the current season until its file is published.\tabular{lll}{
    fox_game_id \tab character \tab Fox Sports game id for the same game. \cr
    yahoo_game_id \tab character \tab Yahoo Sports game id for the same game. \cr
    yahoo_global_game_id \tab character \tab Yahoo's cross-season global game key in \code{ncaaf.g.NNNN} form, distinct from the date-encoded yahoo_game_id. \cr
-   home_team \tab character \tab  \cr
-   away_team \tab character \tab  \cr
+   home_team \tab character \tab Home team name. \cr
+   away_team \tab character \tab Away team name. \cr
    espn_date \tab character \tab Kickoff date as YYYY-MM-DD taken from ESPN's schedule, null on games that matched no ESPN row. \cr
    fox_date \tab character \tab Kickoff date as YYYY-MM-DD taken from the Fox Sports schedule, null on games that matched no Fox row. \cr
    yahoo_date \tab character \tab Kickoff date as YYYY-MM-DD, parsed from Yahoo's RFC-2822 start_time string. \cr

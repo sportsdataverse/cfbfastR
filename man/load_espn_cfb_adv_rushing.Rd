@@ -29,21 +29,21 @@ season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    pos_team_id \tab integer \tab ESPN team id of the team on offense. Present for every season 2004+. \cr
-   pos_team \tab character \tab  \cr
+   pos_team \tab character \tab Name of the team the row describes. \cr
    rusher_player_name \tab character \tab Display name of the ball carrier on a rush -- the FIRST participant in that role on the play. \cr
    Car \tab integer \tab Rushing attempts credited to this ball carrier in the game. \cr
    Yds \tab double \tab Passing yards from the advanced box score. \cr
    Rush_TD \tab integer \tab Rushing touchdowns scored by this ball carrier in the game. \cr
    YPC \tab double \tab Yards per carry, the mean rushing yardage across the player's attempts in the game. \cr
-   EPA \tab double \tab  \cr
+   EPA \tab double \tab Total expected points added on the player's rushes in the game. \cr
    EPA_per_Play \tab double \tab EPA per play on the passer's plays. \cr
-   WPA \tab double \tab  \cr
+   WPA \tab double \tab Total win probability added on the player's rushes in the game, where 1 is a full win. \cr
    SR \tab double \tab Success rate on the passer's plays. \cr
    Fum \tab integer \tab Count of the carrier's rush attempts whose play text mentions a fumble; it is a play-level flag, not a fumble charged to this player. \cr
    Fum_Lost \tab integer \tab Count of the carrier's rush attempts on which a fumble was lost to the opponent. \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
 }
 }
 \description{

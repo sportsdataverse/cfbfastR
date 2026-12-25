@@ -28,22 +28,22 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   team_id \tab character \tab  \cr
-   team_name \tab character \tab  \cr
-   player_id \tab character \tab  \cr
-   player_name \tab character \tab  \cr
-   jersey \tab character \tab  \cr
-   statcrew_jersey \tab character \tab  \cr
-   player_class \tab character \tab  \cr
-   position \tab character \tab  \cr
-   height \tab character \tab  \cr
-   weight \tab integer \tab  \cr
-   hometown \tab character \tab  \cr
-   high_school \tab character \tab  \cr
-   games_played \tab integer \tab  \cr
-   games_started \tab integer \tab  \cr
-   academic_year \tab integer \tab  \cr
-   season \tab integer \tab  \cr
+   team_id \tab character \tab stats.ncaa.org team id for the season; not the ESPN team id. \cr
+   team_name \tab character \tab Team name. \cr
+   player_id \tab character \tab stats.ncaa.org player id. \cr
+   player_name \tab character \tab Name of the player as listed on the roster. \cr
+   jersey \tab character \tab Jersey number. \cr
+   statcrew_jersey \tab character \tab Jersey number in the NCAA StatCrew feed; it can differ from the number worn. \cr
+   player_class \tab character \tab Class year, such as "Fr.", "So.", "Jr." or "Sr."; "---" when not listed. \cr
+   position \tab character \tab Position listed on the roster. \cr
+   height \tab character \tab Height as feet and inches ("6-2"); "-" when not listed. \cr
+   weight \tab integer \tab Listed weight (lbs). \cr
+   hometown \tab character \tab Hometown, such as "Houston, TX". \cr
+   high_school \tab character \tab High school the player attended; null when not listed. \cr
+   games_played \tab integer \tab Games played in the season. \cr
+   games_started \tab integer \tab Games started in the season. \cr
+   academic_year \tab integer \tab Academic year of the roster, as the year it ends in; \code{season} is the year it starts in. \cr
+   season \tab integer \tab Season, as the year it starts in. \cr
 }
 }
 \description{

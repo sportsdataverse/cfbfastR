@@ -28,9 +28,9 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   season \tab integer \tab  \cr
-   game_id \tab integer \tab  \cr
-   team_id \tab integer \tab  \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   team_id \tab integer \tab ESPN team id. \cr
    teampredptdiff \tab double \tab Expected margin of victory for the FPI favorite. \cr
    gameprojection \tab double \tab Team's predicted win percentage in this game at time of given BPI run. \cr
    matchupquality \tab double \tab A measure of projected competitiveness and excitement in the game, using a 0 to 100 scale, with 100 as the most exciting. \cr

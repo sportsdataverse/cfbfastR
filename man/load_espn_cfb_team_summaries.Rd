@@ -37,11 +37,11 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   team_id \tab integer \tab  \cr
-   pos_team \tab character \tab  \cr
-   division \tab character \tab  \cr
-   conference \tab character \tab  \cr
-   season \tab integer \tab  \cr
+   team_id \tab integer \tab ESPN team id. \cr
+   pos_team \tab character \tab Name of the team the row describes. \cr
+   division \tab character \tab Division of the team, such as "fbs". \cr
+   conference \tab character \tab Conference of the team. \cr
+   season \tab integer \tab Season (4-digit year). \cr
    plays_off \tab integer \tab Plays run, with the team on offense. \cr
    passrate_off \tab double \tab Share of plays that were pass plays, with the team on offense. \cr
    rushrate_off \tab double \tab Share of plays that were rush plays, with the team on offense. \cr

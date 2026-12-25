@@ -28,24 +28,24 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   team_id \tab integer \tab  \cr
-   pos_team \tab character \tab  \cr
-   division \tab character \tab  \cr
-   conference \tab character \tab  \cr
-   season \tab integer \tab  \cr
-   player_id \tab integer \tab  \cr
+   team_id \tab integer \tab ESPN team id. \cr
+   pos_team \tab character \tab Name of the team the row describes. \cr
+   division \tab character \tab Division of the team, such as "fbs". \cr
+   conference \tab character \tab Conference of the team. \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   player_id \tab integer \tab ESPN athlete id of the player; negative when the plays are filed to the team. \cr
    passer_player_name \tab character \tab Display name of the passer -- the FIRST participant in that role on the play. \cr
-   plays \tab integer \tab  \cr
-   games \tab integer \tab  \cr
+   plays \tab integer \tab Passing plays counted for the season. \cr
+   games \tab integer \tab Number of games counted. \cr
    team_games \tab integer \tab Games the team played, used as the per-game denominator. \cr
    TEPA \tab double \tab Total EPA summed over every play. \cr
    EPAplay \tab double \tab EPA generated per play. \cr
-   yards \tab double \tab  \cr
+   yards \tab double \tab Total passing yards for the season. \cr
    success \tab double \tab Success rate over the passer's dropbacks (completions, incompletions, sacks and interceptions), like EPAplay. A sack keeps its own success value; an interception is never a success. \cr
    comp \tab double \tab Completed passes. \cr
    att \tab double \tab Pass attempts thrown. \cr
    comppct \tab double \tab Completion percentage. \cr
-   passing_td \tab double \tab  \cr
+   passing_td \tab double \tab Passing touchdowns. \cr
    playsgame \tab double \tab Plays per game. \cr
    EPAgame \tab double \tab EPA generated per game. \cr
    yardsplay \tab double \tab Yards per play. \cr

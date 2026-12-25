@@ -28,26 +28,26 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   drive_id \tab character \tab  \cr
-   team_id \tab integer \tab  \cr
-   result \tab character \tab  \cr
-   display_result \tab character \tab  \cr
-   short_display_result \tab character \tab  \cr
-   description \tab character \tab  \cr
-   yards \tab integer \tab  \cr
-   offensive_plays \tab integer \tab  \cr
-   is_score \tab logical \tab  \cr
-   start_period \tab integer \tab  \cr
-   start_yard_line \tab integer \tab  \cr
-   start_clock \tab character \tab  \cr
-   start_text \tab character \tab  \cr
-   end_period \tab integer \tab  \cr
-   end_yard_line \tab integer \tab  \cr
-   end_clock \tab character \tab  \cr
-   time_elapsed \tab character \tab  \cr
+   drive_id \tab character \tab ESPN drive id, unique within the season. \cr
+   team_id \tab integer \tab ESPN team id. \cr
+   result \tab character \tab Drive result code (e.g. \code{PUNT}, \code{TD}). \cr
+   display_result \tab character \tab Drive-result label (e.g. \code{Punt}, \code{Touchdown}). \cr
+   short_display_result \tab character \tab Short drive-result label. \cr
+   description \tab character \tab Summary of the drive, for example "8 plays, 75 yards, 3:28". \cr
+   yards \tab integer \tab Total yards gained on the drive. \cr
+   offensive_plays \tab integer \tab Number of offensive plays on the drive. \cr
+   is_score \tab logical \tab TRUE if the drive resulted in a score. \cr
+   start_period \tab integer \tab Period (quarter) in which the drive starts. \cr
+   start_yard_line \tab integer \tab Yard line where the drive started, measured from the home team's goal line (0-100). \cr
+   start_clock \tab character \tab Game clock display value at the start of the drive. \cr
+   start_text \tab character \tab Field-position text at the start of the drive. \cr
+   end_period \tab integer \tab Period (quarter) in which the drive ends. \cr
+   end_yard_line \tab integer \tab Yard line where the drive ended, measured from the home team's goal line (0-100). \cr
+   end_clock \tab character \tab Game clock display value at the end of the drive. \cr
+   time_elapsed \tab character \tab Elapsed game time for the drive (\code{MM:SS}). \cr
    n_plays \tab integer \tab Number of entries in ESPN's raw plays array for the drive, which is generally at least offensive_plays because it also counts penalties and other non-offensive snaps. \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
 }
 }
 \description{

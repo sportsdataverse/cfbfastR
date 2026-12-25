@@ -29,12 +29,12 @@ season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    def_pos_team_id \tab integer \tab ESPN team id of the team on defense. Present for every season 2004+. \cr
-   def_pos_team \tab character \tab  \cr
+   def_pos_team \tab character \tab Name of the team the row describes (the defense). \cr
    scrimmage_plays \tab integer \tab Number of plays from scrimmage (rushes plus passes), excluding special teams. \cr
    TFL \tab integer \tab Count of scrimmage plays the defense held to negative yardage (non-penalty, non-special-teams, ESPN statYardage below zero) plus every sack. \cr
    TFL_pass \tab integer \tab The TFL count restricted to plays classified as passes, so it covers sacks together with completions and laterals stopped behind the line. \cr
    TFL_rush \tab integer \tab The TFL count restricted to plays classified as rushes, that is rushing attempts the defense stopped for negative yardage. \cr
-   havoc_total \tab integer \tab  \cr
+   havoc_total \tab integer \tab Havoc plays by the defense. \cr
    havoc_total_rate \tab double \tab Share of the defense's scrimmage plays producing a havoc event, a 0-to-1 fraction equal to havoc_total divided by scrimmage_plays. \cr
    fumbles \tab integer \tab Fumbles the defense forced, counted from plays whose narrative contains the phrase forced by, not the total number of fumbles on the play. \cr
    def_int \tab integer \tab Interceptions the defense recorded, counted from plays ESPN types as Interception Return or Interception Return Touchdown. \cr
@@ -42,14 +42,14 @@ default load skips the current season until its file is published.\tabular{lll}{
    num_pass_plays \tab integer \tab Number of pass scrimmage plays the defense faced, the denominator behind havoc_total_pass_rate and sacks_rate. \cr
    havoc_total_pass \tab integer \tab Havoc events (tackle for loss, sack, interception, forced fumble, or pass breakup) recorded on the pass plays the defense faced. \cr
    havoc_total_pass_rate \tab double \tab havoc_total_pass divided by num_pass_plays, the defense's havoc rate against the pass as a 0-to-1 fraction. \cr
-   sacks \tab integer \tab  \cr
+   sacks \tab integer \tab Sacks by the defense. \cr
    sacks_rate \tab double \tab Sacks divided by pass plays faced, the defense's per-pass-play sack rate as a 0-to-1 fraction. \cr
    pass_breakups \tab integer \tab Passes the defense broke up, counted from plays whose narrative contains the phrase broken up by. \cr
    havoc_total_rush \tab integer \tab Havoc events recorded on the rush plays the defense faced, in practice tackles for loss and forced fumbles. \cr
    havoc_total_rush_rate \tab double \tab Havoc events per rush play faced, the mean of the havoc flag over the defense's rush scrimmage plays. \cr
-   game_id \tab integer \tab  \cr
-   season \tab integer \tab  \cr
-   week \tab integer \tab  \cr
+   game_id \tab integer \tab ESPN game identifier. \cr
+   season \tab integer \tab Season (4-digit year). \cr
+   week \tab integer \tab Game week of the season. \cr
 }
 }
 \description{
