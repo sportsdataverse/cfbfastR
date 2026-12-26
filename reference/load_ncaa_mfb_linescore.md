@@ -70,8 +70,8 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_linescore(2013))
 #> ── NCAA men's football linescores (stats.ncaa.org) from the SportsDataverse data
-#> ℹ Data updated: 2026-12-26 00:42:38 UTC
-#> # A tibble: 12,496 × 11
+#> ℹ Data updated: 2026-12-26 20:07:07 UTC
+#> # A tibble: 12,602 × 11
 #>    contest_id team      home_away period points final game_date venue attendance
 #>    <chr>      <chr>     <chr>     <chr>   <int> <int> <chr>     <chr>      <int>
 #>  1 688871     Akron     away      1           0     7 08/29/20… NA         35115
@@ -84,7 +84,7 @@ Saiem Gilani
 #>  8 688871     UCF       home      4           0    38 08/29/20… NA         35115
 #>  9 688872     Sacramen… away      1           0     0 08/29/20… NA         13136
 #> 10 688872     Sacramen… away      2           0     0 08/29/20… NA         13136
-#> # ℹ 12,486 more rows
+#> # ℹ 12,592 more rows
 #> # ℹ 2 more variables: espn_game_id <chr>, season <int>
 # }
 ```

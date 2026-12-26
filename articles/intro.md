@@ -62,8 +62,8 @@ install.packages("cfbfastR")
 if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak")
 pak::pak("sportsdataverse/cfbfastR")
 
-# the examples on this page also use dplyr and ggplot2
-install.packages(c("dplyr", "ggplot2"))
+# the examples on this page also use dplyr, ggplot2, gt and sdvplotR (team logos)
+install.packages(c("dplyr", "ggplot2", "gt", "sdvplotR"))
 ```
 
 Then load the packages at the top of every script:
@@ -270,24 +270,32 @@ teams <- offense |>
   dplyr::arrange(dplyr::desc(net_epa))
 
 teams |>
-  dplyr::select(team, off_epa, off_success, def_epa, def_success, net_epa) |>
   dplyr::slice_head(n = 10) |>
-  knitr::kable(digits = 3, col.names = c("Team", "Off EPA/play", "Off success",
-                                         "Def EPA/play", "Def success", "Net EPA/play"))
+  dplyr::mutate(logo = team) |>
+  dplyr::select(logo, team, off_epa, off_success, def_epa, def_success, net_epa) |>
+  gt::gt() |>
+  sdvplotR::gt_sdv_logos(columns = logo, league = "cfb") |>
+  gt::cols_label(
+    logo = "", team = "Team", off_epa = "Off EPA/play", off_success = "Off success",
+    def_epa = "Def EPA/play", def_success = "Def success", net_epa = "Net EPA/play"
+  ) |>
+  gt::fmt_number(c(off_epa, def_epa, net_epa), decimals = 3) |>
+  gt::fmt_percent(c(off_success, def_success), decimals = 1) |>
+  sdvplotR::gt_theme_sdv()
 ```
 
-| Team         | Off EPA/play | Off success | Def EPA/play | Def success | Net EPA/play |
-|:-------------|-------------:|------------:|-------------:|------------:|-------------:|
-| Texas Tech   |        0.021 |       0.370 |       -0.415 |       0.315 |        0.436 |
-| Ohio State   |        0.278 |       0.512 |       -0.137 |       0.384 |        0.415 |
-| Notre Dame   |        0.276 |       0.493 |       -0.123 |       0.376 |        0.399 |
-| Old Dominion |        0.170 |       0.478 |       -0.148 |       0.391 |        0.318 |
-| Indiana      |        0.152 |       0.471 |       -0.162 |       0.361 |        0.314 |
-| Toledo       |        0.027 |       0.397 |       -0.244 |       0.338 |        0.272 |
-| Oregon       |        0.105 |       0.453 |       -0.161 |       0.351 |        0.266 |
-| Texas A&M    |        0.145 |       0.467 |       -0.120 |       0.350 |        0.264 |
-| Utah         |        0.205 |       0.463 |       -0.049 |       0.401 |        0.254 |
-| Miami        |        0.123 |       0.459 |       -0.127 |       0.374 |        0.250 |
+|  | Team | Off EPA/play | Off success | Def EPA/play | Def success | Net EPA/play |
+|----|----|----|----|----|----|----|
+| ![Texas Tech Red Raiders](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/be/be16f2f868f97ef01961fe3332252aa767be3a860438b9f0da054bf7205b66e4.png) | Texas Tech | 0.021 | 37.0% | −0.415 | 31.5% | 0.436 |
+| ![Ohio State Buckeyes](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/6d/6dbe512c1b9b4e8c0ebcfcb4b3620b6229a05619e8bf70b3051a8e6c4964240d.png) | Ohio State | 0.278 | 51.2% | −0.137 | 38.4% | 0.415 |
+| ![Notre Dame Fighting Irish](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/5c/5c0412f57d3fdf05789d255595ce014bbed36c6468f8ec3d8471450efe5f9f10.png) | Notre Dame | 0.276 | 49.3% | −0.123 | 37.6% | 0.399 |
+| ![Old Dominion Monarchs](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/d7/d7715a34978cfdb27bdb863a6c0de3d7a4c122e80de0c72397b8a23aa3d10fa7.png) | Old Dominion | 0.170 | 47.8% | −0.148 | 39.1% | 0.318 |
+| ![Indiana Hoosiers](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/0d/0dfc3e06f6e158d96df2b9729de6b1cd6a5a5756ec365cd0b998aa6ecb45aa66.png) | Indiana | 0.152 | 47.1% | −0.162 | 36.1% | 0.314 |
+| ![Toledo Rockets](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/64/64a7bd6719c228709bd83551956fa1d28b0e4728dadc9dd14ed4c0fab3a0b0bb.png) | Toledo | 0.027 | 39.7% | −0.244 | 33.8% | 0.272 |
+| ![Oregon Ducks](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/57/57dca8a00b01bebcfb1e0c7ceafe0b046e175c47ec7225713b3930e7fcb7cd05.png) | Oregon | 0.105 | 45.3% | −0.161 | 35.1% | 0.266 |
+| ![Texas A&M Aggies](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/0d/0da7ac07d04adcd38707b88a4198e988b830ed49a0ab6c9378cfb4cfb980aa08.png) | Texas A&M | 0.145 | 46.7% | −0.120 | 35.0% | 0.264 |
+| ![Utah Utes](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/54/54d1837e37240cb37dcbea2b2dfd518bdf8531344e5f5397ff02a1d2111b5b43.png) | Utah | 0.205 | 46.3% | −0.049 | 40.1% | 0.254 |
+| ![Miami Hurricanes](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/55/55800e4867c87bf38281043628d2c0dfadd0bf44632b27a9ab20af27a9a728fb.png) | Miami | 0.123 | 45.9% | −0.127 | 37.4% | 0.250 |
 
 Across these 136 FBS teams, the average non-garbage-time snap was worth
 +0.031 EPA, and 42.4% of snaps were successful. Texas Tech had the best
@@ -308,51 +316,33 @@ is good on both sides of the ball**.
 
 ``` r
 
-label_teams <- dplyr::bind_rows(
-  dplyr::slice_head(teams, n = 8),
-  dplyr::slice_tail(teams, n = 4)
-)
-
 ggplot(teams, aes(x = off_epa, y = def_epa)) +
-  geom_hline(yintercept = mean(teams$def_epa), linetype = "dashed", colour = "grey60") +
-  geom_vline(xintercept = mean(teams$off_epa), linetype = "dashed", colour = "grey60") +
-  geom_point(colour = "#2c7fb8", alpha = 0.7, size = 2) +
-  geom_text(data = label_teams, aes(label = team),
-            size = 3, vjust = -0.8, check_overlap = TRUE) +
+  sdvplotR::geom_mean_lines(aes(x0 = off_epa, y0 = def_epa), colour = "grey60", linetype = "dashed") +
+  sdvplotR::geom_sdv_logos(aes(team = team), league = "cfb", width = 0.035) +
   scale_y_reverse() +
   labs(
     title    = paste(season, "FBS team efficiency"),
     subtitle = "EPA per play on runs and passes, FBS vs FBS, win probability 10-90%",
     x        = "Offensive EPA/play (higher is better)",
     y        = "Defensive EPA/play allowed (higher on chart is better)",
-    caption  = "Data: cfbfastR::load_cfb_pbp()"
+    caption  = "Data: cfbfastR::load_cfb_pbp() | Logos: sdvplotR"
   ) +
   theme_minimal(base_size = 12)
 ```
 
 ![Scatter plot of offensive EPA per play against defensive EPA per play
-allowed for FBS teams; teams in the upper right are good on both sides
-of the ball.](intro_files/figure-html/epa-plot-1.png)
+allowed for FBS teams, each drawn as its logo; teams in the upper right
+are good on both sides of the
+ball.](intro_files/figure-html/epa-plot-1.png)
 
-Want team logos instead of dots? The optional
-[`cfbplotR`](https://cfbplotR.sportsdataverse.org/) package adds
-`geom_cfb_logos()` (not run when this page is built, because the logos
-are downloaded from external image hosts):
-
-``` r
-
-if (requireNamespace("cfbplotR", quietly = TRUE)) {
-  ggplot(teams, aes(x = off_epa, y = def_epa)) +
-    geom_hline(yintercept = mean(teams$def_epa), linetype = "dashed", colour = "grey60") +
-    geom_vline(xintercept = mean(teams$off_epa), linetype = "dashed", colour = "grey60") +
-    cfbplotR::geom_cfb_logos(aes(team = team), width = 0.035) +
-    scale_y_reverse() +
-    labs(title = paste(season, "FBS team efficiency"),
-         x = "Offensive EPA/play", y = "Defensive EPA/play allowed",
-         caption = "Data: cfbfastR::load_cfb_pbp()") +
-    theme_minimal(base_size = 12)
-}
-```
+The logos come from [`sdvplotR`](https://sdvplotR.sportsdataverse.org/),
+which reads the school names in the data as they are. Swap
+[`geom_sdv_logos()`](https://sdvplotR.sportsdataverse.org/reference/geom_sdv_logos.html)
+for
+[`geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html)
+to draw dots instead, or see its [college football
+article](https://sdvplotR.sportsdataverse.org/articles/cfb-viz.html) for
+colors, wordmarks and tables.
 
 ## The core play-by-play columns
 
@@ -610,7 +600,7 @@ BibTeX Citation
 - [**cfb4th**](https://cfb4th.sportsdataverse.org/) - college football
   fourth-down decisions (r-universe)
 - [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos,
-  colours and tables for every SportsDataverse league (r-universe)
+  colours and tables for every SportsDataverse league (CRAN)
 - [**sportyR**](https://sportyR.sportsdataverse.org/) - playing
   surfaces, including the college football field (CRAN)
 - [**cfbplotR**](https://cfbplotR.sportsdataverse.org/) - college

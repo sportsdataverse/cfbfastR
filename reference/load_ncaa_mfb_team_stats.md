@@ -69,8 +69,8 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_team_stats(2013))
 #> ── NCAA men's football team stats (stats.ncaa.org) from the SportsDataverse data
-#> ℹ Data updated: 2026-12-26 00:42:53 UTC
-#> # A tibble: 207,164 × 10
+#> ℹ Data updated: 2026-12-26 20:07:19 UTC
+#> # A tibble: 208,906 × 10
 #>    contest_id category stat     period away_team away_value home_team home_value
 #>    <chr>      <chr>    <chr>    <chr>  <chr>     <chr>      <chr>     <chr>     
 #>  1 688871     NA       ""       total  NA        Akron      NA        UCF       
@@ -83,7 +83,7 @@ Saiem Gilani
 #>  8 688871     NA       "QBH"    total  NA        4          NA        3         
 #>  9 688871     NA       "SackUA" total  NA        0          NA        0         
 #> 10 688871     NA       "Rush 2… total  NA        0          NA        0         
-#> # ℹ 207,154 more rows
+#> # ℹ 208,896 more rows
 #> # ℹ 2 more variables: espn_game_id <chr>, season <int>
 # }
 ```

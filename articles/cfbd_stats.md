@@ -32,11 +32,11 @@ pak::pak(c("dplyr", "tidyr", "gt"))
 
     ## Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
 
-    ## Hit:2 http://azure.archive.ubuntu.com/ubuntu jammy InRelease
     ## Hit:6 https://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease
 
-    ## Hit:3 http://azure.archive.ubuntu.com/ubuntu jammy-updates InRelease
+    ## Hit:2 http://azure.archive.ubuntu.com/ubuntu jammy InRelease
 
+    ## Hit:3 http://azure.archive.ubuntu.com/ubuntu jammy-updates InRelease
     ## Hit:4 http://azure.archive.ubuntu.com/ubuntu jammy-backports InRelease
     ## Hit:5 http://azure.archive.ubuntu.com/ubuntu jammy-security InRelease
 
@@ -93,12 +93,11 @@ library(cfbfastR)
 ```
 
 The team logos and the table theme come from
-[sdvplotR](https://sdvplotR.sportsdataverse.org/), which is not on CRAN;
-install it from the SportsDataverse r-universe:
+[sdvplotR](https://sdvplotR.sportsdataverse.org/), which is on CRAN:
 
 ``` r
 
-install.packages("sdvplotR", repos = c("https://sportsdataverse.r-universe.dev", getOption("repos")))
+install.packages("sdvplotR")
 ```
 
 ### Settling **2019 LSU** and **2013 Florida State** offense debates
@@ -245,7 +244,7 @@ tex_pass |>
 
     ## ── Player season passing data from CollegeFootballData.com ─── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-26 00:49:10 UTC
+    ## ℹ Data updated: 2026-12-26 20:13:08 UTC
 
     ## # A tibble: 1 × 5
     ##   player       attempts completion_rate average_depth_of_target   ppa
@@ -312,7 +311,7 @@ tex_pass |>
 
     ## ── Player season passing data from CollegeFootballData.com ─── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-26 00:49:10 UTC
+    ## ℹ Data updated: 2026-12-26 20:13:08 UTC
 
     ## # A tibble: 1 × 5
     ##   player       attempts air_yards_parsed adot_correct adot_naive
@@ -333,7 +332,7 @@ cfbd_passing_plays(year = 2025, week = 5, outcome = "completion") |>
 
     ## ── Passing plays data from CollegeFootballData.com ─────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-26 00:49:11 UTC
+    ## ℹ Data updated: 2026-12-26 20:13:09 UTC
 
     ## # A tibble: 10 × 7
     ##    offense    defense    passer       target         total_yards   ppa success
@@ -383,7 +382,7 @@ cfbd_punting_teams_season(year = 2025, conference = "SEC") |>
 
     ## ── Team season punting data from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-26 00:49:12 UTC
+    ## ℹ Data updated: 2026-12-26 20:13:10 UTC
 
     ## # A tibble: 16 × 6
     ##    team              punting_punts punting_yards_per_punt punting_net_yards_pe…¹
@@ -420,7 +419,7 @@ cfbd_stats_categories()
 
     ## ── Stat categories for CollegeFootballData.com ─────────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-26 00:49:12 UTC
+    ## ℹ Data updated: 2026-12-26 20:13:10 UTC
 
     ## # A tibble: 38 × 1
     ##    category          
@@ -517,7 +516,7 @@ BibTeX Citation
 - [**cfb4th**](https://cfb4th.sportsdataverse.org/) - college football
   fourth-down decisions (r-universe)
 - [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos,
-  colours and tables for every SportsDataverse league (r-universe)
+  colours and tables for every SportsDataverse league (CRAN)
 - [**sportyR**](https://sportyR.sportsdataverse.org/) - playing
   surfaces, including the college football field (CRAN)
 - [**cfbplotR**](https://cfbplotR.sportsdataverse.org/) - college

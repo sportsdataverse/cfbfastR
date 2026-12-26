@@ -120,8 +120,8 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_pbp(2013))
 #> ── NCAA men's football play-by-play (stats.ncaa.org) from the SportsDataverse da
-#> ℹ Data updated: 2026-12-26 00:42:42 UTC
-#> # A tibble: 344,180 × 51
+#> ℹ Data updated: 2026-12-26 20:07:11 UTC
+#> # A tibble: 344,180 × 76
 #>    contest_id drive_number play_number offense drive_result drive_scored  down
 #>    <chr>             <int>       <int> <chr>   <chr>        <lgl>        <int>
 #>  1 688871                1           1 UCF     TD           TRUE             1
@@ -135,11 +135,11 @@ Saiem Gilani
 #>  9 688871                2           5 Akron   PUNT         FALSE            3
 #> 10 688871                2           6 Akron   PUNT         FALSE            1
 #> # ℹ 344,170 more rows
-#> # ℹ 44 more variables: distance <int>, yard_line <chr>, yard_line_side <chr>,
+#> # ℹ 69 more variables: distance <int>, yard_line <chr>, yard_line_side <chr>,
 #> #   yard_line_number <int>, play_type <chr>, clock <chr>, yards_gained <int>,
 #> #   formation <chr>, passer <chr>, rusher <chr>, receiver <chr>, kicker <chr>,
 #> #   punter <chr>, returner <chr>, run_direction <chr>, qb_scramble <lgl>,
 #> #   pass_complete <lgl>, pass_depth <chr>, pass_direction <chr>,
-#> #   tackler_1 <chr>, tackler_2 <chr>, kick_yards <int>, return_yards <int>, …
+#> #   tackler_1 <chr>, tackler_2 <chr>, hurrier_1 <chr>, hurrier_2 <chr>, …
 # }
 ```

@@ -20,11 +20,17 @@ pak::pak(c("dplyr", "tidyr", "gt"))
 
     ## → Package library at /home/runner/work/_temp/Library.
 
+    ## → Will update 1 package.
+
+    ## → The package (0 B) is cached.
+
+    ## + gt 1.4.0 → 1.4.0
+
     ## ✔ All system requirements are already installed.
 
     ## 
 
-    ## ℹ No downloads are needed
+    ## ℹ No downloads are needed, 1 pkg is cached
 
     ## ℹ Installing system requirements
 
@@ -32,10 +38,11 @@ pak::pak(c("dplyr", "tidyr", "gt"))
 
     ## Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
 
-    ## Hit:6 https://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease
     ## Hit:2 http://azure.archive.ubuntu.com/ubuntu jammy InRelease
+    ## Hit:6 https://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease
 
     ## Hit:3 http://azure.archive.ubuntu.com/ubuntu jammy-updates InRelease
+
     ## Hit:4 http://azure.archive.ubuntu.com/ubuntu jammy-backports InRelease
 
     ## Hit:5 http://azure.archive.ubuntu.com/ubuntu jammy-security InRelease
@@ -61,7 +68,9 @@ pak::pak(c("dplyr", "tidyr", "gt"))
     ## libnode-dev is already the newest version (12.22.9~dfsg-1ubuntu3.6).
     ## 0 upgraded, 0 newly installed, 0 to remove and 140 not upgraded.
 
-    ## ✔ 3 pkgs + 62 deps: kept 65 [10.6s]
+    ## ✔ Installed gt 1.4.0  (111ms)
+
+    ## ✔ 3 pkgs + 62 deps: kept 64, upd 1 [10.8s]
 
 ``` r
 
@@ -100,7 +109,7 @@ cfbd_betting_lines(year = 2018, week = 12, team = "Florida State")
 
     ## ── Betting lines data from CollegeFootballData.com ─────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-26 00:48:08 UTC
+    ## ℹ Data updated: 2026-12-26 20:12:10 UTC
 
     ## # A tibble: 4 × 23
     ##     game_id season season_type  week start_date           home_team_id home_team
@@ -123,7 +132,7 @@ cfbd_betting_lines(year = 2018, week = 13, team = "Texas A&M", conference = "SEC
 ```
 
     ## ── Betting lines data from CollegeFootballData.com ─────────── cfbfastR 3.1.0 ──
-    ## ℹ Data updated: 2026-12-26 00:48:08 UTC
+    ## ℹ Data updated: 2026-12-26 20:12:10 UTC
 
     ## # A tibble: 4 × 23
     ##     game_id season season_type  week start_date           home_team_id home_team
@@ -219,7 +228,7 @@ BibTeX Citation
 - [**cfb4th**](https://cfb4th.sportsdataverse.org/) - college football
   fourth-down decisions (r-universe)
 - [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos,
-  colours and tables for every SportsDataverse league (r-universe)
+  colours and tables for every SportsDataverse league (CRAN)
 - [**sportyR**](https://sportyR.sportsdataverse.org/) - playing
   surfaces, including the college football field (CRAN)
 - [**cfbplotR**](https://cfbplotR.sportsdataverse.org/) - college

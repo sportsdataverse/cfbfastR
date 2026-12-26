@@ -61,7 +61,7 @@ pak::pak(c("dplyr", "tidyr", "gt"))
     ## libnode-dev is already the newest version (12.22.9~dfsg-1ubuntu3.6).
     ## 0 upgraded, 0 newly installed, 0 to remove and 140 not upgraded.
 
-    ## ✔ 3 pkgs + 62 deps: kept 65 [10.6s]
+    ## ✔ 3 pkgs + 62 deps: kept 65 [10.4s]
 
 ``` r
 
@@ -132,24 +132,24 @@ cfbfastR::cfbd_game_team_stats(2019, team = "LSU")
 
     ## ── Team stats data from CollegeFootballData.com ────────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-26 00:48:24 UTC
+    ## ℹ Data updated: 2026-12-26 20:12:25 UTC
 
     ## # A tibble: 13 × 78
     ##      game_id school conference home_away opponent     opponent_conference points
     ##        <int> <chr>  <chr>      <chr>     <chr>        <chr>                <int>
-    ##  1 401110828 LSU    SEC        away      Mississippi… SEC                     36
-    ##  2 401110819 LSU    SEC        home      Florida      SEC                     42
-    ##  3 401110859 LSU    SEC        home      Arkansas     SEC                     56
-    ##  4 401110869 LSU    SEC        home      Texas A&M    SEC                     50
-    ##  5 401110805 LSU    SEC        away      Vanderbilt   SEC                     66
-    ##  6 401110813 LSU    SEC        home      Utah State   Mountain West           42
-    ##  7 401110778 LSU    SEC        away      Texas        Big 12                  45
-    ##  8 401110842 LSU    SEC        away      Alabama      SEC                     46
+    ##  1 401110778 LSU    SEC        away      Texas        Big 12                  45
+    ##  2 401110842 LSU    SEC        away      Alabama      SEC                     46
+    ##  3 401110819 LSU    SEC        home      Florida      SEC                     42
+    ##  4 401110859 LSU    SEC        home      Arkansas     SEC                     56
+    ##  5 401110869 LSU    SEC        home      Texas A&M    SEC                     50
+    ##  6 401110805 LSU    SEC        away      Vanderbilt   SEC                     66
+    ##  7 401110725 LSU    SEC        home      Georgia Sou… Sun Belt                55
+    ##  8 401110828 LSU    SEC        away      Mississippi… SEC                     36
     ##  9 401110850 LSU    SEC        away      Ole Miss     SEC                     58
     ## 10 401110790 LSU    SEC        home      Northwester… Southland               65
-    ## 11 401110725 LSU    SEC        home      Georgia Sou… Sun Belt                55
-    ## 12 401132981 LSU    SEC        home      Georgia      SEC                     37
-    ## 13 401110833 LSU    SEC        home      Auburn       SEC                     23
+    ## 11 401110813 LSU    SEC        home      Utah State   Mountain West           42
+    ## 12 401110833 LSU    SEC        home      Auburn       SEC                     23
+    ## 13 401132981 LSU    SEC        home      Georgia      SEC                     37
     ## # ℹ 71 more variables: total_yards <chr>, net_passing_yards <chr>,
     ## #   completion_attempts <chr>, passing_tds <chr>, yards_per_pass <chr>,
     ## #   passes_intercepted <chr>, interception_yards <chr>, interception_tds <chr>,
@@ -164,24 +164,25 @@ cfbfastR::cfbd_game_team_stats(2013, team = "Florida State")
 ```
 
     ## ── Team stats data from CollegeFootballData.com ────────────── cfbfastR 3.1.0 ──
-    ## ℹ Data updated: 2026-12-26 00:48:24 UTC
+
+    ## ℹ Data updated: 2026-12-26 20:12:26 UTC
 
     ## # A tibble: 13 × 78
     ##      game_id school     conference home_away opponent opponent_conference points
     ##        <int> <chr>      <chr>      <chr>     <chr>    <chr>                <int>
     ##  1 332640052 Florida S… ACC        home      Bethune… MEAC                    54
-    ##  2 332450221 Florida S… ACC        away      Pittsbu… ACC                     41
+    ##  2 332570052 Florida S… ACC        home      Nevada   Mountain West           62
     ##  3 332710103 Florida S… ACC        away      Boston … ACC                     48
     ##  4 332780052 Florida S… ACC        home      Maryland ACC                     63
     ##  5 333200052 Florida S… ACC        home      Syracuse ACC                     59
-    ##  6 333410052 Florida S… ACC        home      Duke     ACC                     45
-    ##  7 333340057 Florida S… ACC        away      Florida  SEC                     37
-    ##  8 333130154 Florida S… ACC        away      Wake Fo… ACC                     59
-    ##  9 333270052 Florida S… ACC        home      Idaho    FBS Independents        80
-    ## 10 332570052 Florida S… ACC        home      Nevada   Mountain West           62
-    ## 11 332990052 Florida S… ACC        home      NC State ACC                     49
-    ## 12 333060052 Florida S… ACC        home      Miami    ACC                     41
-    ## 13 332920228 Florida S… ACC        away      Clemson  ACC                     51
+    ##  6 332450221 Florida S… ACC        away      Pittsbu… ACC                     41
+    ##  7 333130154 Florida S… ACC        away      Wake Fo… ACC                     59
+    ##  8 332920228 Florida S… ACC        away      Clemson  ACC                     51
+    ##  9 333410052 Florida S… ACC        home      Duke     ACC                     45
+    ## 10 332990052 Florida S… ACC        home      NC State ACC                     49
+    ## 11 333060052 Florida S… ACC        home      Miami    ACC                     41
+    ## 12 333340057 Florida S… ACC        away      Florida  SEC                     37
+    ## 13 333270052 Florida S… ACC        home      Idaho    FBS Independents        80
     ## # ℹ 71 more variables: total_yards <chr>, net_passing_yards <chr>,
     ## #   completion_attempts <chr>, passing_tds <chr>, yards_per_pass <chr>,
     ## #   passes_intercepted <chr>, interception_yards <chr>, interception_tds <chr>,
@@ -288,7 +289,7 @@ BibTeX Citation
 - [**cfb4th**](https://cfb4th.sportsdataverse.org/) - college football
   fourth-down decisions (r-universe)
 - [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos,
-  colours and tables for every SportsDataverse league (r-universe)
+  colours and tables for every SportsDataverse league (CRAN)
 - [**sportyR**](https://sportyR.sportsdataverse.org/) - playing
   surfaces, including the college football field (CRAN)
 - [**cfbplotR**](https://cfbplotR.sportsdataverse.org/) - college

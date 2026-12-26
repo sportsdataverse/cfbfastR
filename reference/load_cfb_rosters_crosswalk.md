@@ -63,7 +63,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_rosters_crosswalk())
 #> ── college football roster id crosswalk from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-26 00:41:35 UTC
+#> ℹ Data updated: 2026-12-26 20:06:16 UTC
 #> # A tibble: 47,866 × 14
 #>    espn_team_id fox_team_id person_key      espn_athlete_id fox_athlete_id
 #>           <int> <chr>       <chr>                     <int> <chr>         

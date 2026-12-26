@@ -242,9 +242,10 @@ package.</p>
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">'pak'</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">'pak'</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tidyverse"</span>, <span class="st">"sportyR"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"tidyverse"</span>, <span class="st">"sportyR"</span>, <span class="st">"sdvplotR"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org" class="external-link">tidyverse</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://sportyR.sportsdataverse.org/" class="external-link">sportyR</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://sdvplotR.sportsdataverse.org/" class="external-link">sdvplotR</a></span><span class="op">)</span></span>
 <span><span class="co"># cfbfastR is deliberately NOT in the pak() list above. pkgdown and</span></span>
 <span><span class="co"># R CMD check render this vignette against the package being built, and</span></span>
 <span><span class="co"># installing from CRAN here would overwrite that dev build with the last</span></span>
@@ -261,7 +262,7 @@ between 45-90 seconds to run.</p>
 <span>  <span class="va">pbp</span> <span class="op">&lt;-</span> <span class="fu">cfbfastR</span><span class="fu">::</span><span class="fu"><a href="../reference/load_cfb_pbp.html">load_cfb_pbp</a></span><span class="op">(</span><span class="va">seasons</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="fu">tictoc</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tictoc/man/tic.html" class="external-link">toc</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## 40.361 sec elapsed</span></span></code></pre>
+<pre><code><span><span class="co">## 34.685 sec elapsed</span></span></code></pre>
 <p>Next, we’ll need to get the coaching information, so we’ll use the
 <code>cfbd_coaches</code> function:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -309,7 +310,11 @@ midfield and measures it in yards, so the offense’s own goal line sits
 at <code>x = -50</code> and the opponent’s at <code>x = 50</code>: a
 line of scrimmage <code>yards_to_goal</code> yards from the end zone is
 at <code>x = 50 - yards_to_goal</code>. The field’s width carries no
-information here, so the points are jittered across it.</p>
+information here, so the points are jittered across it. Each coach’s
+last team in these seasons goes in the end zone it defends, on a white
+disc so it shows up on the grass, with <a href="https://sdvplotR.sportsdataverse.org/" class="external-link"><code>sdvplotR</code></a>’s
+<code><a href="https://sdvplotR.sportsdataverse.org/reference/geom_sdv_logos.html" class="external-link">geom_sdv_logos()</a></code>, which reads the school names as they
+come.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">big_12_coaches</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Matt Campbell"</span>, <span class="st">"Steve Sarkisian"</span>, <span class="st">"Lincoln Riley"</span>, <span class="st">"Chris Klieman"</span>, <span class="st">"Matt Wells"</span>,</span>
 <span>                    <span class="st">"Neal Brown"</span>, <span class="st">"Les Miles"</span>, <span class="st">"Mike Gundy"</span>, <span class="st">"Gary Patterson"</span>, <span class="st">"Dave Aranda"</span><span class="op">)</span></span>
@@ -319,7 +324,15 @@ information here, so the points are jittered across it.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">coach</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">big_12_coaches</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">distance</span> <span class="op">&lt;=</span> <span class="fl">5</span>, <span class="va">distance</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># the last team each coach had in these seasons</span></span>
+<span><span class="va">big_12_teams</span> <span class="op">&lt;-</span> <span class="va">big_12_down4</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>school <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/nth.html" class="external-link">last</a></span><span class="op">(</span><span class="va">offense_play</span><span class="op">)</span>, .by <span class="op">=</span> <span class="va">coach</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu"><a href="https://sportyR.sportsdataverse.org/reference/geom_football.html" class="external-link">geom_football</a></span><span class="op">(</span><span class="st">"ncaa"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">big_12_teams</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="op">-</span><span class="fl">55</span>, y <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"white"</span>, size <span class="op">=</span> <span class="fl">9</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://sdvplotR.sportsdataverse.org/reference/geom_sdv_logos.html" class="external-link">geom_sdv_logos</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">big_12_teams</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="op">-</span><span class="fl">55</span>, y <span class="op">=</span> <span class="fl">0</span>, team <span class="op">=</span> <span class="va">school</span><span class="op">)</span>,</span>
+<span>                 league <span class="op">=</span> <span class="st">"cfb"</span>, width <span class="op">=</span> <span class="fl">0.11</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_jitter.html" class="external-link">geom_jitter</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">big_12_down4</span>,</span>
 <span>              <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">50</span> <span class="op">-</span> <span class="va">yards_to_goal</span>, y <span class="op">=</span> <span class="fl">0</span>, color <span class="op">=</span> <span class="va">play</span><span class="op">)</span>,</span>
 <span>              width <span class="op">=</span> <span class="fl">0</span>, height <span class="op">=</span> <span class="fl">22</span>, size <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span> <span class="op">+</span></span>
@@ -327,10 +340,13 @@ information here, so the points are jittered across it.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Go"</span> <span class="op">=</span> <span class="st">"#ffd23f"</span>, <span class="st">"FG Attempt"</span> <span class="op">=</span> <span class="st">"#3bceac"</span>, <span class="st">"Punt"</span> <span class="op">=</span> <span class="st">"#ee4266"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Big 12 Coaches's Fourth Down Tendencies | CFP Era"</span>,</span>
 <span>       subtitle <span class="op">=</span> <span class="st">"Fourth and 5 or shorter, at the line of scrimmage. Offense moving left to right."</span>,</span>
-<span>       caption <span class="op">=</span> <span class="st">"Data from @cfbfastR | Field from sportyR | Visualization by Michael Egle (@deceptivespeed_)"</span>,</span>
+<span>       caption <span class="op">=</span> <span class="st">"Data from @cfbfastR | Field from sportyR | Logos from sdvplotR | Visualization by Michael Egle (@deceptivespeed_)"</span>,</span>
 <span>       color <span class="op">=</span> <span class="st">"Decision"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="fourth-down-plot-tutorial_files/figure-html/fourth_down_plot-1.png" class="r-plt" alt="Ten small college football fields, one per Big 12 head coach, each showing that coach's fourth-and-five-or-shorter plays from 2014 to 2020 as points at the line of scrimmage, coloured by whether the team went for it, kicked a field goal or punted, with the offense moving left to right." width="1056"></p>
+<pre><code><span><span class="co">## Warning in geom_point(data = big_12_teams, aes(x = -55, y = 0), color = "white", : All aesthetics have length 1, but the data has 10 rows.</span></span>
+<span><span class="co">## <span style="color: #00BBBB;">ℹ</span> Please consider using `annotate()` or provide this layer with data containing</span></span>
+<span><span class="co">##   a single row.</span></span></code></pre>
+<p><img src="fourth-down-plot-tutorial_files/figure-html/fourth_down_plot-1.png" class="r-plt" alt="Ten small college football fields, one per Big 12 head coach with the logo of the coach's school in the left end zone, each showing that coach's fourth-and-five-or-shorter plays from 2014 to 2020 as points at the line of scrimmage, coloured by whether the team went for it, kicked a field goal or punted, with the offense moving left to right." width="1056"></p>
 </div>
 <div class="section level3">
 <h3 id="how-makeable-were-those-fourth-downs">How makeable were those fourth downs?<a class="anchor" aria-label="anchor" href="#how-makeable-were-those-fourth-downs"></a>
@@ -342,7 +358,7 @@ the down, distance, field position and the pre-game line. The line comes
 from each game’s <code>spread</code> (the home team’s line, negative
 when the home team is favoured) and <code>over_under</code>, turned
 around to the offense’s point of view:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">big_12_down4</span> <span class="op">&lt;-</span> <span class="va">big_12_down4</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    is_home <span class="op">=</span> <span class="va">pos_team</span> <span class="op">==</span> <span class="va">home</span>,</span>
@@ -352,7 +368,7 @@ around to the offense’s point of view:</p>
 <span>  <span class="fu">cfbfastR</span><span class="fu">::</span><span class="fu"><a href="../reference/calculate_cfb_models.html">calculate_fourth_down</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>On the fourth downs the model rates as better than a coin flip to
 convert, how often did each coach keep the offense on the field?</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">big_12_down4</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">fd_conversion_prob</span> <span class="op">&gt;</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">coach</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -377,7 +393,7 @@ convert, how often did each coach keep the offense on the field?</p>
 also be weighed against what a field goal or a punt is worth. <a href="https://cfb4th.sportsdataverse.org/" class="external-link">cfb4th</a> does that
 comparison in win probability, and is installed from the SportsDataverse
 r-universe:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"cfb4th"</span>, repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://sportsdataverse.r-universe.dev"</span>, <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"repos"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># go / field goal / punt win probabilities and the recommended call for every</span></span>
@@ -484,12 +500,12 @@ visualizations with <code>ggplot2</code></p>
 <p>To cite the <a href="https://cfbfastR.sportsdataverse.org/"><strong><code>cfbfastR</code></strong></a>
 R package in publications, use:</p>
 <p>BibTeX Citation</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">cfbfastr</span>,</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="dt">author</span> = {Saiem Gilani and Akshay Easwaran and Jared Lee and Eric Hess},</span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="dt">title</span> = {cfbfastR: Access College Football Play by Play Data},</span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="dt">url</span> = {https://cfbfastR.sportsdataverse.org/},</span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="dt">year</span> = {2021}</span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">cfbfastr</span>,</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="dt">author</span> = {Saiem Gilani and Akshay Easwaran and Jared Lee and Eric Hess},</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="dt">title</span> = {cfbfastR: Access College Football Play by Play Data},</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="dt">url</span> = {https://cfbfastR.sportsdataverse.org/},</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="dt">year</span> = {2021}</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="related-sportsdataverse-packages">
@@ -523,7 +539,7 @@ college football fourth-down decisions (r-universe)</li>
 <li>
 <a href="https://sdvplotR.sportsdataverse.org/" class="external-link"><strong>sdvplotR</strong></a>
 - team logos, colours and tables for every SportsDataverse league
-(r-universe)</li>
+(CRAN)</li>
 <li>
 <a href="https://sportyR.sportsdataverse.org/" class="external-link"><strong>sportyR</strong></a>
 - playing surfaces, including the college football field (CRAN)</li>
@@ -550,7 +566,7 @@ college football fourth-down decisions (r-universe)</li>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.9000.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

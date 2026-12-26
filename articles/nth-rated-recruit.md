@@ -33,11 +33,11 @@ library(sdvplotR)
 library(cfbfastR)
 ```
 
-sdvplotR is not on CRAN; install it from the SportsDataverse r-universe:
+sdvplotR is on CRAN:
 
 ``` r
 
-install.packages("sdvplotR", repos = c("https://sportsdataverse.r-universe.dev", getOption("repos")))
+install.packages("sdvplotR")
 ```
 
 To create the plot I’m going to use two functions from `cfbfastR`. The
@@ -79,7 +79,7 @@ all.recruits <- purrr::map2_dfr(
 tictoc::toc()
 ```
 
-    ## 28.381 sec elapsed
+    ## 19.428 sec elapsed
 
 ``` r
 
@@ -279,7 +279,7 @@ BibTeX Citation
 - [**cfb4th**](https://cfb4th.sportsdataverse.org/) - college football
   fourth-down decisions (r-universe)
 - [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos,
-  colours and tables for every SportsDataverse league (r-universe)
+  colours and tables for every SportsDataverse league (CRAN)
 - [**sportyR**](https://sportyR.sportsdataverse.org/) - playing
   surfaces, including the college football field (CRAN)
 - [**cfbplotR**](https://cfbplotR.sportsdataverse.org/) - college

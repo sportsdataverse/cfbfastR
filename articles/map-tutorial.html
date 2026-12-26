@@ -265,26 +265,26 @@ rated player in a class! Let’s see what sort of data we get from it.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="fu"><a href="../reference/cfbd_recruiting_player.html">cfbd_recruiting_player</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2021</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## cfbfstR_ [3,364 × 19] (S3: cfbfastR_data/tbl_df/tbl/data.frame)</span></span>
-<span><span class="co">##  $ id                     : chr [1:3364] "115742" "254930" "115743" "254944" ...</span></span>
-<span><span class="co">##  $ athlete_id             : chr [1:3364] NA NA "4431274" NA ...</span></span>
+<span><span class="co">##  $ id                     : chr [1:3364] "115742" "254930" "254944" "115743" ...</span></span>
+<span><span class="co">##  $ athlete_id             : chr [1:3364] NA NA NA "4431274" ...</span></span>
 <span><span class="co">##  $ recruit_type           : chr [1:3364] "HighSchool" "HighSchool" "HighSchool" "HighSchool" ...</span></span>
 <span><span class="co">##  $ year                   : int [1:3364] 2021 2021 2021 2021 2021 2021 2021 2021 2021 2021 ...</span></span>
 <span><span class="co">##  $ ranking                : int [1:3364] 1 1 2 2 3 3 4 5 5 6 ...</span></span>
-<span><span class="co">##  $ name                   : chr [1:3364] "Quinn Ewers" "Marques Buford Jr." "Korey Foreman" "Lorenz Terry" ...</span></span>
-<span><span class="co">##  $ school                 : chr [1:3364] "Southlake Carroll" "St. Thomas More (Prep)" "Corona Centennial" "Fork Union Military Academy" ...</span></span>
-<span><span class="co">##  $ committed_to           : chr [1:3364] "Ohio State" "Nebraska" "USC" "Virginia" ...</span></span>
+<span><span class="co">##  $ name                   : chr [1:3364] "Quinn Ewers" "Marques Buford Jr." "Lorenz Terry" "Korey Foreman" ...</span></span>
+<span><span class="co">##  $ school                 : chr [1:3364] "Southlake Carroll" "St. Thomas More (Prep)" "Fork Union Military Academy" "Corona Centennial" ...</span></span>
+<span><span class="co">##  $ committed_to           : chr [1:3364] "Ohio State" "Nebraska" "Virginia" "USC" ...</span></span>
 <span><span class="co">##  $ position               : chr [1:3364] "QB" "CB" "DL" "DL" ...</span></span>
-<span><span class="co">##  $ height                 : num [1:3364] 75 72 76 77 73 78 76.5 70 77 76 ...</span></span>
-<span><span class="co">##  $ weight                 : int [1:3364] 206 190 265 240 200 305 277 180 248 180 ...</span></span>
-<span><span class="co">##  $ stars                  : int [1:3364] 5 3 5 3 3 5 5 3 5 3 ...</span></span>
-<span><span class="co">##  $ rating                 : num [1:3364] 1 0.859 0.999 0.844 0.838 ...</span></span>
-<span><span class="co">##  $ city                   : chr [1:3364] "Southlake" "Oakdale" "Corona" "Fork Union" ...</span></span>
-<span><span class="co">##  $ state_province         : chr [1:3364] "TX" "CT" "CA" "VA" ...</span></span>
+<span><span class="co">##  $ height                 : num [1:3364] 75 72 77 76 78 73 76.5 77 70 76 ...</span></span>
+<span><span class="co">##  $ weight                 : int [1:3364] 206 190 240 265 305 200 277 248 180 180 ...</span></span>
+<span><span class="co">##  $ stars                  : int [1:3364] 5 3 3 5 5 3 5 5 3 3 ...</span></span>
+<span><span class="co">##  $ rating                 : num [1:3364] 1 0.859 0.844 0.999 0.999 ...</span></span>
+<span><span class="co">##  $ city                   : chr [1:3364] "Southlake" "Oakdale" "Fork Union" "Corona" ...</span></span>
+<span><span class="co">##  $ state_province         : chr [1:3364] "TX" "CT" "VA" "CA" ...</span></span>
 <span><span class="co">##  $ country                : chr [1:3364] "USA" "USA" "USA" "USA" ...</span></span>
-<span><span class="co">##  $ hometown_info_latitude : num [1:3364] 32.9 41.5 33.9 37.8 37.8 ...</span></span>
-<span><span class="co">##  $ hometown_info_longitude: num [1:3364] -97.1 -72.2 -117.6 -78.3 -78.3 ...</span></span>
-<span><span class="co">##  $ hometown_info_fips_code: chr [1:3364] "48439" "09011" "06065" "51065" ...</span></span>
-<span><span class="co">##  - attr(*, "cfbfastR_timestamp")= POSIXct[1:1], format: "2026-12-26 00:53:59"</span></span>
+<span><span class="co">##  $ hometown_info_latitude : num [1:3364] 32.9 41.5 37.8 33.9 27.5 ...</span></span>
+<span><span class="co">##  $ hometown_info_longitude: num [1:3364] -97.1 -72.2 -78.3 -117.6 -82.6 ...</span></span>
+<span><span class="co">##  $ hometown_info_fips_code: chr [1:3364] "48439" "09011" "51065" "06065" ...</span></span>
+<span><span class="co">##  - attr(*, "cfbfastR_timestamp")= POSIXct[1:1], format: "2026-12-26 20:17:47"</span></span>
 <span><span class="co">##  - attr(*, "cfbfastR_type")= chr "Player recruiting info from CollegeFootballData.com"</span></span></code></pre>
 <p>There’s a lot here, but the basics are we get some IDs that we can
 merge on other <code>cfbfastR</code> datasets, basic information on each
@@ -307,7 +307,7 @@ so that have longitudes and latitudes as numbers.</p>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span> <span class="co">#mutate creates new variables within a dataframe</span></span>
 <span>    latitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/double.html" class="external-link">as.double</a></span><span class="op">(</span><span class="va">hometown_info_latitude</span><span class="op">)</span>, </span>
 <span>    longitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/double.html" class="external-link">as.double</a></span><span class="op">(</span><span class="va">hometown_info_longitude</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">name</span>, <span class="va">latitude</span>, <span class="va">longitude</span>, <span class="va">state_province</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="co">#This just selects the columns we care about</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">name</span>, <span class="va">latitude</span>, <span class="va">longitude</span>, <span class="va">state_province</span>, <span class="va">committed_to</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="co">#This just selects the columns we care about</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="op">)</span> <span class="co">#this is to get rid of duplicate names</span></span></code></pre></div>
 <p>A few quick programming notes:</p>
 <ol style="list-style-type: decimal">
@@ -401,13 +401,29 @@ that several names are missing from this plot. This is because there are
 more overlaps than <code>ggrepel</code>’s algorithm can handle. This can
 be adjusted but it gets busier. Consider the task to improve this plot
 and make it more readable your homework!</p>
+<p>One more thing we can put on the map is where they ended up.
+<code><a href="../reference/cfbd_recruiting_player.html">cfbd_recruiting_player()</a></code> has a <code>committed_to</code>
+column with the school each recruit picked, and the <a href="https://sdvplotR.sportsdataverse.org/" class="external-link"><code>sdvplotR</code></a>
+package has a <code><a href="https://sdvplotR.sportsdataverse.org/reference/geom_sdv_logos.html" class="external-link">geom_sdv_logos()</a></code> geom which turns a school’s
+name into its logo. So instead of a dot for each hometown we get the
+winner of that recruitment!</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#install.packages('sdvplotR')</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://sdvplotR.sportsdataverse.org/" class="external-link">sdvplotR</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span><span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_polygon.html" class="external-link">geom_polygon</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">cont_48</span>, mapping <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">long</span>, y <span class="op">=</span> <span class="va">lat</span>, group <span class="op">=</span> <span class="va">group</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">'white'</span>, fill <span class="op">=</span> <span class="st">'grey90'</span><span class="op">)</span><span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://sdvplotR.sportsdataverse.org/reference/geom_sdv_logos.html" class="external-link">geom_sdv_logos</a></span><span class="op">(</span>data <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">top_recs_co_2021</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">committed_to</span><span class="op">)</span><span class="op">)</span>, mapping <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">longitude</span>, y <span class="op">=</span> <span class="va">latitude</span>, team <span class="op">=</span> <span class="va">committed_to</span><span class="op">)</span>, league <span class="op">=</span> <span class="st">"cfb"</span>, width <span class="op">=</span> <span class="fl">0.04</span><span class="op">)</span><span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_map.html" class="external-link">coord_map</a></span><span class="op">(</span>projection <span class="op">=</span> <span class="st">'albers'</span>, lat0 <span class="op">=</span> <span class="fl">39</span>, lat1 <span class="op">=</span> <span class="fl">45</span><span class="op">)</span></span></code></pre></div>
+<p><img src="map-tutorial_files/figure-html/ggplot_logos-1.png" class="r-plt" alt="A map of the continental United States with the logo of the school each 5 star recruit from the class of 2021 committed to, placed at the recruit's hometown." width="960"></p>
 <p>What have we learned in this section? 1. How to load in recruiting
 class data using the <code><a href="../reference/cfbd_recruiting_player.html">cfbd_recruiting_player()</a></code> function in
 the <code>cfbfastR</code> package 2. How to use some basic
 <code>dplyr</code>data wrangling functions in <code>mutate</code>,
 <code>filter</code>, and <code>select</code> 3. How to use basic
 <code>ggplot2</code>commands 4. How to use the <code>urbnmapr</code>
-package to easily create maps</p>
+package to easily create maps 5. How to use the <code>sdvplotR</code>
+package to draw school logos instead of dots</p>
 </div>
 <div class="section level3">
 <h3 id="which-states-have-the-most-fbs-recruits-recently">Which States Have the Most FBS Recruits Recently?<a class="anchor" aria-label="anchor" href="#which-states-have-the-most-fbs-recruits-recently"></a>
@@ -450,7 +466,7 @@ to set the year to 2017, then they’ll get all the players in the 2017
 class, then they’ll set the year to 2018, get all the players in that
 class, and then smush it to the earlier players. We’ll repeat this until
 we get to 2021.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">recruiting_classes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="co"># this makes an empty dataframe</span></span>
 <span><span class="kw">for</span><span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">2017</span><span class="op">:</span><span class="fl">2021</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="va">recruiting_classes</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="va">recruiting_classes</span>, <span class="fu"><a href="../reference/cfbd_recruiting_player.html">cfbd_recruiting_player</a></span><span class="op">(</span>year <span class="op">=</span> <span class="va">i</span><span class="op">)</span><span class="op">)</span> <span class="co">#This adds the rows from cfbd_recruiting_player() to the existing rows so we get all players</span></span>
@@ -466,7 +482,7 @@ you’re not writing this, it isn’t interactive, and I’m not your friend
 so you can’t tell me what to do.</p>
 <p>So we’ll do this quick clean up and then we’ll group the players by
 state and get some counts.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clean_rec_classes</span> <span class="op">&lt;-</span> <span class="va">recruiting_classes</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">name</span>, <span class="va">position</span>, <span class="va">state_province</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="co">#Get the data that we want</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="co">#Get rid of duplicated rows</span></span>
@@ -480,7 +496,7 @@ much further. <code>summarise</code> (you can also use
 <code>summarize</code> if you want) and <code><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n()</a></code> however may not
 be as obvious. So if it’s not clear, let’s take a quick peek at the
 data:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://pillar.r-lib.org/reference/glimpse.html" class="external-link">glimpse</a></span><span class="op">(</span><span class="va">clean_rec_classes</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Rows: 61</span></span>
 <span><span class="co">## Columns: 2</span></span>
@@ -509,11 +525,11 @@ have the counts. So we need to merge these datasets together to make the
 plot. We’ll do this via an <code>inner_join</code> where we match the
 groups in the first dataset to groups in the second dataset and we end
 up with a dataset that has everything associated with each group.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">map_counts</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span><span class="va">states</span>, <span class="va">clean_rec_classes</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'state_abbv'</span><span class="op">=</span><span class="st">'state_province'</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#The by.x and by.y are necessary because the state abbreviations are under differently named columns in the two datasets</span></span></code></pre></div>
 <p>Let’s take a peek at the data:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://pillar.r-lib.org/reference/glimpse.html" class="external-link">glimpse</a></span><span class="op">(</span><span class="va">map_counts</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Rows: 82,708</span></span>
 <span><span class="co">## Columns: 10</span></span>
@@ -529,7 +545,7 @@ up with a dataset that has everything associated with each group.</p>
 <span><span class="co">## $ count      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> 809<span style="color: #949494;">, </span>809<span style="color: #949494;">, </span>809<span style="color: #949494;">, </span>809<span style="color: #949494;">, </span>809<span style="color: #949494;">, </span>809<span style="color: #949494;">, </span>809<span style="color: #949494;">, </span>809<span style="color: #949494;">, </span>809<span style="color: #949494;">, </span>809<span style="color: #949494;">, </span>809<span style="color: #949494;">, </span>809<span style="color: #949494;">,</span>…</span></span></code></pre>
 <p>Awesome! We now have the counts and data we use to to make the map,
 so let’s make the plot now!</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">map_counts</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_polygon.html" class="external-link">geom_polygon</a></span><span class="op">(</span>mapping <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">long</span>, y <span class="op">=</span> <span class="va">lat</span>, group <span class="op">=</span> <span class="va">group</span>, fill <span class="op">=</span> <span class="va">count</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">'white'</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_map.html" class="external-link">coord_map</a></span><span class="op">(</span>projection <span class="op">=</span> <span class="st">'albers'</span>, lat0 <span class="op">=</span> <span class="fl">39</span>, lat1 <span class="op">=</span> <span class="fl">45</span><span class="op">)</span></span></code></pre></div>
@@ -551,7 +567,7 @@ anything yourself. This chart will show where all of the Pennsylvania,
 New Jersey, and New York prospects from 2017-2021 are from along with
 how many prospects overall came from each state using a unique color
 scale.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tri_state_recs</span> <span class="op">&lt;-</span> <span class="va">recruiting_classes</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">name</span>, <span class="va">position</span>, <span class="va">state_province</span>, <span class="va">hometown_info_latitude</span>, <span class="va">hometown_info_longitude</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
@@ -685,12 +701,12 @@ to manage recruiting data feel free to reach out to me on <a href="https://twitt
 <p>To cite the <a href="https://cfbfastR.sportsdataverse.org/"><strong><code>cfbfastR</code></strong></a>
 R package in publications, use:</p>
 <p>BibTeX Citation</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">cfbfastr</span>,</span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="dt">author</span> = {Saiem Gilani and Akshay Easwaran and Jared Lee and Eric Hess},</span>
-<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="dt">title</span> = {cfbfastR: Access College Football Play by Play Data},</span>
-<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>  <span class="dt">url</span> = {https://cfbfastR.sportsdataverse.org/},</span>
-<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>  <span class="dt">year</span> = {2021}</span>
-<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">cfbfastr</span>,</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="dt">author</span> = {Saiem Gilani and Akshay Easwaran and Jared Lee and Eric Hess},</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="dt">title</span> = {cfbfastR: Access College Football Play by Play Data},</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="dt">url</span> = {https://cfbfastR.sportsdataverse.org/},</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  <span class="dt">year</span> = {2021}</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="related-sportsdataverse-packages">
@@ -724,7 +740,7 @@ college football fourth-down decisions (r-universe)</li>
 <li>
 <a href="https://sdvplotR.sportsdataverse.org/" class="external-link"><strong>sdvplotR</strong></a>
 - team logos, colours and tables for every SportsDataverse league
-(r-universe)</li>
+(CRAN)</li>
 <li>
 <a href="https://sportyR.sportsdataverse.org/" class="external-link"><strong>sportyR</strong></a>
 - playing surfaces, including the college football field (CRAN)</li>
@@ -751,7 +767,7 @@ college football fourth-down decisions (r-universe)</li>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.9000.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

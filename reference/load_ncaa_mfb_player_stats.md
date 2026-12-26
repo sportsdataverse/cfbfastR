@@ -109,20 +109,21 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_player_stats(2013))
 #> ── NCAA men's football player stats (stats.ncaa.org) from the SportsDataverse da
-#> ℹ Data updated: 2026-12-26 00:42:48 UTC
-#> # A tibble: 53,479 × 8
-#>    contest_id team_id number name          position category espn_game_id season
-#>    <chr>      <chr>   <chr>  <chr>         <chr>    <chr>    <chr>         <int>
-#>  1 688871     1326323 7      Jawon Chisho… RB       other    332412116      2013
-#>  2 688871     1326323 11     Zach D'Orazio YWR      other    332412116      2013
-#>  3 688871     1326323 15     Nick Hirschm… QB       other    332412116      2013
-#>  4 688871     1326323 34     Conor Hundley RB       other    332412116      2013
-#>  5 688871     1326323 25     Denzel Jones  RB       other    332412116      2013
-#>  6 688871     1326323 16     Kyle Pohl     QB       other    332412116      2013
-#>  7 688871     1326323 NA     Akron         NA       other    332412116      2013
-#>  8 688871     1326324 5      Blake Bortles QB       other    332412116      2013
-#>  9 688871     1326324 3      Tyler Gabbert QB       other    332412116      2013
-#> 10 688871     1326324 6      Rannell Hall  WR       other    332412116      2013
-#> # ℹ 53,469 more rows
+#> ℹ Data updated: 2026-12-26 20:07:15 UTC
+#> # A tibble: 53,937 × 10
+#>    contest_id team_id team  player_id number name           position category
+#>    <chr>      <chr>   <chr> <chr>     <chr>  <chr>          <chr>    <chr>   
+#>  1 688871     62681   Akron 4260440   7      Jawon Chisholm RB       other   
+#>  2 688871     62681   Akron 4243819   11     Zach D'Orazio  YWR      other   
+#>  3 688871     62681   Akron 4275370   15     Nick Hirschman QB       other   
+#>  4 688871     62681   Akron 4324812   34     Conor Hundley  RB       other   
+#>  5 688871     62681   Akron 4335708   25     Denzel Jones   RB       other   
+#>  6 688871     62681   Akron 4243826   16     Kyle Pohl      QB       other   
+#>  7 688871     62681   Akron NA        NA     Akron          NA       other   
+#>  8 688871     62700   UCF   4217808   5      Blake Bortles  QB       other   
+#>  9 688871     62700   UCF   4227683   3      Tyler Gabbert  QB       other   
+#> 10 688871     62700   UCF   4253556   6      Rannell Hall   WR       other   
+#> # ℹ 53,927 more rows
+#> # ℹ 2 more variables: espn_game_id <chr>, season <int>
 # }
 ```

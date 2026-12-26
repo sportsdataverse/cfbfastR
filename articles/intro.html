@@ -313,8 +313,8 @@ IDE cheatsheet</a> open while you learn the layout.</li>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"pak"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pak"</span><span class="op">)</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"sportsdataverse/cfbfastR"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># the examples on this page also use dplyr and ggplot2</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dplyr"</span>, <span class="st">"ggplot2"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># the examples on this page also use dplyr, ggplot2, gt and sdvplotR (team logos)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dplyr"</span>, <span class="st">"ggplot2"</span>, <span class="st">"gt"</span>, <span class="st">"sdvplotR"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Then load the packages at the top of every script:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Do not add an install step for cfbfastR here. pkgdown and R CMD check</span></span>
@@ -725,110 +725,623 @@ the offense’s point of view</strong>, so a defense’s EPA/play
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">net_epa</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">teams</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">team</span>, <span class="va">off_epa</span>, <span class="va">off_success</span>, <span class="va">def_epa</span>, <span class="va">def_success</span>, <span class="va">net_epa</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_head</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span>, col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Team"</span>, <span class="st">"Off EPA/play"</span>, <span class="st">"Off success"</span>,</span>
-<span>                                         <span class="st">"Def EPA/play"</span>, <span class="st">"Def success"</span>, <span class="st">"Net EPA/play"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<colgroup>
-<col width="17%">
-<col width="17%">
-<col width="15%">
-<col width="17%">
-<col width="15%">
-<col width="17%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Team</th>
-<th align="right">Off EPA/play</th>
-<th align="right">Off success</th>
-<th align="right">Def EPA/play</th>
-<th align="right">Def success</th>
-<th align="right">Net EPA/play</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">Texas Tech</td>
-<td align="right">0.021</td>
-<td align="right">0.370</td>
-<td align="right">-0.415</td>
-<td align="right">0.315</td>
-<td align="right">0.436</td>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>logo <span class="op">=</span> <span class="va">team</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">logo</span>, <span class="va">team</span>, <span class="va">off_epa</span>, <span class="va">off_success</span>, <span class="va">def_epa</span>, <span class="va">def_success</span>, <span class="va">net_epa</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">gt</span><span class="fu">::</span><span class="fu"><a href="https://gt.rstudio.com/reference/gt.html" class="external-link">gt</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sdvplotR</span><span class="fu">::</span><span class="fu"><a href="https://sdvplotR.sportsdataverse.org/reference/gt_sdv_logos.html" class="external-link">gt_sdv_logos</a></span><span class="op">(</span>columns <span class="op">=</span> <span class="va">logo</span>, league <span class="op">=</span> <span class="st">"cfb"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">gt</span><span class="fu">::</span><span class="fu"><a href="https://gt.rstudio.com/reference/cols_label.html" class="external-link">cols_label</a></span><span class="op">(</span></span>
+<span>    logo <span class="op">=</span> <span class="st">""</span>, team <span class="op">=</span> <span class="st">"Team"</span>, off_epa <span class="op">=</span> <span class="st">"Off EPA/play"</span>, off_success <span class="op">=</span> <span class="st">"Off success"</span>,</span>
+<span>    def_epa <span class="op">=</span> <span class="st">"Def EPA/play"</span>, def_success <span class="op">=</span> <span class="st">"Def success"</span>, net_epa <span class="op">=</span> <span class="st">"Net EPA/play"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">gt</span><span class="fu">::</span><span class="fu"><a href="https://gt.rstudio.com/reference/fmt_number.html" class="external-link">fmt_number</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">off_epa</span>, <span class="va">def_epa</span>, <span class="va">net_epa</span><span class="op">)</span>, decimals <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">gt</span><span class="fu">::</span><span class="fu"><a href="https://gt.rstudio.com/reference/fmt_percent.html" class="external-link">fmt_percent</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">off_success</span>, <span class="va">def_success</span><span class="op">)</span>, decimals <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sdvplotR</span><span class="fu">::</span><span class="fu"><a href="https://sdvplotR.sportsdataverse.org/reference/gt_theme_sdv.html" class="external-link">gt_theme_sdv</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<div id="mwlefoodfi" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>@import url("https://fonts.googleapis.com/css2?family=Chivo:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Chivo:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Chivo:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
+#mwlefoodfi table {
+  font-family: Lato, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#mwlefoodfi thead, #mwlefoodfi tbody, #mwlefoodfi tfoot, #mwlefoodfi tr, #mwlefoodfi td, #mwlefoodfi th {
+  border-style: none;
+}
+
+#mwlefoodfi p {
+  margin: 0;
+  padding: 0;
+}
+
+#mwlefoodfi .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #0B1A33;
+  font-size: 15px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#mwlefoodfi .gt_title {
+  color: #0B1A33;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#mwlefoodfi .gt_subtitle {
+  color: #0B1A33;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#mwlefoodfi .gt_heading {
+  background-color: #FFFFFF;
+  text-align: left;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_bottom_border {
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_col_headings {
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_col_heading {
+  color: #0B1A33;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 6px;
+  padding-bottom: 7px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#mwlefoodfi .gt_column_spanner_outer {
+  color: #0B1A33;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#mwlefoodfi .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#mwlefoodfi .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#mwlefoodfi .gt_column_spanner {
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#mwlefoodfi .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#mwlefoodfi .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #0B1A33;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#mwlefoodfi .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #0B1A33;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#mwlefoodfi .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#mwlefoodfi .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#mwlefoodfi .gt_row {
+  padding-top: 7px;
+  padding-bottom: 7px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #E3E8F1;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#mwlefoodfi .gt_stub {
+  color: #0B1A33;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_stub_row_group {
+  color: #0B1A33;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#mwlefoodfi .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#mwlefoodfi .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#mwlefoodfi .gt_summary_row {
+  color: #0B1A33;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#mwlefoodfi .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_grand_summary_row {
+  color: #0B1A33;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#mwlefoodfi .gt_table_body {
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_footnotes {
+  color: #0B1A33;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_sourcenotes {
+  color: #0B1A33;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#mwlefoodfi .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mwlefoodfi .gt_left {
+  text-align: left;
+}
+
+#mwlefoodfi .gt_center {
+  text-align: center;
+}
+
+#mwlefoodfi .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#mwlefoodfi .gt_font_normal {
+  font-weight: normal;
+}
+
+#mwlefoodfi .gt_font_bold {
+  font-weight: bold;
+}
+
+#mwlefoodfi .gt_font_italic {
+  font-style: italic;
+}
+
+#mwlefoodfi .gt_super {
+  font-size: 65%;
+}
+
+#mwlefoodfi .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#mwlefoodfi .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#mwlefoodfi .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#mwlefoodfi .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#mwlefoodfi .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#mwlefoodfi .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#mwlefoodfi .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#mwlefoodfi .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#mwlefoodfi div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+
+#mwlefoodfi thead {
+  position: relative;
+}
+
+#mwlefoodfi thead::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #3346F0, #7FE6DC);
+}
+
+#mwlefoodfi .gt_col_headings th {
+  padding-bottom: 10px;
+}
+
+#mwlefoodfi .gt_heading, #mwlefoodfi .gt_sourcenote, #mwlefoodfi .gt_footnote, #mwlefoodfi .gt_col_headings th:first-child, #mwlefoodfi tbody td:first-child {
+  padding-left: 14px !important;
+}
+
+#mwlefoodfi .gt_heading, #mwlefoodfi .gt_sourcenote, #mwlefoodfi .gt_footnote, #mwlefoodfi .gt_col_headings th:last-child, #mwlefoodfi tbody td:last-child {
+  padding-right: 14px !important;
+}
+
+#mwlefoodfi .gt_title {
+  padding-top: 12px !important;
+}
+
+#mwlefoodfi .gt_subtitle {
+  padding-bottom: 12px !important;
+}
+
+#mwlefoodfi tbody tr:last-child {
+  border-bottom: 2px solid #FFFFFF;
+}
+
+#mwlefoodfi td {
+  font-variant-numeric: tabular-nums;
+}
+
+#mwlefoodfi .gt_table {
+  --bs-table-bg: transparent;
+  --bs-table-color: currentcolor;
+}
+</style>
+<table class="table gt_table" data-quarto-disable-processing="false" data-quarto-bootstrap="false">
+<thead><tr class="gt_col_headings">
+<th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="color: #16305C; font-family: Chivo; font-size: 13px; font-weight: 500;" scope="col" id="logo"></th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_left" rowspan="1" colspan="1" style="color: #16305C; font-family: Chivo; font-size: 13px; font-weight: 500;" scope="col" id="team">Team</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" style="color: #16305C; font-family: Chivo; font-size: 13px; font-weight: 500;" scope="col" id="off_epa">Off EPA/play</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" style="color: #16305C; font-family: Chivo; font-size: 13px; font-weight: 500;" scope="col" id="off_success">Off success</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" style="color: #16305C; font-family: Chivo; font-size: 13px; font-weight: 500;" scope="col" id="def_epa">Def EPA/play</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" style="color: #16305C; font-family: Chivo; font-size: 13px; font-weight: 500;" scope="col" id="def_success">Def success</th>
+      <th class="gt_col_heading gt_columns_bottom_border gt_right" rowspan="1" colspan="1" style="color: #16305C; font-family: Chivo; font-size: 13px; font-weight: 500;" scope="col" id="net_epa">Net EPA/play</th>
+    </tr></thead>
+<tbody class="gt_table_body">
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/be/be16f2f868f97ef01961fe3332252aa767be3a860438b9f0da054bf7205b66e4.png" style="height:30px;" alt="Texas Tech Red Raiders"></td>
+<td headers="team" class="gt_row gt_left">Texas Tech</td>
+<td headers="off_epa" class="gt_row gt_right">0.021</td>
+<td headers="off_success" class="gt_row gt_right">37.0%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.415</td>
+<td headers="def_success" class="gt_row gt_right">31.5%</td>
+<td headers="net_epa" class="gt_row gt_right">0.436</td>
 </tr>
-<tr class="even">
-<td align="left">Ohio State</td>
-<td align="right">0.278</td>
-<td align="right">0.512</td>
-<td align="right">-0.137</td>
-<td align="right">0.384</td>
-<td align="right">0.415</td>
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/6d/6dbe512c1b9b4e8c0ebcfcb4b3620b6229a05619e8bf70b3051a8e6c4964240d.png" style="height:30px;" alt="Ohio State Buckeyes"></td>
+<td headers="team" class="gt_row gt_left">Ohio State</td>
+<td headers="off_epa" class="gt_row gt_right">0.278</td>
+<td headers="off_success" class="gt_row gt_right">51.2%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.137</td>
+<td headers="def_success" class="gt_row gt_right">38.4%</td>
+<td headers="net_epa" class="gt_row gt_right">0.415</td>
 </tr>
-<tr class="odd">
-<td align="left">Notre Dame</td>
-<td align="right">0.276</td>
-<td align="right">0.493</td>
-<td align="right">-0.123</td>
-<td align="right">0.376</td>
-<td align="right">0.399</td>
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/5c/5c0412f57d3fdf05789d255595ce014bbed36c6468f8ec3d8471450efe5f9f10.png" style="height:30px;" alt="Notre Dame Fighting Irish"></td>
+<td headers="team" class="gt_row gt_left">Notre Dame</td>
+<td headers="off_epa" class="gt_row gt_right">0.276</td>
+<td headers="off_success" class="gt_row gt_right">49.3%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.123</td>
+<td headers="def_success" class="gt_row gt_right">37.6%</td>
+<td headers="net_epa" class="gt_row gt_right">0.399</td>
 </tr>
-<tr class="even">
-<td align="left">Old Dominion</td>
-<td align="right">0.170</td>
-<td align="right">0.478</td>
-<td align="right">-0.148</td>
-<td align="right">0.391</td>
-<td align="right">0.318</td>
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/d7/d7715a34978cfdb27bdb863a6c0de3d7a4c122e80de0c72397b8a23aa3d10fa7.png" style="height:30px;" alt="Old Dominion Monarchs"></td>
+<td headers="team" class="gt_row gt_left">Old Dominion</td>
+<td headers="off_epa" class="gt_row gt_right">0.170</td>
+<td headers="off_success" class="gt_row gt_right">47.8%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.148</td>
+<td headers="def_success" class="gt_row gt_right">39.1%</td>
+<td headers="net_epa" class="gt_row gt_right">0.318</td>
 </tr>
-<tr class="odd">
-<td align="left">Indiana</td>
-<td align="right">0.152</td>
-<td align="right">0.471</td>
-<td align="right">-0.162</td>
-<td align="right">0.361</td>
-<td align="right">0.314</td>
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/0d/0dfc3e06f6e158d96df2b9729de6b1cd6a5a5756ec365cd0b998aa6ecb45aa66.png" style="height:30px;" alt="Indiana Hoosiers"></td>
+<td headers="team" class="gt_row gt_left">Indiana</td>
+<td headers="off_epa" class="gt_row gt_right">0.152</td>
+<td headers="off_success" class="gt_row gt_right">47.1%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.162</td>
+<td headers="def_success" class="gt_row gt_right">36.1%</td>
+<td headers="net_epa" class="gt_row gt_right">0.314</td>
 </tr>
-<tr class="even">
-<td align="left">Toledo</td>
-<td align="right">0.027</td>
-<td align="right">0.397</td>
-<td align="right">-0.244</td>
-<td align="right">0.338</td>
-<td align="right">0.272</td>
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/64/64a7bd6719c228709bd83551956fa1d28b0e4728dadc9dd14ed4c0fab3a0b0bb.png" style="height:30px;" alt="Toledo Rockets"></td>
+<td headers="team" class="gt_row gt_left">Toledo</td>
+<td headers="off_epa" class="gt_row gt_right">0.027</td>
+<td headers="off_success" class="gt_row gt_right">39.7%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.244</td>
+<td headers="def_success" class="gt_row gt_right">33.8%</td>
+<td headers="net_epa" class="gt_row gt_right">0.272</td>
 </tr>
-<tr class="odd">
-<td align="left">Oregon</td>
-<td align="right">0.105</td>
-<td align="right">0.453</td>
-<td align="right">-0.161</td>
-<td align="right">0.351</td>
-<td align="right">0.266</td>
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/57/57dca8a00b01bebcfb1e0c7ceafe0b046e175c47ec7225713b3930e7fcb7cd05.png" style="height:30px;" alt="Oregon Ducks"></td>
+<td headers="team" class="gt_row gt_left">Oregon</td>
+<td headers="off_epa" class="gt_row gt_right">0.105</td>
+<td headers="off_success" class="gt_row gt_right">45.3%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.161</td>
+<td headers="def_success" class="gt_row gt_right">35.1%</td>
+<td headers="net_epa" class="gt_row gt_right">0.266</td>
 </tr>
-<tr class="even">
-<td align="left">Texas A&amp;M</td>
-<td align="right">0.145</td>
-<td align="right">0.467</td>
-<td align="right">-0.120</td>
-<td align="right">0.350</td>
-<td align="right">0.264</td>
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/0d/0da7ac07d04adcd38707b88a4198e988b830ed49a0ab6c9378cfb4cfb980aa08.png" style="height:30px;" alt="Texas A&amp;M Aggies"></td>
+<td headers="team" class="gt_row gt_left">Texas A&amp;M</td>
+<td headers="off_epa" class="gt_row gt_right">0.145</td>
+<td headers="off_success" class="gt_row gt_right">46.7%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.120</td>
+<td headers="def_success" class="gt_row gt_right">35.0%</td>
+<td headers="net_epa" class="gt_row gt_right">0.264</td>
 </tr>
-<tr class="odd">
-<td align="left">Utah</td>
-<td align="right">0.205</td>
-<td align="right">0.463</td>
-<td align="right">-0.049</td>
-<td align="right">0.401</td>
-<td align="right">0.254</td>
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/54/54d1837e37240cb37dcbea2b2dfd518bdf8531344e5f5397ff02a1d2111b5b43.png" style="height:30px;" alt="Utah Utes"></td>
+<td headers="team" class="gt_row gt_left">Utah</td>
+<td headers="off_epa" class="gt_row gt_right">0.205</td>
+<td headers="off_success" class="gt_row gt_right">46.3%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.049</td>
+<td headers="def_success" class="gt_row gt_right">40.1%</td>
+<td headers="net_epa" class="gt_row gt_right">0.254</td>
 </tr>
-<tr class="even">
-<td align="left">Miami</td>
-<td align="right">0.123</td>
-<td align="right">0.459</td>
-<td align="right">-0.127</td>
-<td align="right">0.374</td>
-<td align="right">0.250</td>
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/55/55800e4867c87bf38281043628d2c0dfadd0bf44632b27a9ab20af27a9a728fb.png" style="height:30px;" alt="Miami Hurricanes"></td>
+<td headers="team" class="gt_row gt_left">Miami</td>
+<td headers="off_epa" class="gt_row gt_right">0.123</td>
+<td headers="off_success" class="gt_row gt_right">45.9%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.127</td>
+<td headers="def_success" class="gt_row gt_right">37.4%</td>
+<td headers="net_epa" class="gt_row gt_right">0.250</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Across these 136 FBS teams, the average non-garbage-time snap was
 worth +0.031 EPA, and 42.4% of snaps were successful. Texas Tech had the
 best net EPA per play in 2025. The <code>200</code>-play minimum is
@@ -845,42 +1358,24 @@ IV</a> of the expected points series for how much that matters.</p>
 defense on the other. We flip the defensive axis so that <strong>up and
 to the right is good on both sides of the ball</strong>.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">label_teams</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_head</a></span><span class="op">(</span><span class="va">teams</span>, n <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_tail</a></span><span class="op">(</span><span class="va">teams</span>, n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">teams</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">off_epa</span>, y <span class="op">=</span> <span class="va">def_epa</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">teams</span><span class="op">$</span><span class="va">def_epa</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">teams</span><span class="op">$</span><span class="va">off_epa</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#2c7fb8"</span>, alpha <span class="op">=</span> <span class="fl">0.7</span>, size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_text</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">label_teams</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">team</span><span class="op">)</span>,</span>
-<span>            size <span class="op">=</span> <span class="fl">3</span>, vjust <span class="op">=</span> <span class="op">-</span><span class="fl">0.8</span>, check_overlap <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">teams</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">off_epa</span>, y <span class="op">=</span> <span class="va">def_epa</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">sdvplotR</span><span class="fu">::</span><span class="fu"><a href="https://mrcaseb.github.io/ggpath/reference/geom_lines.html" class="external-link">geom_mean_lines</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x0 <span class="op">=</span> <span class="va">off_epa</span>, y0 <span class="op">=</span> <span class="va">def_epa</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"grey60"</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">sdvplotR</span><span class="fu">::</span><span class="fu"><a href="https://sdvplotR.sportsdataverse.org/reference/geom_sdv_logos.html" class="external-link">geom_sdv_logos</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>team <span class="op">=</span> <span class="va">team</span><span class="op">)</span>, league <span class="op">=</span> <span class="st">"cfb"</span>, width <span class="op">=</span> <span class="fl">0.035</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_reverse</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
 <span>    title    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">season</span>, <span class="st">"FBS team efficiency"</span><span class="op">)</span>,</span>
 <span>    subtitle <span class="op">=</span> <span class="st">"EPA per play on runs and passes, FBS vs FBS, win probability 10-90%"</span>,</span>
 <span>    x        <span class="op">=</span> <span class="st">"Offensive EPA/play (higher is better)"</span>,</span>
 <span>    y        <span class="op">=</span> <span class="st">"Defensive EPA/play allowed (higher on chart is better)"</span>,</span>
-<span>    caption  <span class="op">=</span> <span class="st">"Data: cfbfastR::load_cfb_pbp()"</span></span>
+<span>    caption  <span class="op">=</span> <span class="st">"Data: cfbfastR::load_cfb_pbp() | Logos: sdvplotR"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span></code></pre></div>
-<p><img src="intro_files/figure-html/epa-plot-1.png" class="r-plt" alt="Scatter plot of offensive EPA per play against defensive EPA per play allowed for FBS teams; teams in the upper right are good on both sides of the ball." width="880"></p>
-<p>Want team logos instead of dots? The optional <a href="https://cfbplotR.sportsdataverse.org/" class="external-link"><code>cfbplotR</code></a>
-package adds <code>geom_cfb_logos()</code> (not run when this page is
-built, because the logos are downloaded from external image hosts):</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"cfbplotR"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">teams</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">off_epa</span>, y <span class="op">=</span> <span class="va">def_epa</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">teams</span><span class="op">$</span><span class="va">def_epa</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">teams</span><span class="op">$</span><span class="va">off_epa</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu">cfbplotR</span><span class="fu">::</span><span class="fu"><a href="https://cfbplotR.sportsdataverse.org/reference/geom_cfb_logos.html" class="external-link">geom_cfb_logos</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>team <span class="op">=</span> <span class="va">team</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.035</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_reverse</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">season</span>, <span class="st">"FBS team efficiency"</span><span class="op">)</span>,</span>
-<span>         x <span class="op">=</span> <span class="st">"Offensive EPA/play"</span>, y <span class="op">=</span> <span class="st">"Defensive EPA/play allowed"</span>,</span>
-<span>         caption <span class="op">=</span> <span class="st">"Data: cfbfastR::load_cfb_pbp()"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
+<p><img src="intro_files/figure-html/epa-plot-1.png" class="r-plt" alt="Scatter plot of offensive EPA per play against defensive EPA per play allowed for FBS teams, each drawn as its logo; teams in the upper right are good on both sides of the ball." width="1100"></p>
+<p>The logos come from <a href="https://sdvplotR.sportsdataverse.org/" class="external-link"><code>sdvplotR</code></a>,
+which reads the school names in the data as they are. Swap
+<code><a href="https://sdvplotR.sportsdataverse.org/reference/geom_sdv_logos.html" class="external-link">geom_sdv_logos()</a></code> for <code><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point()</a></code> to draw dots
+instead, or see its <a href="https://sdvplotR.sportsdataverse.org/articles/cfb-viz.html" class="external-link">college
+football article</a> for colors, wordmarks and tables.</p>
 </div>
 <div class="section level2">
 <h2 id="the-core-play-by-play-columns">The core play-by-play columns<a class="anchor" aria-label="anchor" href="#the-core-play-by-play-columns"></a>
@@ -1559,13 +2054,13 @@ and share your work tagged <a href="https://x.com/cfbfastR" class="external-link
 R package in publications, use <code>citation("cfbfastR")</code>,
 or:</p>
 <p>BibTeX Citation</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">cfbfastr</span>,</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="dt">author</span> = {Saiem Gilani and Akshay Easwaran and Jared Lee and Eric Hess},</span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="dt">title</span> = {cfbfastR: Access College Football Play by Play Data},</span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="dt">url</span> = {https://cfbfastR.sportsdataverse.org/},</span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="dt">doi</span> = {10.32614/CRAN.package.cfbfastR},</span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="dt">year</span> = {2026}</span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">cfbfastr</span>,</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="dt">author</span> = {Saiem Gilani and Akshay Easwaran and Jared Lee and Eric Hess},</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="dt">title</span> = {cfbfastR: Access College Football Play by Play Data},</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="dt">url</span> = {https://cfbfastR.sportsdataverse.org/},</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="dt">doi</span> = {10.32614/CRAN.package.cfbfastR},</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="dt">year</span> = {2026}</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="related-sportsdataverse-packages">
@@ -1599,7 +2094,7 @@ college football fourth-down decisions (r-universe)</li>
 <li>
 <a href="https://sdvplotR.sportsdataverse.org/" class="external-link"><strong>sdvplotR</strong></a>
 - team logos, colours and tables for every SportsDataverse league
-(r-universe)</li>
+(CRAN)</li>
 <li>
 <a href="https://sportyR.sportsdataverse.org/" class="external-link"><strong>sportyR</strong></a>
 - playing surfaces, including the college football field (CRAN)</li>
@@ -1625,7 +2120,7 @@ college football fourth-down decisions (r-universe)</li>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.9000.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

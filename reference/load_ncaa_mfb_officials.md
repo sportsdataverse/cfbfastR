@@ -64,8 +64,8 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_officials(2013))
 #> ── NCAA men's football officials (stats.ncaa.org) from the SportsDataverse data 
-#> ℹ Data updated: 2026-12-26 00:42:39 UTC
-#> # A tibble: 11,334 × 5
+#> ℹ Data updated: 2026-12-26 20:07:08 UTC
+#> # A tibble: 11,427 × 5
 #>    contest_id role  official        espn_game_id season
 #>    <chr>      <chr> <chr>           <chr>         <int>
 #>  1 688871     sj    George Plesac   332412116      2013
@@ -78,6 +78,6 @@ Saiem Gilani
 #>  8 688872     sj    Lo Van Pham     332410023      2013
 #>  9 688872     ump   Tim Martin      332410023      2013
 #> 10 688872     line  Andy Warner     332410023      2013
-#> # ℹ 11,324 more rows
+#> # ℹ 11,417 more rows
 # }
 ```

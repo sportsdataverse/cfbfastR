@@ -76,8 +76,8 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_drives(2013))
 #> ── NCAA men's football drives (stats.ncaa.org) from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-26 00:42:37 UTC
-#> # A tibble: 42,185 × 17
+#> ℹ Data updated: 2026-12-26 20:07:06 UTC
+#> # A tibble: 42,221 × 17
 #>    contest_id drive_number quarter period team  start_period start_how
 #>    <chr>             <int>   <int>  <int> <chr>        <int> <chr>    
 #>  1 688871                1       1      1 UCF              1 KO       
@@ -90,7 +90,7 @@ Saiem Gilani
 #>  8 688871                8       2      2 Akron            2 PUNT     
 #>  9 688871                9       2      2 UCF              2 PUNT     
 #> 10 688871               10       2      2 Akron            2 KO       
-#> # ℹ 42,175 more rows
+#> # ℹ 42,211 more rows
 #> # ℹ 10 more variables: start_clock <chr>, start_yard_line <chr>,
 #> #   end_period <int>, end_how <chr>, end_clock <chr>, end_yard_line <chr>,
 #> #   n_plays <int>, yards <int>, espn_game_id <chr>, season <int>

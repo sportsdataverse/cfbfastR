@@ -16,9 +16,10 @@ and download the package.
 if (!requireNamespace('pak', quietly = TRUE)){
   install.packages('pak')
 }
-pak::pak(c("tidyverse", "sportyR"))
+pak::pak(c("tidyverse", "sportyR", "sdvplotR"))
 library(tidyverse)
 library(sportyR)
+library(sdvplotR)
 # cfbfastR is deliberately NOT in the pak() list above. pkgdown and
 # R CMD check render this vignette against the package being built, and
 # installing from CRAN here would overwrite that dev build with the last
@@ -41,7 +42,7 @@ progressr::with_progress({
 tictoc::toc()
 ```
 
-    ## 40.361 sec elapsed
+    ## 34.685 sec elapsed
 
 Next, we’ll need to get the coaching information, so we’ll use the
 `cfbd_coaches` function:
@@ -107,6 +108,11 @@ measures it in yards, so the offense’s own goal line sits at `x = -50`
 and the opponent’s at `x = 50`: a line of scrimmage `yards_to_goal`
 yards from the end zone is at `x = 50 - yards_to_goal`. The field’s
 width carries no information here, so the points are jittered across it.
+Each coach’s last team in these seasons goes in the end zone it defends,
+on a white disc so it shows up on the grass, with
+[`sdvplotR`](https://sdvplotR.sportsdataverse.org/)’s
+[`geom_sdv_logos()`](https://sdvplotR.sportsdataverse.org/reference/geom_sdv_logos.html),
+which reads the school names as they come.
 
 ``` r
 
@@ -118,7 +124,15 @@ big_12_down4 <- down4 |>
   dplyr::filter(coach %in% big_12_coaches) |>
   dplyr::filter(distance <= 5, distance > 0)
 
+# the last team each coach had in these seasons
+big_12_teams <- big_12_down4 |>
+  dplyr::arrange(year) |>
+  dplyr::summarise(school = dplyr::last(offense_play), .by = coach)
+
 geom_football("ncaa") +
+  geom_point(data = big_12_teams, aes(x = -55, y = 0), color = "white", size = 9) +
+  geom_sdv_logos(data = big_12_teams, aes(x = -55, y = 0, team = school),
+                 league = "cfb", width = 0.11) +
   geom_jitter(data = big_12_down4,
               aes(x = 50 - yards_to_goal, y = 0, color = play),
               width = 0, height = 22, size = 1.5) +
@@ -126,15 +140,20 @@ geom_football("ncaa") +
   scale_color_manual(values = c("Go" = "#ffd23f", "FG Attempt" = "#3bceac", "Punt" = "#ee4266")) +
   labs(title = "Big 12 Coaches's Fourth Down Tendencies | CFP Era",
        subtitle = "Fourth and 5 or shorter, at the line of scrimmage. Offense moving left to right.",
-       caption = "Data from @cfbfastR | Field from sportyR | Visualization by Michael Egle (@deceptivespeed_)",
+       caption = "Data from @cfbfastR | Field from sportyR | Logos from sdvplotR | Visualization by Michael Egle (@deceptivespeed_)",
        color = "Decision") +
   theme(legend.position = "top")
 ```
 
-![Ten small college football fields, one per Big 12 head coach, each
-showing that coach's fourth-and-five-or-shorter plays from 2014 to 2020
-as points at the line of scrimmage, coloured by whether the team went
-for it, kicked a field goal or punted, with the offense moving left to
+    ## Warning in geom_point(data = big_12_teams, aes(x = -55, y = 0), color = "white", : All aesthetics have length 1, but the data has 10 rows.
+    ## ℹ Please consider using `annotate()` or provide this layer with data containing
+    ##   a single row.
+
+![Ten small college football fields, one per Big 12 head coach with the
+logo of the coach's school in the left end zone, each showing that
+coach's fourth-and-five-or-shorter plays from 2014 to 2020 as points at
+the line of scrimmage, coloured by whether the team went for it, kicked
+a field goal or punted, with the offense moving left to
 right.](fourth-down-plot-tutorial_files/figure-html/fourth_down_plot-1.png)
 
 ### How makeable were those fourth downs?
@@ -288,7 +307,7 @@ BibTeX Citation
 - [**cfb4th**](https://cfb4th.sportsdataverse.org/) - college football
   fourth-down decisions (r-universe)
 - [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos,
-  colours and tables for every SportsDataverse league (r-universe)
+  colours and tables for every SportsDataverse league (CRAN)
 - [**sportyR**](https://sportyR.sportsdataverse.org/) - playing
   surfaces, including the college football field (CRAN)
 - [**cfbplotR**](https://cfbplotR.sportsdataverse.org/) - college
