@@ -81,7 +81,7 @@ Other CFBD Coaches Functions:
 # \donttest{
   try(cfbd_coaches_tenures(team = "Georgia"))
 #> ── Get coaching tenures from CollegeFootballData.com ───────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-25 23:02:32 UTC
+#> ℹ Data updated: 2026-12-26 00:36:22 UTC
 #> # A tibble: 20 × 20
 #>       id hire_date  start_year end_year effective_start effective_end is_interim
 #>    <int> <chr>           <int>    <int> <lgl>           <lgl>         <lgl>     

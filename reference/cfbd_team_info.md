@@ -85,7 +85,7 @@ Other CFBD Teams:
 # \donttest{
   try(cfbd_team_info(conference = "SEC"))
 #> ── Team information from CollegeFootballData.com ───────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-25 23:04:00 UTC
+#> ℹ Data updated: 2026-12-26 00:38:28 UTC
 #> # A tibble: 16 × 43
 #>    team_id school   mascot abbreviation alt_name1 alt_name2 alt_name3 conference
 #>      <int> <chr>    <chr>  <chr>        <chr>     <chr>     <chr>     <chr>     
@@ -115,7 +115,7 @@ Other CFBD Teams:
 
   try(cfbd_team_info(conference = "Ind"))
 #> ── Team information from CollegeFootballData.com ───────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-25 23:04:00 UTC
+#> ℹ Data updated: 2026-12-26 00:38:28 UTC
 #> # A tibble: 2 × 43
 #>   team_id school    mascot abbreviation alt_name1 alt_name2 alt_name3 conference
 #>     <int> <chr>     <chr>  <chr>        <chr>     <chr>     <chr>     <chr>     
@@ -131,7 +131,7 @@ Other CFBD Teams:
 
   try(cfbd_team_info(year = 2019))
 #> ── Team information from CollegeFootballData.com ───────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-25 23:04:01 UTC
+#> ℹ Data updated: 2026-12-26 00:38:29 UTC
 #> # A tibble: 130 × 43
 #>    team_id school   mascot abbreviation alt_name1 alt_name2 alt_name3 conference
 #>      <int> <chr>    <chr>  <chr>        <chr>     <chr>     <chr>     <chr>     

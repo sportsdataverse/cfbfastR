@@ -77,7 +77,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_team_group_seasons(2024))
 #> ── college football team conference membership by season from the SportsDatavers
-#> ℹ Data updated: 2026-12-25 23:06:35 UTC
+#> ℹ Data updated: 2026-12-26 00:41:40 UTC
 #> # A tibble: 674 × 11
 #>    league season team_id team_id_source team_name   subdivision_id conference_id
 #>    <chr>   <int> <chr>   <chr>          <chr>       <chr>          <chr>        

@@ -152,7 +152,7 @@ Other CFBD Passing:
 # \donttest{
   try(cfbd_passing_plays(year = 2025, week = 1, team = "Texas"))
 #> ── Passing plays data from CollegeFootballData.com ─────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-25 23:02:55 UTC
+#> ℹ Data updated: 2026-12-26 00:36:59 UTC
 #> # A tibble: 128 × 41
 #>      game_id play_id        drive_id season  week season_type offense_id offense
 #>        <int> <chr>          <chr>     <int> <int> <chr>            <int> <chr>  

@@ -91,7 +91,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_injuries(2026))
 #> ── ESPN college football injury reports from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-25 23:06:15 UTC
+#> ℹ Data updated: 2026-12-26 00:41:11 UTC
 #> # A tibble: 327 × 27
 #>    as_of_date league season team_id team_display_name  injury_id athlete_id
 #>    <date>     <chr>   <int>   <int> <chr>                  <int>      <int>
