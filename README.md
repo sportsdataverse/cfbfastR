@@ -294,7 +294,8 @@ Other SportsDataverse packages work directly on `cfbfastR` data:
     r-universe only.
   - [**`sdvplotR`**](https://sdvplotR.sportsdataverse.org/) — team
     logos, colors, headshots and `gt` tables for every SportsDataverse
-    league, `league = "cfb"` included. r-universe only.
+    league, `league = "cfb"` included. CRAN:
+    `install.packages("sdvplotR")`.
   - [**`sportyR`**](https://sportyR.sportsdataverse.org/) — regulation
     playing surfaces for `ggplot2`, including the college football field
     (`geom_football("ncaa")`). CRAN: `install.packages("sportyR")`.
@@ -305,7 +306,7 @@ The r-universe packages install with:
 
 ``` r
 install.packages(
-  c("cfb4th", "sdvplotR", "cfbplotR"),
+  c("cfb4th", "cfbplotR"),
   repos = c("https://sportsdataverse.r-universe.dev", getOption("repos"))
 )
 ```

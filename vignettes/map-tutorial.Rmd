@@ -68,7 +68,7 @@ top_recs_co_2021 <- co_2021 |>
   dplyr::mutate( #mutate creates new variables within a dataframe
     latitude = as.double(hometown_info_latitude), 
     longitude = as.double(hometown_info_longitude)) |> 
-  dplyr::select(name, latitude, longitude, state_province) |> #This just selects the columns we care about
+  dplyr::select(name, latitude, longitude, state_province, committed_to) |> #This just selects the columns we care about
   dplyr::distinct() #this is to get rid of duplicate names
 
 ```
@@ -120,11 +120,25 @@ ggplot()+
 
 Now this plot is a little busy, and eagle eyed readers will notice that several names are missing from this plot. This is because there are more overlaps than `ggrepel`'s algorithm can handle. This can be adjusted but it gets busier. Consider the task to improve this plot and make it more readable your homework! 
 
+One more thing we can put on the map is where they ended up. `cfbd_recruiting_player()` has a `committed_to` column with the school each recruit picked, and the [`sdvplotR`](https://sdvplotR.sportsdataverse.org/) package has a `geom_sdv_logos()` geom which turns a school's name into its logo. So instead of a dot for each hometown we get the winner of that recruitment!
+
+```{r ggplot_logos, warning = FALSE, fig.width = 10, fig.height = 7, fig.alt = "A map of the continental United States with the logo of the school each 5 star recruit from the class of 2021 committed to, placed at the recruit's hometown."}
+#install.packages('sdvplotR')
+library(sdvplotR)
+
+ggplot()+
+  geom_polygon(data = cont_48, mapping = aes(x = long, y = lat, group = group), color = 'white', fill = 'grey90')+
+  geom_sdv_logos(data = dplyr::filter(top_recs_co_2021, !is.na(committed_to)), mapping = aes(x = longitude, y = latitude, team = committed_to), league = "cfb", width = 0.04)+
+  coord_map(projection = 'albers', lat0 = 39, lat1 = 45)
+
+```
+
 What have we learned in this section? 
 1. How to load in recruiting class data using the `cfbd_recruiting_player()` function in the `cfbfastR` package
 2. How to use some basic `dplyr`data wrangling functions in `mutate`, `filter`, and `select`
 3. How to use basic `ggplot2`commands 
 4. How to use the `urbnmapr` package to easily create maps
+5. How to use the `sdvplotR` package to draw school logos instead of dots
 
 ## Which States Have the Most FBS Recruits Recently?
 
@@ -307,7 +321,7 @@ BibTeX Citation
 -   [**oddsapiR**](https://oddsapiR.sportsdataverse.org/) - betting odds
 -   [**cfbseedR**](https://cfbseedR.sportsdataverse.org/) - college football season and playoff simulation (CRAN)
 -   [**cfb4th**](https://cfb4th.sportsdataverse.org/) - college football fourth-down decisions (r-universe)
--   [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos, colours and tables for every SportsDataverse league (r-universe)
+-   [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos, colours and tables for every SportsDataverse league (CRAN)
 -   [**sportyR**](https://sportyR.sportsdataverse.org/) - playing surfaces, including the college football field (CRAN)
 -   [**cfbplotR**](https://cfbplotR.sportsdataverse.org/) - college football logos and colours (r-universe)
 -   [**sportsdataverse-py**](https://py.sportsdataverse.org/) - the Python package
