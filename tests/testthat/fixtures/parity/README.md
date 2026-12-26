@@ -54,8 +54,8 @@ game; play `id` is the ESPN play id):
   the gate fails. The test feeds sdv-py's final `pass` to the R helper, so it checks the patterns
   under sdv-py's gate, not cfbfastR's own `pass` flag; `pass_flag_oracle.parquet` covers that. Captured 2026-12-15 from sdv-py `ebb9d9fd88c`
   with polars 2.2.0. `test-parity_air_yards.R`. Re-capture with
-  `data-raw/parity_pass_direction_oracle.py` (env `SDV_PY_ROOT`, default the droplet's
-  `/mnt/sdv_repos/sportsdataverse-py`, on Windows the local `sdv-py` checkout; `CFB_PBP_DIR`); do not
+  `data-raw/parity_pass_direction_oracle.py` (set `SDV_PY_ROOT` to your sdv-py checkout
+  and `CFB_PBP_DIR` to the folder of `play_by_play_<season>.parquet`); do not
   hand-edit the parquet.
 - `pass_flag_oracle.parquet` — 834 rows of the 2025 `espn_cfb_pbp` release, with sdv-py's own flags:
   every Penalty-typed row whose text says "pass complete" (`family = "penalty_completion"`, 742
@@ -170,8 +170,8 @@ Games: the 56 offline fixture games in `fixture_games.json` (2004-2025) plus fiv
 whose vendor text abbreviation differs from ESPN's (`TA&M-SC` 401752772, `UNLV-HAW` 401760418,
 `CCU-GAST` 401761645, `LIB-DEL` 401757293, `NDSU-JVST` 401864577) — the case sdv-py #418 fixed.
 
-Re-capture: `python data-raw/parity_airyards_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON` override the
-default droplet paths); do not hand-edit the parquet.
+Re-capture: `python data-raw/parity_airyards_oracle.py` (set `SDV_PY_ROOT` to your sdv-py checkout
+and `CFB_RAW_JSON` to the folder of raw game JSON); do not hand-edit the parquet.
 
 `amp0_oracle.csv` — captured 2026-09-30 from sportsdataverse-py `71a8f0863` (#636, #638, #639), same offline
 pipeline as above, for eight games (401752671, 400559176, 400548315, 400787459, 400869264,
