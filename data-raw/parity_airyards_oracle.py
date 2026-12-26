@@ -46,8 +46,8 @@ Games: the 56 offline fixture games in `fixture_games.json` (2004-2025) plus fiv
 whose vendor text abbreviation differs from ESPN's (`TA&M-SC` 401752772, `UNLV-HAW` 401760418,
 `CCU-GAST` 401761645, `LIB-DEL` 401757293, `NDSU-JVST` 401864577) — the case sdv-py #418 fixed.
 
-Re-capture: `python data-raw/parity_airyards_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON` override the
-default droplet paths); do not hand-edit the parquet."""
+Re-capture: `python data-raw/parity_airyards_oracle.py` (set `SDV_PY_ROOT` to your sdv-py checkout
+and `CFB_RAW_JSON` to the folder of raw game JSON); do not hand-edit the parquet."""
 # replace only this oracle's section; the README also documents the other oracles
 readme = OUT / 'README.md'
 text = readme.read_text(encoding='utf-8') if readme.exists() else '# Parity oracles\n\n'

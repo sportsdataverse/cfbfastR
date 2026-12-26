@@ -3,7 +3,7 @@
 Real ESPN response bodies for the offline tests in `test-error_handling_espn.R`, stored gzipped and
 unmodified. Game 401862844 is Navy vs Army on 2026-12-12, still scheduled when captured: ESPN has no
 win probability, per-team statistics, leaders, records or roster for it yet. Event 1 does not exist.
-site.api.espn.com was fetched through a residential proxy (it answers this repo's droplet with an
+site.api.espn.com was fetched through a residential proxy (it can answer data-center addresses with an
 Akamai 403); sports.core.api.espn.com directly.
 
 | File | Request | HTTP | JSON bytes | md5 of the JSON | Captured |
