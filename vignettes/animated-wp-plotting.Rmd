@@ -41,10 +41,10 @@ library(sdvplotR)
 library(cfbfastR)
 ```
 
-sdvplotR is not on CRAN; install it from the SportsDataverse r-universe:
+sdvplotR is on CRAN:
 
 ```{r install_sdvplotR, eval = FALSE}
-install.packages("sdvplotR", repos = c("https://sportsdataverse.r-universe.dev", getOption("repos")))
+install.packages("sdvplotR")
 ```
 
 ## cfbfastR
@@ -526,7 +526,7 @@ BibTeX Citation
 -   [**oddsapiR**](https://oddsapiR.sportsdataverse.org/) - betting odds
 -   [**cfbseedR**](https://cfbseedR.sportsdataverse.org/) - college football season and playoff simulation (CRAN)
 -   [**cfb4th**](https://cfb4th.sportsdataverse.org/) - college football fourth-down decisions (r-universe)
--   [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos, colours and tables for every SportsDataverse league (r-universe)
+-   [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos, colours and tables for every SportsDataverse league (CRAN)
 -   [**sportyR**](https://sportyR.sportsdataverse.org/) - playing surfaces, including the college football field (CRAN)
 -   [**cfbplotR**](https://cfbplotR.sportsdataverse.org/) - college football logos and colours (r-universe)
 -   [**sportsdataverse-py**](https://py.sportsdataverse.org/) - the Python package

@@ -70,8 +70,8 @@ install.packages("cfbfastR")
 if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak")
 pak::pak("sportsdataverse/cfbfastR")
 
-# the examples on this page also use dplyr and ggplot2
-install.packages(c("dplyr", "ggplot2"))
+# the examples on this page also use dplyr, ggplot2, gt and sdvplotR (team logos)
+install.packages(c("dplyr", "ggplot2", "gt", "sdvplotR"))
 ```
 
 Then load the packages at the top of every script:
@@ -247,10 +247,18 @@ teams <- offense |>
   dplyr::arrange(dplyr::desc(net_epa))
 
 teams |>
-  dplyr::select(team, off_epa, off_success, def_epa, def_success, net_epa) |>
   dplyr::slice_head(n = 10) |>
-  knitr::kable(digits = 3, col.names = c("Team", "Off EPA/play", "Off success",
-                                         "Def EPA/play", "Def success", "Net EPA/play"))
+  dplyr::mutate(logo = team) |>
+  dplyr::select(logo, team, off_epa, off_success, def_epa, def_success, net_epa) |>
+  gt::gt() |>
+  sdvplotR::gt_sdv_logos(columns = logo, league = "cfb") |>
+  gt::cols_label(
+    logo = "", team = "Team", off_epa = "Off EPA/play", off_success = "Off success",
+    def_epa = "Def EPA/play", def_success = "Def success", net_epa = "Net EPA/play"
+  ) |>
+  gt::fmt_number(c(off_epa, def_epa, net_epa), decimals = 3) |>
+  gt::fmt_percent(c(off_success, def_success), decimals = 1) |>
+  sdvplotR::gt_theme_sdv()
 ```
 
 ```{r summary-facts, include=FALSE}
@@ -278,47 +286,26 @@ The classic team-efficiency chart puts offense on one axis and defense on the
 other. We flip the defensive axis so that **up and to the right is good on both
 sides of the ball**.
 
-```{r epa-plot, fig.alt="Scatter plot of offensive EPA per play against defensive EPA per play allowed for FBS teams; teams in the upper right are good on both sides of the ball."}
-label_teams <- dplyr::bind_rows(
-  dplyr::slice_head(teams, n = 8),
-  dplyr::slice_tail(teams, n = 4)
-)
-
+```{r epa-plot, fig.width=10, fig.height=8, fig.alt="Scatter plot of offensive EPA per play against defensive EPA per play allowed for FBS teams, each drawn as its logo; teams in the upper right are good on both sides of the ball."}
 ggplot(teams, aes(x = off_epa, y = def_epa)) +
-  geom_hline(yintercept = mean(teams$def_epa), linetype = "dashed", colour = "grey60") +
-  geom_vline(xintercept = mean(teams$off_epa), linetype = "dashed", colour = "grey60") +
-  geom_point(colour = "#2c7fb8", alpha = 0.7, size = 2) +
-  geom_text(data = label_teams, aes(label = team),
-            size = 3, vjust = -0.8, check_overlap = TRUE) +
+  sdvplotR::geom_mean_lines(aes(x0 = off_epa, y0 = def_epa), colour = "grey60", linetype = "dashed") +
+  sdvplotR::geom_sdv_logos(aes(team = team), league = "cfb", width = 0.035) +
   scale_y_reverse() +
   labs(
     title    = paste(season, "FBS team efficiency"),
     subtitle = "EPA per play on runs and passes, FBS vs FBS, win probability 10-90%",
     x        = "Offensive EPA/play (higher is better)",
     y        = "Defensive EPA/play allowed (higher on chart is better)",
-    caption  = "Data: cfbfastR::load_cfb_pbp()"
+    caption  = "Data: cfbfastR::load_cfb_pbp() | Logos: sdvplotR"
   ) +
   theme_minimal(base_size = 12)
 ```
 
-Want team logos instead of dots? The optional
-[`cfbplotR`](https://cfbplotR.sportsdataverse.org/) package adds
-`geom_cfb_logos()` (not run when this page is built, because the logos are
-downloaded from external image hosts):
-
-```{r logos, eval=FALSE}
-if (requireNamespace("cfbplotR", quietly = TRUE)) {
-  ggplot(teams, aes(x = off_epa, y = def_epa)) +
-    geom_hline(yintercept = mean(teams$def_epa), linetype = "dashed", colour = "grey60") +
-    geom_vline(xintercept = mean(teams$off_epa), linetype = "dashed", colour = "grey60") +
-    cfbplotR::geom_cfb_logos(aes(team = team), width = 0.035) +
-    scale_y_reverse() +
-    labs(title = paste(season, "FBS team efficiency"),
-         x = "Offensive EPA/play", y = "Defensive EPA/play allowed",
-         caption = "Data: cfbfastR::load_cfb_pbp()") +
-    theme_minimal(base_size = 12)
-}
-```
+The logos come from [`sdvplotR`](https://sdvplotR.sportsdataverse.org/), which
+reads the school names in the data as they are. Swap `geom_sdv_logos()` for
+`geom_point()` to draw dots instead, or see its
+[college football article](https://sdvplotR.sportsdataverse.org/articles/cfb-viz.html)
+for colors, wordmarks and tables.
 
 ## The core play-by-play columns
 
@@ -552,7 +539,7 @@ BibTeX Citation
 -   [**oddsapiR**](https://oddsapiR.sportsdataverse.org/) - betting odds
 -   [**cfbseedR**](https://cfbseedR.sportsdataverse.org/) - college football season and playoff simulation (CRAN)
 -   [**cfb4th**](https://cfb4th.sportsdataverse.org/) - college football fourth-down decisions (r-universe)
--   [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos, colours and tables for every SportsDataverse league (r-universe)
+-   [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos, colours and tables for every SportsDataverse league (CRAN)
 -   [**sportyR**](https://sportyR.sportsdataverse.org/) - playing surfaces, including the college football field (CRAN)
 -   [**cfbplotR**](https://cfbplotR.sportsdataverse.org/) - college football logos and colours (r-universe)
 -   [**sportsdataverse-py**](https://py.sportsdataverse.org/) - the Python package
