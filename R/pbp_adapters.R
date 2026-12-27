@@ -233,18 +233,22 @@
 
 # TRUE on the row of each 2nd and 4th quarter that is the automatic two-minute timeout. ESPN logs it as
 # "Timeout <team>". It stops the clock at the first dead ball at or under 2:00, so it is the quarter's first
-# timeout from 2:00 down to 1:50, unless an earlier play already started inside that window. Port of sdv-py's
-# `_two_minute_timeout()`.
+# timeout from 2:00 down to 1:50, unless an earlier play already ended inside that window. A snap whose text starts
+# at or under 2:00 ("(1:55) ...") at the timeout's own clock shows the stop came before it and the feed left it out.
+# Port of sdv-py's `_two_minute_timeout()`.
 .two_minute_timeout <- function(period, type, text, clock, season) {
   automatic <- rep(FALSE, length(text))
   if (is.null(clock) || !isTRUE(as.numeric(season) >= .TWO_MINUTE_TIMEOUT_FROM)) return(automatic)
   mmss <- stringr::str_match(clock, "^(\\d+):(\\d+)")
   left <- 60 * as.numeric(mmss[, 2]) + as.numeric(mmss[, 3])
+  late_snap <- grepl("^\\(0?(?:1:[0-5]\\d|2:00)\\)", text, perl = TRUE)
   stop_row <- type %in% "Timeout" | grepl("^two[- ]minute timeout", text, ignore.case = TRUE)
   for (q in c(2, 4)) {
     near <- which(period == q & left >= 110 & left <= 120)
-    first <- near[left[near] == max(left[near], -Inf) & stop_row[near]]
-    automatic[first[1]] <- length(first) > 0
+    first <- near[left[near] == max(left[near], -Inf) & stop_row[near]][1]
+    if (is.na(first)) next
+    past_break <- left[first] < 120 && any(left[near[near < first & late_snap[near]]] == left[first])
+    automatic[first] <- !past_break
   }
   automatic
 }
@@ -288,6 +292,9 @@
 #'   or `NA` applies the rules through 2023.
 #' @param clock Per-play clock ("1:56"), for the two-minute timeout; `NULL`
 #'   leaves that rule out.
+#' @param wallclock Per-play ISO 8601 wall-clock stamps, or `NULL`. ESPN can name
+#'   one team on the two-minute timeout and again on that team's own timeout
+#'   right after it; the second row is a repeat unless two minutes passed.
 #' @return A data frame: `home_called`, `away_called` (logical),
 #'   `start_home`, `start_away`, `end_home`, `end_away` (timeouts remaining) and
 #'   `window` (1 / 2 for the halves, the overtime period after).
@@ -297,7 +304,8 @@
                            home_abbr, home_location, home_name,
                            away_abbr, away_location, away_name,
                            drive_id = NULL, drive_start_yard_line = NULL,
-                           drive_start_period = NULL, season = NULL, clock = NULL) {
+                           drive_start_period = NULL, season = NULL, clock = NULL,
+                           wallclock = NULL) {
   n <- length(text)
   first <- function(x) if (length(x)) as.character(x[[1]]) else NA_character_
   ha <- first(home_abbr); hl <- first(home_location); hn <- first(home_name)
@@ -364,6 +372,13 @@
   allotted <- ifelse(period <= 4, 3, 1)
   repeated <- c(FALSE, utils::tail(text, -1L) == utils::head(text, -1L))[seq_len(n)]
   repeated[is.na(repeated)] <- FALSE
+  own <- which(automatic) + 1L # the row after a two-minute timeout
+  own <- own[own <= n]
+  if (length(wallclock) && length(own)) {
+    wall <- as.POSIXct(sub("Z$", "", wallclock), format = "%Y-%m-%dT%H:%M:%OS", tz = "UTC")
+    waited <- as.numeric(wall[own]) - as.numeric(wall[own - 1L])
+    repeated[own[which(waited >= 120 & period[own] == period[own - 1L])]] <- FALSE
+  }
   used <- function(called) as.integer(called & !repeated)
   remaining <- function(u, before) {
     spent <- stats::ave(u, window, FUN = cumsum)
@@ -598,7 +613,8 @@
     drive_start_period = opt("drive_start_period"), season = season,
     clock = if (all(c("clock_minutes", "clock_seconds") %in% names(df))) {
       paste0(df$clock_minutes[ord], ":", df$clock_seconds[ord])
-    }
+    },
+    wallclock = opt("wallclock") %||% opt("plays_wallclock")
   )
   to[ord, ] <- to
   df$timeout_window <- to$window

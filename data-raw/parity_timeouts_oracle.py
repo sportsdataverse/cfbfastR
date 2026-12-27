@@ -59,6 +59,10 @@ GAMES = [
     401628455,  # 2024 two automatic two-minute timeouts, one at 1:56: charged to nobody
     401856682,  # 2026 the same, with a real team timeout at 1:54 after one of them
     401858426,  # 2026 the same, one under each team's name
+    401856742,  # 2026 a snap after 2:00 shows the stop already passed: the timeout is a team's
+    401856759,  # 2026 "Timeout Florida" twice at 2:00, four minutes apart: the stop, then Florida's own
+    401862776,  # 2026 the same for UAB
+    401866408,  # 2026 the same words again after 12 seconds: one row filed twice
     401866418,  # 2026 an "End of OT." row sharing the next period's first number
 ]
 COLS = {
@@ -67,6 +71,7 @@ COLS = {
     "type.text": "type",
     "text": "text",
     "clock.displayValue": "clock",
+    "wallclock": "wallclock",
     "start.is_home": "start_is_home",
     "drive.id": "drive_id",
     "drive.start.yardLine": "drive_start_yard_line",
