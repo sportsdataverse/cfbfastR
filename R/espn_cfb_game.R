@@ -6376,6 +6376,8 @@ espn_cfb_pbp_v2 <- function(game_id,
           plays_stat_yardage           = .data$stat_yardage,
           plays_start_yard_line        = .data$start_yard_line,
           plays_clock_display_value    = .data$clock,
+          # tells a team's own timeout from a repeat of the two-minute stop's row
+          wallclock                    = if ("wallclock" %in% names(adapter)) .data$wallclock else NA_character_,
           plays_start_team_id          = .data$start_team_id,
           plays_home_score             = .data$home_score,
           plays_away_score             = .data$away_score,

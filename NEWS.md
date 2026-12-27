@@ -12,6 +12,10 @@ outputs from the two releases.
   drive boundaries, EPA and WPA. A timeout between the final snap and the
   closing marker no longer hides the result of the game. The legacy ESPN
   engine also recognizes full team names when charging a timeout.
+* From 2024 the automatic timeout at two minutes in the second and fourth
+  quarters no longer counts against a team. ESPN lists it as a timeout of one
+  of the two teams, so that team had one too few left until the half ended,
+  which win probability reads. This is sportsdataverse-py's rule.
 
 ## Fumbles, returned punts and wiped-out plays as in sportsdataverse-py
 
