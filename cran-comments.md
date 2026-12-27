@@ -95,8 +95,12 @@ This is a minor release (3.0.0 -> 3.1.0). It:
 
 ## Test environments
 
-All but the offline check are on commit 95345bb9, which differs from the
-submitted commit only in this file.
+**Stale: the play-by-play engine and several help pages changed after these
+checks (2026-12-14 to 2026-12-26). `R CMD check --as-cran --run-donttest` on
+Linux with R 4.5.3 (no manual) gave 0 errors, 0 warnings and the URL note of a
+machine GitHub refuses on 2026-12-26; re-run them all on the submitted commit.**
+
+All but the offline check are on commit 95345bb9.
 
 * local Windows 10 x64 (build 19045), R 4.6.0 ucrt, 2026-12-11 (US Eastern):
   `R CMD check --as-cran --run-donttest --timings` on the `R CMD build`
