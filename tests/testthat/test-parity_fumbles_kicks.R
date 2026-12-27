@@ -1,4 +1,4 @@
-### Fourteen real games replayed through the engine beside sdv-py: fumbles and who
+### Fifteen real games replayed through the engine beside sdv-py: fumbles and who
 ### recovered them, kicks and touchdowns a flag wiped out, plays with no text.
 ###
 ### fumbles_kicks_feed.parquet is the frame espn_cfb_pbp_v2() hands to .run_epa_wpa(),
@@ -37,7 +37,7 @@ same <- function(a, b) {
 
 test_that("types, flags, yards and the teams of a fumble are sdv-py's on every play", {
   x <- replayed()
-  expect_equal(nrow(x$o), 2584L)
+  expect_equal(nrow(x$o), 2768L)
   expect_false(anyNA(x$r$id_play))
   for (nm in c("play_type", "rush", "pass", "punt", "fumble_vec", "downs_turnover", "kickoff_tb", "kickoff_oob",
                "punt_oob", "kickoff_fair_catch", "fg_made", "yds_rushed", "yds_punted", "is_turnover",
@@ -46,7 +46,9 @@ test_that("types, flags, yards and the teams of a fumble are sdv-py's on every p
       # typed "(Own)" by the feed though UTSA recovered; the rows after it are out of order
       play_type = "401426553102897801",
       # "Team fumbled, recovered by Elijah Holyfield, run for 1 yd": the run's yard, which sdv-py leaves out
-      yds_rushed = "401012295102988901", character(0))
+      yds_rushed = "401012295102988901",
+      # "TURNOVER ON DOWNS" after a fumble out of bounds, which sdv-py does not flag
+      downs_turnover = "401856671822", character(0))
     bad <- setdiff(x$o$id_play[!same(x$r[[nm]], x$o[[nm]])], known)
     expect_equal(bad, character(0), info = nm)
   }
@@ -91,6 +93,36 @@ test_that("a fumble out of the end zone gives up two points", {
   i <- match("401856875526", x$o$id_play)
   expect_equal(x$r$play_type[i], "Fumble")
   expect_equal(x$r$ep_after[i], -2)
+})
+
+test_that("a fumble out of bounds short on fourth down is lost on downs", {
+  x <- replayed()
+  i <- match("401856671822", x$o$id_play)
+  expect_equal(x$r$downs_turnover[i], 1)
+  # the other team takes over at its own 4
+  expect_equal(x$r$yards_to_goal_end[i], 96)
+  expect_lt(x$r$EPA[i], 0)
+})
+
+test_that("a returned punt that ends in a safety is a punt safety", {
+  skip_on_cran()
+  skip_if_not_installed("arrow")
+  # no banked game holds one, so a real returned punt's text gets the word
+  f <- as.data.frame(arrow::read_parquet(test_path("fixtures", "parity", "fumbles_kicks_feed.parquet")))
+  g <- f[f$game_id == "401856875", ]
+  i <- which(g$play_type == "Punt Return")[1]
+  g$play_text[i] <- paste0(g$play_text[i], " SAFETY, clock 08:34")
+  d <- .pbp_ensure_play_order(g) |> penalty_detection() |> .penalty_enforcement() |> .pbp_add_play_counts() |>
+    .pbp_clean_pbp_dat(season = 2026)
+  j <- match(g$id_play[i], d$id_play)
+  expect_equal(d$play_type[j], "Punt (Safety)")
+  expect_equal(d$scoring_play[j], 1)
+})
+
+test_that("a recoverer's whole name is looked up before the name without its first word", {
+  sides <- c("john paul jones" = "home", "paul jones" = "away")
+  expect_equal(.box_recoverer_side("John Paul Jones at the MICH 30", sides), "home")
+  expect_equal(.box_recoverer_side("MICH Paul Jones at the MICH 30", sides), "away")
 })
 
 test_that("each team's timeouts are sdv-py's on every play", {

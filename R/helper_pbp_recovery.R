@@ -140,7 +140,8 @@ NULL
   words <- strsplit(.re_group(paste0(tail, " "), paste0("(", .recoverer_run_re, ")")), "\\s+")[[1]]
   if (length(words) < 2L || anyNA(words)) return(NA_character_)
   for (k in length(words):2) {
-    for (cand in list(words[2:k], words[1:k])) {
+    # the whole run before the one without its first word, which may be the team's code
+    for (cand in list(words[1:k], words[2:k])) {
       side <- unname(box_sides[.norm_player_name(paste(cand, collapse = " "))])
       if (!is.na(side)) return(side)
     }

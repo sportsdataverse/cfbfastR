@@ -348,7 +348,7 @@
       "Safety", .data$play_type
       ),
       play_type = ifelse(.data$kickoff_safety == 1, "Kickoff (Safety)", .data$play_type),
-      play_type = ifelse(.data$punt_safety == 1, paste0(.data$play_type, " (Safety)"), .data$play_type),
+      play_type = ifelse(.data$punt_safety == 1, paste0(sub("Punt Return", "Punt", .data$play_type), " (Safety)"), .data$play_type),
       play_type = ifelse(.data$penalty_safety == 1, paste0(.data$play_type, " (Safety)"), .data$play_type),
       # NB: literals are quoted to preserve character type. The legacy used
       # unquoted numeric literals here, which forced an `ifelse` type coercion
@@ -427,8 +427,9 @@
       turnover_vec = ifelse(.data$play_type %in% turnover_vec, 1, 0),
       offense_score_play = ifelse(.data$play_type %in% offense_score_vec, 1, 0),
       defense_score_play = ifelse(.data$play_type %in% defense_score_vec, 1, 0),
-      # ESPN's "Fumble" (no recovery) is none, as sdv-py: its yards are the feed's 0
-      downs_turnover = ifelse((.data$play_type %in% setdiff(normalplay, "Fumble")) &
+      # ESPN's "Fumble" (no recovery) states 0 yards for some gains: only where the ball went over
+      downs_turnover = ifelse((.data$play_type %in% setdiff(normalplay, "Fumble") |
+        (.data$play_type %in% "Fumble" & .data$change_of_pos_team %in% 1 & .data$safety == 0)) &
         (.data$yards_gained < .data$distance) & (.data$down == 4) &
         !(.data$penalty_1st_conv), 1, 0),
       #-- Touchdowns----

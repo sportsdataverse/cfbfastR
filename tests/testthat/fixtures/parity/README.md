@@ -468,10 +468,10 @@ published 2026-12-01, before that split, which has none of the four. The injurie
 rows of the published `espn_cfb_injuries` 2026 asset. Re-capture from sdv-py; do not hand-edit them.
 
 `fumbles_kicks_feed.parquet`, `fumbles_kicks_box_teams.csv.gz` and `fumbles_kicks_oracle.parquet` — captured
-2026-12-26 offline from the banked ESPN summaries of 14 games of 2014 to 2026 in cfbfastR-cfb-raw
+2026-12-26 offline from the banked ESPN summaries of 15 games of 2014 to 2026 in cfbfastR-cfb-raw
 (`cfb/json/raw/`; `data-raw/parity_fumbles_kicks_oracle.py` lists them and says why each); they drive
-`test-parity_fumbles_kicks.R`. The feed (2,643 rows) is the frame `espn_cfb_pbp_v2(epa_wpa = TRUE)` hands to
-`.run_epa_wpa()`; the box teams are the players each box score lists for one team only. The oracle (2,584 plays) is
+`test-parity_fumbles_kicks.R`. The feed (2,832 rows) is the frame `espn_cfb_pbp_v2(epa_wpa = TRUE)` hands to
+`.run_epa_wpa()`; the box teams are the players each box score lists for one team only. The oracle (2,768 plays) is
 sportsdataverse-py `99b433a5` with polars 2.2.0: play type, flags, yards, who fumbled and recovered, timeouts and EPA.
 Before the port cfbfastR differed on 15 types, 31 recovering teams and 24 punts of these plays. Re-capture: `python
 data-raw/parity_fumbles_kicks_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`), then `Rscript
