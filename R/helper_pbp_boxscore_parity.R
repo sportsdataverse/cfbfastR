@@ -235,8 +235,20 @@
 #'   }
 #'
 #'   The spread is era, not quality: the corpus deliberately spans 2004-2025 and
-#'   ESPN's early play text carries almost no yardage detail, so a pooled floor
-#'   is loose by construction. Their job is to catch a *regression* -- a producer
+#'   ESPN's early play text carries almost no yardage detail, so the `all` floor
+#'   is loose by construction. `pre_2014` and `from_2014` hold each era to its own
+#'   rate, as sdv-py does by season (measured 2026-12-26 over 40 and 68 team-games):
+#'
+#'   \preformatted{
+#'                 pre_2014 from_2014                  pre_2014 from_2014
+#'   completions      0.775     0.868    rush_yds         0.075     0.456
+#'   interceptions    0.950     0.985    pass_yds         0.225     0.691
+#'   fumbles_lost     0.750     0.721    penalties        0.175     0.765
+#'   turnovers        0.700     0.706    penalty_yds      0.075     0.662
+#'   rush_att         0.500     0.750
+#'   }
+#'
+#'   Their job is to catch a *regression* -- a producer
 #'   or parser change moving parity backwards -- not to certify accuracy.
 #'
 #'   Penalties were 0.111 / 0.093 while the aggregate counted declined and
@@ -248,13 +260,16 @@
 #' @keywords internal
 #' @noRd
 .pbp_boxscore_parity_floors <- list(
-  completions   = 0.78,
-  interceptions = 0.92,
-  fumbles_lost  = 0.68,
-  turnovers     = 0.65,
-  rush_att      = 0.60,
-  rush_yds      = 0.26,
-  pass_yds      = 0.46,
-  penalties     = 0.49,
-  penalty_yds   = 0.39
+  all = c(
+    completions = 0.78, interceptions = 0.92, fumbles_lost = 0.68, turnovers = 0.65, rush_att = 0.60,
+    rush_yds = 0.26, pass_yds = 0.46, penalties = 0.49, penalty_yds = 0.39
+  ),
+  pre_2014 = c(
+    completions = 0.72, interceptions = 0.90, fumbles_lost = 0.70, turnovers = 0.65, rush_att = 0.45,
+    rush_yds = 0.02, pass_yds = 0.17, penalties = 0.12, penalty_yds = 0.02
+  ),
+  from_2014 = c(
+    completions = 0.81, interceptions = 0.93, fumbles_lost = 0.67, turnovers = 0.65, rush_att = 0.70,
+    rush_yds = 0.40, pass_yds = 0.64, penalties = 0.71, penalty_yds = 0.61
+  )
 )

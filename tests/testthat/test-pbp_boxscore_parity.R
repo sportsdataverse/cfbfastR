@@ -22,7 +22,7 @@ skip_if_no_fixture <- function() {
   testthat::skip_if_not_installed("arrow")
 }
 
-measured <- function() {
+measured <- function(seasons = 2004:2100) {
   p <- as.data.frame(arrow::read_parquet(pbp_path))
   b <- as.data.frame(arrow::read_parquet(box_path))
   # The box counts accepted fouls, charged to the penalized team: the golden
@@ -41,7 +41,8 @@ measured <- function() {
   b$game_id <- as.character(b$fixture_game_id)
   b$fixture_game_id <- NULL
   b$team_key <- as.character(b$team_key)
-  .pbp_boxscore_parity(.pbp_boxscore_aggregate(p), b)
+  agg <- .pbp_boxscore_aggregate(p)
+  .pbp_boxscore_parity(agg[agg$season %in% seasons, ], b)
 }
 
 test_that("the aggregation encodes the three NCAA conventions", {
@@ -108,20 +109,21 @@ test_that("an empty frame yields the documented schema, not an error", {
 test_that("parity against ESPN's own box clears the measured floors", {
   testthat::skip_on_cran()
   skip_if_no_fixture()
-  m <- measured()
-  expect_gt(nrow(m), 0L)
-
-  # Floors measured 2026-08-19 (penalties 2026-12-16) over the 60-game fixture corpus (2004-2025, so
-  # they are deliberately loose -- the pre-2014 games drag the yardage stats
-  # down hard). Raise them only after confirming a parity CHANGE is an
-  # improvement; never lower one to silence a regression you have not explained.
-  floors <- .pbp_boxscore_parity_floors
-  for (i in seq_len(nrow(m))) {
-    st <- m$stat[i]
-    if (!st %in% names(floors)) next
-    expect_gte(m$rate[i], floors[[st]],
-               label = paste0(st, " parity ", round(m$rate[i], 3),
-                              " (n=", m$n[i], ")"))
+  # Floors measured 2026-08-19 (penalties 2026-12-16, by era 2026-12-26) over the
+  # 60-game fixture corpus. The pooled ones are loose, since the pre-2014 games drag
+  # the yardage stats down hard; each era is also held to its own. Raise them only
+  # after confirming a parity CHANGE is an improvement; never lower one to silence a
+  # regression you have not explained.
+  eras <- list(all = 2004:2100, pre_2014 = 2004:2013, from_2014 = 2014:2100)
+  expect_named(.pbp_boxscore_parity_floors, names(eras))
+  for (era in names(eras)) {
+    m <- measured(eras[[era]])
+    floors <- .pbp_boxscore_parity_floors[[era]]
+    expect_setequal(m$stat, names(floors))
+    for (i in seq_len(nrow(m))) {
+      expect_gte(m$rate[i], floors[[m$stat[i]]],
+                 label = paste0(m$stat[i], " parity, ", era, ": ", round(m$rate[i], 3), " (n=", m$n[i], ")"))
+    }
   }
 })
 
