@@ -120,7 +120,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_pbp(2013))
 #> ── NCAA men's football play-by-play (stats.ncaa.org) from the SportsDataverse da
-#> ℹ Data updated: 2026-12-26 20:07:11 UTC
+#> ℹ Data updated: 2026-12-27 20:23:24 UTC
 #> # A tibble: 344,180 × 76
 #>    contest_id drive_number play_number offense drive_result drive_scored  down
 #>    <chr>             <int>       <int> <chr>   <chr>        <lgl>        <int>

@@ -14,6 +14,50 @@ model notes below before mixing outputs from the two releases.
   drive boundaries, EPA and WPA. A timeout between the final snap and
   the closing marker no longer hides the result of the game. The legacy
   ESPN engine also recognizes full team names when charging a timeout.
+- From 2024 the automatic timeout at two minutes in the second and
+  fourth quarters no longer counts against a team. ESPN lists it as a
+  timeout of one of the two teams, so that team had one too few left
+  until the half ended, which win probability reads. This is
+  sportsdataverse-py’s rule.
+
+### Fumbles, returned punts and wiped-out plays as in sportsdataverse-py
+
+Checked against `sportsdataverse-py` on 412 games of 2014 to 2026
+(73,959 plays): who recovered a fumble now agrees on every play (it
+differed on 724), and 12 play types differ (100 did).
+
+- A fumble’s recovering team is read from the way the text spells the
+  school (“IowSt”, “NC STATE”, “Omar Jacobs (BGSU)”) and from the box
+  score, which knows the team of the player who recovered it, rather
+  than from ESPN’s abbreviation alone. `recovery_team`, `turnover_team`,
+  `is_turnover` and the fumble counts behind them change with it.
+- A fumble the offense recovers itself is no longer typed as lost when
+  the next play belongs to the other team, and a punt returner’s fumble
+  the punting team recovers is a “Punt Team Fumble Recovery”. The next
+  down after a fumble the offense keeps starts where ESPN ends the play,
+  not at the stated yards.
+- Four EPA faults are gone. Returned punts typed “Punt Return” (2025 on)
+  had none, recovered punt-return fumbles and blocked punts had the
+  wrong sign, and a touchdown a penalty wiped out was still worth seven
+  points.
+- A timeout ESPN files without a team (2025 on) no longer leaves the
+  plays after it without timeouts, EPA or win probability, and a play
+  with no text keeps its type.
+- Kicks the feed types by the fumble that followed them are kicks again,
+  `kickoff_oob`, `punt_oob` and `fg_made` ignore a kick named only in a
+  penalty or wiped out by one, and `yds_rushed` reads losses,
+  kneel-downs and runs cut back to the spot of a foul.
+- The penalized team is right where 2004 texts give only a nickname (“15
+  yard penalty on Sooners”), and for more spellings of later seasons.
+
+### Column descriptions for player, team and quarterback tables
+
+- [`espn_cfb_player_stats()`](https://cfbfastR.sportsdataverse.org/reference/espn_cfb_player_stats.md),
+  [`espn_cfb_team_stats()`](https://cfbfastR.sportsdataverse.org/reference/espn_cfb_team_stats.md)
+  and
+  [`create_qbr()`](https://cfbfastR.sportsdataverse.org/reference/create_qbr.md)
+  now describe all 642 of the columns they list, with a note that ESPN
+  returns 0 for statistics it does not track.
 
 ### Fumblers, kickoff spots and overtime timeouts as in sportsdataverse-py
 
@@ -117,6 +161,7 @@ model notes below before mixing outputs from the two releases.
   Without win probability the moment is the winner’s first score after
   it was last level or behind, so it leads on every play from there.
   Plays without a `game_id` are dropped with a warning.
+- The article “How the Winner Won” reads three 2024 games with it.
 
 ### New: clearing the model cache
 

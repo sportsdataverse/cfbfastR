@@ -3,6 +3,7 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   animated-wp-plotting: animated-wp-plotting.html
+  cfb-game-story: cfb-game-story.html
   cfbd_betting: cfbd_betting.html
   cfbd_games: cfbd_games.html
   cfbd_plays: cfbd_plays.html
@@ -23,7 +24,7 @@ articles:
   nth-rated-recruit: nth-rated-recruit.html
   pbp-pull-comparison: pbp-pull-comparison.html
   rolling-epa-graph: rolling-epa-graph.html
-last_built: 2026-12-26T19:59Z
+last_built: 2026-12-27T20:17Z
 urls:
   reference: https://cfbfastR.sportsdataverse.org/reference
   article: https://cfbfastR.sportsdataverse.org/articles

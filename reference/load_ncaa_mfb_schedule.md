@@ -73,7 +73,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_schedule(2013))
 #> ── NCAA men's football schedules (stats.ncaa.org) from the SportsDataverse data 
-#> ℹ Data updated: 2026-12-26 20:07:18 UTC
+#> ℹ Data updated: 2026-12-27 20:23:32 UTC
 #> # A tibble: 3,349 × 13
 #>    team_id team_name  date       opponent_id opponent  result outcome team_score
 #>    <chr>   <chr>      <chr>      <chr>       <chr>     <chr>  <chr>        <int>

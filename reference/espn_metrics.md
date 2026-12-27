@@ -47,7 +47,7 @@ espn_metrics_wp(game_id)
 # \donttest{
   try(espn_metrics_wp(game_id = 401628369))
 #> ── Win probability chart data from ESPN ────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-26 20:05:43 UTC
+#> ℹ Data updated: 2026-12-27 20:21:54 UTC
 #> # A tibble: 196 × 6
 #>    game_id   play_id        seconds_left home_win_percentage away_win_percentage
 #>    <chr>     <chr>          <lgl>                      <dbl>               <dbl>

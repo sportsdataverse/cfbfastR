@@ -173,6 +173,22 @@
 <div class="section level3">
 <h3 id="plays-followed-by-timeouts-3-1-0">Plays followed by timeouts<a class="anchor" aria-label="anchor" href="#plays-followed-by-timeouts-3-1-0"></a></h3>
 <ul><li>The play-by-play engine looks past timeouts when assigning possession, drive boundaries, EPA and WPA. A timeout between the final snap and the closing marker no longer hides the result of the game. The legacy ESPN engine also recognizes full team names when charging a timeout.</li>
+<li>From 2024 the automatic timeout at two minutes in the second and fourth quarters no longer counts against a team. ESPN lists it as a timeout of one of the two teams, so that team had one too few left until the half ended, which win probability reads. This is sportsdataverse-py’s rule.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fumbles-returned-punts-and-wiped-out-plays-as-in-sportsdataverse-py-3-1-0">Fumbles, returned punts and wiped-out plays as in sportsdataverse-py<a class="anchor" aria-label="anchor" href="#fumbles-returned-punts-and-wiped-out-plays-as-in-sportsdataverse-py-3-1-0"></a></h3>
+<p>Checked against <code>sportsdataverse-py</code> on 412 games of 2014 to 2026 (73,959 plays): who recovered a fumble now agrees on every play (it differed on 724), and 12 play types differ (100 did).</p>
+<ul><li>A fumble’s recovering team is read from the way the text spells the school (“IowSt”, “NC STATE”, “Omar Jacobs (BGSU)”) and from the box score, which knows the team of the player who recovered it, rather than from ESPN’s abbreviation alone. <code>recovery_team</code>, <code>turnover_team</code>, <code>is_turnover</code> and the fumble counts behind them change with it.</li>
+<li>A fumble the offense recovers itself is no longer typed as lost when the next play belongs to the other team, and a punt returner’s fumble the punting team recovers is a “Punt Team Fumble Recovery”. The next down after a fumble the offense keeps starts where ESPN ends the play, not at the stated yards.</li>
+<li>Four EPA faults are gone. Returned punts typed “Punt Return” (2025 on) had none, recovered punt-return fumbles and blocked punts had the wrong sign, and a touchdown a penalty wiped out was still worth seven points.</li>
+<li>A timeout ESPN files without a team (2025 on) no longer leaves the plays after it without timeouts, EPA or win probability, and a play with no text keeps its type.</li>
+<li>Kicks the feed types by the fumble that followed them are kicks again, <code>kickoff_oob</code>, <code>punt_oob</code> and <code>fg_made</code> ignore a kick named only in a penalty or wiped out by one, and <code>yds_rushed</code> reads losses, kneel-downs and runs cut back to the spot of a foul.</li>
+<li>The penalized team is right where 2004 texts give only a nickname (“15 yard penalty on Sooners”), and for more spellings of later seasons.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="column-descriptions-for-player-team-and-quarterback-tables-3-1-0">Column descriptions for player, team and quarterback tables<a class="anchor" aria-label="anchor" href="#column-descriptions-for-player-team-and-quarterback-tables-3-1-0"></a></h3>
+<ul><li>
+<code><a href="../reference/espn_cfb_player_stats.html">espn_cfb_player_stats()</a></code>, <code><a href="../reference/espn_cfb_team_stats.html">espn_cfb_team_stats()</a></code> and <code><a href="../reference/create_qbr.html">create_qbr()</a></code> now describe all 642 of the columns they list, with a note that ESPN returns 0 for statistics it does not track.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="fumblers-kickoff-spots-and-overtime-timeouts-as-in-sportsdataverse-py-3-1-0">Fumblers, kickoff spots and overtime timeouts as in sportsdataverse-py<a class="anchor" aria-label="anchor" href="#fumblers-kickoff-spots-and-overtime-timeouts-as-in-sportsdataverse-py-3-1-0"></a></h3>
@@ -210,6 +226,7 @@
 <h3 id="new-game-story-3-1-0">New: game story<a class="anchor" aria-label="anchor" href="#new-game-story-3-1-0"></a></h3>
 <ul><li>
 <code><a href="../reference/cfb_game_story.html">cfb_game_story()</a></code> explains how the winner won one or many games, from the plays of <code><a href="../reference/load_espn_cfb_pbp.html">load_espn_cfb_pbp()</a></code>. It returns six tibbles: the summary, the winner’s edges in expected points (passing, rushing, special teams and other, which split the game’s EPA between them, plus turnovers, explosive plays, success rate, red zone and late downs), the play that swung the win probability most, the score by quarter, each side’s longest unanswered run and each side’s top performer by EPA. The frames match sportsdataverse-py’s <code><a href="../reference/cfb_game_story.html">cfb_game_story()</a></code> column for column, which a parity test checks on real games. Play ids are character, as in <code><a href="../reference/load_espn_cfb_pbp.html">load_espn_cfb_pbp()</a></code>. Without win probability the moment is the winner’s first score after it was last level or behind, so it leads on every play from there. Plays without a <code>game_id</code> are dropped with a warning.</li>
+<li>The article “How the Winner Won” reads three 2024 games with it.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-clearing-the-model-cache-3-1-0">New: clearing the model cache<a class="anchor" aria-label="anchor" href="#new-clearing-the-model-cache-3-1-0"></a></h3>

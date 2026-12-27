@@ -132,6 +132,14 @@ End-to-end recipes and reference guides.
   A recipe-driven tour of the `espn_cfb_*()` family in `cfbfastR` –
   teams, games, play-by-play, modeled EPA/WPA, and ratings.
 
+- [How the Winner Won: Game Stories in Expected
+  Points](https://cfbfastR.sportsdataverse.org/articles/cfb-game-story.md):
+
+  Read a college football game with
+  [`cfb_game_story()`](https://cfbfastR.sportsdataverse.org/reference/cfb_game_story.md):
+  where the winner’s points came from, the play that swung it, the score
+  by quarter and each side’s top player.
+
 - [Creating Fourth Down Tendency Plots Using
   cfbfastR](https://cfbfastR.sportsdataverse.org/articles/fourth-down-plot-tutorial.md):
 

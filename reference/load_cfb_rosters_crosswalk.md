@@ -63,21 +63,21 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_rosters_crosswalk())
 #> ── college football roster id crosswalk from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-26 20:06:16 UTC
-#> # A tibble: 47,866 × 14
-#>    espn_team_id fox_team_id person_key      espn_athlete_id fox_athlete_id
-#>           <int> <chr>       <chr>                     <int> <chr>         
-#>  1         2032 41          nasir allen             5246591 239286        
-#>  2         2032 41          cameron ambrose         5091003 205183        
-#>  3         2032 41          josh austin             5379737 251098        
-#>  4         2032 41          solomon baggett         5327235 NA            
-#>  5         2032 41          jaylen bonelli          4870601 NA            
-#>  6         2032 41          dallas boozer           5291661 251102        
-#>  7         2032 41          ezra burgess            5221070 228157        
-#>  8         2032 41          joshua burrell          4432669 NA            
-#>  9         2032 41          nana burris             4877014 234258        
-#> 10         2032 41          jabari bush             5221048 222479        
-#> # ℹ 47,856 more rows
+#> ℹ Data updated: 2026-12-27 20:22:29 UTC
+#> # A tibble: 47,833 × 14
+#>    espn_team_id fox_team_id person_key         espn_athlete_id fox_athlete_id
+#>           <int> <chr>       <chr>                        <int> <chr>         
+#>  1         2324 345         tre odom                        NA NA            
+#>  2         2324 345         koruth wilson                   NA NA            
+#>  3         2324 345         darion henry                    NA NA            
+#>  4         2324 345         jacobi johnson                  NA NA            
+#>  5         2324 345         jeremiah major                  NA NA            
+#>  6         2324 345         kaid barrett                    NA NA            
+#>  7         2324 345         gerald martin                   NA NA            
+#>  8         2324 345         jamariyea hamilton              NA NA            
+#>  9         2324 345         jalen hollins                   NA NA            
+#> 10         2324 345         aden hooper                     NA NA            
+#> # ℹ 47,823 more rows
 #> # ℹ 9 more variables: yahoo_athlete_id <chr>, name <chr>, espn_jersey <chr>,
 #> #   fox_jersey <chr>, espn_position <chr>, fox_position <chr>,
 #> #   yahoo_position <chr>, match_method <chr>, matched_sources <chr>
