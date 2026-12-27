@@ -179,6 +179,57 @@ test_that("timeouts remaining before a play match sdv-py through the engine", {
   expect_identical(n_na, 1L)
 })
 
+test_that("espn_cfb_pbp_v2() hands the timeout charger the wall clock", {
+  testthat::skip_on_cran()
+  # 401856759 and 401862776 file a team's own timeout under the same text as the
+  # two-minute stop before it; only the wall clock tells it from a repeated row
+  for (game in c("401856759", "401862776")) {
+    g <- read_oracle()[[game]]
+    n <- nrow(g)
+    feed <- data.frame(
+      play_id = as.character(g$id_play), type_text = g$type, text = g$text, period = g$period,
+      clock = g$clock, wallclock = g$wallclock, home_score = 0L, away_score = 0L, stat_yardage = 0L,
+      drive_drive_id = as.character(g$drive_id), drive_start_text = NA_character_,
+      drive_start_yard_line = g$drive_start_yard_line, drive_start_period = g$drive_start_period,
+      drive_end_text = NA_character_, drive_end_yard_line = NA_integer_, drive_yards = NA_integer_,
+      start_team_id = ifelse(g$start_is_home, "1", "2"), start_down = 1L, start_distance = 10L,
+      start_yard_line = 50L, start_yards_to_endzone = 50L, start_down_distance_text = NA_character_,
+      end_team_id = NA_character_, end_down = NA_integer_, end_distance = NA_integer_,
+      end_yards_to_endzone = NA_integer_,
+      end_down_distance_text = NA_character_, scoring_play = FALSE, scoring_type_display_name = NA_character_,
+      stringsAsFactors = FALSE
+    )
+    side <- function(p, id, k) {
+      stats::setNames(list(id, g[[paste0(k, "_location")]][1], g[[paste0(k, "_name")]][1], g[[paste0(k, "_abbr")]][1]),
+                      paste0(p, c("_team_id", "_team", "_team_name", "_team_abbreviation")))
+    }
+    meta <- c(list(season = g$season[1], season_type = 2L, week = 1L, neutral_site = FALSE,
+                   conference_competition = FALSE, game_date = NA_character_),
+              side("home", "1", "home"), side("away", "2", "away"))
+    got <- NULL
+    local_mocked_bindings(
+      espn_cfb_game_drives = function(...) feed,
+      .espn_pbp_game_meta = function(...) meta,
+      # the oracle's rows are sdv-py's: its copies dropped, in its play order
+      .espn_drop_play_copies = function(df, ...) df,
+      .espn_frame_play_order = function(df, ...) seq_len(nrow(df)),
+      .pbp_corrupt_check = function(...) FALSE,
+      .espn_cfb_pbp_line = function(...) list(spread = NA_real_, over_under = NA_real_),
+      .espn_cfb_roster_frame = function(...) NULL,
+      .cfb_model = function(...) NULL,
+      .run_epa_wpa = function(raw_df, ...) {
+        got <<- raw_df
+        stop("captured")
+      }
+    )
+    expect_error(espn_cfb_pbp_v2(game, epa_wpa = TRUE, resolve_names = FALSE), "captured")
+    at <- match(as.character(g$id_play), got$id_play)
+    expect_false(anyNA(at))
+    expect_equal(got$home_timeouts[at], g$sdvpy_end_home)
+    expect_equal(got$away_timeouts[at], g$sdvpy_end_away)
+  }
+})
+
 test_that("the overtime reset leaves CFBD-shaped placeholder counts consistent", {
   testthat::skip_on_cran()
   # CFBD frames carry their own after-play counts and no `timeout_window`;

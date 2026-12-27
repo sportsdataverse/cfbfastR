@@ -18,6 +18,7 @@ drives <- function(s) {
       type_id = as.character(pick(p, "type", "id")), type_text = as.character(pick(p, "type", "text")),
       text = as.character(pick(p, "text")), period = as.integer(pick(p, "period", "number")),
       clock = as.character(pick(p, "clock", "displayValue")), scoring_play = as.logical(pick(p, "scoringPlay")),
+      wallclock = as.character(pick(p, "wallclock")),
       home_score = as.integer(pick(p, "homeScore")), away_score = as.integer(pick(p, "awayScore")),
       stat_yardage = as.numeric(pick(p, "statYardage")),
       scoring_type_name = as.character(pick(p, "scoringType", "name")),
