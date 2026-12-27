@@ -69,7 +69,8 @@
                          roster = NULL,
                          participants = NULL,
                          boxscore = NULL,
-                         season = NULL) {
+                         season = NULL,
+                         box_teams = NULL) {
   if (isTRUE(clean_text)) {
     df <- clean_play_text(df)
   }
@@ -84,6 +85,8 @@
     .penalty_enforcement() |>
     .pbp_add_play_counts() |>
     .pbp_clean_pbp_dat(season = season) |>
+    # who recovered a fumble decides its type, before the drives read it
+    .pbp_relabel_fumbles(season = season, box_teams = box_teams) |>
     .pbp_clean_drive_dat() |>
     add_yardage(season = season) |>
     # Air yards needs the possessing/defending team ids to side the catch-point
@@ -94,6 +97,8 @@
     .pbp_add_pass_direction_cols() |>
     # after the direction read, as sdv-py: a NO PLAY snap keeps its depth / direction
     .pbp_erase_no_play_snap() |>
+    # before the attribution stage signs yds_penalty by the fouling side
+    .pbp_credit_to_spot_of_foul(season = season) |>
     # ESPN's own participants[] names overwrite the regex captures BEFORE the
     # ids are resolved, not after: the whole point is to hand the roster matcher
     # a clean key ("Rod Smith 3 Yd" -> "Rod Smith") instead of asking it to
@@ -104,7 +109,7 @@
     # team map reads `kicking_team`, `return_team`, `punt_return_team` and
     # `fumble_recovery_team`, so before this stage existed every special-teams
     # role matched against a column that was not there.
-    .pbp_add_attribution_cols(season = season) |>
+    .pbp_add_attribution_cols(season = season, box_teams = box_teams) |>
     # Identity resolution needs the names add_player_cols() just extracted. The
     # roster is PASSED IN rather than fetched here: one game's play-by-play would
     # otherwise cost an extra roster request per call, and a season sweep would

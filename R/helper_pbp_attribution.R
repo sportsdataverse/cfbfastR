@@ -35,6 +35,8 @@
 #' @param season (*integer* optional): the season, read when `play_df` carries
 #'   no `season` column; it sets the `yds_penalty` bound (25 yards from 2014, 50
 #'   before).
+#' @param box_teams (*character* optional): `.boxscore_recoverer_teams()` of the
+#'   game, which names each fumble's recovering team where the text is wrong.
 #' @return `play_df` with the attribution columns appended -- `kicking_team`,
 #'   `return_team`, `fumble_or_muff`, `fumbling_team`, `recovery_team`,
 #'   `recovery_team_2`, `turnover_team`, `is_turnover`, `is_st_turnover`,
@@ -54,9 +56,6 @@
 # Trailing "(Original Play: ...)" clause on a reviewed/overturned play.
 .overturned_pattern <- "(?is)\\(Original Play:.*?\\)\\s*$"
 
-# "recovered by TEAM" -- one clause per change of possession, in text order.
-.recovery_abbrev_pattern <- "recovered by\\s+([A-Z&]{2,})\\b"
-
 # Penalty-detail labels that indicate a DEFENSIVE foul. "Pass Interference" is
 # here because the upstream detector emits that generic label for BOTH offensive
 # and defensive PI, so a bare "Pass Interference" cannot be assumed offensive.
@@ -75,7 +74,8 @@
 # "Vanderbilt"). The suffix form also admits "(" so "Miami (OH) Penalty,"
 # captures whole.
 .penalty_token_patterns <- list(
-  c("PENALTY[,:]?\\s+(?:on\\s+)?([A-Z][\\w.&'-]*(?:\\s+[A-Z][\\w.&'-]*){0,2})", "prefix"),
+  # 2021-25 also writes "PENALTY Before the snap, TOW Illegal Formation"
+  c("PENALTY[,:]?\\s+(?:on\\s+|Before the snap,\\s+)?([A-Z][\\w.&'-]*(?:\\s+[A-Z][\\w.&'-]*){0,2})", "prefix"),
   c("([A-Z(][\\w.&'()-]*(?:\\s+[A-Z(][\\w.&'()-]*){0,2})\\s+Penalty,", "suffix"),
   # 2004-13: "HAWAII penalty 15 yard personal foul accepted", "Ucla penalty 32
   # yard ...", as sdv-py reads it. Without it that era's flags fell to the
@@ -127,37 +127,53 @@
 # prefixing "TCU" would invent the OPPONENT's alias. Weak tier only.
 .team_alias_initialisms <- function(name) {
   if (is.null(name) || is.na(name) || !nzchar(name)) return(character(0))
-  # the 2012-16 feed cuts "TEXAS-SAN ANTONIO" to "TEXASSAN"
-  utsa <- if (.squash_team(name) %in% c("UTSANANTONIO", "UTSA")) "TEXASSAN" else character(0)
+  # the feed's own short names no payload spelling gives: 2012-16 cuts "TEXAS-SAN
+  # ANTONIO" to "TEXASSAN", and Merrimack is "MC"
+  tok <- .squash_team(name)
+  feed <- c(switch(tok, UTSANANTONIO = , UTSA = "TEXASSAN", MERRIMACK = "MC"), .FEED_TEAM_CODES[[tok]])
   words <- strsplit(trimws(name), "\\s+")[[1]]
   if (length(words) == 1L) {
-    if (identical(name, toupper(name))) return(utsa)
-    first <- substr(.squash_team(name), 1L, 1L)
-    return(c(paste0("U", first), paste0(first, "U")))
+    if (identical(name, toupper(name))) return(as.character(feed))
+    first <- substr(tok, 1L, 1L)
+    return(c(paste0("U", first), paste0(first, "U"), feed))
   }
   initials <- toupper(paste(substr(words, 1L, 1L), collapse = ""))
-  c(initials, paste0(initials, "U"), paste0("U", initials), utsa)
+  c(initials, paste0(initials, "U"), paste0("U", initials), feed)
 }
 
 # Resolve the PENALIZED team from play text to "home" / "away" / NA. Attribution
 # is a binary choice per game, so the extracted token only has to match one
 # side's candidates BETTER than the other's; a tie returns NA so the caller
 # falls back to the foul-direction heuristic rather than guessing.
-.parse_penalty_team_side <- function(text, home, away, home_alias, away_alias) {
+.parse_penalty_team_side <- function(text, tc) {
   if (is.na(text) || !nzchar(text)) return(NA_character_)
   for (pat in .penalty_token_patterns) {
     hits <- stringr::str_match_all(text, pat[1])[[1]]
-    if (!nrow(hits)) next
     for (r in seq_len(nrow(hits))) {
       words <- strsplit(trimws(hits[r, 2]), "\\s+")[[1]]
-      if (!length(words)) next
-      for (k in seq(length(words), 1L)) {
-        run <- if (identical(pat[2], "prefix")) words[seq_len(k)] else utils::tail(words, k)
-        side <- .resolve_team_side(.squash_team(paste(run, collapse = " ")),
-                                   home, away, home_alias, away_alias)
-        if (!is.na(side)) return(side)
-      }
+      side <- .penalty_run_side(words, pat[2], tc)
+      if (!is.na(side)) return(side)
     }
+  }
+  NA_character_
+}
+
+# The longest school spelling or code in the words next to a penalty. A code in
+# any run comes first ("ASU HL" is a letter subsequence of GEORGIASOUTHERNEAGLES),
+# up to a run that spells a school ("NC State" is not North Carolina's "NC").
+.penalty_run_side <- function(words, direction, tc) {
+  toks <- vapply(rev(seq_along(words)), function(k) {
+    .squash_team(paste(if (direction == "prefix") words[seq_len(k)] else utils::tail(words, k), collapse = " "))
+  }, character(1))
+  toks <- toks[nchar(toks) >= 2L]
+  for (tok in toks) {
+    if (!is.na(.spelled_side(tok, tc))) break
+    side <- .code_side(tok, tc)
+    if (!is.na(side)) return(side)
+  }
+  for (tok in toks) {
+    side <- .token_side(tok, tc)
+    if (!is.na(side)) return(side)
   }
   NA_character_
 }
@@ -203,7 +219,72 @@
   NULL
 }
 
-.pbp_add_attribution_cols <- function(play_df, season = NULL) {
+# Row -> `.team_candidates()`, worked out once per pair of teams in the frame.
+.game_team_candidates <- function(play_df) {
+  chr <- function(...) {
+    x <- .attr_col(play_df, ...)
+    if (is.null(x)) rep(NA_character_, nrow(play_df)) else as.character(x)
+  }
+  # the engine frame calls the school `home` and the mascot `home_team_mascot`
+  alt <- function(school) sub("Stat(.+)", "St", school)
+  cols <- list(chr("home_team_abbreviation", "homeTeamAbbrev"), chr("away_team_abbreviation", "awayTeamAbbrev"),
+               chr("homeTeamName", "home_team_name", "home"), chr("awayTeamName", "away_team_name", "away"),
+               dplyr::coalesce(chr("homeTeamNameAlt"), alt(chr("homeTeamName", "home_team_name", "home"))),
+               dplyr::coalesce(chr("awayTeamNameAlt"), alt(chr("awayTeamName", "away_team_name", "away"))),
+               chr("home_team_mascot", "homeTeamMascot"), chr("away_team_mascot", "awayTeamMascot"))
+  key <- do.call(paste, c(cols, sep = "\r"))
+  known <- list()
+  function(i) {
+    k <- key[i]
+    if (is.null(known[[k]])) known[[k]] <<- do.call(.team_candidates, lapply(cols, `[`, i))
+    known[[k]]
+  }
+}
+
+# `.boxscore_recoverer_teams()` as sides of the game's two teams.
+.box_sides <- function(box_teams, home_id, away_id) {
+  if (!length(box_teams)) return(NULL)
+  side <- ifelse(box_teams %in% home_id, "home", ifelse(box_teams %in% away_id, "away", NA_character_))
+  stats::setNames(side, names(box_teams))[!is.na(side)]
+}
+
+# 2004 names the fouling team by its nickname alone, last in the text: "15 yard
+# penalty on Sooners."
+.PENALTY_ON_NICKNAME_RE <- "\\byard penalty on (?:the )?([A-Z][\\w &'-]*)\\.?\\s*$"
+# the 2004 nicknames ESPN's team records no longer carry, by team id: Hawai'i,
+# Syracuse, North Texas, Arkansas State, Louisiana Monroe
+.NICKNAMES_2004 <- c("62" = "WARRIORS", "183" = "ORANGEMEN", "249" = "EAGLES", "2032" = "INDIANS", "2433" = "INDIANS")
+
+# "home" / "away" for those texts, NA for any other: sdv-py's
+# `_side_named_by_nickname()`. The nickname has to be exactly one team's, today's
+# or its 2004 one; when both share it (two Tigers) the ball decides, having moved
+# against the side that fouled.
+.side_named_by_nickname <- function(play_df, text, home_id, away_id) {
+  side <- rep(NA_character_, nrow(play_df))
+  said <- stringr::str_match(text, .PENALTY_ON_NICKNAME_RE)[, 2]
+  at <- which(!is.na(said))
+  if (!length(at)) return(side)
+  squash <- function(x) gsub("[^A-Z0-9]", "", toupper(x))
+  col <- function(...) {
+    x <- .attr_col(play_df, ...)
+    if (is.null(x)) rep(NA_character_, length(at)) else as.character(x)[at]
+  }
+  name <- squash(said[at])
+  is_team <- function(mascot, id) (name == squash(mascot)) %in% TRUE | (name == .NICKNAMES_2004[as.character(id)]) %in% TRUE
+  home <- is_team(col("home_team_mascot", "homeTeamMascot"), home_id[at])
+  away <- is_team(col("away_team_mascot", "awayTeamMascot"), away_id[at])
+
+  yards <- function(...) suppressWarnings(as.numeric(col(...)))
+  lost <- yards("end_yards_to_endzone", "end.yardsToEndzone") - yards("yards_to_goal", "start.yardsToEndzone")
+  ball <- col("plays_start_team_id", "start.pos_team.id")
+  kept <- ball == col("plays_end_team_id", "end.pos_team.id")
+  by_ball <- ifelse((ball == as.character(home_id[at])) == (lost > 0), "home", "away")
+  side[at] <- ifelse(home & !away, "home", ifelse(away & !home, "away",
+    ifelse(home & away & kept %in% TRUE & (lost != 0) %in% TRUE, by_ball, NA_character_)))
+  side
+}
+
+.pbp_add_attribution_cols <- function(play_df, season = NULL, box_teams = NULL) {
   n <- nrow(play_df)
   if (!n) return(play_df)
 
@@ -222,8 +303,6 @@
   ptyp <- chr(.attr_col(play_df, "play_type", "type.text"))
   home_id <- chr(.attr_col(play_df, "home_team_id", "homeTeamId"))
   away_id <- chr(.attr_col(play_df, "away_team_id", "awayTeamId"))
-  home_ab <- toupper(chr(.attr_col(play_df, "home_team_abbreviation", "homeTeamAbbrev")))
-  away_ab <- toupper(chr(.attr_col(play_df, "away_team_abbreviation", "awayTeamAbbrev")))
 
   kickoff <- flag(.attr_col(play_df, "kickoff_play"))
   punt    <- flag(.attr_col(play_df, "punt"))
@@ -271,22 +350,19 @@
   fumble_or_muff <- fumble | (!is.na(txt) & stringr::str_detect(txt, ci("muff")))
 
   # --- recovery chain, on the ruled portion of the text only --------------
-  clean_txt <- stringr::str_remove(txt, .overturned_pattern)
-  clean_txt <- trimws(clean_txt)
-  rec <- lapply(clean_txt, function(s) {
-    if (is.na(s) || !nzchar(s)) return(character(0))
-    m <- stringr::str_match_all(s, .recovery_abbrev_pattern)[[1]]
-    if (!nrow(m)) character(0) else toupper(m[, 2])
-  })
-  nth <- function(i) vapply(rec, function(v) if (length(v) >= i) v[i] else NA_character_, character(1))
-
-  abbrev_to_id <- function(abbr) {
-    ifelse(is.na(abbr), NA_character_,
-           ifelse(.abbrev_compat(abbr, home_ab), home_id,
-                  ifelse(.abbrev_compat(abbr, away_ab), away_id, NA_character_)))
+  clean_txt <- trimws(stringr::str_remove(txt, .overturned_pattern))
+  tc <- .game_team_candidates(play_df)
+  box_sides <- .box_sides(box_teams, home_id[1], away_id[1])
+  rec <- vector("list", n)
+  for (i in which(!is.na(clean_txt) & grepl("recovered by", clean_txt, ignore.case = TRUE))) {
+    rec[[i]] <- .recovery_sides(clean_txt[i], tc(i), box_sides)
   }
-  recovery_team   <- abbrev_to_id(nth(1L))
-  recovery_team_2 <- abbrev_to_id(nth(2L))
+  nth <- function(k) {
+    side <- vapply(rec, function(v) if (length(v) >= k) v[k] else NA_character_, character(1))
+    ifelse(side %in% "home", home_id, ifelse(side %in% "away", away_id, NA_character_))
+  }
+  recovery_team   <- nth(1L)
+  recovery_team_2 <- nth(2L)
 
   # --- special-teams RETURN detection (flag OR text) ----------------------
   # ESPN sometimes reclassifies a return fumble to "Fumble Recovery (...)" and
@@ -297,10 +373,16 @@
   is_punt_return <- punt | (has("punt") & has("return|muff|fair catch"))
 
   # --- fumbling team ------------------------------------------------------
+  # A kickoff ESPN types as a fumble or a penalty keeps the kicker as pos_team, so
+  # its returner is def (401756940); one a flag wiped out has no fumble
+  # (401531379), and a run with a kickoff glued on is the run (401869966).
+  rush_or_pass <- flag(.attr_col(play_df, "rush")) | flag(.attr_col(play_df, "pass"))
+  no_play <- flag(.attr_col(play_df, "penalty_no_play"))
   fumbling_team <- ifelse(
     !fumble_or_muff, NA_character_,
     ifelse(is_int, def,
-           ifelse(is_kick_return, pos,
+           ifelse(is_kick_return,
+                  ifelse(kickoff | rush_or_pass, pos, ifelse(no_play, NA_character_, def)),
                   ifelse(is_punt_return, def,
                          ifelse(sp, return_team, pos)))))
 
@@ -308,13 +390,22 @@
   same <- function(a, b) !is.na(a) & !is.na(b) & a == b
   diff <- function(a, b) !is.na(a) & !is.na(b) & a != b
 
+  # The feed's team at the end of the play says who has the ball where the next
+  # row does not: a fumble returned for the last score is followed by the closing
+  # marker. A zeroed end block states no team.
+  end_team <- chr(.attr_col(play_df, "plays_end_team_id", "end.pos_team.id"))
+  end_spot <- suppressWarnings(as.numeric(chr(.attr_col(play_df, "end_yards_to_endzone", "end.yardsToEndzone"))))
+  no_spot <- (end_spot == 0) %in% TRUE &
+    !flag(.attr_col(play_df, "scoring_play")) & !flag(.attr_col(play_df, "change_of_pos_team"))
+  lost_ball <- coposs | (diff(end_team, pos) & !no_spot)
+
   loser_1 <- ifelse(
     fumble_or_muff & !is.na(recovery_team) & !is.na(fumbling_team) &
       diff(recovery_team, fumbling_team),
     fumbling_team,
     # last-resort possession-change fallback: scrimmage offense fumbles only
     ifelse(fumble_or_muff & is.na(recovery_team) & scrim & !is_int &
-             !is_punt_return & !is_kick_return & same(fumbling_team, pos) & coposs,
+             !is_punt_return & !is_kick_return & same(fumbling_team, pos) & lost_ball,
            fumbling_team, NA_character_))
 
   loser_2 <- ifelse(
@@ -358,28 +449,12 @@
 
   # --- penalties ----------------------------------------------------------
   pen_detail <- chr(.attr_col(play_df, "penalty_detail"))
-  home_nm  <- chr(.attr_col(play_df, "home_team_name", "homeTeamName"))
-  away_nm  <- chr(.attr_col(play_df, "away_team_name", "awayTeamName"))
-  home_alt <- chr(.attr_col(play_df, "homeTeamNameAlt", "home_team"))
-  away_alt <- chr(.attr_col(play_df, "awayTeamNameAlt", "away_team"))
-  home_msc <- chr(.attr_col(play_df, "homeTeamMascot"))
-  away_msc <- chr(.attr_col(play_df, "awayTeamMascot"))
-
-  nz <- function(x) if (is.na(x)) "" else x
   # on a play that declines one foul and enforces another, the enforced foul's
   # clause names the penalized team, as sdv-py reads it
   pen_txt <- .pbp_penalty_team_text(txt, flag(.attr_col(play_df, "penalty_declined")),
                                     flag(.attr_col(play_df, "penalty_offset")))
-  side <- vapply(seq_len(n), function(i) {
-    if (is.na(pen_detail[i])) return(NA_character_)
-    hc <- c(.squash_team(home_ab[i]), .squash_team(home_nm[i]), .squash_team(home_alt[i]),
-            .squash_team(paste0(nz(home_nm[i]), nz(home_msc[i]))))
-    ac <- c(.squash_team(away_ab[i]), .squash_team(away_nm[i]), .squash_team(away_alt[i]),
-            .squash_team(paste0(nz(away_nm[i]), nz(away_msc[i]))))
-    .parse_penalty_team_side(pen_txt[i], hc, ac,
-                             .team_alias_initialisms(home_nm[i]),
-                             .team_alias_initialisms(away_nm[i]))
-  }, character(1))
+  side <- .side_named_by_nickname(play_df, txt, home_id, away_id)
+  for (i in which(!is.na(pen_detail) & is.na(side))) side[i] <- .parse_penalty_team_side(pen_txt[i], tc(i))
 
   penalty_from_text <- ifelse(is.na(side), NA_character_,
                               ifelse(side == "home", home_id, away_id))
@@ -427,7 +502,9 @@
   play_df$sack_team <- def
   play_df$interception_team <- def
   play_df$pass_breakup_team <- def
-  play_df$forced_fumble_team <- def
+  # a forced fumble belongs to the side opposite the fumbler, who on a return is
+  # not the offense
+  play_df$forced_fumble_team <- ifelse(is.na(fumbling_team) | same(fumbling_team, pos), def, pos)
   play_df$fumble_recovery_team <- fumble_recovery_team
   play_df$punt_return_team <- return_team
   play_df$kick_return_team <- return_team
@@ -437,5 +514,6 @@
   play_df$penalty_team_id <- penalized_team
   play_df$penalty_yards_signed <- signed
 
+  play_df$plays_end_team_id <- NULL
   play_df
 }

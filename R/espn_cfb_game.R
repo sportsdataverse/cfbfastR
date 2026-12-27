@@ -6371,6 +6371,8 @@ espn_cfb_pbp_v2 <- function(game_id,
           # ESPN's end-of-play yardline: the air-yards helper learns each game's
           # text abbreviations from it (see .spot_side_map); nothing else reads it.
           plays_end_yards_to_endzone   = .data$end_yards_to_endzone,
+          # with the end spot, a 2021-24 run's credit to the spot of a foul
+          plays_end_team_id            = .data$end_team_id,
           plays_stat_yardage           = .data$stat_yardage,
           plays_start_yard_line        = .data$start_yard_line,
           plays_clock_display_value    = .data$clock,
@@ -6441,6 +6443,7 @@ espn_cfb_pbp_v2 <- function(game_id,
         roster       = roster_df,
         participants = participants_df,
         boxscore     = sidecar$box,
+        box_teams    = sidecar$teams,
         # without a season FG scoring aborts and the outer handler hands back a
         # silently unmodeled game (see game_season above)
         season       = game_season

@@ -36,13 +36,15 @@
 #'   uses inside one `espn_cfb_pbp_v2()` call cost one request between them.
 #'
 #' @param game_id (*Integer* required): ESPN game identifier.
-#' @return A list of three data frames, each possibly zero-row:
+#' @return A list of three data frames, each possibly zero-row, and a vector:
 #' \describe{
 #' \item{`names`}{`athlete_id` / `display_name` -- the naming lookup.}
 #' \item{`records`}{`athlete_id` / `display_name` / `team_id` -- the identity
 #'   records, shaped for `.pbp_attach_player_ids()`'s `roster` argument.}
 #' \item{`box`}{`athlete_id` / `display_name` / `team_id` / `category` / `count`
 #'   -- each player's official count in the categories of `.box_counts`.}
+#' \item{`teams`}{Named character: the team id of each player listed for one team
+#'   only, keyed by name and by jersey, for the recovering team of a fumble.}
 #' }
 #' Any failure degrades to empty frames -- "no extra source", never an error.
 #' @keywords internal
@@ -74,7 +76,8 @@
                          stringsAsFactors = FALSE),
     records = data.frame(athlete_id = character(0), display_name = character(0),
                          team_id = character(0), stringsAsFactors = FALSE),
-    box     = .boxscore_counts(list())
+    box     = .boxscore_counts(list()),
+    teams   = .boxscore_recoverer_teams(list())
   )
   if (is.null(game_id)) return(empty)
   `%||%` <- rlang::`%||%`
@@ -124,6 +127,7 @@
       pkg <- resp[["gamepackageJSON"]] %||% resp
       players <- (pkg[["boxscore"]] %||% list())[["players"]] %||% list()
       out$box <- .boxscore_counts(players)
+      out$teams <- .boxscore_recoverer_teams(players)
 
       ids <- character(0); nms <- character(0); tids <- character(0)
       for (pg in players) {

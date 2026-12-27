@@ -171,7 +171,12 @@
   pred_df_after[turnover_plays, "ep_after"] <- -1 * pred_df_after[turnover_plays, "ep_after"]
   kickoff_turnovers <- which(pred_df_after$play_type %in% c("Kickoff Team Fumble Recovery", "Kickoff Team Fumble Recovery Touchdown"))
   pred_df_after[kickoff_turnovers, "ep_after"] <- -1 * pred_df_after[kickoff_turnovers, "ep_after"]
-  punt_turnovers <- which(pred_df_after$play_type %in% punt)
+  # the punting team that recovers the returner's fumble keeps the ball: its next
+  # state is its own (sdv-py's end_change_vec leaves the type out)
+  punt_turnovers <- which(pred_df_after$play_type %in% setdiff(punt, c("Punt Team Fumble Recovery",
+                                                                       "Punt Team Fumble Recovery Touchdown")))
+  # a blocked punt the defense recovered is a turnover too, and was negated above
+  punt_turnovers <- setdiff(punt_turnovers, turnover_plays)
   pred_df_after[punt_turnovers, "ep_after"] <- -1 * pred_df_after[punt_turnovers, "ep_after"]
   # An onside kick the kicking team recovers stays the kicking team's ball, but ESPN
   # types it a plain "Kickoff" (400787460: "on-side kick recovered by TROY"); the
@@ -192,6 +197,11 @@
   pred_df_after[pred_df_after$play_type == "Penalty (Safety)", "ep_after"] <- -2
   pred_df_after[pred_df_after$play_type == "Kickoff (Safety)", "ep_after"] <- -2
   pred_df_after[pred_df_after$play_type == "Field Goal Good", "ep_after"] <- 3
+  # two safeties keep ESPN's type: a fumble out of the end zone, and a punt returner
+  # downed in his end zone, which gives the kicking team two points
+  safety_plays <- pred_df_after$id_play %in% play_df$id_play[play_df$safety %in% 1]
+  pred_df_after[safety_plays & pred_df_after$play_type %in% "Fumble", "ep_after"] <- -2
+  pred_df_after[safety_plays & pred_df_after$play_type %in% "Punt Return", "ep_after"] <- 2
 
   pred_df[pred_df$play_type == "Defensive 2pt Conversion", "ep_before"] <- 0
 

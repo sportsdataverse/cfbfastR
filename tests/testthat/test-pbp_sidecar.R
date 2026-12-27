@@ -11,7 +11,7 @@ test_that("a missing sidecar degrades to empty frames, never an error", {
   s <- .espn_cfb_pbp_sidecar(NULL)
   # An unavailable sidecar must mean "no extra identity source", so a game whose
   # payload 404s still returns play-by-play instead of aborting the call.
-  expect_named(s, c("names", "records", "box"))
+  expect_named(s, c("names", "records", "box", "teams"))
   expect_equal(nrow(s$box), 0L)
   expect_in(c("athlete_id", "display_name", "team_id", "category", "count"), names(s$box))
   expect_equal(nrow(s$names), 0L)

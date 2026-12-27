@@ -50,6 +50,12 @@
 
   dat$turnover[t_ind] <- 1
 
+  # ESPN's yards on a fumble the offense keeps are often 0 or stop where the ball
+  # came out ("sacked for loss of 7 yards ... recovered by UCF"): the next down
+  # starts from the feed's end spot, as in sdv-py. yards_gained is put back below.
+  dat$.stat_yards <- dat$yards_gained
+  dat$yards_gained <- .kept_fumble_yards(dat)
+
   dat <- dat |>
     dplyr::ungroup() |>
     dplyr::group_by(.data$game_id, .data$half) |>
@@ -182,7 +188,7 @@
         .data$play_type %in% defense_score_vec ~ 0,
         .data$play_type %in% kickoff ~ .data$lead_yards_to_goal,
         .data$play_type %in% c(
-          "Blocked Punt", "Punt", "Blocked Field Goal", "Fumble Recovery (Opponent)",
+          "Blocked Punt", "Punt", "Punt Return", "Blocked Field Goal", "Fumble Recovery (Opponent)",
           "Field Goal Missed", "Missed Field Goal Return",
           "Fumble Recovery (Own)", "Interception Return", "Kickoff",
           "Punt Team Fumble Recovery"
@@ -382,7 +388,23 @@
       new_id = as.numeric(.data$new_id)
     )
 
+  dat$yards_gained <- dat$.stat_yards
+  dat$.stat_yards <- NULL
+  dat
+}
 
-
-  return(dat)
+# Net yards to the spot the feed ends a play on, for a fumble the offense kept
+# with no foul enforced; the stated yards for every other play.
+.kept_fumble_yards <- function(dat) {
+  if (is.null(dat[["end_yards_to_endzone"]])) return(dat$yards_gained)
+  spot <- suppressWarnings(as.numeric(dat$end_yards_to_endzone))
+  stated <- as.numeric(dat$yards_to_goal) - as.numeric(dat$yards_gained)
+  # some 2025+ rows give it from the other end zone: the end nearer the stated yards is meant
+  flipped <- (abs(100 - spot - stated) < abs(spot - stated)) %in% TRUE
+  spot[flipped] <- 100 - spot[flipped]
+  is_on <- function(x) if (is.null(x)) FALSE else x %in% c(1, TRUE)
+  kept <- dat$play_type %in% c("Fumble Recovery (Own)", "Fumble") & !is_on(dat$change_of_pos_team) &
+    !is_on(dat$downs_turnover) & !is_on(dat$td_play) & !is_on(dat[["safety"]]) &
+    (!is_on(dat[["penalty_flag"]]) | is_on(dat[["penalty_declined"]])) & (spot > 0 & spot < 100) %in% TRUE
+  ifelse(kept, as.numeric(dat$yards_to_goal) - spot, as.numeric(dat$yards_gained))
 }

@@ -6,7 +6,7 @@ season including the postseason (`game_id`, `week`, `season_type`, `has_particip
 straddles 2014 on purpose: before it ESPN ships no structured `participants[]`, so the early games
 exercise the text-only parsing path. Committed 2026-08-19 with cfbfastR #129 (`28d61b99`).
 
-`sdvpy_golden.parquet`, `attribution_oracle.parquet`, `direction_oracle.parquet`,
+`sdvpy_golden.parquet`, `direction_oracle.parquet`,
 `participants_oracle.parquet`, `boxparity_pbp.parquet`, `boxparity_box.parquet`,
 `game_rosters.parquet`, `game_boxscores.parquet`, `play_participants.parquet` — committed 2026-08-19
 with cfbfastR #129 (`28d61b99`), generated offline from the ESPN summary payloads banked in
@@ -21,9 +21,12 @@ game; play `id` is the ESPN play id):
   (114 columns: penalty detection and enforcement, attribution and turnover flags, player names and
   `*_player_id`, air yards, pass / rush direction). Read by `test-parity_penalty_enforcement.R`,
   `test-parity_player_ids.R` and `test-pbp_regex_case.R`.
-- `attribution_oracle.parquet` — 9,545 rows (56 game ids): every column sdv-py's
-  `__add_attribution_cols` reads, and every column it writes suffixed `__out`.
-  `test-parity_attribution.R`.
+- `attribution_oracle.parquet` — 15,872 rows (64 columns, 89 game ids): every column sdv-py's
+  `__add_attribution_cols` reads, and every column it writes suffixed `__out`, for the 60 games, 30 picked for
+  their fumbles and 4 of 2004 whose penalties name the team by nickname. The recovering team is read from the
+  text alone here; `fumbles_kicks_oracle.parquet` below covers the box score's part. `test-parity_attribution.R`.
+  Captured 2026-12-26 from sportsdataverse-py `99b433a5` with polars 2.2.0 by
+  `data-raw/parity_attribution_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit the parquet.
 - `direction_oracle.parquet` — the same rows: the inputs and `__out` outputs of the depth / direction
   block of `__add_player_cols`. `test-parity_air_yards.R`. Re-captured with sportsdataverse-py #1662's
   `rush_direction` (2026-12-14), its `rush_direction__out` values are unchanged: this corpus does not
@@ -94,13 +97,13 @@ game; play `id` is the ESPN play id):
   2026-12-15 (the `play_by_play_2025.parquet` asset as published on the release that day) with
   polars 2.2.0 by `data-raw/parity_fumble_pass_oracle.py` (env `CFB_PBP_DIR`), which asserts the
   five counts and the nine core-v2 ids; do not hand-edit the parquet.
-- `enforced_team_oracle.parquet` — 663 rows: every penalty-flagged row of the 2004-2026 `espn_cfb_pbp` release
+- `enforced_team_oracle.parquet` — 664 rows: every penalty-flagged row of the 2004-2026 `espn_cfb_pbp` release
   that is declined or offsetting and also enforces a foul (sdv-py's `_penalty_enforced`), with the inputs cfbfastR's
   `penalty_detection()` and `.pbp_add_attribution_cols()` read (release names; `text` stored as `play_text`), the
   release's penalized team (`release_penalty_team_id`, the first team named) and sdv-py's enforced-foul team
   (`expected_penalized_team`: its `_penalty_team_text()` clause resolved by `_parse_penalty_team_side`, else the
-  foul-label rule); 12 rows differ. `test-parity_enforced_team.R`. Captured 2026-12-16 from sportsdataverse-py
-  branch `fix/cfb-penalty-enforced-team` with polars 2.2.0 by `data-raw/parity_enforced_team_oracle.py` (env
+  foul-label rule); 15 rows differ. `test-parity_enforced_team.R`. Captured 2026-12-26 from sportsdataverse-py
+  `99b433a5` with polars 2.2.0 by `data-raw/parity_enforced_team_oracle.py` (env
   `CFB_PBP_DIR`), which asserts the per-season row and change counts; do not hand-edit the parquet.
 - `player_identity_plays.parquet` (5,660 rows, 31 games of 2004-2024), `player_identity_roster.parquet` (3,977 rows)
   and `player_identity_box.parquet` (1,224 rows) — whole games through sportsdataverse-py's `CFBPlayProcess`, offline,
@@ -122,7 +125,7 @@ game; play `id` is the ESPN play id):
   "rush", with the text and the rusher and rushing yards it reads (`want_*`). `play_type` is sdv-py's.
   `test-parity_rush_wording.R`. Captured 2026-12-16 from sportsdataverse-py branch `fix/cfb-player-ids-and-passers`
   (`b860131c0a8`) by `data-raw/parity_rush_wording_oracle.py` (env `CFB_RAW_DIR`); do not hand-edit the parquet.
-- `yds_penalty_oracle.parquet` — 504 rows: every penalty-flagged row of 2006, 2014 and 2025 games
+- `yds_penalty_oracle.parquet` — 503 rows: every penalty-flagged row of 2006, 2014 and 2025 games
   (per season the first four `espn_cfb_pbp` release games by id with a banked payload, plus the first two holding a row of
   each `family`: `over_cap`, `declined_enforced`, `offsetting`, `declined`, `text_negative`,
   `penalty_typed_pass`, `offense`, `defense`, `other`), as sportsdataverse-py's `CFBPlayProcess`
@@ -132,8 +135,8 @@ game; play `id` is the ESPN play id):
   value (`release_yds_penalty`, unsigned or as printed) and the inputs cfbfastR reads (release names;
   `text` is stored as `play_text`). `test-parity_yds_penalty.R` runs cfbfastR's own
   `penalty_detection()`, `.pbp_clean_pbp_dat()`, `add_yardage()` and `.pbp_add_attribution_cols()` on
-  them. Captured 2026-12-15 from sportsdataverse-py `980fad3c47a` (rebased onto main as `31f40eeb770`, branch
-  `fix/cfb-yds-penalty-signed`) with polars 2.2.0 by `data-raw/parity_yds_penalty_oracle.py` (env
+  them. Captured 2026-12-26 from sportsdataverse-py `99b433a5` (the games
+  listed in the script) with polars 2.2.0 by `data-raw/parity_yds_penalty_oracle.py` (env
   `CFB_PBP_DIR`, `CFB_RAW_JSON_DIR`), which asserts that sdv-py's magnitudes equal the release's, the
   sign rule, and the family counts; do not hand-edit the parquet.
 - `rush_direction_oracle.parquet` — 5,053 rows: every rush-typed row of the 2012 and 2024
@@ -466,7 +469,23 @@ carries `rush_epa`, `target_epa`, `epa_per_rush` and `epa_per_target`; the 2026 
 published 2026-12-01, before that split, which has none of the four. The injuries file is the first 3
 rows of the published `espn_cfb_injuries` 2026 asset. Re-capture from sdv-py; do not hand-edit them.
 
-`timeout_next_play_feed.parquet` and `timeout_next_play_oracle.parquet` — captured 2026-12-16 offline from the
+`fumbles_kicks_feed.parquet`, `fumbles_kicks_box_teams.csv.gz` and `fumbles_kicks_oracle.parquet` — captured
+2026-12-26 offline from the banked ESPN summaries of 15 games of 2014 to 2026 in cfbfastR-cfb-raw
+(`cfb/json/raw/`; `data-raw/parity_fumbles_kicks_oracle.py` lists them and says why each); they drive
+`test-parity_fumbles_kicks.R`. The feed (2,832 rows) is the frame `espn_cfb_pbp_v2(epa_wpa = TRUE)` hands to
+`.run_epa_wpa()`; the box teams are the players each box score lists for one team only. The oracle (2,768 plays) is
+sportsdataverse-py `99b433a5` with polars 2.2.0: play type, flags, yards, who fumbled and recovered, timeouts and EPA.
+Before the port cfbfastR differed on 15 types, 31 recovering teams and 24 punts of these plays. Re-capture: `python
+data-raw/parity_fumbles_kicks_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`), then `Rscript
+data-raw/parity_fumbles_kicks_feed.R` (env `CFB_RAW_JSON`); do not hand-edit the files.
+
+`recovery_sides_oracle.parquet` — captured 2026-12-27 offline from the banked ESPN summaries of 478 games of 2004 to
+2026 in cfbfastR-cfb-raw (`cfb/json/raw/`); it drives `test-parity_recovery_sides.R`. One row per distinct text and pair of
+teams (1,504), from the plays that say "recovered by" or name a kick-catch interference and hold no overturned call: the
+text, the two teams' names and what sportsdataverse-py `99b433a5` (polars 2.2.0) `_parse_recovery_sides()` reads from them. Re-capture:
+`python data-raw/parity_recovery_sides_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit the file.
+
+`timeout_next_play_feed.parquet` (re-captured 2026-12-26 to add the feed's end team, its other columns unchanged) and `timeout_next_play_oracle.parquet` — captured 2026-12-16 offline from the
 banked ESPN summaries of games 401860914, 401864518 and 401856679 in cfbfastR-cfb-raw (`cfb/json/raw/`); they drive
 `test-parity_timeout_next_play.R`. The feed is the 523-row frame `espn_cfb_pbp_v2(epa_wpa = TRUE)` hands to
 `.run_epa_wpa()` (no roster, participants or betting line). The oracle is sportsdataverse-py `dd5ab7409de` (main):

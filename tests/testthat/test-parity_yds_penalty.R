@@ -50,7 +50,7 @@ EXPECTED_YDSPEN <- list(
   "2014/offsetting" = 2L, "2014/other" = 3L, "2014/over_cap" = 10L,
   "2014/penalty_typed_pass" = 33L, "2014/text_negative" = 40L, "2025/declined" = 8L,
   "2025/declined_enforced" = 2L, "2025/defense" = 25L, "2025/offense" = 49L,
-  "2025/offsetting" = 2L, "2025/other" = 2L, "2025/over_cap" = 4L, "2025/penalty_typed_pass" = 36L,
+  "2025/offsetting" = 2L, "2025/other" = 2L, "2025/over_cap" = 3L, "2025/penalty_typed_pass" = 36L,
   "2025/text_negative" = 11L
 )
 
@@ -66,17 +66,10 @@ test_that("yds_penalty and penalty_yards_signed match sdv-py row for row", {
   o <- ydspen_oracle()
   r <- run_ydspen(o)
   expect_false(anyNA(r$id_play))
-  # The oracle predates the enforced-foul team (owner decision 2026-12-15,
-  # test-parity_enforced_team.R) and "TEXASSAN" as UTSA: LSU, whose foul was
-  # enforced after TECH's was declined, and UTSA on two 2014 fouls the oracle
-  # charged to Houston are now penalized, so the sign flips.
-  flip <- o$id %in% c("401752687103865802", "400547644104867602", "400547644104964101")
-  want <- as.numeric(o$yds_penalty) * ifelse(flip, -1, 1)
-  bad <- !same_num(as.numeric(r$yds_penalty), want)
+  bad <- !same_num(as.numeric(r$yds_penalty), as.numeric(o$yds_penalty))
   expect_equal(sum(bad), 0L, info = paste(head(o$id[bad], 5), collapse = " "))
-  bad <- r$penalty_yards_signed != o$penalty_yards_signed * ifelse(flip, -1L, 1L)
+  bad <- r$penalty_yards_signed != o$penalty_yards_signed
   expect_equal(sum(bad), 0L, info = paste(head(o$id[bad], 5), collapse = " "))
-  expect_equal(sum(flip), 3L)
 })
 
 test_that("the sign is the fouling side's, and the release printed it otherwise", {

@@ -76,19 +76,19 @@ add_yardage <- function(play_df, season = NULL) {
       yds_rushed = dplyr::case_when(
         .data$rush == 1 & stringr::str_detect(.data$cleaned_text, regex("run for no gain", ignore_case = TRUE)) ~ 0,
         .data$rush == 1 &
-          stringr::str_detect(.data$cleaned_text, regex("run for a loss of", ignore_case = TRUE)) ~
-        -1 * as.numeric(stringr::str_extract(
-          stringi::stri_extract_first_regex(.data$cleaned_text, "(?<= run for a loss of)[^,]+"), "\\d+"
-        )),
+          stringr::str_detect(.data$cleaned_text, regex("run for (?:a )?loss of", ignore_case = TRUE)) ~
+        -1 * as.numeric(stringr::str_match(
+          .data$cleaned_text, regex("run for (?:a )?loss of\\D*(\\d+)", ignore_case = TRUE)
+        )[, 2]),
         .data$rush == 1 &
           stringr::str_detect(.data$cleaned_text, regex("run for \\d+ y.*ds? loss", ignore_case = TRUE)) ~
           -1 * as.numeric(stringr::str_extract(
-            stringi::stri_extract_first_regex(.data$cleaned_text, "(?<= run for)[^,]+"), "\\d+"
+            stringi::stri_extract_first_regex(.data$cleaned_text, "(?<=\\brun for)[^,]+"), "\\d+"
           )),
         .data$rush == 1 &
           stringr::str_detect(.data$cleaned_text, regex("run for", ignore_case = TRUE)) ~
         as.numeric(stringr::str_extract(
-          stringi::stri_extract_first_regex(.data$cleaned_text, "(?<= run for)[^,]+"), "\\d+"
+          stringi::stri_extract_first_regex(.data$cleaned_text, "(?<=\\brun for)[^,]+"), "\\d+"
         )),
         .data$rush == 1 &
           stringr::str_detect(.data$cleaned_text, regex("yd run", ignore_case = TRUE)) ~
@@ -109,6 +109,17 @@ add_yardage <- function(play_df, season = NULL) {
             regex("yd rush", ignore_case = TRUE)
           )
         ),
+        # a kneel ("Kneel down by TEAM at WVU48 (team loss of 2)", "takes a knee")
+        .data$rush == 1 & is.na(.data$penalty_detail) &
+          stringr::str_detect(.data$cleaned_text, regex("kneel|takes? a knee", ignore_case = TRUE)) ~
+        dplyr::coalesce(
+          -1 * as.numeric(stringr::str_match(.data$cleaned_text, regex("loss of (\\d+)", ignore_case = TRUE))[, 2]),
+          as.numeric(.data$yards_gained)
+        ),
+        # a run whose text states no yards, or that has no text: ESPN's own gain
+        .data$rush == 1 & is.na(.data$penalty_detail) & !(.data$play_type %in% "Penalty") &
+          !stringr::str_detect(dplyr::coalesce(.data$play_text, ""), regex("fumble|penalty|touchdown|\\bfor\\b", ignore_case = TRUE)) ~
+          as.numeric(.data$yards_gained),
         TRUE ~ NA_real_
       ),
       yds_receiving = dplyr::case_when(

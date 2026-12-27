@@ -32,8 +32,8 @@ run_et <- function(o) {
 
 test_that("the fixture holds the rows it was written against", {
   o <- et_oracle()
-  expect_equal(nrow(o), 663L)
-  expect_equal(sum(o$expected_penalized_team != o$release_penalty_team_id), 12L)
+  expect_equal(nrow(o), 664L)
+  expect_equal(sum(o$expected_penalized_team != o$release_penalty_team_id), 15L)
 })
 
 test_that("the enforced foul's team is penalized, as sdv-py reads it", {
@@ -41,7 +41,7 @@ test_that("the enforced foul's team is penalized, as sdv-py reads it", {
   r <- run_et(o)
   bad <- r$penalized_team != as.character(o$expected_penalized_team)
   expect_equal(sum(bad %in% TRUE | is.na(bad)), 0L, info = paste(head(o$id[bad %in% TRUE], 5), collapse = " "))
-  # the 12 rows that named another team before
+  # the 15 rows that named another team before
   moved <- o$expected_penalized_team != o$release_penalty_team_id
   expect_true(all(r$penalized_team[moved] == as.character(o$expected_penalized_team[moved])))
   # the 2012 feed cuts Texas-San Antonio to "TEXASSAN"
