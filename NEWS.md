@@ -127,6 +127,7 @@ types differ (100 did).
   probability the moment is the winner's first score after it was last level
   or behind, so it leads on every play from there. Plays without a `game_id`
   are dropped with a warning.
+* The article "How the Winner Won" reads three 2024 games with it.
 
 ## New: clearing the model cache
 

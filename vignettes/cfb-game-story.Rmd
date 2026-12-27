@@ -1,0 +1,196 @@
+---
+title: "How the Winner Won: Game Stories in Expected Points"
+description: "Read a college football game with <code>cfb_game_story()</code>: where the winner's points came from, the play that swung it, the score by quarter and each side's top player."
+author: "Saiem Gilani <br><a href='https://x.com/saiemgilani' target='blank'><img src='https://img.shields.io/twitter/follow/saiemgilani?color=blue&amp;label=%40saiemgilani&amp;logo=x&amp;style=for-the-badge' alt='@saiemgilani'/></a> <a href='https://github.com/saiemgilani' target='blank'><img src='https://img.shields.io/github/followers/saiemgilani?color=eee&amp;logo=Github&amp;style=for-the-badge' alt='@saiemgilani'/></a>"
+opengraph:
+  image:
+    src: "https://github.com/sportsdataverse/cfbfastR-data/blob/main/themes/social_card_cfbfastR_final_quote.png?raw=true"
+  twitter:
+    creator: "@saiemgilani"
+    card: summary_large_image
+    site: "@cfbfastR"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.width = 8, fig.height = 4.5, dpi = 150)
+```
+
+A box score says who won. `cfb_game_story()` says how: it adds up expected points (EPA) by phase of play and turns one game, or a whole season of them, into six small tables.
+
+## Get the plays
+
+The function reads the ESPN plays that `load_espn_cfb_pbp()` returns. That call downloads a whole season, so pick your games from it:
+
+```{r load, eval = FALSE}
+library(cfbfastR)
+
+pbp <- load_espn_cfb_pbp(2024) |>
+  dplyr::filter(game_id %in% c(401628319, 401628333, 401628337))
+```
+
+This article uses those three games from a small file kept with the package's tests, so it builds without a download.
+
+```{r fixture}
+library(cfbfastR)
+library(dplyr)
+library(ggplot2)
+
+pbp <- arrow::read_parquet("../tests/testthat/fixtures/parity/game_story_cfb_pbp.parquet") |>
+  mutate(id = as.character(id)) # play ids are too long for a number
+
+story <- cfb_game_story(pbp)
+names(story)
+```
+
+Teams come back as ESPN ids. `espn_cfb_teams()` has every name; these are the six we need.
+
+```{r teams}
+teams <- c(
+  "333" = "Alabama", "98" = "Western Kentucky", "238" = "Vanderbilt",
+  "259" = "Virginia Tech", "2" = "Auburn", "25" = "California"
+)
+team <- function(id) unname(teams[as.character(id)])
+
+story$summary |>
+  transmute(game_id, home = team(home_team_id), home_score, away = team(away_team_id), away_score,
+            winner = team(winner_team_id), margin, overtime, periods_agree) |>
+  knitr::kable()
+```
+
+`periods_agree` is a check on the feed. The plays of California's win at Auburn end at 20-21 and the official final is 14-21, so it is `FALSE` there.
+
+## Where the points came from
+
+Vanderbilt beat Virginia Tech 34-27 in overtime to open 2024. `edges` prices each part of the game from the winner's side: `points_worth` is the winner's expected points from it less the loser's.
+
+There are two kinds of edge. The four `accounting` edges cover every play once, so they add up to the game's net EPA. That is the margin less the expected points each half starts and ends with, so it won't equal the final margin: here it is 2.4 in a 7-point game. The `split` edges are overlapping cuts of the same plays, so read each one alone and never add them.
+
+```{r edges}
+labels <- c(
+  passing = "Passing", rushing = "Rushing", special_teams = "Special teams", other = "Penalties and other",
+  turnovers = "Turnovers", explosive_plays = "Explosive plays", success_rate = "Success rate",
+  red_zone = "Red zone", late_downs = "Third and fourth down"
+)
+
+vandy <- story$edges |>
+  filter(game_id == 401628333) |>
+  mutate(
+    edge = labels[edge],
+    kind = ifelse(kind == "accounting", "Every play once (adds up)", "Overlapping cuts (read alone)")
+  )
+
+vandy |>
+  summarise(net_epa = sum(points_worth[grepl("adds up", kind)])) |>
+  knitr::kable(digits = 1)
+```
+
+```{r edges_plot, fig.alt = "Horizontal bars of Vanderbilt's edges over Virginia Tech in expected points. Among the edges that add up, penalties and other plays are worth 2.0, rushing 1.2, special teams 0.2 and passing minus 1.0. Among the overlapping cuts, the red zone is worth 15.3, turnovers 6.9, success rate 4.3, third and fourth down minus 6.1 and explosive plays minus 7.5."}
+ggplot(vandy, aes(points_worth, reorder(edge, points_worth), fill = points_worth > 0)) +
+  geom_col(width = 0.6, show.legend = FALSE) +
+  geom_vline(xintercept = 0, linewidth = 0.4, color = "grey40") +
+  geom_text(aes(label = sprintf("%+.1f", points_worth), hjust = ifelse(points_worth > 0, -0.2, 1.2)),
+            size = 3.4, color = "grey20") +
+  facet_wrap(~kind, scales = "free_y") +
+  scale_fill_manual(values = c("TRUE" = "#2a78d6", "FALSE" = "#e34948")) +
+  scale_x_continuous(expand = expansion(mult = 0.3)) +
+  labs(
+    title = "Vanderbilt won it in the red zone",
+    subtitle = "Expected points: right of zero helped Vanderbilt, left helped Virginia Tech",
+    x = NULL, y = NULL, caption = "Data: ESPN plays from cfbfastR | Aug. 31, 2024"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.major.y = element_blank(), panel.grid.minor = element_blank(),
+        strip.text = element_text(face = "bold", hjust = 0), plot.title.position = "plot")
+```
+
+Phase by phase the teams were almost even. Virginia Tech had more from explosive plays and on late downs. Vanderbilt won inside the 20 and never turned the ball over.
+
+## The play that swung it
+
+`moment` is the play with the largest change in win probability, whichever side it helped. `winner_wpa` is that change for the team that won.
+
+```{r moment}
+story$moment |>
+  transmute(winner = team(story$summary$winner_team_id[match(game_id, story$summary$game_id)]),
+            period, clock, offense = team(team_id), text, winner_wpa) |>
+  knitr::kable(digits = 3)
+```
+
+In Nashville it went against the winner: Kyron Drones' 62-yard touchdown put Virginia Tech ahead 27-20 with 4:21 left, and Vanderbilt still won.
+
+## Quarter by quarter
+
+`periods` rebuilds the line score, and `runs` finds each side's longest stretch of points without an answer.
+
+```{r periods}
+story$periods |>
+  filter(game_id == 401628333) |>
+  transmute(quarter = period_label, Vanderbilt = home_pts, `Virginia Tech` = away_pts,
+            score = paste0(home_cum, "-", away_cum)) |>
+  knitr::kable()
+
+story$runs |>
+  filter(game_id == 401628333) |>
+  transmute(team = team(team_id), points, start_period, end_period,
+            score_after = paste0(home_score_after, "-", away_score_after)) |>
+  knitr::kable()
+```
+
+Vanderbilt scored 17 straight, then Virginia Tech scored 17 straight.
+
+## Who did it
+
+`performers` names each side's player with the most EPA as a passer, rusher and receiver combined.
+
+```{r performers}
+story$performers |>
+  transmute(game_id, team = team(team_id), player_name, epa = value) |>
+  knitr::kable(digits = 1)
+```
+
+## A whole season at once
+
+Give the function every game and it returns one set of tables, so season questions are one step away. This counts how often each phase was the winner's best:
+
+```{r season, eval = FALSE}
+season <- cfb_game_story(load_espn_cfb_pbp(2024))
+
+season$edges |>
+  dplyr::filter(kind == "accounting", !is.na(winner_team_id)) |>
+  dplyr::slice_min(rank, by = game_id) |>
+  dplyr::count(edge, sort = TRUE)
+```
+
+`sportsdataverse-py` has the same function with the same columns, `cfb_game_story()` in `sportsdataverse.cfb`, and the two are tested against each other.
+
+## **Citation**
+
+To cite the [**`cfbfastR`**](https://cfbfastR.sportsdataverse.org/) R package in publications, use:
+
+BibTeX Citation
+
+```bibtex
+@misc{cfbfastr,
+  author = {Saiem Gilani and Akshay Easwaran and Jared Lee and Eric Hess},
+  title = {cfbfastR: Access College Football Play by Play Data},
+  url = {https://cfbfastR.sportsdataverse.org/},
+  year = {2021}
+}
+```
+
+## **Related SportsDataverse packages**
+
+-   [**cfbfastR**](https://cfbfastR.sportsdataverse.org/) - college football
+-   [**hoopR**](https://hoopR.sportsdataverse.org/) - men's basketball
+-   [**wehoop**](https://wehoop.sportsdataverse.org/) - women's basketball
+-   [**baseballr**](https://baseballr.sportsdataverse.org/) - baseball
+-   [**fastRhockey**](https://fastRhockey.sportsdataverse.org/) - hockey
+-   [**oddsapiR**](https://oddsapiR.sportsdataverse.org/) - betting odds
+-   [**cfbseedR**](https://cfbseedR.sportsdataverse.org/) - college football season and playoff simulation (CRAN)
+-   [**cfb4th**](https://cfb4th.sportsdataverse.org/) - college football fourth-down decisions (r-universe)
+-   [**sdvplotR**](https://sdvplotR.sportsdataverse.org/) - team logos, colours and tables for every SportsDataverse league (CRAN)
+-   [**sportyR**](https://sportyR.sportsdataverse.org/) - playing surfaces, including the college football field (CRAN)
+-   [**cfbplotR**](https://cfbplotR.sportsdataverse.org/) - college football logos and colours (r-universe)
+-   [**sportsdataverse-py**](https://py.sportsdataverse.org/) - the Python package
+-   [**sportsdataverse-R**](https://r.sportsdataverse.org/) - the R meta-package
