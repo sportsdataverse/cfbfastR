@@ -231,9 +231,13 @@
       lag_off_timeouts = ifelse(.data$half_play_number == 1, 3, .data$lag_off_timeouts),
       lag_def_timeouts = dplyr::lag(.data$defense_timeouts, 1),
       lag_def_timeouts = ifelse(.data$half_play_number == 1, 3, .data$lag_def_timeouts),
-      off_timeouts_rem_before = ifelse(.data$lag_offense_play == .data$offense_play, .data$lag_off_timeouts, .data$lag_def_timeouts),
+      # the half's own previous row, as the lagged counts are: `lag_offense_play` crosses halves, which
+      # swapped the two teams on a first-half play the feed files after the game (401862776)
+      same_offense = dplyr::lag(.data$offense_play, 1) == .data$offense_play,
+      off_timeouts_rem_before = ifelse(.data$same_offense, .data$lag_off_timeouts, .data$lag_def_timeouts),
       off_timeouts_rem_before = ifelse(.data$half_play_number == 1, 3, .data$off_timeouts_rem_before),
-      def_timeouts_rem_before = ifelse(.data$lag_offense_play == .data$offense_play, .data$lag_def_timeouts, .data$lag_off_timeouts),
+      def_timeouts_rem_before = ifelse(.data$same_offense, .data$lag_def_timeouts, .data$lag_off_timeouts),
+      same_offense = NULL,
       def_timeouts_rem_before = ifelse(.data$half_play_number == 1, 3, .data$def_timeouts_rem_before),
       # Overtime shares `half` 2 with the second half here, so the reset above
       # never fires in it: each overtime period opens with its own 1 timeout

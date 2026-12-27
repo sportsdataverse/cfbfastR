@@ -367,10 +367,10 @@ older than `cfbfastR.cache_duration` (default 24 hours, counted from the downloa
 pins read the cache whatever its age, so after a `cfb_model_artifacts` republish run
 `cfb_clear_model_cache()` first: otherwise a stale cache fails the md5 pins by name.
 
-`timeouts_oracle.csv.gz` — captured 2026-12-25 from sportsdataverse-py `4311f0c2ab` (`origin/main`,
+`timeouts_oracle.csv.gz` — captured 2026-12-27 from sportsdataverse-py `a47ea574af` (`origin/main`,
 `CFBPlayProcess.run_processing_pipeline()` run offline on the ESPN summary payloads banked in
-cfbfastR-cfb-raw `cfb/json/raw/`, `join_participants = False`). One row per play of 24 games, in
-sdv-py's final order: the inputs `.espn_timeouts()` reads (`season`, `period`, `type`, `text`, the
+cfbfastR-cfb-raw `cfb/json/raw/`, `join_participants = False`). One row per play of 31 games, in
+sdv-py's final order: the inputs `.espn_timeouts()` reads (`season`, `period`, `type`, `text`, `clock`, `wallclock`, the
 header's `*_abbr` / `*_location` / `*_name` per team, and the play's `drive_id` /
 `drive_start_yard_line` / `drive_start_period`, which decide the overtime window), `start_is_home`,
 and sdv-py's `homeTimeoutCalled` / `awayTimeoutCalled` and start / end timeouts remaining per team
@@ -385,7 +385,9 @@ drives (sportsdataverse-py #505); 401236005, four overtimes with an OT4 drive ro
 OT3 drive; 401754372, whose first overtime interleaves two drives, so a drive must count once
 (sportsdataverse-py #1053); and five 2025+ games whose timeouts carry a wrong sequence number or
 drive (401760426, 401757286, 401858496, 401862694, 401866418; sportsdataverse-py #1655), the last
-with four overtimes, whose third and fourth share one timeout under the 2025 rule. The 2026-11-01
+with four overtimes, whose third and fourth share one timeout under the 2025 rule; and 401628455,
+401856682 and 401858426, whose automatic two-minute timeouts (from 2024) charge nobody, and 401856742,
+401856759, 401862776 and 401866408, where the feed leaves that row out or names a team twice. The 2026-11-01
 capture (`4b78a45a3d`) pinned a wrong count on 401754372. Re-capture: `python
 data-raw/parity_timeouts_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`, and `SDV_PY_SHA` when the
 checkout is an export); do not hand-edit the file.

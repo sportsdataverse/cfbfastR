@@ -228,6 +228,30 @@
 
 # from this season one timeout covers the third overtime (period 7) and every later one
 .OT_SHARED_TIMEOUT_FROM <- 2025
+# from this season the clock stops at two minutes in the 2nd and 4th quarters, and neither team is charged
+.TWO_MINUTE_TIMEOUT_FROM <- 2024
+
+# TRUE on the row of each 2nd and 4th quarter that is the automatic two-minute timeout. ESPN logs it as
+# "Timeout <team>". It stops the clock at the first dead ball at or under 2:00, so it is the quarter's first
+# timeout from 2:00 down to 1:50, unless an earlier play already ended inside that window. A snap whose text starts
+# at or under 2:00 ("(1:55) ...") at the timeout's own clock shows the stop came before it and the feed left it out.
+# Port of sdv-py's `_two_minute_timeout()`.
+.two_minute_timeout <- function(period, type, text, clock, season) {
+  automatic <- rep(FALSE, length(text))
+  if (is.null(clock) || !isTRUE(as.numeric(season) >= .TWO_MINUTE_TIMEOUT_FROM)) return(automatic)
+  mmss <- stringr::str_match(clock, "^(\\d+):(\\d+)")
+  left <- 60 * as.numeric(mmss[, 2]) + as.numeric(mmss[, 3])
+  late_snap <- grepl("^\\(0?(?:1:[0-5]\\d|2:00)\\)", text, perl = TRUE)
+  stop_row <- type %in% "Timeout" | grepl("^two[- ]minute timeout", text, ignore.case = TRUE)
+  for (q in c(2, 4)) {
+    near <- which(period == q & left >= 110 & left <= 120)
+    first <- near[left[near] == max(left[near], -Inf) & stop_row[near]][1]
+    if (is.na(first)) next
+    past_break <- left[first] < 120 && any(left[near[near < first & late_snap[near]]] == left[first])
+    automatic[first] <- !past_break
+  }
+  automatic
+}
 
 #' Which team an ESPN Timeout row charges, and the timeouts each team has left
 #'
@@ -255,14 +279,22 @@
 #'   The overtime window is `.espn_overtime_period()`: some feeds number every
 #'   overtime 5 (401112081), so the period alone cannot say which one a row is in.
 #'
+#'   From 2024 the automatic two-minute timeout charges neither team
+#'   (`.two_minute_timeout()`), whichever team the text names.
+#'
 #' @param period,type,text Per-play vectors, in play order.
 #' @param home_abbr,home_location,home_name,away_abbr,away_location,away_name
 #'   The header's team abbreviation, location ("Florida State") and name
 #'   ("Seminoles"); scalars or per-play vectors.
 #' @param drive_id,drive_start_yard_line,drive_start_period Per-play drive
 #'   fields, for the overtime window; `NULL` falls back to the period.
-#' @param season Season, for the 2025 overtime rule; `NULL` or `NA` applies the
-#'   rule through 2024.
+#' @param season Season, for the 2024 two-minute and 2025 overtime rules; `NULL`
+#'   or `NA` applies the rules through 2023.
+#' @param clock Per-play clock ("1:56"), for the two-minute timeout; `NULL`
+#'   leaves that rule out.
+#' @param wallclock Per-play ISO 8601 wall-clock stamps, or `NULL`. ESPN can name
+#'   one team on the two-minute timeout and again on that team's own timeout
+#'   right after it; the second row is a repeat unless two minutes passed.
 #' @return A data frame: `home_called`, `away_called` (logical),
 #'   `start_home`, `start_away`, `end_home`, `end_away` (timeouts remaining) and
 #'   `window` (1 / 2 for the halves, the overtime period after).
@@ -272,7 +304,8 @@
                            home_abbr, home_location, home_name,
                            away_abbr, away_location, away_name,
                            drive_id = NULL, drive_start_yard_line = NULL,
-                           drive_start_period = NULL, season = NULL) {
+                           drive_start_period = NULL, season = NULL, clock = NULL,
+                           wallclock = NULL) {
   n <- length(text)
   first <- function(x) if (length(x)) as.character(x[[1]]) else NA_character_
   ha <- first(home_abbr); hl <- first(home_location); hn <- first(home_name)
@@ -329,6 +362,9 @@
   }
   home_called <- called("home", hm, am)
   away_called <- called("away", am, hm)
+  automatic <- .two_minute_timeout(period, type, text, clock, season)
+  home_called <- home_called & !automatic
+  away_called <- away_called & !automatic
 
   ot <- .espn_overtime_period(period, drive_id, drive_start_yard_line, drive_start_period, type)
   if (isTRUE(as.numeric(season) >= .OT_SHARED_TIMEOUT_FROM)) ot <- pmin(ot, 7)
@@ -336,6 +372,13 @@
   allotted <- ifelse(period <= 4, 3, 1)
   repeated <- c(FALSE, utils::tail(text, -1L) == utils::head(text, -1L))[seq_len(n)]
   repeated[is.na(repeated)] <- FALSE
+  own <- which(automatic) + 1L # the row after a two-minute timeout
+  own <- own[own <= n]
+  if (length(wallclock) && length(own)) {
+    wall <- as.POSIXct(sub("Z$", "", wallclock), format = "%Y-%m-%dT%H:%M:%OS", tz = "UTC")
+    waited <- as.numeric(wall[own]) - as.numeric(wall[own - 1L])
+    repeated[own[which(waited >= 120 & period[own] == period[own - 1L])]] <- FALSE
+  }
   used <- function(called) as.integer(called & !repeated)
   remaining <- function(u, before) {
     spent <- stats::ave(u, window, FUN = cumsum)
@@ -540,7 +583,8 @@
 #'   `offense_play`, `home`, `away`, `home_team_abbreviation`,
 #'   `away_team_abbreviation`; `home_team_mascot` / `away_team_mascot` (ESPN
 #'   team name, "Seminoles"), `drive_id` / `drive_start_yard_line` /
-#'   `drive_start_period` and `play_order` when present).
+#'   `drive_start_period`, `clock_minutes` / `clock_seconds` and `play_order`
+#'   when present).
 #' @return `df` with `timeout_team` (the charged team's abbreviation),
 #'   `home_timeouts`, `away_timeouts`, `offense_timeouts`, `defense_timeouts`,
 #'   and `timeout_window`, which `.pbp_add_play_counts()` reads to open each
@@ -566,7 +610,11 @@
     away_abbr = col("away_team_abbreviation"), away_location = col("away"),
     away_name = col("away_team_mascot"),
     drive_id = opt("drive_id"), drive_start_yard_line = opt("drive_start_yard_line"),
-    drive_start_period = opt("drive_start_period"), season = season
+    drive_start_period = opt("drive_start_period"), season = season,
+    clock = if (all(c("clock_minutes", "clock_seconds") %in% names(df))) {
+      paste0(df$clock_minutes[ord], ":", df$clock_seconds[ord])
+    },
+    wallclock = opt("wallclock") %||% opt("plays_wallclock")
   )
   to[ord, ] <- to
   df$timeout_window <- to$window
