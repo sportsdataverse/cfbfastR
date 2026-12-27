@@ -1,7 +1,7 @@
 ### Which team each "recovered by" clause names, on real play texts beside sdv-py.
 ###
-### recovery_sides_oracle.parquet holds the 1,504 plays of 478 games of 2004 to 2026 whose text says
-### "recovered by" or names a kick-catch interference, the two teams' names, and what sdv-py's
+### recovery_sides_oracle.parquet holds the 1,504 distinct texts of 478 games of 2004 to 2026 that say
+### "recovered by" or name a kick-catch interference, the two teams' names, and what sdv-py's
 ### `_parse_recovery_sides()` reads (commit and capture in fixtures/parity/README.md;
 ### data-raw/parity_recovery_sides_oracle.py).
 

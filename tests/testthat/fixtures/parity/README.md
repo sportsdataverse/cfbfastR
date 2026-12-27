@@ -478,9 +478,9 @@ data-raw/parity_fumbles_kicks_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`), th
 data-raw/parity_fumbles_kicks_feed.R` (env `CFB_RAW_JSON`); do not hand-edit the files.
 
 `recovery_sides_oracle.parquet` — captured 2026-12-27 offline from the banked ESPN summaries of 478 games of 2004 to
-2026 in cfbfastR-cfb-raw (`cfb/json/raw/`); it drives `test-parity_recovery_sides.R`. One row per play whose text says
-"recovered by" or names a kick-catch interference (1,504; plays with an overturned call left out): the text, the two
-teams' names and what sportsdataverse-py `99b433a5` (polars 2.2.0) `_parse_recovery_sides()` reads from them. Re-capture:
+2026 in cfbfastR-cfb-raw (`cfb/json/raw/`); it drives `test-parity_recovery_sides.R`. One row per distinct text and pair of
+teams (1,504), from the plays that say "recovered by" or name a kick-catch interference and hold no overturned call: the
+text, the two teams' names and what sportsdataverse-py `99b433a5` (polars 2.2.0) `_parse_recovery_sides()` reads from them. Re-capture:
 `python data-raw/parity_recovery_sides_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit the file.
 
 `timeout_next_play_feed.parquet` (re-captured 2026-12-26 to add the feed's end team, its other columns unchanged) and `timeout_next_play_oracle.parquet` — captured 2026-12-16 offline from the

@@ -1,7 +1,7 @@
 """Capture cfbfastR's "recovered by" parity oracle from sportsdataverse-py (offline, raw payloads on disk).
 
 Runs sdv-py's pipeline on each game's ESPN summary payload as banked in cfbfastR-cfb-raw (`cfb/json/raw/`) and records,
-for every play whose text says "recovered by" or names a kick-catch interference, the text, the two teams' names and
+for every distinct text that says "recovered by" or names a kick-catch interference, the text, the two teams' names and
 what `_parse_recovery_sides()` reads: one side per clause, "home", "away" or "none", joined with "|". The box score is
 left out. Plays with an overturned call are left out too: its account is cut from the text before this step.
 
