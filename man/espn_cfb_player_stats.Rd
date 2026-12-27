@@ -17,346 +17,351 @@ Minimum value accepted: 2004}
 \item{total}{(boolean, default: FALSE): Totals}
 }
 \value{
-Returns a tibble with the following columns:\tabular{ll}{
-   col_name \tab types \cr
-   athlete_id \tab character \cr
-   athlete_uid \tab character \cr
-   athlete_guid \tab character \cr
-   athlete_type \tab character \cr
-   sdr \tab character \cr
-   first_name \tab character \cr
-   last_name \tab character \cr
-   full_name \tab character \cr
-   display_name \tab character \cr
-   short_name \tab character \cr
-   weight \tab numeric \cr
-   display_weight \tab character \cr
-   height \tab numeric \cr
-   display_height \tab character \cr
-   age \tab integer \cr
-   date_of_birth \tab character \cr
-   birth_place_city \tab character \cr
-   birth_place_state \tab character \cr
-   birth_place_country \tab character \cr
-   birth_country_alternate_id \tab character \cr
-   birth_country_abbreviation \tab character \cr
-   slug \tab character \cr
-   jersey \tab character \cr
-   flag_href \tab character \cr
-   flag_alt \tab character \cr
-   flag_x_country_flag \tab character \cr
-   position_id \tab character \cr
-   position_name \tab character \cr
-   position_display_name \tab character \cr
-   position_abbreviation \tab character \cr
-   position_leaf \tab logical \cr
-   linked \tab logical \cr
-   experience_years \tab integer \cr
-   experience_display_value \tab character \cr
-   experience_abbreviation \tab character \cr
-   active \tab logical \cr
-   status_id \tab character \cr
-   status_name \tab character \cr
-   status_type \tab character \cr
-   status_abbreviation \tab character \cr
-   headshot_href \tab character \cr
-   headshot_alt \tab character \cr
-   general_fumbles \tab numeric \cr
-   general_fumbles_lost \tab numeric \cr
-   general_fumbles_touchdowns \tab numeric \cr
-   general_games_played \tab numeric \cr
-   general_offensive_two_pt_returns \tab numeric \cr
-   general_offensive_fumbles_touchdowns \tab numeric \cr
-   general_defensive_fumbles_touchdowns \tab numeric \cr
-   passing_avg_gain \tab numeric \cr
-   passing_completion_pct \tab numeric \cr
-   passing_completions \tab numeric \cr
-   passing_espnqb_rating \tab numeric \cr
-   passing_interception_pct \tab numeric \cr
-   passing_interceptions \tab numeric \cr
-   passing_long_passing \tab numeric \cr
-   passing_net_passing_yards \tab numeric \cr
-   passing_net_passing_yards_per_game \tab numeric \cr
-   passing_net_total_yards \tab numeric \cr
-   passing_net_yards_per_game \tab numeric \cr
-   passing_passing_attempts \tab numeric \cr
-   passing_passing_big_plays \tab numeric \cr
-   passing_passing_first_downs \tab numeric \cr
-   passing_passing_fumbles \tab numeric \cr
-   passing_passing_fumbles_lost \tab numeric \cr
-   passing_passing_touchdown_pct \tab numeric \cr
-   passing_passing_touchdowns \tab numeric \cr
-   passing_passing_yards \tab numeric \cr
-   passing_passing_yards_after_catch \tab numeric \cr
-   passing_passing_yards_at_catch \tab numeric \cr
-   passing_passing_yards_per_game \tab numeric \cr
-   passing_qb_rating \tab numeric \cr
-   passing_sacks \tab numeric \cr
-   passing_sack_yards_lost \tab numeric \cr
-   passing_team_games_played \tab numeric \cr
-   passing_total_offensive_plays \tab numeric \cr
-   passing_total_points_per_game \tab numeric \cr
-   passing_total_touchdowns \tab numeric \cr
-   passing_total_yards \tab numeric \cr
-   passing_total_yards_from_scrimmage \tab numeric \cr
-   passing_two_point_pass_convs \tab numeric \cr
-   passing_two_pt_pass \tab numeric \cr
-   passing_two_pt_pass_attempts \tab numeric \cr
-   passing_yards_from_scrimmage_per_game \tab numeric \cr
-   passing_yards_per_completion \tab numeric \cr
-   passing_yards_per_game \tab numeric \cr
-   passing_yards_per_pass_attempt \tab numeric \cr
-   passing_net_yards_per_pass_attempt \tab numeric \cr
-   passing_qbr \tab numeric \cr
-   passing_adj_qbr \tab numeric \cr
-   passing_quarterback_rating \tab numeric \cr
-   rushing_avg_gain \tab numeric \cr
-   rushing_espnrb_rating \tab numeric \cr
-   rushing_long_rushing \tab numeric \cr
-   rushing_net_total_yards \tab numeric \cr
-   rushing_net_yards_per_game \tab numeric \cr
-   rushing_rushing_attempts \tab numeric \cr
-   rushing_rushing_big_plays \tab numeric \cr
-   rushing_rushing_first_downs \tab numeric \cr
-   rushing_rushing_fumbles \tab numeric \cr
-   rushing_rushing_fumbles_lost \tab numeric \cr
-   rushing_rushing_touchdowns \tab numeric \cr
-   rushing_rushing_yards \tab numeric \cr
-   rushing_rushing_yards_per_game \tab numeric \cr
-   rushing_stuffs \tab numeric \cr
-   rushing_stuff_yards_lost \tab numeric \cr
-   rushing_team_games_played \tab numeric \cr
-   rushing_total_offensive_plays \tab numeric \cr
-   rushing_total_points_per_game \tab numeric \cr
-   rushing_total_touchdowns \tab numeric \cr
-   rushing_total_yards \tab numeric \cr
-   rushing_total_yards_from_scrimmage \tab numeric \cr
-   rushing_two_point_rush_convs \tab numeric \cr
-   rushing_two_pt_rush \tab numeric \cr
-   rushing_two_pt_rush_attempts \tab numeric \cr
-   rushing_yards_from_scrimmage_per_game \tab numeric \cr
-   rushing_yards_per_game \tab numeric \cr
-   rushing_yards_per_rush_attempt \tab numeric \cr
-   receiving_avg_gain \tab numeric \cr
-   receiving_espnwr_rating \tab numeric \cr
-   receiving_long_reception \tab numeric \cr
-   receiving_net_total_yards \tab numeric \cr
-   receiving_net_yards_per_game \tab numeric \cr
-   receiving_receiving_big_plays \tab numeric \cr
-   receiving_receiving_first_downs \tab numeric \cr
-   receiving_receiving_fumbles \tab numeric \cr
-   receiving_receiving_fumbles_lost \tab numeric \cr
-   receiving_receiving_targets \tab numeric \cr
-   receiving_receiving_touchdowns \tab numeric \cr
-   receiving_receiving_yards \tab numeric \cr
-   receiving_receiving_yards_after_catch \tab numeric \cr
-   receiving_receiving_yards_at_catch \tab numeric \cr
-   receiving_receiving_yards_per_game \tab numeric \cr
-   receiving_receptions \tab numeric \cr
-   receiving_team_games_played \tab numeric \cr
-   receiving_total_offensive_plays \tab numeric \cr
-   receiving_total_points_per_game \tab numeric \cr
-   receiving_total_touchdowns \tab numeric \cr
-   receiving_total_yards \tab numeric \cr
-   receiving_total_yards_from_scrimmage \tab numeric \cr
-   receiving_two_point_rec_convs \tab numeric \cr
-   receiving_two_pt_reception \tab numeric \cr
-   receiving_two_pt_reception_attempts \tab numeric \cr
-   receiving_yards_from_scrimmage_per_game \tab numeric \cr
-   receiving_yards_per_game \tab numeric \cr
-   receiving_yards_per_reception \tab numeric \cr
-   scoring_defensive_points \tab numeric \cr
-   scoring_field_goals \tab numeric \cr
-   scoring_kick_extra_points \tab numeric \cr
-   scoring_kick_extra_points_made \tab numeric \cr
-   scoring_misc_points \tab numeric \cr
-   scoring_passing_touchdowns \tab numeric \cr
-   scoring_receiving_touchdowns \tab numeric \cr
-   scoring_return_touchdowns \tab numeric \cr
-   scoring_rushing_touchdowns \tab numeric \cr
-   scoring_total_points \tab numeric \cr
-   scoring_total_points_per_game \tab numeric \cr
-   scoring_total_touchdowns \tab numeric \cr
-   scoring_total_two_point_convs \tab numeric \cr
-   scoring_two_point_pass_convs \tab numeric \cr
-   scoring_two_point_rec_convs \tab numeric \cr
-   scoring_two_point_rush_convs \tab numeric \cr
-   scoring_one_pt_safeties_made \tab numeric \cr
-   general_fumbles_forced \tab logical \cr
-   general_fumbles_recovered \tab logical \cr
-   passing_misc_yards \tab logical \cr
-   passing_total_points \tab logical \cr
-   rushing_misc_yards \tab logical \cr
-   rushing_total_points \tab logical \cr
-   receiving_misc_yards \tab logical \cr
-   receiving_total_points \tab logical \cr
-   defensive_assist_tackles \tab logical \cr
-   defensive_avg_interception_yards \tab logical \cr
-   defensive_avg_sack_yards \tab logical \cr
-   defensive_avg_stuff_yards \tab logical \cr
-   defensive_blocked_field_goal_touchdowns \tab logical \cr
-   defensive_blocked_punt_touchdowns \tab logical \cr
-   defensive_defensive_touchdowns \tab logical \cr
-   defensive_hurries \tab logical \cr
-   defensive_kicks_blocked \tab logical \cr
-   defensive_long_interception \tab logical \cr
-   defensive_misc_touchdowns \tab logical \cr
-   defensive_missed_field_goal_return_td \tab numeric \cr
-   defensive_blocked_punt_ez_rec_td \tab numeric \cr
-   defensive_passes_batted_down \tab logical \cr
-   defensive_passes_defended \tab logical \cr
-   defensive_two_pt_returns \tab logical \cr
-   defensive_sacks \tab logical \cr
-   defensive_sack_yards \tab logical \cr
-   defensive_safeties \tab logical \cr
-   defensive_solo_tackles \tab logical \cr
-   defensive_stuffs \tab logical \cr
-   defensive_stuff_yards \tab logical \cr
-   defensive_tackles_for_loss \tab logical \cr
-   defensive_team_games_played \tab logical \cr
-   defensive_total_tackles \tab logical \cr
-   defensive_yards_allowed \tab logical \cr
-   defensive_points_allowed \tab logical \cr
-   defensive_one_pt_safeties_made \tab logical \cr
-   defensive_interceptions_interceptions \tab logical \cr
-   defensive_interceptions_interception_touchdowns \tab logical \cr
-   defensive_interceptions_interception_yards \tab logical \cr
-   kicking_avg_kickoff_return_yards \tab logical \cr
-   kicking_avg_kickoff_yards \tab logical \cr
-   kicking_extra_point_attempts \tab logical \cr
-   kicking_extra_point_pct \tab logical \cr
-   kicking_extra_points_blocked \tab logical \cr
-   kicking_extra_points_blocked_pct \tab logical \cr
-   kicking_extra_points_made \tab logical \cr
-   kicking_fair_catches \tab logical \cr
-   kicking_fair_catch_pct \tab logical \cr
-   kicking_field_goal_attempts \tab logical \cr
-   kicking_field_goal_attempts1_19 \tab logical \cr
-   kicking_field_goal_attempts20_29 \tab logical \cr
-   kicking_field_goal_attempts30_39 \tab logical \cr
-   kicking_field_goal_attempts40_49 \tab logical \cr
-   kicking_field_goal_attempts50_59 \tab logical \cr
-   kicking_field_goal_attempts60_99 \tab logical \cr
-   kicking_field_goal_attempts50 \tab logical \cr
-   kicking_field_goal_attempt_yards \tab logical \cr
-   kicking_field_goal_pct \tab logical \cr
-   kicking_field_goals_blocked \tab logical \cr
-   kicking_field_goals_blocked_pct \tab logical \cr
-   kicking_field_goals_made \tab logical \cr
-   kicking_field_goals_made1_19 \tab logical \cr
-   kicking_field_goals_made20_29 \tab logical \cr
-   kicking_field_goals_made30_39 \tab logical \cr
-   kicking_field_goals_made40_49 \tab logical \cr
-   kicking_field_goals_made50_59 \tab logical \cr
-   kicking_field_goals_made60_99 \tab logical \cr
-   kicking_field_goals_made50 \tab logical \cr
-   kicking_field_goals_made_yards \tab logical \cr
-   kicking_field_goals_missed_yards \tab logical \cr
-   kicking_kickoff_returns \tab logical \cr
-   kicking_kickoff_return_touchdowns \tab logical \cr
-   kicking_kickoff_return_yards \tab logical \cr
-   kicking_kickoffs \tab logical \cr
-   kicking_kickoff_yards \tab logical \cr
-   kicking_long_field_goal_attempt \tab logical \cr
-   kicking_long_field_goal_made \tab logical \cr
-   kicking_long_kickoff \tab logical \cr
-   kicking_team_games_played \tab logical \cr
-   kicking_total_kicking_points \tab logical \cr
-   kicking_touchback_pct \tab logical \cr
-   kicking_touchbacks \tab logical \cr
-   returning_def_fumble_returns \tab logical \cr
-   returning_def_fumble_return_yards \tab logical \cr
-   returning_fumble_recoveries \tab logical \cr
-   returning_fumble_recovery_yards \tab logical \cr
-   returning_kick_return_fair_catches \tab logical \cr
-   returning_kick_return_fair_catch_pct \tab logical \cr
-   returning_kick_return_fumbles \tab logical \cr
-   returning_kick_return_fumbles_lost \tab logical \cr
-   returning_kick_returns \tab logical \cr
-   returning_kick_return_touchdowns \tab logical \cr
-   returning_kick_return_yards \tab logical \cr
-   returning_long_kick_return \tab logical \cr
-   returning_long_punt_return \tab logical \cr
-   returning_misc_fumble_returns \tab logical \cr
-   returning_misc_fumble_return_yards \tab logical \cr
-   returning_opp_fumble_recoveries \tab logical \cr
-   returning_opp_fumble_recovery_yards \tab logical \cr
-   returning_opp_special_team_fumble_returns \tab logical \cr
-   returning_opp_special_team_fumble_return_yards \tab logical \cr
-   returning_punt_return_fair_catches \tab logical \cr
-   returning_punt_return_fair_catch_pct \tab logical \cr
-   returning_punt_return_fumbles \tab logical \cr
-   returning_punt_return_fumbles_lost \tab logical \cr
-   returning_punt_returns \tab logical \cr
-   returning_punt_returns_started_inside_the10 \tab logical \cr
-   returning_punt_returns_started_inside_the20 \tab logical \cr
-   returning_punt_return_touchdowns \tab logical \cr
-   returning_punt_return_yards \tab logical \cr
-   returning_special_team_fumble_returns \tab logical \cr
-   returning_special_team_fumble_return_yards \tab logical \cr
-   returning_team_games_played \tab logical \cr
-   returning_yards_per_kick_return \tab logical \cr
-   returning_yards_per_punt_return \tab logical \cr
-   returning_yards_per_return \tab logical \cr
-   punting_avg_punt_return_yards \tab logical \cr
-   punting_fair_catches \tab logical \cr
-   punting_gross_avg_punt_yards \tab logical \cr
-   punting_long_punt \tab logical \cr
-   punting_net_avg_punt_yards \tab logical \cr
-   punting_punt_returns \tab logical \cr
-   punting_punt_return_yards \tab logical \cr
-   punting_punts \tab logical \cr
-   punting_punts_blocked \tab logical \cr
-   punting_punts_blocked_pct \tab logical \cr
-   punting_punts_inside10 \tab logical \cr
-   punting_punts_inside10pct \tab logical \cr
-   punting_punts_inside20 \tab logical \cr
-   punting_punts_inside20pct \tab logical \cr
-   punting_punt_yards \tab logical \cr
-   punting_team_games_played \tab logical \cr
-   punting_touchback_pct \tab logical \cr
-   punting_touchbacks \tab logical \cr
-   miscellaneous_first_downs \tab logical \cr
-   miscellaneous_first_downs_passing \tab logical \cr
-   miscellaneous_first_downs_penalty \tab logical \cr
-   miscellaneous_first_downs_per_game \tab logical \cr
-   miscellaneous_first_downs_rushing \tab logical \cr
-   miscellaneous_fourth_down_attempts \tab logical \cr
-   miscellaneous_fourth_down_conv_pct \tab logical \cr
-   miscellaneous_fourth_down_convs \tab logical \cr
-   miscellaneous_fumbles_lost \tab logical \cr
-   miscellaneous_possession_time_seconds \tab logical \cr
-   miscellaneous_redzone_efficiency_pct \tab logical \cr
-   miscellaneous_redzone_field_goal_pct \tab logical \cr
-   miscellaneous_redzone_scoring_pct \tab logical \cr
-   miscellaneous_redzone_touchdown_pct \tab logical \cr
-   miscellaneous_third_down_attempts \tab logical \cr
-   miscellaneous_third_down_conv_pct \tab logical \cr
-   miscellaneous_third_down_convs \tab logical \cr
-   miscellaneous_total_giveaways \tab logical \cr
-   miscellaneous_total_penalties \tab logical \cr
-   miscellaneous_total_penalty_yards \tab logical \cr
-   miscellaneous_total_takeaways \tab logical \cr
-   miscellaneous_total_drives \tab logical \cr
-   miscellaneous_turn_over_differential \tab logical \cr
-   team_id \tab character \cr
-   team_guid \tab character \cr
-   team_uid \tab character \cr
-   team_sdr \tab character \cr
-   team_slug \tab character \cr
-   team_location \tab character \cr
-   team_name \tab character \cr
-   team_nickname \tab character \cr
-   team_abbreviation \tab character \cr
-   team_display_name \tab character \cr
-   team_short_display_name \tab character \cr
-   team_color \tab character \cr
-   team_alternate_color \tab character \cr
-   is_active \tab logical \cr
-   is_all_star \tab logical \cr
-   logo_href \tab character \cr
-   logo_dark_href \tab character \cr
+Returns a tibble with the following columns:\tabular{lll}{
+   col_name \tab types \tab description \cr
+   athlete_id \tab character \tab ESPN athlete id. \cr
+   athlete_uid \tab character \tab ESPN universal athlete id (\verb{s:20~l:23~a:<athlete_id>}). \cr
+   athlete_guid \tab character \tab ESPN globally unique athlete id. \cr
+   athlete_type \tab character \tab ESPN sport slug of the athlete, \code{football}. \cr
+   sdr \tab character \tab Alternate athlete id of ESPN's stats feed. \cr
+   first_name \tab character \tab Player first name. \cr
+   last_name \tab character \tab Player last name. \cr
+   full_name \tab character \tab Player full name. \cr
+   display_name \tab character \tab Player name as ESPN displays it. \cr
+   short_name \tab character \tab Player name with the first name as an initial (\verb{J. Travis}). \cr
+   weight \tab numeric \tab Weight in pounds. \cr
+   display_weight \tab character \tab Weight as text (\verb{200 lbs}). \cr
+   height \tab numeric \tab Height in inches. \cr
+   display_height \tab character \tab Height in feet and inches as text. \cr
+   age \tab integer \tab Age in years as of the request, not in the season asked for. \cr
+   date_of_birth \tab character \tab Date of birth, ISO 8601. \cr
+   birth_place_city \tab character \tab City of birth. \cr
+   birth_place_state \tab character \tab State of birth. \cr
+   birth_place_country \tab character \tab Country of birth. \cr
+   birth_country_alternate_id \tab character \tab ESPN id of the birth country. \cr
+   birth_country_abbreviation \tab character \tab Abbreviation of the birth country. \cr
+   slug \tab character \tab Player name as ESPN writes it in URLs. \cr
+   jersey \tab character \tab Jersey number. \cr
+   flag_href \tab character \tab URL of the birth country's flag image. \cr
+   flag_alt \tab character \tab Alternate text of the flag image. \cr
+   flag_x_country_flag \tab character \tab ESPN's tag for the flag image, \code{country-flag}. \cr
+   position_id \tab character \tab ESPN position id. \cr
+   position_name \tab character \tab Position name. \cr
+   position_display_name \tab character \tab Position name as ESPN displays it. \cr
+   position_abbreviation \tab character \tab Position abbreviation. \cr
+   position_leaf \tab logical \tab \code{TRUE} for a most-specific (leaf) position. \cr
+   linked \tab logical \tab \code{TRUE} when ESPN links the player to a player page. \cr
+   experience_years \tab integer \tab Class year as a number (4 is a senior). \cr
+   experience_display_value \tab character \tab Class year (\code{Senior}). \cr
+   experience_abbreviation \tab character \tab Class year abbreviation (\code{SR}). \cr
+   active \tab logical \tab \code{TRUE} when ESPN lists the player as active today. \cr
+   status_id \tab character \tab ESPN status id. \cr
+   status_name \tab character \tab Current status (\code{Active}, \code{Inactive}). \cr
+   status_type \tab character \tab Current status in lower case. \cr
+   status_abbreviation \tab character \tab Current status abbreviation. \cr
+   headshot_href \tab character \tab URL of the player's headshot. \cr
+   headshot_alt \tab character \tab Alternate text of the headshot, the player's name. \cr
+   general_fumbles \tab numeric \tab Fumbles. \cr
+   general_fumbles_lost \tab numeric \tab Fumbles recovered by the opponent. \cr
+   general_fumbles_touchdowns \tab numeric \tab Fumbles returned for a touchdown. \cr
+   general_games_played \tab numeric \tab Games played. \cr
+   general_offensive_two_pt_returns \tab numeric \tab Two-point attempts returned by the offense. \cr
+   general_offensive_fumbles_touchdowns \tab numeric \tab Fumbles the offense returned for a touchdown. \cr
+   general_defensive_fumbles_touchdowns \tab numeric \tab Fumbles the defense returned for a touchdown. \cr
+   passing_avg_gain \tab numeric \tab Net total yards, with the yards lost to sacks added back, per pass attempt and rush. \cr
+   passing_completion_pct \tab numeric \tab Completions per 100 pass attempts. \cr
+   passing_completions \tab numeric \tab Completed passes. \cr
+   passing_espnqb_rating \tab numeric \tab ESPN's quarterback rating, an unscaled number in the hundreds or thousands; not QBR. \cr
+   passing_interception_pct \tab numeric \tab Interceptions thrown per 100 pass attempts. \cr
+   passing_interceptions \tab numeric \tab Interceptions thrown. \cr
+   passing_long_passing \tab numeric \tab Longest completed pass, in yards. \cr
+   passing_net_passing_yards \tab numeric \tab Net passing yards; equal to \code{passing_passing_yards} in college football, where sacks count as rushing. \cr
+   passing_net_passing_yards_per_game \tab numeric \tab Net passing yards per game. \cr
+   passing_net_total_yards \tab numeric \tab Net passing plus rushing yards. \cr
+   passing_net_yards_per_game \tab numeric \tab Net total yards per game. \cr
+   passing_passing_attempts \tab numeric \tab Pass attempts. \cr
+   passing_passing_big_plays \tab numeric \tab Passes ESPN counts as big plays. \cr
+   passing_passing_first_downs \tab numeric \tab First downs gained by passing. \cr
+   passing_passing_fumbles \tab numeric \tab Fumbles on passing plays. \cr
+   passing_passing_fumbles_lost \tab numeric \tab Fumbles lost on passing plays. \cr
+   passing_passing_touchdown_pct \tab numeric \tab Touchdown passes per 100 pass attempts. \cr
+   passing_passing_touchdowns \tab numeric \tab Touchdown passes. \cr
+   passing_passing_yards \tab numeric \tab Passing yards. \cr
+   passing_passing_yards_after_catch \tab numeric \tab Passing yards gained after the catch. \cr
+   passing_passing_yards_at_catch \tab numeric \tab Passing yards in the air to the catch. \cr
+   passing_passing_yards_per_game \tab numeric \tab Passing yards per game. \cr
+   passing_qb_rating \tab numeric \tab NCAA passer efficiency rating. \cr
+   passing_sacks \tab numeric \tab Sacks taken. \cr
+   passing_sack_yards_lost \tab numeric \tab Yards lost to sacks, as a negative number. \cr
+   passing_team_games_played \tab numeric \tab Games the team played. \cr
+   passing_total_offensive_plays \tab numeric \tab Pass attempts, rushes and sacks taken. \cr
+   passing_total_points_per_game \tab numeric \tab Points scored per game. \cr
+   passing_total_touchdowns \tab numeric \tab Passing, rushing and receiving touchdowns added up, so a team's touchdown pass counts twice; see \code{scoring_total_touchdowns}. \cr
+   passing_total_yards \tab numeric \tab Passing plus rushing yards. \cr
+   passing_total_yards_from_scrimmage \tab numeric \tab Yards from scrimmage: rushing plus receiving for a player, total yards for a team. \cr
+   passing_two_point_pass_convs \tab numeric \tab Two-point conversions made by passing. \cr
+   passing_two_pt_pass \tab numeric \tab Two-point passes completed. \cr
+   passing_two_pt_pass_attempts \tab numeric \tab Two-point passes attempted. \cr
+   passing_yards_from_scrimmage_per_game \tab numeric \tab Yards from scrimmage per game. \cr
+   passing_yards_per_completion \tab numeric \tab Passing yards per completion. \cr
+   passing_yards_per_game \tab numeric \tab Total yards per game. \cr
+   passing_yards_per_pass_attempt \tab numeric \tab Passing yards per pass attempt. \cr
+   passing_net_yards_per_pass_attempt \tab numeric \tab Passing yards per pass attempt or sack. \cr
+   passing_qbr \tab numeric \tab ESPN's Total QBR, from 0 to 100, before the opponent adjustment. \cr
+   passing_adj_qbr \tab numeric \tab ESPN's Total QBR adjusted for the opponents faced, from 0 to 100. \cr
+   passing_quarterback_rating \tab numeric \tab ESPN's \code{quarterbackRating}; for a team, the NFL passer rating of its season totals. \cr
+   rushing_avg_gain \tab numeric \tab Net total yards, with the yards lost to sacks added back, per pass attempt and rush. \cr
+   rushing_espnrb_rating \tab numeric \tab ESPN's running back rating, an unscaled number. \cr
+   rushing_long_rushing \tab numeric \tab Longest rush, in yards. \cr
+   rushing_net_total_yards \tab numeric \tab Net passing plus rushing yards. \cr
+   rushing_net_yards_per_game \tab numeric \tab Net total yards per game. \cr
+   rushing_rushing_attempts \tab numeric \tab Rushing attempts. \cr
+   rushing_rushing_big_plays \tab numeric \tab Rushes of 20 or more yards. \cr
+   rushing_rushing_first_downs \tab numeric \tab First downs gained by rushing. \cr
+   rushing_rushing_fumbles \tab numeric \tab Fumbles on rushing plays. \cr
+   rushing_rushing_fumbles_lost \tab numeric \tab Fumbles lost on rushing plays. \cr
+   rushing_rushing_touchdowns \tab numeric \tab Rushing touchdowns. \cr
+   rushing_rushing_yards \tab numeric \tab Rushing yards. \cr
+   rushing_rushing_yards_per_game \tab numeric \tab Rushing yards per game. \cr
+   rushing_stuffs \tab numeric \tab Rushes stopped at or behind the line of scrimmage. \cr
+   rushing_stuff_yards_lost \tab numeric \tab Yards lost on stuffed rushes. \cr
+   rushing_team_games_played \tab numeric \tab Games the team played. \cr
+   rushing_total_offensive_plays \tab numeric \tab Pass attempts, rushes and sacks taken. \cr
+   rushing_total_points_per_game \tab numeric \tab Points scored per game. \cr
+   rushing_total_touchdowns \tab numeric \tab Passing, rushing and receiving touchdowns added up, so a team's touchdown pass counts twice; see \code{scoring_total_touchdowns}. \cr
+   rushing_total_yards \tab numeric \tab Passing plus rushing yards. \cr
+   rushing_total_yards_from_scrimmage \tab numeric \tab Yards from scrimmage: rushing plus receiving for a player, total yards for a team. \cr
+   rushing_two_point_rush_convs \tab numeric \tab Two-point conversions made by rushing. \cr
+   rushing_two_pt_rush \tab numeric \tab Two-point rushes that scored. \cr
+   rushing_two_pt_rush_attempts \tab numeric \tab Two-point rushes attempted. \cr
+   rushing_yards_from_scrimmage_per_game \tab numeric \tab Yards from scrimmage per game. \cr
+   rushing_yards_per_game \tab numeric \tab Total yards per game. \cr
+   rushing_yards_per_rush_attempt \tab numeric \tab Rushing yards per attempt. \cr
+   receiving_avg_gain \tab numeric \tab Net total yards, with the yards lost to sacks added back, per pass attempt and rush. \cr
+   receiving_espnwr_rating \tab numeric \tab ESPN's wide receiver rating, an unscaled number. \cr
+   receiving_long_reception \tab numeric \tab Longest reception, in yards. \cr
+   receiving_net_total_yards \tab numeric \tab Net passing plus rushing yards. \cr
+   receiving_net_yards_per_game \tab numeric \tab Net total yards per game. \cr
+   receiving_receiving_big_plays \tab numeric \tab Receptions of 20 or more yards. \cr
+   receiving_receiving_first_downs \tab numeric \tab First downs gained by receiving. \cr
+   receiving_receiving_fumbles \tab numeric \tab Fumbles after a reception. \cr
+   receiving_receiving_fumbles_lost \tab numeric \tab Fumbles lost after a reception. \cr
+   receiving_receiving_targets \tab numeric \tab Times targeted. \cr
+   receiving_receiving_touchdowns \tab numeric \tab Receiving touchdowns. \cr
+   receiving_receiving_yards \tab numeric \tab Receiving yards. \cr
+   receiving_receiving_yards_after_catch \tab numeric \tab Receiving yards gained after the catch. \cr
+   receiving_receiving_yards_at_catch \tab numeric \tab Receiving yards in the air to the catch. \cr
+   receiving_receiving_yards_per_game \tab numeric \tab Receiving yards per game. \cr
+   receiving_receptions \tab numeric \tab Receptions. \cr
+   receiving_team_games_played \tab numeric \tab Games the team played. \cr
+   receiving_total_offensive_plays \tab numeric \tab Pass attempts, rushes and sacks taken. \cr
+   receiving_total_points_per_game \tab numeric \tab Points scored per game. \cr
+   receiving_total_touchdowns \tab numeric \tab Passing, rushing and receiving touchdowns added up, so a team's touchdown pass counts twice; see \code{scoring_total_touchdowns}. \cr
+   receiving_total_yards \tab numeric \tab Passing plus rushing yards. \cr
+   receiving_total_yards_from_scrimmage \tab numeric \tab Yards from scrimmage: rushing plus receiving for a player, total yards for a team. \cr
+   receiving_two_point_rec_convs \tab numeric \tab Two-point conversions made by receiving. \cr
+   receiving_two_pt_reception \tab numeric \tab Two-point receptions. \cr
+   receiving_two_pt_reception_attempts \tab numeric \tab Two-point receptions attempted. \cr
+   receiving_yards_from_scrimmage_per_game \tab numeric \tab Yards from scrimmage per game. \cr
+   receiving_yards_per_game \tab numeric \tab Total yards per game. \cr
+   receiving_yards_per_reception \tab numeric \tab Receiving yards per reception. \cr
+   scoring_defensive_points \tab numeric \tab Points scored by the defense. \cr
+   scoring_field_goals \tab numeric \tab Field goals made. \cr
+   scoring_kick_extra_points \tab numeric \tab Extra points kicked. \cr
+   scoring_kick_extra_points_made \tab numeric \tab Extra points made. \cr
+   scoring_misc_points \tab numeric \tab Miscellaneous points. \cr
+   scoring_passing_touchdowns \tab numeric \tab Touchdown passes. \cr
+   scoring_receiving_touchdowns \tab numeric \tab Receiving touchdowns. \cr
+   scoring_return_touchdowns \tab numeric \tab Return touchdowns. \cr
+   scoring_rushing_touchdowns \tab numeric \tab Rushing touchdowns. \cr
+   scoring_total_points \tab numeric \tab Points scored. \cr
+   scoring_total_points_per_game \tab numeric \tab Points scored per game. \cr
+   scoring_total_touchdowns \tab numeric \tab Touchdowns scored; a touchdown pass counts for the receiver, not the passer. \cr
+   scoring_total_two_point_convs \tab numeric \tab Two-point conversions made. \cr
+   scoring_two_point_pass_convs \tab numeric \tab Two-point conversions made by passing. \cr
+   scoring_two_point_rec_convs \tab numeric \tab Two-point conversions made by receiving. \cr
+   scoring_two_point_rush_convs \tab numeric \tab Two-point conversions made by rushing. \cr
+   scoring_one_pt_safeties_made \tab numeric \tab One-point safeties made. \cr
+   general_fumbles_forced \tab logical \tab Fumbles forced. \cr
+   general_fumbles_recovered \tab logical \tab Fumbles recovered. \cr
+   passing_misc_yards \tab logical \tab Miscellaneous yards. \cr
+   passing_total_points \tab logical \tab Points scored. \cr
+   rushing_misc_yards \tab logical \tab Miscellaneous yards. \cr
+   rushing_total_points \tab logical \tab Points scored. \cr
+   receiving_misc_yards \tab logical \tab Miscellaneous yards. \cr
+   receiving_total_points \tab logical \tab Points scored. \cr
+   defensive_assist_tackles \tab logical \tab Assisted tackles. \cr
+   defensive_avg_interception_yards \tab logical \tab Return yards per interception. \cr
+   defensive_avg_sack_yards \tab logical \tab Yards lost by the offense per sack. \cr
+   defensive_avg_stuff_yards \tab logical \tab Yards lost by the offense per stuff. \cr
+   defensive_blocked_field_goal_touchdowns \tab logical \tab Blocked field goals returned for a touchdown. \cr
+   defensive_blocked_punt_touchdowns \tab logical \tab Blocked punts returned for a touchdown. \cr
+   defensive_defensive_touchdowns \tab logical \tab Touchdowns scored by the defense. \cr
+   defensive_hurries \tab logical \tab Quarterback hurries. \cr
+   defensive_kicks_blocked \tab logical \tab Kicks blocked. \cr
+   defensive_long_interception \tab logical \tab Longest interception return, in yards. \cr
+   defensive_misc_touchdowns \tab logical \tab Miscellaneous touchdowns. \cr
+   defensive_missed_field_goal_return_td \tab numeric \tab Missed field goals returned for a touchdown. \cr
+   defensive_blocked_punt_ez_rec_td \tab numeric \tab Blocked punts recovered in the end zone for a touchdown. \cr
+   defensive_passes_batted_down \tab logical \tab Passes batted down. \cr
+   defensive_passes_defended \tab logical \tab Passes defended. \cr
+   defensive_two_pt_returns \tab logical \tab Two-point attempts returned by the defense. \cr
+   defensive_sacks \tab logical \tab Sacks made. \cr
+   defensive_sack_yards \tab logical \tab Yards the offense lost on those sacks. \cr
+   defensive_safeties \tab logical \tab Safeties. \cr
+   defensive_solo_tackles \tab logical \tab Solo tackles. \cr
+   defensive_stuffs \tab logical \tab Rushers stopped at or behind the line of scrimmage. \cr
+   defensive_stuff_yards \tab logical \tab Yards the offense lost on stuffs. \cr
+   defensive_tackles_for_loss \tab logical \tab Tackles for a loss. \cr
+   defensive_team_games_played \tab logical \tab Games the team played. \cr
+   defensive_total_tackles \tab logical \tab Solo plus assisted tackles. \cr
+   defensive_yards_allowed \tab logical \tab Yards allowed. \cr
+   defensive_points_allowed \tab logical \tab Points allowed. \cr
+   defensive_one_pt_safeties_made \tab logical \tab One-point safeties made. \cr
+   defensive_interceptions_interceptions \tab logical \tab Interceptions made. \cr
+   defensive_interceptions_interception_touchdowns \tab logical \tab Interceptions returned for a touchdown. \cr
+   defensive_interceptions_interception_yards \tab logical \tab Interception return yards. \cr
+   kicking_avg_kickoff_return_yards \tab logical \tab Yards per kickoff return allowed. \cr
+   kicking_avg_kickoff_yards \tab logical \tab Yards per kickoff. \cr
+   kicking_extra_point_attempts \tab logical \tab Extra points attempted. \cr
+   kicking_extra_point_pct \tab logical \tab Extra points made per 100 attempted. \cr
+   kicking_extra_points_blocked \tab logical \tab Extra points blocked by the opponent. \cr
+   kicking_extra_points_blocked_pct \tab logical \tab Extra points blocked per 100 attempted. \cr
+   kicking_extra_points_made \tab logical \tab Extra points made. \cr
+   kicking_fair_catches \tab logical \tab Kickoffs the opponent fair caught. \cr
+   kicking_fair_catch_pct \tab logical \tab Kickoffs fair caught per 100. \cr
+   kicking_field_goal_attempts \tab logical \tab Field goals attempted. \cr
+   kicking_field_goal_attempts1_19 \tab logical \tab Field goals attempted from 1 to 19 yards. \cr
+   kicking_field_goal_attempts20_29 \tab logical \tab Field goals attempted from 20 to 29 yards. \cr
+   kicking_field_goal_attempts30_39 \tab logical \tab Field goals attempted from 30 to 39 yards. \cr
+   kicking_field_goal_attempts40_49 \tab logical \tab Field goals attempted from 40 to 49 yards. \cr
+   kicking_field_goal_attempts50_59 \tab logical \tab Field goals attempted from 50 to 59 yards. \cr
+   kicking_field_goal_attempts60_99 \tab logical \tab Field goals attempted from 60 or more yards. \cr
+   kicking_field_goal_attempts50 \tab logical \tab Field goals attempted from 50 or more yards. \cr
+   kicking_field_goal_attempt_yards \tab logical \tab Distances of all field goals attempted, added up. \cr
+   kicking_field_goal_pct \tab logical \tab Field goals made per 100 attempted. \cr
+   kicking_field_goals_blocked \tab logical \tab Field goals blocked by the opponent. \cr
+   kicking_field_goals_blocked_pct \tab logical \tab Field goals blocked per 100 attempted. \cr
+   kicking_field_goals_made \tab logical \tab Field goals made. \cr
+   kicking_field_goals_made1_19 \tab logical \tab Field goals made from 1 to 19 yards. \cr
+   kicking_field_goals_made20_29 \tab logical \tab Field goals made from 20 to 29 yards. \cr
+   kicking_field_goals_made30_39 \tab logical \tab Field goals made from 30 to 39 yards. \cr
+   kicking_field_goals_made40_49 \tab logical \tab Field goals made from 40 to 49 yards. \cr
+   kicking_field_goals_made50_59 \tab logical \tab Field goals made from 50 to 59 yards. \cr
+   kicking_field_goals_made60_99 \tab logical \tab Field goals made from 60 or more yards. \cr
+   kicking_field_goals_made50 \tab logical \tab Field goals made from 50 or more yards. \cr
+   kicking_field_goals_made_yards \tab logical \tab Distances of all field goals made, added up. \cr
+   kicking_field_goals_missed_yards \tab logical \tab Distances of all field goals missed, added up. \cr
+   kicking_kickoff_returns \tab logical \tab Kickoff returns allowed. \cr
+   kicking_kickoff_return_touchdowns \tab logical \tab Kickoff returns allowed for a touchdown. \cr
+   kicking_kickoff_return_yards \tab logical \tab Kickoff return yards allowed. \cr
+   kicking_kickoffs \tab logical \tab Kickoffs. \cr
+   kicking_kickoff_yards \tab logical \tab Kickoff yards. \cr
+   kicking_long_field_goal_attempt \tab logical \tab Longest field goal attempted, in yards. \cr
+   kicking_long_field_goal_made \tab logical \tab Longest field goal made, in yards. \cr
+   kicking_long_kickoff \tab logical \tab Longest kickoff, in yards. \cr
+   kicking_team_games_played \tab logical \tab Games the team played. \cr
+   kicking_total_kicking_points \tab logical \tab Points from field goals and extra points. \cr
+   kicking_touchback_pct \tab logical \tab Touchbacks per 100 kickoffs. \cr
+   kicking_touchbacks \tab logical \tab Kickoffs that ended in a touchback. \cr
+   returning_def_fumble_returns \tab logical \tab Fumbles returned by the defense. \cr
+   returning_def_fumble_return_yards \tab logical \tab Fumble return yards by the defense. \cr
+   returning_fumble_recoveries \tab logical \tab Fumbles recovered. \cr
+   returning_fumble_recovery_yards \tab logical \tab Yards gained on fumble recoveries. \cr
+   returning_kick_return_fair_catches \tab logical \tab Kickoffs fair caught. \cr
+   returning_kick_return_fair_catch_pct \tab logical \tab Kickoffs fair caught per 100. \cr
+   returning_kick_return_fumbles \tab logical \tab Fumbles on kickoff returns. \cr
+   returning_kick_return_fumbles_lost \tab logical \tab Fumbles lost on kickoff returns. \cr
+   returning_kick_returns \tab logical \tab Kickoff returns. \cr
+   returning_kick_return_touchdowns \tab logical \tab Kickoffs returned for a touchdown. \cr
+   returning_kick_return_yards \tab logical \tab Kickoff return yards. \cr
+   returning_long_kick_return \tab logical \tab Longest kickoff return, in yards. \cr
+   returning_long_punt_return \tab logical \tab Longest punt return, in yards. \cr
+   returning_misc_fumble_returns \tab logical \tab Miscellaneous fumble returns. \cr
+   returning_misc_fumble_return_yards \tab logical \tab Yards on miscellaneous fumble returns. \cr
+   returning_opp_fumble_recoveries \tab logical \tab Fumbles recovered by the opponent. \cr
+   returning_opp_fumble_recovery_yards \tab logical \tab Yards the opponent gained on fumble recoveries. \cr
+   returning_opp_special_team_fumble_returns \tab logical \tab Fumbles returned by the opponent's special teams. \cr
+   returning_opp_special_team_fumble_return_yards \tab logical \tab Fumble return yards by the opponent's special teams. \cr
+   returning_punt_return_fair_catches \tab logical \tab Punts fair caught. \cr
+   returning_punt_return_fair_catch_pct \tab logical \tab Punts fair caught per 100. \cr
+   returning_punt_return_fumbles \tab logical \tab Fumbles on punt returns. \cr
+   returning_punt_return_fumbles_lost \tab logical \tab Fumbles lost on punt returns. \cr
+   returning_punt_returns \tab logical \tab Punt returns. \cr
+   returning_punt_returns_started_inside_the10 \tab logical \tab Punt returns started inside the returner's own 10. \cr
+   returning_punt_returns_started_inside_the20 \tab logical \tab Punt returns started inside the returner's own 20. \cr
+   returning_punt_return_touchdowns \tab logical \tab Punts returned for a touchdown. \cr
+   returning_punt_return_yards \tab logical \tab Punt return yards. \cr
+   returning_special_team_fumble_returns \tab logical \tab Fumbles returned by special teams. \cr
+   returning_special_team_fumble_return_yards \tab logical \tab Fumble return yards by special teams. \cr
+   returning_team_games_played \tab logical \tab Games counted for the return stats; can be fewer than the games the team played. \cr
+   returning_yards_per_kick_return \tab logical \tab Yards per kickoff return. \cr
+   returning_yards_per_punt_return \tab logical \tab Yards per punt return. \cr
+   returning_yards_per_return \tab logical \tab Yards per kickoff or punt return. \cr
+   punting_avg_punt_return_yards \tab logical \tab Yards per punt return allowed. \cr
+   punting_fair_catches \tab logical \tab Punts the opponent fair caught. \cr
+   punting_gross_avg_punt_yards \tab logical \tab Yards per punt, before returns. \cr
+   punting_long_punt \tab logical \tab Longest punt, in yards. \cr
+   punting_net_avg_punt_yards \tab logical \tab Net yards per punt, as ESPN computes it. \cr
+   punting_punt_returns \tab logical \tab Punt returns allowed. \cr
+   punting_punt_return_yards \tab logical \tab Punt return yards allowed. \cr
+   punting_punts \tab logical \tab Punts. \cr
+   punting_punts_blocked \tab logical \tab Punts blocked by the opponent. \cr
+   punting_punts_blocked_pct \tab logical \tab Punts blocked per 100. \cr
+   punting_punts_inside10 \tab logical \tab Punts downed inside the opponent's 10. \cr
+   punting_punts_inside10pct \tab logical \tab Punts downed inside the opponent's 10, per 100. \cr
+   punting_punts_inside20 \tab logical \tab Punts downed inside the opponent's 20. \cr
+   punting_punts_inside20pct \tab logical \tab Punts downed inside the opponent's 20, per 100. \cr
+   punting_punt_yards \tab logical \tab Gross punt yards. \cr
+   punting_team_games_played \tab logical \tab Games the team played. \cr
+   punting_touchback_pct \tab logical \tab Touchbacks per 100 punts. \cr
+   punting_touchbacks \tab logical \tab Punts that ended in a touchback. \cr
+   miscellaneous_first_downs \tab logical \tab First downs. \cr
+   miscellaneous_first_downs_passing \tab logical \tab First downs gained by passing. \cr
+   miscellaneous_first_downs_penalty \tab logical \tab First downs gained by penalty. \cr
+   miscellaneous_first_downs_per_game \tab logical \tab First downs per game. \cr
+   miscellaneous_first_downs_rushing \tab logical \tab First downs gained by rushing. \cr
+   miscellaneous_fourth_down_attempts \tab logical \tab Fourth downs attempted. \cr
+   miscellaneous_fourth_down_conv_pct \tab logical \tab Fourth downs converted per 100 attempted. \cr
+   miscellaneous_fourth_down_convs \tab logical \tab Fourth downs converted. \cr
+   miscellaneous_fumbles_lost \tab logical \tab Fumbles recovered by the opponent. \cr
+   miscellaneous_possession_time_seconds \tab logical \tab Time of possession over the season, in seconds. \cr
+   miscellaneous_redzone_efficiency_pct \tab logical \tab Red zone trips converted, per 100. \cr
+   miscellaneous_redzone_field_goal_pct \tab logical \tab Red zone trips that ended in a field goal, per 100. \cr
+   miscellaneous_redzone_scoring_pct \tab logical \tab Red zone trips that ended in a score, per 100. \cr
+   miscellaneous_redzone_touchdown_pct \tab logical \tab Red zone trips that ended in a touchdown, per 100. \cr
+   miscellaneous_third_down_attempts \tab logical \tab Third downs attempted. \cr
+   miscellaneous_third_down_conv_pct \tab logical \tab Third downs converted per 100 attempted. \cr
+   miscellaneous_third_down_convs \tab logical \tab Third downs converted. \cr
+   miscellaneous_total_giveaways \tab logical \tab Interceptions thrown plus fumbles lost. \cr
+   miscellaneous_total_penalties \tab logical \tab Penalties. \cr
+   miscellaneous_total_penalty_yards \tab logical \tab Penalty yards. \cr
+   miscellaneous_total_takeaways \tab logical \tab Interceptions made plus fumbles recovered. \cr
+   miscellaneous_total_drives \tab logical \tab Drives. \cr
+   miscellaneous_turn_over_differential \tab logical \tab Takeaways minus giveaways. \cr
+   team_id \tab character \tab ESPN team id. \cr
+   team_guid \tab character \tab ESPN globally unique team id. \cr
+   team_uid \tab character \tab ESPN universal team id (\verb{s:20~l:23~t:<team_id>}). \cr
+   team_sdr \tab character \tab Alternate team id of ESPN's stats feed. \cr
+   team_slug \tab character \tab Team name as ESPN writes it in URLs. \cr
+   team_location \tab character \tab School name. \cr
+   team_name \tab character \tab Team mascot. \cr
+   team_nickname \tab character \tab Short school name. \cr
+   team_abbreviation \tab character \tab Team abbreviation. \cr
+   team_display_name \tab character \tab School name and mascot. \cr
+   team_short_display_name \tab character \tab Short school name as ESPN displays it. \cr
+   team_color \tab character \tab Primary team color, a hex code without the \verb{#}. \cr
+   team_alternate_color \tab character \tab Secondary team color, a hex code without the \verb{#}. \cr
+   is_active \tab logical \tab \code{TRUE} when ESPN lists the team as active. \cr
+   is_all_star \tab logical \tab \code{TRUE} for an all-star team. \cr
+   logo_href \tab character \tab URL of the team logo. \cr
+   logo_dark_href \tab character \tab URL of the team logo for dark backgrounds. \cr
 }
+
+
+A stat ESPN has no data for is usually 0 rather than \code{NA}: yards after the
+catch, stuffs, targets and big plays read 0 in the player seasons checked
+(2013, 2022 and 2025). A category ESPN leaves out for a player is \code{NA}.
 }
 \description{
 \strong{Get ESPN college football player stats data}

@@ -24,23 +24,23 @@ trained before the 2026-09 xQBR retrain take.}
 carries no \code{season} column.}
 }
 \value{
-A data frame, one row per quarterback per game, with:\tabular{ll}{
-   col_name \tab types \cr
-   game_id \tab character \cr
-   pos_team \tab character \cr
-   athlete_name \tab character \cr
-   plays \tab integer \cr
-   qbr_epa \tab double \cr
-   sack_epa \tab double \cr
-   pass_epa \tab double \cr
-   rush_epa \tab double \cr
-   pen_epa \tab double \cr
-   spread \tab double \cr
-   era0 \tab double \cr
-   era1 \tab double \cr
-   era2 \tab double \cr
-   era3 \tab double \cr
-   exp_qbr \tab double \cr
+A data frame, one row per quarterback per game, with:\tabular{lll}{
+   col_name \tab types \tab description \cr
+   game_id \tab character \tab Game id. \cr
+   pos_team \tab character \tab The quarterback's team. \cr
+   athlete_name \tab character \tab Quarterback name, or \code{TEAM} for throws whose text names no passer. \cr
+   plays \tab integer \tab Scrimmage plays averaged over. \cr
+   qbr_epa \tab double \tab Weighted mean clipped EPA over all of those plays. \cr
+   sack_epa \tab double \tab Weighted mean clipped EPA on sacks without a fumble. \cr
+   pass_epa \tab double \tab Weighted mean clipped EPA on passes. \cr
+   rush_epa \tab double \tab Weighted mean clipped EPA on rushes. \cr
+   pen_epa \tab double \tab Weighted mean clipped EPA on plays with a penalty. \cr
+   spread \tab double \tab Pre-game point spread from the quarterback's team's side; positive when favored. \cr
+   era0 \tab double \tab 1 for seasons through 2006, else 0. \cr
+   era1 \tab double \tab 1 for seasons 2007 to 2013, else 0. \cr
+   era2 \tab double \tab 1 for seasons 2014 to 2020, else 0. \cr
+   era3 \tab double \tab 1 for seasons from 2021, else 0. \cr
+   exp_qbr \tab double \tab Expected QBR on ESPN's 0 to 100 scale, from the bundled model. \cr
 }
 
 

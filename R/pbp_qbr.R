@@ -145,23 +145,23 @@ NULL
 #'
 #' @return A data frame, one row per quarterback per game, with:
 #'
-#'    |col_name        |types     |
-#'    |:---------------|:---------|
-#'    |game_id         |character |
-#'    |pos_team        |character |
-#'    |athlete_name    |character |
-#'    |plays           |integer   |
-#'    |qbr_epa         |double    |
-#'    |sack_epa        |double    |
-#'    |pass_epa        |double    |
-#'    |rush_epa        |double    |
-#'    |pen_epa         |double    |
-#'    |spread          |double    |
-#'    |era0            |double    |
-#'    |era1            |double    |
-#'    |era2            |double    |
-#'    |era3            |double    |
-#'    |exp_qbr         |double    |
+#'    |col_name     |types     |description |
+#'    |:------------|:---------|:-----------|
+#'    |game_id      |character |Game id. |
+#'    |pos_team     |character |The quarterback's team. |
+#'    |athlete_name |character |Quarterback name, or `TEAM` for throws whose text names no passer. |
+#'    |plays        |integer   |Scrimmage plays averaged over. |
+#'    |qbr_epa      |double    |Weighted mean clipped EPA over all of those plays. |
+#'    |sack_epa     |double    |Weighted mean clipped EPA on sacks without a fumble. |
+#'    |pass_epa     |double    |Weighted mean clipped EPA on passes. |
+#'    |rush_epa     |double    |Weighted mean clipped EPA on rushes. |
+#'    |pen_epa      |double    |Weighted mean clipped EPA on plays with a penalty. |
+#'    |spread       |double    |Pre-game point spread from the quarterback's team's side; positive when favored. |
+#'    |era0         |double    |1 for seasons through 2006, else 0. |
+#'    |era1         |double    |1 for seasons 2007 to 2013, else 0. |
+#'    |era2         |double    |1 for seasons 2014 to 2020, else 0. |
+#'    |era3         |double    |1 for seasons from 2021, else 0. |
+#'    |exp_qbr      |double    |Expected QBR on ESPN's 0 to 100 scale, from the bundled model. |
 #'
 #'   A component with no qualifying plays is `NA` rather than 0 -- that is the
 #'   missing-value branch the model was trained against. `exp_qbr` is `NA` when
