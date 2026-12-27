@@ -128,7 +128,7 @@
       ),
       drive_result_detailed = dplyr::case_when(
         .data$downs_turnover == 1 ~ "Downs Turnover",
-        .data$play_type == "Punt" ~ "Punt",
+        .data$play_type %in% c("Punt", "Punt Return") ~ "Punt",
         .data$play_type == "Punt (Safety)" & .data$safety == 1 ~ "Safety",
         .data$play_type == "Blocked Punt (Safety)" & .data$safety == 1 ~ "Safety",
         .data$play_type == "Blocked Punt" & .data$safety == 1 ~ "Safety",
@@ -171,7 +171,7 @@
       drive_result_detailed_flag = .data$drive_result_detailed,
       drive_result2 = dplyr::case_when(
         .data$downs_turnover == 1 ~ "DOWNS",
-        .data$play_type == "Punt" ~ "PUNT",
+        .data$play_type %in% c("Punt", "Punt Return") ~ "PUNT",
         .data$play_type == "Punt (Safety)" ~ "SAFETY",
         .data$play_type == "Blocked Punt (Safety)" & .data$safety == 1 ~ "SAFETY",
         .data$play_type == "Blocked Punt" & .data$safety == 1 ~ "SAFETY",
@@ -212,7 +212,7 @@
       ),
       new_drive_pts = dplyr::case_when(
         .data$downs_turnover == 1 ~ 0,
-        .data$play_type == "Punt" ~ 0,
+        .data$play_type %in% c("Punt", "Punt Return") ~ 0,
         .data$play_type == "Blocked Punt (Safety)" & .data$safety == 1 ~ -2,
         .data$play_type == "Punt (Safety)" ~ -2,
         .data$play_type == "Blocked Punt" & .data$safety == 1 ~ -2,

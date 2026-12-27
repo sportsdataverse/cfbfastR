@@ -30,17 +30,25 @@
   # penalty_detection() sets it; a frame without it credits no Penalty-typed
   # completion, as sdv-py does on a null penalty_no_play
   penalty_no_play   <- play_df[["penalty_no_play"]] %||% rep(NA, nrow(play_df))
+  # a row with no text (2022 on) keeps ESPN's type and flags: an NA in a text test
+  # below would erase both, so it reads as empty here
+  no_text <- is.na(play_df$play_text)
+  play_df$play_text[no_text] <- ""
+  td_negated        <- .pbp_touchdown_negated(play_df$play_text)
+  ruling            <- .pbp_ruling_head(play_df$play_text, rep(FALSE, nrow(play_df)))
 
   play_df <- play_df |>
     dplyr::mutate(
       #-- Touchdowns----
       scoring_play = ifelse(.data$play_type %in% scores_vec, 1, 0),
+      # a touchdown a penalty or a replay took away is none (sdv-py's `_touchdown_negated()`)
       td_play = ifelse(stringr::str_detect(.data$play_text, regex("touchdown|for a TD", ignore_case = TRUE)) &
-        !is.na(.data$play_text), 1, 0),
+        !is.na(.data$play_text) & !td_negated, 1, 0),
       touchdown = ifelse(stringr::str_detect(.data$play_type, regex("touchdown", ignore_case = TRUE)), 1, 0),
       safety = ifelse(stringr::str_detect(.data$play_text, regex("safety", ignore_case = TRUE)), 1, 0),
       #-- Fumbles----
-      fumble_vec = ifelse(stringr::str_detect(.data$play_text, regex("fumble", ignore_case = TRUE)) & !is.na(.data$play_text), 1, 0),
+      # not one named only in a replay's account of the call it reversed (sdv-py)
+      fumble_vec = ifelse(stringr::str_detect(ruling, regex("fumble", ignore_case = TRUE)), 1, 0),
       #-- Kicks/Punts----
       kickoff_play = ifelse(.data$play_type %in% kickoff_vec, 1, 0),
       # sdv-py: a touchback, a fair catch from 2018 (a fair catch of a kickoff
@@ -52,8 +60,7 @@
         (.data$kickoff_play == 1) & !is.na(.data$play_text), 1, 0),
       kickoff_onside = ifelse(stringr::str_detect(.data$play_text, regex("on-side|onside|on side", ignore_case = TRUE)) &
         (.data$kickoff_play == 1) & !is.na(.data$play_text), 1, 0),
-      kickoff_oob = ifelse(stringr::str_detect(.data$play_text, regex("out-of-bounds|out of bounds", ignore_case = TRUE)) &
-        (.data$kickoff_play == 1) & !is.na(.data$play_text), 1, 0),
+      kickoff_oob = ifelse(.pbp_kick_went_out(.data$play_text) & (.data$kickoff_play == 1), 1, 0),
       kickoff_fair_catch = ifelse(.is_fair_catch(.data$play_text) &
         (.data$kickoff_play == 1) & !is.na(.data$play_text), 1, 0),
       kickoff_downed = ifelse(stringr::str_detect(.data$play_text, regex("downed", ignore_case = TRUE)) &
@@ -67,14 +74,13 @@
         !is.na(.data$play_text), 1, 0),
       punt_tb = ifelse(stringr::str_detect(.data$play_text, regex("touchback", ignore_case = TRUE)) &
         (.data$punt == 1) & !is.na(.data$play_text), 1, 0),
-      punt_oob = ifelse(stringr::str_detect(.data$play_text, regex("out-of-bounds|out of bounds", ignore_case = TRUE)) &
-        (.data$punt == 1) & !is.na(.data$play_text), 1, 0),
+      punt_oob = ifelse(.pbp_kick_went_out(.data$play_text) & (.data$punt == 1), 1, 0),
       punt_fair_catch = ifelse(stringr::str_detect(.data$play_text, regex("fair catch|fair caught", ignore_case = TRUE)) &
         (.data$punt == 1) & !is.na(.data$play_text), 1, 0),
       punt_downed = ifelse(stringr::str_detect(.data$play_text, regex("downed", ignore_case = TRUE)) &
         (.data$punt == 1) & !is.na(.data$play_text), 1, 0),
       ## TODO investigate order of safety definitions: think intentional grounding on a fumbled punt/penalty, which one takes precedence
-      punt_safety = ifelse((.data$play_type %in% c("Blocked Punt", "Punt")) & .data$safety == 1 &
+      punt_safety = ifelse((.data$play_type %in% c("Blocked Punt", "Punt", "Punt Return")) & .data$safety == 1 &
         stringr::str_detect(.data$play_text, regex("punt", ignore_case = TRUE)), 1, 0),
       penalty_safety = ifelse((.data$play_type %in% c("Penalty")) & .data$safety == 1, 1, 0),
       punt_blocked = ifelse(.data$punt == 1 & stringr::str_detect(.data$play_text, regex("blocked", ignore_case = TRUE)), 1, 0),
@@ -261,7 +267,7 @@
       .data$play_type
       ),
       play_type = ifelse(.data$pass == 1 & .data$play_type == "Pass Reception" &
-        .data$yards_gained == .data$yards_to_goal &
+        .data$yards_gained == .data$yards_to_goal & !td_negated &
         .data$fumble_vec == 0 & !(.data$play_type %in% int_vec),
       "Passing Touchdown",
       .data$play_type
@@ -421,7 +427,8 @@
       turnover_vec = ifelse(.data$play_type %in% turnover_vec, 1, 0),
       offense_score_play = ifelse(.data$play_type %in% offense_score_vec, 1, 0),
       defense_score_play = ifelse(.data$play_type %in% defense_score_vec, 1, 0),
-      downs_turnover = ifelse((.data$play_type %in% normalplay) &
+      # ESPN's "Fumble" (no recovery) is none, as sdv-py: its yards are the feed's 0
+      downs_turnover = ifelse((.data$play_type %in% setdiff(normalplay, "Fumble")) &
         (.data$yards_gained < .data$distance) & (.data$down == 4) &
         !(.data$penalty_1st_conv), 1, 0),
       #-- Touchdowns----
@@ -429,7 +436,8 @@
       yds_punted = ifelse(.data$punt == 1, .punt_yards(.data$play_text), NA_real_),
       yds_punt_gained = ifelse(.data$punt == 1, .data$yards_gained, NA_real_),
       fg_inds = ifelse(stringr::str_detect(.data$play_type, "Field Goal"), 1, 0),
-      fg_made = ifelse(.data$play_type == "Field Goal Good", TRUE, FALSE),
+      # not a block ESPN typed "Field Goal Good" (312810024), nor a kick ruled NO PLAY
+      fg_made = .data$play_type %in% "Field Goal Good" & !.pbp_field_goal_undone(.data$play_text, penalty_no_play),
       yds_fg = ifelse(.data$fg_inds == 1, as.numeric(
         stringr::str_remove(
           stringr::str_extract(
@@ -465,6 +473,7 @@
       lead_play_type3 = .lead_play(.data$play_type, .data$play_type, 3)
     )
   play_df[c(".pen_completion", ".run_text", ".both", ".pass_ruling", ".fr_type", ".fr_pick", ".fumble_throw")] <- NULL
+  play_df$play_text[no_text] <- NA_character_
   return(play_df)
 }
 
@@ -488,6 +497,103 @@
     !stringr::str_detect(ruling, stringr::regex("\\b(?:rush(?:es|ed)?|runs?|scrambles?|kneels?)\\b",
                                                 ignore_case = TRUE))
   ifelse(ruling == play_text, first_pass < first_run, reviewed) %in% TRUE
+}
+
+#' Whether a penalty or a replay took away the touchdown a row names
+#'
+#' sdv-py's `_touchdown_negated()`. The 2025+ feed writes the try after the touchdown's
+#' clock, fouls included, so a marker there is the try's; a touchdown that did not stand
+#' reads "TOUCHDOWN nullified by penalty, clock ...". Reading the text only up to that
+#' clock gives sdv-py's answer (which also reads ESPN's `scoringPlay`) on all 45,635 rows
+#' that name a touchdown in the 2014, 2016, 2018, 2020 and 2022-26 releases.
+#' @return Logical, never `NA`.
+#' @keywords internal
+#' @noRd
+.pbp_touchdown_negated <- function(play_text) {
+  ruling <- .pbp_ruling_head(play_text, rep(TRUE, length(play_text)))
+  whole <- .pbp_ruling_head(play_text, rep(FALSE, length(play_text)))
+  names_td <- stringr::str_detect(whole, stringr::regex("touchdown|for a TD", ignore_case = TRUE))
+  (stringr::str_detect(ruling, stringr::regex(.penalty_negated_text, ignore_case = TRUE)) |
+     (play_text != whole & !names_td)) %in% TRUE
+}
+
+#' Whether the kick itself went out of bounds
+#'
+#' sdv-py's `_kick_went_out()`: not its returner stepping out ("return 12 yards to the
+#' UL12, out of bounds"), and not a foul's name ("Blocking Out Of Bounds").
+#' @return Logical, never `NA`.
+#' @keywords internal
+#' @noRd
+.pbp_kick_went_out <- function(play_text) {
+  ci <- function(p) stringr::regex(p, ignore_case = TRUE)
+  text <- stringr::str_remove_all(play_text, ci("blocking out[- ]of[- ]bounds|return from out[- ]of[- ]bounds"))
+  (stringr::str_detect(text, ci("out-of-bounds|out of bounds")) &
+     !stringr::str_detect(text, ci("\\breturn\\w*\\b.*out[- ]of[- ]bounds"))) %in% TRUE
+}
+
+#' A field goal that was blocked or wiped out, whatever ESPN typed it
+#'
+#' sdv-py's `_fg_made()` and `_no_play_kick()`.
+#' @return Logical, never `NA`.
+#' @keywords internal
+#' @noRd
+.pbp_field_goal_undone <- function(play_text, no_play) {
+  ruling <- .pbp_ruling_head(play_text, rep(FALSE, length(play_text)))
+  has <- function(x, p) stringr::str_detect(x, stringr::regex(p, ignore_case = TRUE)) %in% TRUE
+  has(ruling, "\\bfield goal\\b[^.]*\\bblocked\\b|\\bfg blocked\\b") |
+    no_play %in% TRUE | has(play_text, .penalty_negated_text)
+}
+
+#' Credit a run or a catch to the spot of a foul, as ESPN's box does
+#'
+#' sdv-py's `_credit_to_spot_of_foul()`:
+#'
+#' * a 2025+ run whose text gives the credited yards in parentheses ("for 14 yards gain
+#'   (7) ... PENALTY ARK Holding") takes them where ESPN's `statYardage` agrees (runs
+#'   ESPN typed "Penalty" are `.pbp_penalty_run_yards()`'s);
+#' * a 2021-24 run with an enforced offensive foul ended the play `yds_penalty` yards
+#'   behind its spot, so it gained `start - end - yds_penalty`. ESPN's box credited the
+#'   full gain before 2021. Needs ESPN's end spot and team;
+#' * a 2025+ catch whose foul was enforced from another spot than the catch's end takes
+#'   `statYardage`.
+#' @param play_df Play frame after `.pbp_erase_no_play_snap()`, before the attribution
+#'   stage signs `yds_penalty`.
+#' @param season Season, read when the frame has no `season` column.
+#' @return `play_df` with `yds_rushed` and `yds_receiving` credited.
+#' @keywords internal
+#' @noRd
+.pbp_credit_to_spot_of_foul <- function(play_df, season = NULL) {
+  if (!nrow(play_df)) return(play_df)
+  text <- play_df$play_text
+  yes <- function(x) x %in% c(1, TRUE)
+  num <- function(x) suppressWarnings(as.numeric(x %||% NA_real_))
+  stat <- num(play_df$yards_gained)
+  yr <- if ("season" %in% names(play_df)) num(play_df$season) else rep_len(num(season), nrow(play_df))
+
+  credited <- as.numeric(stringr::str_match(text, .CREDITED_RUSH_RE)[, 4])
+  run <- yes(play_df$rush) & !(play_df$play_type %in% "Penalty")
+  take <- (run & credited == stat) %in% TRUE
+  play_df$yds_rushed[take] <- credited[take]
+
+  if (all(c("end_yards_to_endzone", "plays_end_team_id", "plays_start_team_id") %in% names(play_df))) {
+    foul <- num(play_df$yds_penalty)
+    spot <- num(play_df$yards_to_goal) - num(play_df$end_yards_to_endzone) - foul
+    by_spot <- (yes(play_df$rush) & is.na(credited) & yr >= 2021 & yr <= 2024 & foul < 0 &
+      !yes(play_df$penalty_declined) & !yes(play_df$penalty_offset) & !yes(play_df$penalty_no_play) &
+      play_df$plays_start_team_id == play_df$plays_end_team_id &
+      !grepl("(?i)fumble|lateral|touchdown|safety|(?-i:\\bTD\\b)", text, perl = TRUE) &
+      spot < play_df$yds_rushed & spot >= -10) %in% TRUE
+    play_df$yds_rushed[by_spot] <- spot[by_spot]
+  }
+
+  # midfield is one spot whichever team's code spells it
+  at <- function(re) sub("^\\D*50$", "50", stringr::str_match(text, re)[, 2])
+  caught <- (yes(play_df$completion) & !yes(play_df$fumble_vec) & grepl("PENALTY", text, fixed = TRUE) &
+    !grepl("NO PLAY", text, fixed = TRUE) &
+    at("for -?\\d+ yards? to the (\\w+?\\d+)") != at("yards? from (\\w+?\\d+) to ") &
+    stat <= play_df$yds_receiving) %in% TRUE
+  play_df$yds_receiving[caught] <- stat[caught]
+  play_df
 }
 
 #' A run ESPN typed "Penalty" because its foul was enforced

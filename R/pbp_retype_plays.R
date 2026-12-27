@@ -148,14 +148,17 @@
 
 #' Retype the ESPN v2 frame's plays before the adapter reads them
 #'
-#' Runs [.espn_retype_plays()] in play order and writes `type_text` and the start
-#' state (`start_yards_to_endzone`, `start_down`, `start_distance`) back in the
+#' A kick the feed types by the fumble that followed it ([.espn_retype_fumbled_kicks()])
+#' is a kick first. Then runs [.espn_retype_plays()] in play order and writes `type_text` and the start
+#' state (`start_yards_to_endzone`, `start_down`, `start_distance`), and a start team
+#' where the feed names none, back in the
 #' frame's own row order.
 #' @keywords internal
 #' @noRd
 .espn_retype_frame <- function(df, season, finals = c(NA_real_, NA_real_)) {
   if (!nrow(df)) return(df)
   stopifnot(c("scoring_type_display_name", "scoring_play") %in% names(df))
+  df$type_text <- .espn_retype_fumbled_kicks(df$type_text, df$text)
   o <- .espn_frame_play_order(df, season, finals)
   rt <- .espn_retype_plays(df$type_text[o], df$text[o], df$scoring_type_display_name[o],
                            df$period[o], df$scoring_play[o], df$clock[o],
@@ -167,14 +170,58 @@
                              df$end_team_id[o], as.character(df$home_team_id[o]),
                              as.character(df$away_team_id[o]), df$home_score[o], df$away_score[o],
                              df$scoring_play[o], finals[1], finals[2])
+  # sdv-py types a run for a touchdown before this pass, whose text may name the
+  # pass of its two-point try
+  run_td <- rt$type %in% "Rush" & df$scoring_play[o] %in% TRUE & delta %in% 6:8 &
+    grepl("touchdown|\\bfor a TD\\b", df$text[o], ignore.case = TRUE, perl = TRUE)
+  rt$type[run_td] <- "Rushing Touchdown"
   rt$type <- .espn_type_scored_rows(rt$type, df$text[o], df$scoring_play[o], delta,
                                     tolower(df$scoring_type_display_name[o]) %in% "touchdown")
   df$type_text[o] <- rt$type
   df$start_yards_to_endzone[o] <- rt$start_ytg
   df$start_down[o] <- rt$start_down
   df$start_distance[o] <- rt$start_distance
+  # a two-minute or media timeout names no team (2025 on): it belongs to the offense
+  # before it, as sdv-py fills it. Without one, the next play had no timeouts, EPA or WP
+  df$start_team_id[o] <- .fill_down_up(df$start_team_id[o])
   df
 }
+
+# The last known value before each missing one, else the next (polars `fill_null()`,
+# "forward" then "backward").
+.fill_down_up <- function(x) {
+  n <- length(x)
+  if (!n || !anyNA(x)) return(x)
+  i <- cummax(ifelse(is.na(x), 0L, seq_len(n)))
+  x <- x[ifelse(i > 0L, i, NA_integer_)]
+  j <- rev(cummin(rev(ifelse(is.na(x), n + 1L, seq_len(n)))))
+  x[is.na(x)] <- x[j[is.na(x)]]
+  x
+}
+
+#' Type a kick by its text where ESPN typed the return fumble that followed it
+#'
+#' The 2025+ feed files "kickoff 57 yards to the NIU08 #24 E.Porter return ... fumbled by
+#' #24 E.Porter" as "Fumble Recovery (Opponent)", where ESPN typed the same kick "Kickoff"
+#' through 2024. Read as a fumble, a kickoff keeps the kicking team in possession. The
+#' kick part of sdv-py's `_resolve_vendor_snap_types()`; not ported: its rows typed
+#' "Penalty", which also need their end spots moved.
+#' @param type,text Play type and text.
+#' @return The play types.
+#' @keywords internal
+#' @noRd
+.espn_retype_fumbled_kicks <- function(type, text) {
+  ruling <- .pbp_ruling_head(text, rep(FALSE, length(text)))
+  fumble <- type %in% c("Fumble Recovery (Own)", "Fumble Recovery (Opponent)", "Fumble")
+  says <- function(verb) grepl(paste0(.VENDOR_LEAD_RE, verb), ruling, perl = TRUE)
+  ifelse(fumble & says(" kickoff -?\\d+ yards?\\b"), "Kickoff",
+         ifelse(fumble & says(" punt -?\\d+ yards?\\b") &
+                  !grepl("(?i)\\b(?:running into|roughing) (?:the )?kicker\\b", ruling, perl = TRUE), "Punt", type))
+}
+# the clock, the formation and the player a 2025+ play text opens with
+.VENDOR_LEAD_RE <- paste0(
+  "^(?:\\(\\d{1,2}:\\d{2}\\) ?)?(?:No Huddle-Shotgun |No Huddle |Shotgun |Pistol )?(?:#\\d+ )?[^,;()#]{0,40}?"
+)
 
 #' Rebuild the start spot the 2004 feed leaves at 0, as sdv-py does
 #'
@@ -365,15 +412,7 @@
   if (!n) return(numeric())
   tx <- ifelse(is.na(text), "", as.character(text))
   has <- function(p) grepl(p, tx, ignore.case = TRUE, perl = TRUE)
-  # polars fill_null(strategy = "forward"), then "backward"
-  fill <- function(x) {
-    i <- cummax(ifelse(is.na(x), 0L, seq_len(n)))
-    x <- x[ifelse(i > 0L, i, NA_integer_)]
-    j <- rev(cummin(rev(ifelse(is.na(x), n + 1L, seq_len(n)))))
-    x[is.na(x)] <- x[j[is.na(x)]]
-    x
-  }
-  st <- fill(as.character(start_team))
+  st <- .fill_down_up(as.character(start_team))
   et <- as.character(end_team)
   et <- ifelse(is.na(et), c(st[-1L], NA), et)
   et <- ifelse(is.na(et), st, et)

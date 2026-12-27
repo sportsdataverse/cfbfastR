@@ -72,9 +72,11 @@
     ),
     # normalplay: union resolution -- the create_epa() variant includes
     # "Fumble Recovery (Own)"; prep_epa_df_after() does not. Canonical = union.
+    # "Fumble" is ESPN's 2025+ type of a fumble nobody recovered (out of bounds):
+    # the offense keeps the ball, or loses it on downs.
     normalplay = c(
       "Rush", "Pass", "Pass Reception", "Pass Incompletion",
-      "Pass Completion", "Sack", "Fumble Recovery (Own)"
+      "Pass Completion", "Sack", "Fumble Recovery (Own)", "Fumble"
     ),
     penalty = c("Penalty", "Penalty (Kickoff)", "Penalty (Safety)"),
     int = c(
@@ -82,9 +84,10 @@
       "Pass Interception", "Pass Interception Return",
       "Pass Interception Return Touchdown"
     ),
+    # "Punt Return": ESPN's 2025+ type of a returned punt
     punt = c(
       "Blocked Punt", "Blocked Punt Touchdown", "Blocked Punt (Safety)",
-      "Punt (Safety)", "Punt", "Punt Touchdown",
+      "Punt (Safety)", "Punt", "Punt Return", "Punt Touchdown",
       "Punt Team Fumble Recovery", "Punt Team Fumble Recovery Touchdown",
       "Punt Return Touchdown"
     ),
@@ -96,7 +99,7 @@
     turnover_play_type = c(
       "Blocked Field Goal", "Blocked Field Goal Touchdown",
       "Blocked Punt", "Blocked Punt Touchdown",
-      "Punt", "Punt Touchdown", "Punt Return Touchdown",
+      "Punt", "Punt Return", "Punt Touchdown", "Punt Return Touchdown",
       "Sack Touchdown",
       "Field Goal Missed", "Missed Field Goal Return",
       "Missed Field Goal Return Touchdown",

@@ -6,8 +6,8 @@ from the text the same way (sdv-py's #1544: "N yards, accepted" first, else the 
 else "(N Yards)"), give a declined / offsetting foul 0 unless the text enforces another (`_penalty_enforced`),
 and drop a magnitude above 25 yards (50 before 2014) as a mis-parse.
 
-The games: for each season, the first two (by game id) of the `espn_cfb_pbp` release that carry a row of each
-family below, plus the season's first four. Every penalty-flagged row of those games is kept. sportsdataverse-py's
+The games (`GAMES`): for each season, the first two (by game id) of the `espn_cfb_pbp` release that carried a row of
+each family below, plus the season's first four, pinned so a re-capture reads the same ones. Every penalty-flagged row of those games is kept. sportsdataverse-py's
 `CFBPlayProcess` runs on each game's ESPN summary payload as banked in cfbfastR-cfb-raw (`cfb/json/raw/`), offline,
 so the oracle is the code's output today, not the release's; the script asserts that its magnitudes equal the
 release's (the release was built 2026-12-14 with the same readers, unsigned), and the family counts it was written
@@ -45,6 +45,12 @@ OUT = (
     / "parity"
 )
 URL = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_{}.parquet"
+# picked from the 2026-12-14 release: the first four games of each season, plus the first two with a row of each family
+GAMES = {
+    2006: [262430009, 262430021, 262430041, 262430066, 262450002, 262450059, 262450099, 262450142, 262450153, 262450167, 262450245, 262450277],
+    2014: [400547640, 400547641, 400547642, 400547643, 400547644, 400547646, 400547647, 400547651, 400547662, 400547667, 400547739],
+    2025: [401752665, 401752666, 401752667, 401752668, 401752674, 401752675, 401752682, 401752684, 401752687, 401752692],
+}
 SEASONS = [2006, 2014, 2025]
 EXPECTED = {
     "2006/declined": 7,
@@ -70,7 +76,7 @@ EXPECTED = {
     "2025/offense": 49,
     "2025/offsetting": 2,
     "2025/other": 2,
-    "2025/over_cap": 4,
+    "2025/over_cap": 3,
     "2025/penalty_typed_pass": 36,
     "2025/text_negative": 11,
 }
@@ -178,14 +184,7 @@ def processed(game_id: int) -> pl.DataFrame:
 frames = []
 for season in SEASONS:
     rel = release(season).with_columns(FAMILY)
-    have = {int(p.stem) for p in RAW.glob("*.json")}
-    rel = rel.filter(pl.col("game_id").is_in(list(have)))
-    games = sorted(rel["game_id"].unique().to_list())[:4]
-    for fam in rel["family"].unique().sort().to_list():
-        games += sorted(
-            rel.filter(pl.col("family") == fam)["game_id"].unique().to_list()
-        )[:2]
-    for gid in sorted(set(games)):
+    for gid in GAMES[season]:
         pf = processed(gid).filter(pl.col("penalty_flag") == True)  # noqa: E712
         pf = pf.select(
             *[pl.col(c) for c in IN_COLS if c in pf.columns],

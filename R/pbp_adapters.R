@@ -309,17 +309,13 @@
     a <- .squash_team(aa) %in% forms
     if (h == a) NA_character_ else if (h) "home" else "away"
   }
-  nz <- function(x) if (is.na(x)) "" else x
-  hc <- c(.squash_team(ha), .squash_team(hl), .squash_team(alt(hl)), .squash_team(paste0(nz(hl), nz(hn))))
-  ac <- c(.squash_team(aa), .squash_team(al), .squash_team(alt(al)), .squash_team(paste0(nz(al), nz(an))))
-  h_alias <- .team_alias_initialisms(hl)
-  a_alias <- .team_alias_initialisms(al)
+  tc <- .team_candidates(ha, aa, hl, al, alt(hl), alt(al), hn, an)
 
   short <- rep(NA_character_, n)
   ini <- rep(NA_character_, n)
   for (i in which(is_to & !is.na(token))) {
     if (hm[i] == 0L && am[i] == 0L) {
-      short[i] <- .resolve_team_side(.squash_team(token[i]), hc, ac, h_alias, a_alias)
+      short[i] <- .token_side(.squash_team(token[i]), tc)
     }
     if (max(hm[i], am[i]) < nchar(token[i])) ini[i] <- initials_side(token[i])
   }

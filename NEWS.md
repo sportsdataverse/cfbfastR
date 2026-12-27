@@ -13,6 +13,39 @@ outputs from the two releases.
   closing marker no longer hides the result of the game. The legacy ESPN
   engine also recognizes full team names when charging a timeout.
 
+## Fumbles, returned punts and wiped-out plays as in sportsdataverse-py
+
+Checked against `sportsdataverse-py` on 412 games of 2014 to 2026 (73,959 plays):
+who recovered a fumble now agrees on every play (it differed on 724), and 12 play
+types differ (100 did).
+
+* A fumble's recovering team is read from the way the text spells the school
+  ("IowSt", "NC STATE", "Omar Jacobs (BGSU)") and from the box score, which knows
+  the team of the player who recovered it, rather than from ESPN's abbreviation
+  alone. `recovery_team`, `turnover_team`, `is_turnover` and the fumble counts
+  behind them change with it.
+* A fumble the offense recovers itself is no longer typed as lost when the next
+  play belongs to the other team, and a punt returner's fumble the punting team
+  recovers is a "Punt Team Fumble Recovery". The next down after a fumble the
+  offense keeps starts where ESPN ends the play, not at the stated yards.
+* Four EPA faults are gone. Returned punts typed "Punt Return" (2025 on) had none,
+  recovered punt-return fumbles and blocked punts had the wrong sign, and a
+  touchdown a penalty wiped out was still worth seven points.
+* A timeout ESPN files without a team (2025 on) no longer leaves the plays after
+  it without timeouts, EPA or win probability, and a play with no text keeps its type.
+* Kicks the feed types by the fumble that followed them are kicks again,
+  `kickoff_oob`, `punt_oob` and `fg_made` ignore a kick named only in a penalty or
+  wiped out by one, and `yds_rushed` reads losses, kneel-downs and runs cut back to
+  the spot of a foul.
+* The penalized team is right where 2004 texts give only a nickname ("15 yard
+  penalty on Sooners"), and for more spellings of later seasons.
+
+## Column descriptions for player, team and quarterback tables
+
+* `espn_cfb_player_stats()`, `espn_cfb_team_stats()` and `create_qbr()` now
+  describe all 642 of the columns they list, with a note that ESPN returns 0 for
+  statistics it does not track.
+
 ## Fumblers, kickoff spots and overtime timeouts as in sportsdataverse-py
 
 * `fumble_player_name` holds the fumbler's name rather than the 25 characters

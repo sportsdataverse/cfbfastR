@@ -1,7 +1,8 @@
 ### Parity oracle: sdv-py CFBPlayProcess.__add_attribution_cols
 ###                 -> .pbp_add_attribution_cols()
 ###
-### Same 60-game offline corpus as the other parity files.
+### The 60-game offline corpus of the other parity files and 30 games picked for
+### their fumbles (data-raw/parity_attribution_oracle.py).
 ### `attribution_oracle.parquet` snapshots every column the Python stage READS
 ### and every column it WRITES (suffixed `__out`), so the assertion is "given the
 ### same inputs, does R produce the same output".
@@ -22,29 +23,6 @@ attributed <- function() {
     cbind(data.frame(.row = ix), res[, setdiff(names(res), inp), drop = FALSE])
   })
   list(r = do.call(rbind, out), o = o)
-}
-
-# The oracle predates the signed yds_penalty (2026-12-15) and its bound. The
-# expected penalty_yards_signed is the oracle's magnitude, signed by the oracle's
-# own penalized team in the offense's frame (positive when the defense was
-# flagged), and 0 above the 50-yard bound a frame without `season` gets.
-signed_expected <- function(o, rows = seq_len(nrow(o))) {
-  raw <- as.numeric(o$penalty_yards_signed__out[rows])
-  v <- abs(raw)
-  v[v > 50] <- 0
-  pen <- as.character(o$penalized_team__out[rows])
-  ifelse(!is.na(pen) & pen == as.character(o$def_pos_team[rows]), v,
-         ifelse(!is.na(pen) & pen == as.character(o$pos_team[rows]), -v, sign(raw) * v))
-}
-
-# The oracle also predates sdv-py's reading of the penalized team from 2004-13's
-# "TEAM penalty N yard ..." (sportsdataverse-py #769, 2026-10-11), which
-# cfbfastR now ports: on those rows it held the foul-label fallback. They are
-# checked for the sign only (the yds_penalty oracle checks the team against
-# sdv-py today).
-pre_2014_form <- function(o, rows = seq_len(nrow(o))) {
-  grepl("([A-Z(][\\w.&'()-]*(?:\\s+[A-Z(][\\w.&'()-]*){0,2})\\s+penalty\\s+-?\\d+\\s+yard",
-        o$text[rows], perl = TRUE)
 }
 
 # Team columns are Int32 in polars and character here; compare as character so a
@@ -105,21 +83,10 @@ test_that("penalty attribution matches sdv-py", {
   skip_if_no_fixture()
   x <- attributed()
 
-  form <- pre_2014_form(x$o, x$r$.row)
-  for (nm in c("penalized_team", "penalty_team_id")) {
-    d <- differs(x$r[[nm]], x$o[[paste0(nm, "__out")]][x$r$.row])
-    expect_equal(sum(d & !form), 0L, info = paste0(nm, ": ", sum(d & !form), " of ", nrow(x$r)))
-    # measured 2026-12-15: the 46 rows the 2004-13 form now resolves
-    expect_equal(sum(d & form), 46L)
+  for (nm in c("penalized_team", "penalty_team_id", "penalty_yards_signed")) {
+    bad <- sum(differs(x$r[[nm]], x$o[[paste0(nm, "__out")]][x$r$.row]))
+    expect_equal(bad, 0L, info = paste0(nm, ": ", bad, " of ", nrow(x$r)))
   }
-  want <- signed_expected(x$o, x$r$.row)
-  expect_equal(sum(differs(x$r$penalty_yards_signed, want) & !form), 0L)
-  y <- x$r$penalty_yards_signed[form]
-  pen <- as.character(x$r$penalized_team[form])
-  expect_true(all(abs(y) == abs(want[form])))
-  expect_true(all(y == 0 | (y > 0) == (pen == as.character(x$r$def_pos_team_id[form]))))
-  # the sign moved on the offense's fouls, which the oracle printed positive
-  expect_gt(sum(want != x$o$penalty_yards_signed__out[x$r$.row]), 100L)
 })
 
 test_that("the oracle exercises every branch it claims to", {
@@ -129,22 +96,15 @@ test_that("the oracle exercises every branch it claims to", {
 
   # Guards the guard. A column that is constant in the oracle cannot fail a
   # comparison, so the parity tests above would pass on a stub returning NA.
-  # Measured 2026-08-19 over 9,545 plays.
-  expect_gt(sum(o$is_turnover__out %in% TRUE), 100L)        # 153
-  expect_gt(sum(!is.na(o$kicking_team__out)), 1000L)        # 1,235
-  expect_gt(sum(!is.na(o$recovery_team__out)), 20L)         # 31
-  expect_gt(sum(!is.na(o$penalized_team__out)), 100L)       # 674, 68 team ids
-  expect_gt(sum(o$int_turnover__out %in% TRUE), 50L)        # 88
-
-  # THIN BRANCHES -- stated rather than hidden behind a passing threshold.
-  # These three are exercised by exactly ONE oracle row each, so their parity
-  # comparison is close to untested and a regression could slip through it.
-  # They are covered instead by the hand-built cases below ("both teams can
-  # register a turnover on one play", "a blocked punt stays out of
-  # is_turnover"). Widening the fixture corpus is the real fix.
-  expect_gte(sum(o$is_st_turnover__out %in% TRUE), 1L)
-  expect_gte(sum(o$def_fumble_lost__out %in% TRUE), 1L)
-  expect_gte(sum(!is.na(o$recovery_team_2__out)), 1L)
+  # Measured 2026-12-26 over 15,046 plays of 85 games.
+  expect_gt(sum(o$is_turnover__out %in% TRUE), 300L)        # 309
+  expect_gt(sum(!is.na(o$kicking_team__out)), 1900L)        # 1,969
+  expect_gt(sum(!is.na(o$recovery_team__out)), 340L)        # 355
+  expect_gt(sum(!is.na(o$penalized_team__out)), 1000L)      # 1,106
+  expect_gt(sum(o$int_turnover__out %in% TRUE), 100L)
+  expect_gte(sum(o$is_st_turnover__out %in% TRUE), 31L)
+  expect_gte(sum(o$def_fumble_lost__out %in% TRUE), 24L)
+  expect_gte(sum(!is.na(o$recovery_team_2__out)), 6L)
 })
 
 test_that("the derived flags reproduce the oracle exactly", {
@@ -157,8 +117,7 @@ test_that("the derived flags reproduce the oracle exactly", {
   # pipeline does not produce, so PRODUCTION always takes the derived path while
   # the oracle above always takes the explicit one -- the parity tests would
   # never exercise the code that actually runs. Dropping the three columns
-  # reproduces the production condition. Measured 2026-08-19: 0 differences
-  # across 267,260 cells, i.e. the taxonomy derivation is exactly equivalent.
+  # reproduces the production condition.
   cols <- setdiff(inp, c("sp", "fg_attempt", "scrimmage_play"))
   out <- lapply(split(seq_len(nrow(o)), o$fixture_game_id), function(ix) {
     res <- .pbp_add_attribution_cols(o[ix, cols, drop = FALSE])
@@ -166,17 +125,12 @@ test_that("the derived flags reproduce the oracle exactly", {
   })
   r <- do.call(rbind, out)
 
-  form <- pre_2014_form(o, r$.row)
   bad <- 0L
-  for (nm in setdiff(names(r), c(".row", "penalty_yards_signed", "penalized_team", "penalty_team_id"))) {
+  for (nm in setdiff(names(r), ".row")) {
     k <- paste0(nm, "__out")
     if (!k %in% names(o)) next
     bad <- bad + sum(differs(r[[nm]], o[[k]][r$.row]))
   }
-  for (nm in c("penalized_team", "penalty_team_id")) {
-    bad <- bad + sum(differs(r[[nm]], o[[paste0(nm, "__out")]][r$.row]) & !form)
-  }
-  bad <- bad + sum(differs(r$penalty_yards_signed, signed_expected(o, r$.row)) & !form)
   expect_equal(bad, 0L)
 })
 

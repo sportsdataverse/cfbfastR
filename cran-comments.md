@@ -24,6 +24,9 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   runs in 2004-13, which changes those QBR results. ESPN's 2025+ rush descriptions
   also recover runner names, especially in the legacy engine.
   `yds_punted` now reads a punt for a loss as negative yards on both engines.
+* Reads the recovering team of a fumble from the text's school spellings and the
+  box score, types recovered fumbles accordingly, and corrects EPA on returned,
+  blocked and recovered punts and on touchdowns nullified by a penalty.
 * Fixes the release loaders: model play-by-play is read as published, play ids
   stay exact, and every published season is accepted.
 * Exports `cfb_fourth_down_decisions()`, which scores fourth downs with the
