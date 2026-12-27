@@ -426,15 +426,20 @@
       rush_td = ifelse(.data$play_type %in% c("Rushing Touchdown"), 1, 0),
       #-- Change of possession via turnover
       turnover_vec = ifelse(.data$play_type %in% turnover_vec, 1, 0),
-      offense_score_play = ifelse(.data$play_type %in% offense_score_vec, 1, 0),
-      defense_score_play = ifelse(.data$play_type %in% defense_score_vec, 1, 0),
+      # two safeties keep ESPN's type: a punt returner downed in his end zone scores for
+      # the kicking team, a fumble out of the end zone for the defense
+      offense_score_play = ifelse(.data$play_type %in% offense_score_vec |
+        (.data$play_type %in% "Punt Return" & .data$safety %in% 1), 1, 0),
+      defense_score_play = ifelse(.data$play_type %in% defense_score_vec |
+        (.data$play_type %in% "Fumble" & .data$safety %in% 1), 1, 0),
       # ESPN's "Fumble" (no recovery) states 0 yards for some gains: only where the ball went over
       downs_turnover = ifelse((.data$play_type %in% setdiff(normalplay, "Fumble") |
         (.data$play_type %in% "Fumble" & .data$change_of_pos_team %in% 1 & .data$safety == 0)) &
         (.data$yards_gained < .data$distance) & (.data$down == 4) &
         !(.data$penalty_1st_conv), 1, 0),
       #-- Touchdowns----
-      scoring_play = ifelse(.data$play_type %in% scores_vec, 1, 0),
+      scoring_play = ifelse(.data$play_type %in% scores_vec |
+        (.data$play_type %in% c("Punt Return", "Fumble") & .data$safety %in% 1), 1, 0),
       yds_punted = ifelse(.data$punt == 1, .punt_yards(.data$play_text), NA_real_),
       yds_punt_gained = ifelse(.data$punt == 1, .data$yards_gained, NA_real_),
       fg_inds = ifelse(stringr::str_detect(.data$play_type, "Field Goal"), 1, 0),

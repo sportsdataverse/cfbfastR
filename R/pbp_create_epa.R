@@ -197,6 +197,11 @@
   pred_df_after[pred_df_after$play_type == "Penalty (Safety)", "ep_after"] <- -2
   pred_df_after[pred_df_after$play_type == "Kickoff (Safety)", "ep_after"] <- -2
   pred_df_after[pred_df_after$play_type == "Field Goal Good", "ep_after"] <- 3
+  # two safeties keep ESPN's type: a fumble out of the end zone, and a punt returner
+  # downed in his end zone, which gives the kicking team two points
+  safety_plays <- pred_df_after$id_play %in% play_df$id_play[play_df$safety %in% 1]
+  pred_df_after[safety_plays & pred_df_after$play_type %in% "Fumble", "ep_after"] <- -2
+  pred_df_after[safety_plays & pred_df_after$play_type %in% "Punt Return", "ep_after"] <- 2
 
   pred_df[pred_df$play_type == "Defensive 2pt Conversion", "ep_before"] <- 0
 
@@ -269,10 +274,6 @@
       -2, .data$ep_after
       ),
       ep_after = ifelse(.data$kickoff_safety == 1, -2, .data$ep_after),
-      # a fumble out of the end zone keeps ESPN's "Fumble" type
-      ep_after = ifelse(.data$play_type %in% "Fumble" & .data$safety %in% 1, -2, .data$ep_after),
-      # a punt returner downed in his end zone gives the kicking team two points
-      ep_after = ifelse(.data$play_type %in% "Punt Return" & .data$safety %in% 1, 2, .data$ep_after),
       ep_after = ifelse(.data$turnover_vec == 1 & is.na(.data$ep_after),
         -1 * .data$lead_ep_before,
         .data$ep_after

@@ -93,6 +93,14 @@ test_that("a fumble out of the end zone gives up two points", {
   i <- match("401856875526", x$o$id_play)
   expect_equal(x$r$play_type[i], "Fumble")
   expect_equal(x$r$ep_after[i], -2)
+  expect_equal(x$r$scoring_play[i], 1)
+  expect_equal(x$r$defense_score_play[i], 1)
+  expect_equal(x$r$pts_scored[i], -2)
+  expect_equal(x$r$drive_result2[i], "SAFETY")
+  # the next play looks back at the same two points
+  g <- x$r[x$r$game_id %in% x$r$game_id[i], ]
+  g <- g[order(g$play_order), ]
+  expect_equal(g$lag_ep_after[match("401856875526", g$id_play) + 1L], -2)
 })
 
 test_that("a fumble out of bounds short on fourth down is lost on downs", {
@@ -111,11 +119,27 @@ test_that("a punt returner downed in his end zone gives the kicking team two poi
   g <- f[f$game_id == "401856875", ]
   i <- which(g$play_type == "Punt Return")[1]
   g$play_text[i] <- paste0(g$play_text[i], " SAFETY, clock 08:34")
-  d <- .run_epa_wpa(g, ep_model = .cfb_model("ep_model"), fg_model = .cfb_model("fg_model"),
-                    wp_model = .cfb_model("wp_model"), season = 2026)
+  run <- function(g) {
+    d <- as.data.frame(.run_epa_wpa(g, ep_model = .cfb_model("ep_model"), fg_model = .cfb_model("fg_model"),
+                                    wp_model = .cfb_model("wp_model"), season = 2026))
+    d[order(d$play_order), ]
+  }
+  d <- run(g)
   j <- match(g$id_play[i], d$id_play)
   expect_equal(d$play_type[j], "Punt Return")
   expect_equal(d$ep_after[j], 2)
+  expect_equal(d$scoring_play[j], 1)
+  expect_equal(d$offense_score_play[j], 1)
+  expect_equal(d$pts_scored[j], 2)
+  expect_equal(d$new_drive_pts[j], 2)
+  expect_equal(d$drive_result2[j], "SAFETY")
+  expect_equal(d$lag_ep_after[j + 1L], 2)
+  # the last play of a half keeps its points
+  e <- run(g[seq_len(i), ])
+  k <- match(g$id_play[i], e$id_play)
+  expect_equal(e$end_of_half[k], 1)
+  expect_equal(e$ep_after[k], 2)
+  expect_equal(e$EPA[k], 2 - e$ep_before[k])
 })
 
 test_that("a recoverer's whole name is looked up before the name without its first word", {
