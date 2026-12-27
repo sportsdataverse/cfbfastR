@@ -104,19 +104,18 @@ test_that("a fumble out of bounds short on fourth down is lost on downs", {
   expect_lt(x$r$EPA[i], 0)
 })
 
-test_that("a returned punt that ends in a safety is a punt safety", {
-  skip_on_cran()
-  skip_if_not_installed("arrow")
+test_that("a punt returner downed in his end zone gives the kicking team two points", {
+  replayed() # the same skips
   # no banked game holds one, so a real returned punt's text gets the word
   f <- as.data.frame(arrow::read_parquet(test_path("fixtures", "parity", "fumbles_kicks_feed.parquet")))
   g <- f[f$game_id == "401856875", ]
   i <- which(g$play_type == "Punt Return")[1]
   g$play_text[i] <- paste0(g$play_text[i], " SAFETY, clock 08:34")
-  d <- .pbp_ensure_play_order(g) |> penalty_detection() |> .penalty_enforcement() |> .pbp_add_play_counts() |>
-    .pbp_clean_pbp_dat(season = 2026)
+  d <- .run_epa_wpa(g, ep_model = .cfb_model("ep_model"), fg_model = .cfb_model("fg_model"),
+                    wp_model = .cfb_model("wp_model"), season = 2026)
   j <- match(g$id_play[i], d$id_play)
-  expect_equal(d$play_type[j], "Punt (Safety)")
-  expect_equal(d$scoring_play[j], 1)
+  expect_equal(d$play_type[j], "Punt Return")
+  expect_equal(d$ep_after[j], 2)
 })
 
 test_that("a recoverer's whole name is looked up before the name without its first word", {

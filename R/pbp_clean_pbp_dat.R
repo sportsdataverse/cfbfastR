@@ -80,7 +80,8 @@
       punt_downed = ifelse(stringr::str_detect(.data$play_text, regex("downed", ignore_case = TRUE)) &
         (.data$punt == 1) & !is.na(.data$play_text), 1, 0),
       ## TODO investigate order of safety definitions: think intentional grounding on a fumbled punt/penalty, which one takes precedence
-      punt_safety = ifelse((.data$play_type %in% c("Blocked Punt", "Punt", "Punt Return")) & .data$safety == 1 &
+      # not a "Punt Return": there the returner is downed, and the kicking team scores
+      punt_safety = ifelse((.data$play_type %in% c("Blocked Punt", "Punt")) & .data$safety == 1 &
         stringr::str_detect(.data$play_text, regex("punt", ignore_case = TRUE)), 1, 0),
       penalty_safety = ifelse((.data$play_type %in% c("Penalty")) & .data$safety == 1, 1, 0),
       punt_blocked = ifelse(.data$punt == 1 & stringr::str_detect(.data$play_text, regex("blocked", ignore_case = TRUE)), 1, 0),
@@ -348,7 +349,7 @@
       "Safety", .data$play_type
       ),
       play_type = ifelse(.data$kickoff_safety == 1, "Kickoff (Safety)", .data$play_type),
-      play_type = ifelse(.data$punt_safety == 1, paste0(sub("Punt Return", "Punt", .data$play_type), " (Safety)"), .data$play_type),
+      play_type = ifelse(.data$punt_safety == 1, paste0(.data$play_type, " (Safety)"), .data$play_type),
       play_type = ifelse(.data$penalty_safety == 1, paste0(.data$play_type, " (Safety)"), .data$play_type),
       # NB: literals are quoted to preserve character type. The legacy used
       # unquoted numeric literals here, which forced an `ifelse` type coercion

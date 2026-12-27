@@ -271,6 +271,8 @@
       ep_after = ifelse(.data$kickoff_safety == 1, -2, .data$ep_after),
       # a fumble out of the end zone keeps ESPN's "Fumble" type
       ep_after = ifelse(.data$play_type %in% "Fumble" & .data$safety %in% 1, -2, .data$ep_after),
+      # a punt returner downed in his end zone gives the kicking team two points
+      ep_after = ifelse(.data$play_type %in% "Punt Return" & .data$safety %in% 1, 2, .data$ep_after),
       ep_after = ifelse(.data$turnover_vec == 1 & is.na(.data$ep_after),
         -1 * .data$lead_ep_before,
         .data$ep_after
