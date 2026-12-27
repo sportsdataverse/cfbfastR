@@ -2,7 +2,7 @@
 ### `start.*TeamTimeouts`, `_overtime_period`) -> .espn_timeouts() /
 ### .espn_overtime_period() / .espn_add_timeouts() / .pbp_add_play_counts().
 ###
-### `timeouts_oracle.csv.gz` is every play of 24 real games (2004-2026), each
+### `timeouts_oracle.csv.gz` is every play of 27 real games (2004-2026), each
 ### picked so one charging or counting rule decides at least one row: name
 ### parts, the 2004 mascot form, ties, initialisms, the shortened-name resolver,
 ### media stoppages charged to nobody, an adjacent repeat, and ten overtime
@@ -28,7 +28,7 @@ replay <- function(g) {
                  g$home_abbr, g$home_location, g$home_name,
                  g$away_abbr, g$away_location, g$away_name,
                  drive_id = g$drive_id, drive_start_yard_line = g$drive_start_yard_line,
-                 drive_start_period = g$drive_start_period, season = g$season[1])
+                 drive_start_period = g$drive_start_period, season = g$season[1], clock = g$clock)
 }
 
 test_that("Timeout rows are charged and counted as sdv-py does", {
@@ -41,6 +41,32 @@ test_that("Timeout rows are charged and counted as sdv-py does", {
       expect_equal(r[[k]], g[[paste0("sdvpy_", k)]], label = paste(g$game_id[1], k))
     }
   }
+})
+
+test_that("the automatic two-minute timeout charges neither team from 2024", {
+  testthat::skip_on_cran()
+  o <- read_oracle()
+  # ESPN names a team on each; 401628455's first stop is at 1:56, after a play ran through 2:00
+  stops <- list("401628455" = c("401628455102984301", "401628455104979901"),
+                "401856682" = c("401856682315", "401856682799"),
+                "401858426" = c("401858426368", "401858426740"))
+  for (id in names(stops)) {
+    g <- o[[id]]
+    row <- g$id_play %in% stops[[id]]
+    expect_equal(sum(row), 2L)
+    expect_identical(which(.two_minute_timeout(g$period, g$type, g$text, g$clock, g$season[1])), which(row))
+    r <- replay(g)
+    expect_false(any(r$home_called[row] | r$away_called[row]))
+    # the rule is not older than 2024, and needs the clock
+    expect_false(any(.two_minute_timeout(g$period, g$type, g$text, g$clock, 2023)))
+    expect_false(any(.two_minute_timeout(g$period, g$type, g$text, NULL, g$season[1])))
+  }
+  # Texas's own timeout at 1:54 still counts, and its last one is no longer lost
+  g <- o[["401856682"]]
+  r <- replay(g)
+  expect_true(r$home_called[g$id_play == "401856682320"])
+  expect_equal(r$end_home[g$id_play == "401856682847"], 0)
+  expect_equal(r$start_home[g$id_play == "401856682847"], 1)
 })
 
 test_that("overtime windows pair the overtime drives, as sdv-py's _overtime_period does", {
@@ -104,7 +130,7 @@ test_that("timeouts remaining before a play match sdv-py through the engine", {
       home_team_id = "1", away_team_id = "2",
       offense_play_id = ifelse(home, "1", "2"), defense_play_id = ifelse(home, "2", "1"),
       down = 1, distance = 10, yards_to_goal = 75, yards_gained = 0,
-      clock_minutes = 5, clock_seconds = 0, offense_score = 0, defense_score = 0,
+      clock_minutes = as.numeric(sub(":.*", "", g$clock)), clock_seconds = as.numeric(sub(".*:", "", g$clock)), offense_score = 0, defense_score = 0,
       stringsAsFactors = FALSE
     )
     df$offense_play <- ifelse(home, df$home, df$away)

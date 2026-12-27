@@ -56,6 +56,9 @@ GAMES = [
     401757286,  # 2025 a timeout numbered before the snap it was called after
     401858496,  # 2026 a timeout sharing the number of the snap it was called before
     401862694,  # 2026 two timeouts between two two-point tries
+    401628455,  # 2024 two automatic two-minute timeouts, one at 1:56: charged to nobody
+    401856682,  # 2026 the same, with a real team timeout at 1:54 after one of them
+    401858426,  # 2026 the same, one under each team's name
     401866418,  # 2026 an "End of OT." row sharing the next period's first number
 ]
 COLS = {
@@ -63,6 +66,7 @@ COLS = {
     "period.number": "period",
     "type.text": "type",
     "text": "text",
+    "clock.displayValue": "clock",
     "start.is_home": "start_is_home",
     "drive.id": "drive_id",
     "drive.start.yardLine": "drive_start_yard_line",
