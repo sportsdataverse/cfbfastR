@@ -51,6 +51,10 @@ jobs:
           needs: coverage
 
       - name: Test coverage
+        env:
+          # R compiles a function defined inside another one on every call once covr
+          # has traced it: 100 recovery texts took 29 s with the compiler, 0.6 s without
+          R_ENABLE_JIT: 0
         run: |
           cov <- covr::package_coverage(
             quiet = FALSE,

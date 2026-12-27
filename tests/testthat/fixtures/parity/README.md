@@ -477,6 +477,12 @@ Before the port cfbfastR differed on 15 types, 31 recovering teams and 24 punts 
 data-raw/parity_fumbles_kicks_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`), then `Rscript
 data-raw/parity_fumbles_kicks_feed.R` (env `CFB_RAW_JSON`); do not hand-edit the files.
 
+`recovery_sides_oracle.parquet` — captured 2026-12-27 offline from the banked ESPN summaries of 478 games of 2004 to
+2026 in cfbfastR-cfb-raw (`cfb/json/raw/`); it drives `test-parity_recovery_sides.R`. One row per play whose text says
+"recovered by" or names a kick-catch interference (1,504; plays with an overturned call left out): the text, the two
+teams' names and what sportsdataverse-py `99b433a5` (polars 2.2.0) `_parse_recovery_sides()` reads from them. Re-capture:
+`python data-raw/parity_recovery_sides_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`); do not hand-edit the file.
+
 `timeout_next_play_feed.parquet` (re-captured 2026-12-26 to add the feed's end team, its other columns unchanged) and `timeout_next_play_oracle.parquet` — captured 2026-12-16 offline from the
 banked ESPN summaries of games 401860914, 401864518 and 401856679 in cfbfastR-cfb-raw (`cfb/json/raw/`); they drive
 `test-parity_timeout_next_play.R`. The feed is the 523-row frame `espn_cfb_pbp_v2(epa_wpa = TRUE)` hands to
