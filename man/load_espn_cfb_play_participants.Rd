@@ -42,18 +42,18 @@ default load skips the current season until its file is published.\tabular{lll}{
    scorer_player_name \tab character \tab Display name of the player credited with the score -- the FIRST participant in that role on the play. \cr
    pat_scorer_player_name \tab character \tab Display name of the player credited with the point-after score -- the FIRST participant in that role on the play. \cr
    sacked_by_player_name \tab character \tab Display name of a defender credited with the sack -- the FIRST participant in that role on the play. \cr
-   kicker_player_id \tab character \tab ESPN athlete id of the kicker -- the FIRST participant in that role on the play. \cr
-   tackler_player_id \tab character \tab ESPN athlete id of a defender credited with the tackle -- the FIRST participant in that role on the play. \cr
-   returner_player_id \tab character \tab ESPN athlete id of the player returning the kick or punt -- the FIRST participant in that role on the play. \cr
-   rusher_player_id \tab character \tab ESPN athlete id of the ball carrier on a rush -- the FIRST participant in that role on the play. \cr
-   passer_player_id \tab character \tab ESPN athlete id of the passer -- the FIRST participant in that role on the play. \cr
-   receiver_player_id \tab character \tab ESPN athlete id of the targeted receiver -- the FIRST participant in that role on the play. \cr
-   punter_player_id \tab character \tab ESPN athlete id of the punter -- the FIRST participant in that role on the play. \cr
-   assisted_by_player_id \tab character \tab ESPN athlete id of a defender credited with an assisted tackle -- the FIRST participant in that role on the play. \cr
-   penalized_player_id \tab character \tab ESPN athlete id of the penalized player -- the FIRST participant in that role on the play. \cr
-   scorer_player_id \tab character \tab ESPN athlete id of the player credited with the score -- the FIRST participant in that role on the play. \cr
-   pat_scorer_player_id \tab character \tab ESPN athlete id of the player credited with the point-after score -- the FIRST participant in that role on the play. \cr
-   sacked_by_player_id \tab character \tab ESPN athlete id of a defender credited with the sack -- the FIRST participant in that role on the play. \cr
+   kicker_player_id \tab integer \tab ESPN athlete id of the kicker -- the FIRST participant in that role on the play. \cr
+   tackler_player_id \tab integer \tab ESPN athlete id of a defender credited with the tackle -- the FIRST participant in that role on the play. \cr
+   returner_player_id \tab integer \tab ESPN athlete id of the player returning the kick or punt -- the FIRST participant in that role on the play. \cr
+   rusher_player_id \tab integer \tab ESPN athlete id of the ball carrier on a rush -- the FIRST participant in that role on the play. \cr
+   passer_player_id \tab integer \tab ESPN athlete id of the passer -- the FIRST participant in that role on the play. \cr
+   receiver_player_id \tab integer \tab ESPN athlete id of the targeted receiver -- the FIRST participant in that role on the play. \cr
+   punter_player_id \tab integer \tab ESPN athlete id of the punter -- the FIRST participant in that role on the play. \cr
+   assisted_by_player_id \tab integer \tab ESPN athlete id of a defender credited with an assisted tackle -- the FIRST participant in that role on the play. \cr
+   penalized_player_id \tab integer \tab ESPN athlete id of the penalized player -- the FIRST participant in that role on the play. \cr
+   scorer_player_id \tab integer \tab ESPN athlete id of the player credited with the score -- the FIRST participant in that role on the play. \cr
+   pat_scorer_player_id \tab integer \tab ESPN athlete id of the player credited with the point-after score -- the FIRST participant in that role on the play. \cr
+   sacked_by_player_id \tab integer \tab ESPN athlete id of a defender credited with the sack -- the FIRST participant in that role on the play. \cr
    kicker_player_names \tab character \tab List of the display names of EVERY participant credited as the kicker on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    tackler_player_names \tab character \tab List of the display names of EVERY participant credited as a defender credited with the tackle on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    returner_player_names \tab character \tab List of the display names of EVERY participant credited as the player returning the kick or punt on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
@@ -81,23 +81,45 @@ default load skips the current season until its file is published.\tabular{lll}{
    season \tab integer \tab Season (4-digit year). \cr
    week \tab integer \tab Game week of the season. \cr
    pass_defender_player_name \tab character \tab Display name of the defender credited with defending the pass -- the FIRST participant in that role on the play. \cr
-   pass_defender_player_id \tab character \tab ESPN athlete id of the defender credited with defending the pass -- the FIRST participant in that role on the play. \cr
+   pass_defender_player_id \tab integer \tab ESPN athlete id of the defender credited with defending the pass -- the FIRST participant in that role on the play. \cr
    pass_defender_player_names \tab character \tab List of the display names of EVERY participant credited as the defender credited with defending the pass on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    pass_defender_player_ids \tab character \tab List of the athlete ids of EVERY participant credited as the defender credited with defending the pass on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    recoverer_player_name \tab character \tab Display name of the player who recovered the fumble -- the FIRST participant in that role on the play. \cr
    fumbler_player_name \tab character \tab Display name of the first (primary) player who fumbled on the play, from ESPN's per-play participants. \cr
-   recoverer_player_id \tab character \tab ESPN athlete id of the player who recovered the fumble -- the FIRST participant in that role on the play. \cr
-   fumbler_player_id \tab character \tab ESPN athlete id of the first (primary) player who fumbled on the play. \cr
+   recoverer_player_id \tab integer \tab ESPN athlete id of the player who recovered the fumble -- the FIRST participant in that role on the play. \cr
+   fumbler_player_id \tab integer \tab ESPN athlete id of the first (primary) player who fumbled on the play. \cr
    recoverer_player_names \tab character \tab List of the display names of EVERY participant credited as the player who recovered the fumble on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    fumbler_player_names \tab character \tab Display names of every player who fumbled on the play, as a list. \cr
    recoverer_player_ids \tab character \tab List of the athlete ids of EVERY participant credited as the player who recovered the fumble on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    fumbler_player_ids \tab character \tab ESPN athlete ids of every player who fumbled on the play, as a list. \cr
+   kicker_position_id \tab character \tab ESPN position id of the kicker (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   rusher_position_id \tab character \tab ESPN position id of the ball carrier on a rush (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   tackler_position_id \tab character \tab ESPN position id of a defender credited with the tackle (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   assisted_by_position_id \tab character \tab ESPN position id of a defender credited with an assisted tackle (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   scorer_position_id \tab character \tab ESPN position id of the player credited with the score (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   pat_scorer_position_id \tab character \tab ESPN position id of the player credited with the point-after score (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   returner_position_id \tab character \tab ESPN position id of the player returning the kick or punt (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   passer_position_id \tab character \tab ESPN position id of the passer (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   receiver_position_id \tab character \tab ESPN position id of the targeted receiver (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   sacked_by_position_id \tab character \tab ESPN position id of a defender credited with the sack (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   pass_defender_position_id \tab character \tab ESPN position id of the defender credited with defending the pass (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   punter_position_id \tab character \tab ESPN position id of the punter (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   recoverer_position_id \tab character \tab ESPN position id of the player who recovered the fumble (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   fumbler_position_id \tab character \tab ESPN position id of the fumbler (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   penalized_position_id \tab character \tab ESPN position id of the penalized player (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   pat_passer_position_id \tab character \tab ESPN position id of the passer on the point-after attempt (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   forced_by_position_id \tab character \tab ESPN position id of the defender who forced the fumble (the first participant in that role), as listed in the game's participants. From 2026. \cr
+   blocker_player_name \tab character \tab Display name of the player ESPN credits as the blocker (the first participant in that role). ESPN almost never credits one: 2 plays in the whole 2026 file. \cr
+   blocker_player_id \tab integer \tab ESPN athlete id of the player ESPN credits as the blocker (the first participant in that role). ESPN almost never credits one: 2 plays in the whole 2026 file. \cr
+   blocker_position_id \tab character \tab ESPN position id of the player ESPN credits as the blocker (the first participant in that role), as listed in the game's participants. ESPN almost never credits one: 2 plays in the whole 2026 file. \cr
+   blocker_player_names \tab character \tab List of the display names of every participant ESPN credits as the blocker on the play. ESPN almost never credits one: 2 plays in the whole 2026 file. \cr
+   blocker_player_ids \tab character \tab List of the athlete ids of every participant ESPN credits as the blocker on the play. ESPN almost never credits one: 2 plays in the whole 2026 file. \cr
    forced_by_player_name \tab character \tab Display name of the defender who forced the fumble -- the FIRST participant in that role on the play. \cr
-   forced_by_player_id \tab character \tab ESPN athlete id of the defender who forced the fumble -- the FIRST participant in that role on the play. \cr
+   forced_by_player_id \tab integer \tab ESPN athlete id of the defender who forced the fumble -- the FIRST participant in that role on the play. \cr
    forced_by_player_names \tab character \tab List of the display names of EVERY participant credited as the defender who forced the fumble on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    forced_by_player_ids \tab character \tab List of the athlete ids of EVERY participant credited as the defender who forced the fumble on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    pat_passer_player_name \tab character \tab Display name of the passer on the point-after attempt -- the FIRST participant in that role on the play. \cr
-   pat_passer_player_id \tab character \tab ESPN athlete id of the passer on the point-after attempt -- the FIRST participant in that role on the play. \cr
+   pat_passer_player_id \tab integer \tab ESPN athlete id of the passer on the point-after attempt -- the FIRST participant in that role on the play. \cr
    pat_passer_player_names \tab character \tab List of the display names of EVERY participant credited as the passer on the point-after attempt on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
    pat_passer_player_ids \tab character \tab List of the athlete ids of EVERY participant credited as the passer on the point-after attempt on the play, so multi-entry roles such as split sacks or gang tackles are not collapsed to one. \cr
 }

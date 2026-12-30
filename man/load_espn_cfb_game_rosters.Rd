@@ -47,18 +47,19 @@ default load skips the current season until its file is published.\tabular{lll}{
    active \tab logical \tab TRUE if the player was active for the game. \cr
    alternate_ids_sdr \tab character \tab ESPN's alternate (SDR) identifier for the athlete, as text. \cr
    birth_place_city \tab character \tab City where the athlete was born (e.g., "Delray Beach"). \cr
-   birth_place_state \tab character \tab State abbreviation of the athlete's birthplace, such as "FL"; null when unknown. \cr
+   birth_place_state \tab character \tab State abbreviation of the athlete's birthplace, such as "FL"; NA when unknown. \cr
    birth_place_country \tab character \tab Country of the athlete's birthplace (e.g., "USA", "Canada"). \cr
    birth_country_alternate_id \tab character \tab ESPN's internal alternate identifier for the athlete's birth country, paired with birth_place_country and the flag fields. \cr
    birth_country_abbreviation \tab character \tab Abbreviation of the athlete's birth country (e.g., "USA", "CAN"). \cr
    headshot_href \tab character \tab URL of the athlete headshot image. \cr
-   headshot_alt \tab character \tab Alt text attached to the athlete's headshot image, typically the player's name; null when no headshot is available. \cr
-   hand_type \tab character \tab Uppercase handedness code for the athlete (e.g., "LEFT", "RIGHT", "BOTH"); null for most players. \cr
-   hand_abbreviation \tab character \tab One-letter handedness abbreviation (e.g., "L", "R", "B"); null for most players. \cr
-   hand_display_value \tab character \tab Display label for the athlete's handedness (e.g., "Left", "Both"); null for most players. \cr
+   headshot_alt \tab character \tab Alt text attached to the athlete's headshot image, typically the player's name; NA when no headshot is available. \cr
+   hand_type \tab character \tab Uppercase handedness code for the athlete (e.g., "LEFT", "RIGHT", "BOTH"); NA for most players. \cr
+   hand_abbreviation \tab character \tab One-letter handedness abbreviation (e.g., "L", "R", "B"); NA for most players. \cr
+   hand_display_value \tab character \tab Display label for the athlete's handedness (e.g., "Left", "Both"); NA for most players. \cr
+   nickname \tab character \tab Short name of the team, usually the school. From 2005. \cr
    flag_href \tab character \tab URL of the birth-country flag image hosted on ESPN's CDN under teamlogos/countries. \cr
    flag_alt \tab character \tab Alt text ESPN attaches to the birth-country flag image, which is the country's name spelled out. \cr
-   flag_rel \tab character \tab Stringified relationship list ESPN ships with the flag image; the only non-null value observed is a single country-flag entry. \cr
+   flag_rel \tab character \tab Stringified relationship list ESPN ships with the flag image; the only non-missing value observed is a single country-flag entry. \cr
    experience_years \tab double \tab Class year of the athlete as a number, starting at 1 for a freshman. \cr
    experience_display_value \tab character \tab Class-year label for the athlete's eligibility (e.g., "Senior", "Freshman"). \cr
    experience_abbreviation \tab character \tab Abbreviated class year of the athlete (e.g., "SR", "FR"). \cr
@@ -66,15 +67,21 @@ default load skips the current season until its file is published.\tabular{lll}{
    status_name \tab character \tab Athlete status: "Active" or "Inactive". \cr
    status_type \tab character \tab Athlete status in lower case: "active" or "inactive". \cr
    status_abbreviation \tab character \tab Athlete status label; ESPN puts the full word here ("Active", "Inactive"). \cr
-   middle_name \tab character \tab Athlete's middle name or initial (e.g., "J."); null for nearly all rows. \cr
+   middle_name \tab character \tab Athlete's middle name or initial (e.g., "J."); NA for nearly all rows. \cr
    starter \tab logical \tab TRUE if the athlete started the game. \cr
    jersey_right \tab character \tab Secondary or alternate jersey number display string from ESPN's roster record, distinct from the primary jersey number. \cr
    valid \tab logical \tab TRUE if the roster entry is flagged valid by ESPN. \cr
    did_not_play \tab logical \tab TRUE if the athlete did not play. \cr
    display_name \tab character \tab Display name of the athlete. \cr
+   position_id \tab integer \tab ESPN position id. From 2026. \cr
+   position_name \tab character \tab Position name (e.g. \code{Quarterback}). From 2026. \cr
+   position_display_name \tab character \tab Human-readable position name. From 2026. \cr
+   position_abbreviation \tab character \tab Position abbreviation (e.g. \code{QB}). From 2026. \cr
+   position_leaf \tab logical \tab \code{TRUE} for a most-specific (leaf) position. From 2026. \cr
+   position_parent_href \tab character \tab ESPN API URL of the broader position group above a leaf position; NA for a grouping position. From 2026. \cr
    athlete_href \tab character \tab ESPN Core v2 API reference URL for the athlete's season record, ending in the athlete id. \cr
    position_href \tab character \tab ESPN Core v2 API reference URL for the position resource ESPN lists the athlete at. \cr
-   statistics_href \tab character \tab ESPN Core v2 API reference URL for this athlete's stat line in this game, null for the roughly 71 percent of listed players who recorded no stats. \cr
+   statistics_href \tab character \tab ESPN Core v2 API reference URL for this athlete's stat line in this game, NA for the roughly 71 percent of listed players who recorded no stats. \cr
    team_id \tab integer \tab ESPN team id. \cr
    order \tab integer \tab ESPN's order of the two teams in the game, 0 or 1. \cr
    home_away \tab character \tab \code{home} or \code{away}. \cr
@@ -98,13 +105,13 @@ default load skips the current season until its file is published.\tabular{lll}{
    game_id \tab integer \tab ESPN game identifier. \cr
    season \tab integer \tab Season (4-digit year). \cr
    week \tab integer \tab Game week of the season. \cr
-   age \tab double \tab Athlete's age in years as listed by ESPN; null for most rows. \cr
+   age \tab double \tab Athlete's age in years as listed by ESPN; NA for most rows. \cr
    date_of_birth \tab character \tab Player date of birth (if published). \cr
-   citizenship \tab character \tab Country of the athlete's citizenship (e.g., "USA"); null for nearly all rows. \cr
-   draft_display_text \tab character \tab ESPN's summary of the player's NFL draft pick, for example "Year: 2021 Round: 6 Pick: 203"; null when there is none. \cr
-   draft_round \tab double \tab NFL draft round; null for nearly every row. \cr
-   draft_year \tab double \tab NFL draft year; null for nearly every row. \cr
-   draft_selection \tab double \tab Overall NFL draft pick number; null for nearly every row. \cr
+   citizenship \tab character \tab Country of the athlete's citizenship (e.g., "USA"); NA for nearly all rows. \cr
+   draft_display_text \tab character \tab ESPN's summary of the player's NFL draft pick, for example "Year: 2021 Round: 6 Pick: 203"; NA when there is none. \cr
+   draft_round \tab double \tab NFL draft round; NA for nearly every row. \cr
+   draft_year \tab double \tab NFL draft year; NA for nearly every row. \cr
+   draft_selection \tab double \tab Overall NFL draft pick number; NA for nearly every row. \cr
    draft_team_href \tab character \tab API link to the team that drafted the player. Sparse: absent entirely from the 2023 and 2024 assets and populated on only a small share of 2025 rows. \cr
 }
 }

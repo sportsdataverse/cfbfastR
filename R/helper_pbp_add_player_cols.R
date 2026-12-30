@@ -434,6 +434,7 @@ add_player_cols <- function(pbp) {
       fumble_recovered_player = stringr::str_remove(.data$fumble_recovered_player, regex("  (.+)", ignore_case = TRUE)),
       fumble_recovered_player = stringr::str_remove(.data$fumble_recovered_player, regex(" ,", ignore_case = TRUE)),
       fumble_recovered_player = stringr::str_remove(.data$fumble_recovered_player, regex("penalty(.+)", ignore_case = TRUE)),
+      fumble_recovered_player = .pbp_recoverer_before_repeat(.data$play_text, .data$fumble_recovered_player),
       fumble_recovered_player = ifelse(.data$play_type == "Penalty", NA_character_, .data$fumble_recovered_player)
     )
 
@@ -497,7 +498,35 @@ add_player_cols <- function(pbp) {
 )
 .RUN_LEFTOVER_RE <- "^.*(?:(?i:huddle|shotgun)[\\s,-]+|snap to |\\d[^,]*, |#\\d{1,3}\\s+)"
 
-.FUMBLER_NAME <- "(?-i:[A-Z][\\w'.\\-]*(?:\\s[A-Z][\\w'.\\-]*){0,2})"
+# "recovered by NMSU Chris Bellamy PAVIA, Diego pass ...": the play told again from its start
+.REPEATED_PASS_RE <- paste0(
+  "(?i:recovered by)\\s+[A-Z]{2,6}\\s+",
+  "(?:([A-Z][\\w'.\\-]*(?:\\s+[A-Z][\\w'.\\-]*){1,2})\\s+)?",
+  "[A-Z][A-Z'.\\-]+,\\s+[A-Z][\\w'.\\-]*\\s+pass\\b"
+)
+
+#' The recoverer in a text that tells the pass a second time
+#'
+#' Some ESPN texts start the play again right after the recovery, as
+#' "Last, First pass", and the fixed window after "recovered by" runs into it.
+#' The recoverer is then the name between the school's code and the repeat, as in
+#' sdv-py; a text that names only the school ("recovered by ORST UIAGALELEI, DJ
+#' pass") has none.
+#'
+#' @param text,name Character vectors: the play text and the name the window gave.
+#' @return `name`, replaced where the text repeats the pass.
+#' @keywords internal
+#' @noRd
+.pbp_recoverer_before_repeat <- function(text, name) {
+  hit <- stringr::str_match(text, .REPEATED_PASS_RE)
+  ifelse(is.na(hit[, 1]), name, hit[, 2])
+}
+
+# up to three name tokens; a surname particle may stand before one ("Jayden de Laura fumbled")
+.FUMBLER_NAME <- paste0(
+  "(?-i:[A-Z][\\w'.\\-]*",
+  "(?:\\s(?:de\\s(?:la\\s)?|del\\s|van\\s|von\\s)?[A-Z][\\w'.\\-]*){0,2})"
+)
 # "(Original Play: ...)", "The previous play is under review": the overturned call's account
 .FUMBLE_REVIEW_TAIL_RE <- "\\s*(?:The previous play is under|\\(\\s*(?:original|overturned) play\\s*:).*$"
 .FUMBLE_REVIEW_NOTE_RE <- paste0(

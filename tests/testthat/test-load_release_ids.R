@@ -150,3 +150,70 @@ test_that("load_cfb_players_crosswalk returns cfbfastR_data or appends to a data
   expect_null(load_cfb_players_crosswalk(c(2016, 2024), dbConnection = con, tablename = "xwalk"))
   expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM xwalk")$n, 2)
 })
+
+test_that("load_espn_cfb_pbp() gives play, sequence and team ids one type in every season", {
+  skip_if_not_installed("arrow")
+  skip_if_not_installed("bit64")
+
+  # The first three plays of 400547640 (2014, ids stored as text) and of
+  # 401628319 (2024, ids stored as integers), as the release files hold them.
+  write_season <- function(...) {
+    path <- withr::local_tempfile(fileext = ".parquet", .local_envir = parent.frame())
+    arrow::write_parquet(arrow::arrow_table(...), path)
+    path
+  }
+  old_sequence <- c(101854401L, 101854402L, 101855401L)
+  old_teams <- c(238L, 218L, 218L)
+  old <- write_season(
+    game_id = rep(400547640L, 3),
+    id = paste0("400547640", old_sequence),
+    play_id = bit64::as.integer64(paste0("400547640", old_sequence)),
+    sequenceNumber = as.character(old_sequence),
+    start.team.id = as.character(old_teams),
+    end.team.id = c("218", "218", "218")
+  )
+  new_sequence <- c(101849902L, 101849903L, 101856101L)
+  new_teams <- c(333L, 98L, 98L)
+  new <- write_season(
+    game_id = rep(401628319L, 3),
+    id = bit64::as.integer64(paste0("401628319", new_sequence)),
+    play_id = bit64::as.integer64(paste0("401628319", new_sequence)),
+    sequenceNumber = new_sequence,
+    start.team.id = new_teams,
+    end.team.id = c(98L, 98L, 98L)
+  )
+
+  loaded <- function(files) {
+    i <- 0L
+    real_parquet_from_url <- parquet_from_url
+    local_mocked_bindings(parquet_from_url = function(url) {
+      i <<- i + 1L
+      real_parquet_from_url(file_url(files[i]))
+    })
+    load_espn_cfb_pbp(c(2014, 2024)[seq_along(files)])
+  }
+  types <- c(id = "character", play_id = "character", sequenceNumber = "integer",
+             start.team.id = "integer", end.team.id = "integer")
+
+  text_season <- loaded(old)
+  expect_identical(vapply(text_season[names(types)], typeof, character(1)), types)
+  expect_identical(text_season$start.team.id, old_teams)
+
+  both <- loaded(c(old, new))
+  expect_identical(vapply(both[names(types)], typeof, character(1)), types)
+  expect_identical(both$play_id, both$id)
+  expect_identical(both$sequenceNumber[1:3], old_sequence)
+  expect_identical(both$start.team.id, c(old_teams, new_teams))
+})
+
+test_that("ids_to_integer() keeps a column that is not all whole numbers as text", {
+  x <- data.table::data.table(a = c("12", NA, "7"), b = c("12", "x1", NA), c = c("1.5", "2", "3"), d = 1:3)
+  expect_warning(
+    expect_warning(y <- ids_to_integer(x, c("a", "b", "c", "d", "not_there")), "b.*not whole numbers"),
+    "c.*not whole numbers"
+  )
+  expect_identical(y$a, c(12L, NA, 7L))
+  expect_identical(y$b, c("12", "x1", NA))
+  expect_identical(y$c, c("1.5", "2", "3"))
+  expect_identical(y$d, 1:3)
+})

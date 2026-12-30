@@ -64,7 +64,8 @@ nothing is written; a default load skips the current season until its file is pu
 }
 \description{
 Loads season-level kicking, one row per kicker and team: kickoffs (touchbacks, onside kicks,
-returns allowed and EPA), field goals and extra points. Published to the
+returns allowed and EPA), field goals and extra points. ESPN's 2004 text names no
+kicker on a kickoff, so that season's kickoff columns are 0 or \code{NA}. Published to the
 \code{espn_cfb_usage_st_kickers} release tag on the sportsdataverse-data repo.
 }
 \examples{

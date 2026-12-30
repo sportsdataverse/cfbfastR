@@ -36,7 +36,10 @@ default load skips the current season until its file is published.\tabular{lll}{
    home_favorite \tab logical \tab TRUE if the home team is the favorite. \cr
    home_team_spread \tab double \tab Point spread for the game expressed from the home team's side, in points (e.g., -13.5). \cr
    game_spread_available \tab logical \tab TRUE when a point spread was available for the game from an odds source. \cr
+   over_under_available \tab logical \tab TRUE when \code{over_under} is a market total, FALSE when it is missing or a default. \cr
    odds_source \tab character \tab Where the spread and total came from: \code{summary_pickcenter} (ESPN's game page), \code{core_odds_api} (ESPN's odds endpoint), \code{injected} (filled in later) or \code{default} (no odds found). \cr
+   odds_provider \tab character \tab Sportsbook of the line, from ESPN's odds feed. NA in every season published so far. \cr
+   odds_line_type \tab character \tab Which of the book's quotes the line is: "close", "current" or "open". NA in every season published so far. \cr
 }
 }
 \description{

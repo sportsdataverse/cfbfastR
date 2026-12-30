@@ -74,14 +74,21 @@ nothing is written; a default load skips the current season until its file is pu
    target_share \tab double \tab targets / team_targets: the position group's share of the team's targets over the same games. \cr
    first_down_share \tab double \tab first_downs / team_first_downs: the position group's share of the team's first downs. \cr
    touch_share \tab double \tab touches / team_touches: the position group's share of the team's touches. \cr
+   air_yards \tab double \tab Air yards summed over the position group's targets that carry them (the play's air_yards: yards from the line of scrimmage to the catch or thrown-to spot the play text names); a target with no spot, such as most interceptions, adds nothing -- the numerator of adot. \cr
+   air_yards_targets \tab integer \tab The position group's targets that carry air yards -- the denominator of adot; at most targets, fewer where the play text names no catch or thrown-to spot. \cr
+   team_rz_touches \tab integer \tab The team's red-zone touches (rushes plus completions on standing scrimmage plays snapped 20 or fewer yards from the end zone, the rz_touches definition) over the same games, whether or not a player was attributed -- the denominator of rz_touch_share. \cr
+   team_rz_targets \tab integer \tab The team's red-zone targets (standing scrimmage targets snapped 20 or fewer yards from the end zone) over the same games, whether or not a receiver was attributed -- the denominator of rz_target_share. \cr
+   adot \tab double \tab Average depth of target: air_yards / air_yards_targets, the summed air yards over the targets that carry them (a season value is never a mean of game averages); null with no such target. \cr
+   rz_touch_share \tab double \tab rz_touches / team_rz_touches: the position group's share of the team's red-zone touches; null with no team red-zone touches. \cr
+   rz_target_share \tab double \tab rz_targets / team_rz_targets: the position group's share of the team's red-zone targets; null with no team red-zone targets. \cr
 }
 }
 \description{
 Loads season-level offensive usage, one row per position group and team: the same counts, rates
 and shares as \code{\link[=load_cfb_usage_players]{load_cfb_usage_players()}} summed over each group. Needs ESPN play participants,
-so rows exist only for seasons whose play-by-play carried player positions (2014 on). The four
-rush / target split columns are added as \code{NA} when a season's file predates them, and the
-documented columns come first in the documented order. Published to the
+so rows exist only for seasons whose play-by-play carried player positions (2014 on). The rush
+/ target EPA split, depth of target and red-zone shares are added as \code{NA} when a season's file
+predates them, and the documented columns come first in the documented order. Published to the
 \code{espn_cfb_usage_position_groups} release tag on the sportsdataverse-data repo.
 }
 \examples{

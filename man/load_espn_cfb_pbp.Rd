@@ -26,13 +26,23 @@ Returns a \code{cfbfastR_data} tibble.
 When both \code{dbConnection} and \code{tablename} are supplied, the rows are appended
 to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
-default load skips the current season until its file is published.\tabular{lll}{
+default load skips the current season until its file is published.
+
+ESPN names the players on a play from 2014. Player columns of earlier
+seasons come from the play text and the rosters, so the ones described as
+"from 2014" are empty before then. \code{wallclock}, the \verb{pointAfterAttempt.*}
+columns, \code{extra_point_result} and \code{two_point_conv_result} are not in the
+2004-2013 files at all. A column with no value in any season you load can
+come back as logical \code{NA}, whatever type is listed here. The 2011 file also
+has one unused helper column, \verb{_own_fumble_td}.\tabular{lll}{
    col_name \tab types \tab description \cr
    season \tab integer \tab Season (4-digit year). \cr
    game_id \tab integer \tab ESPN game identifier. \cr
    game_play_number \tab integer \tab Sequential play number within the game (excludes timeouts/end markers). \cr
-   pos_team \tab integer \tab Team name in possession at the start of the play (offense, kickoff-aware). \cr
-   def_pos_team \tab integer \tab Name of the team on defense at the start of the play. \cr
+   pos_team_id \tab integer \tab Team id of the offense (possession team) on the play. \cr
+   pos_team \tab character \tab Team name in possession at the start of the play (offense, kickoff-aware). \cr
+   def_pos_team_id \tab integer \tab Team id of the defense on the play. \cr
+   def_pos_team \tab character \tab Name of the team on defense at the start of the play. \cr
    pos_team_score \tab integer \tab Score for the team in possession at the start of the play. \cr
    def_pos_team_score \tab integer \tab Score for the defensive team at the start of the play. \cr
    half \tab integer \tab Half of the game: 1 or 2. Overtime counts as 2. \cr
@@ -46,8 +56,13 @@ default load skips the current season until its file is published.\tabular{lll}{
    def_wp_before \tab double \tab Win probability for the defensive team before the play (0-1). \cr
    def_wp_after \tab double \tab Win probability for the defensive team after the play (0-1). \cr
    penalty_detail \tab character \tab Parsed penalty description extracted from play text. \cr
-   yds_penalty \tab integer \tab Enforced penalty yards, from the offense's side: positive when the defense was penalized, negative when the offense was; 0 when every foul was declined or offset, null without a penalty. \cr
+   yds_penalty \tab integer \tab Enforced penalty yards, from the offense's side: positive when the defense was penalized, negative when the offense was; 0 when every foul was declined or offset, NA without a penalty. \cr
    penalty_1st_conv \tab logical \tab TRUE when the penalty resulted in a first down conversion. \cr
+   new_series \tab logical \tab TRUE on the first play of a new series of downs: a half's first play, a new drive, or the play after a first down. \cr
+   firstD_by_kickoff \tab logical \tab TRUE on a kickoff play. \cr
+   firstD_by_poss \tab logical \tab TRUE on a drive's first play from scrimmage: after a kickoff, a score, a punt, a turnover or a turnover on downs. \cr
+   firstD_by_penalty \tab logical \tab TRUE on the first play of a series the previous play's penalty opened with a first down. \cr
+   firstD_by_yards \tab logical \tab TRUE on the first play of a series the previous play's yardage opened with a first down. \cr
    def_EPA \tab double \tab Expected points added on the play for the defense (\code{EPA} with the sign flipped). \cr
    rz_play \tab logical \tab TRUE when the play started 20 yards or fewer from the opponent's end zone. \cr
    scoring_opp \tab logical \tab TRUE when the play started 40 yards or fewer from the opponent's end zone. \cr
@@ -62,9 +77,6 @@ default load skips the current season until its file is published.\tabular{lll}{
    home_wp_after \tab double \tab Home team win probability after the play (0-1). \cr
    away_wp_after \tab double \tab Away team win probability after the play (0-1). \cr
    end_of_half \tab logical \tab TRUE for the last play of a half. \cr
-   lead_pos_team \tab integer \tab Value of pos_team on the next play, used for sequence-aware derivations. \cr
-   lead_play_type \tab character \tab Value of play_type on the next play, used for sequence-aware derivations. \cr
-   lag_pos_team \tab integer \tab Value of pos_team on the previous play, used for sequence-aware derivations. \cr
    orig_play_type \tab character \tab ESPN's play type before it was corrected. \cr
    offense_score_play \tab logical \tab TRUE for an offensive scoring play. \cr
    defense_score_play \tab logical \tab TRUE for a defensive scoring play. \cr
@@ -85,7 +97,7 @@ default load skips the current season until its file is published.\tabular{lll}{
    fumble_player_name \tab character \tab Name of the player who fumbled. \cr
    fumble_forced_player_name \tab character \tab Name of the player who forced the fumble. \cr
    fumble_recovered_player_name \tab character \tab Name of the player who recovered the fumble. \cr
-   yds_fumble_return \tab integer \tab Yards gained on a fumble return. \cr
+   yds_fumble_return \tab integer \tab Yards gained on a fumble return; almost none from 2005 to 2013. \cr
    punter_player_name \tab character \tab Name of the player who punted. \cr
    yds_punted \tab integer \tab Yards the ball traveled on the punt. \cr
    yds_punt_return \tab integer \tab Yards gained on the punt return. \cr
@@ -94,7 +106,7 @@ default load skips the current season until its file is published.\tabular{lll}{
    punt_block_return_player_name \tab character \tab Name of the player returning a blocked punt. \cr
    fg_kicker_player_name \tab character \tab Name of the field goal kicker. \cr
    yds_fg \tab integer \tab Distance of the field goal attempt in yards. \cr
-   fg_block_player_name \tab character \tab Name of the player credited with blocking the field goal. \cr
+   fg_block_player_name \tab character \tab Name of the player credited with blocking the field goal, from 2014. \cr
    fg_return_player_name \tab character \tab Name of the player returning the blocked/missed field goal. \cr
    kickoff_player_name \tab character \tab Name of the kickoff specialist. \cr
    yds_kickoff \tab integer \tab Yards the ball traveled on the kickoff. \cr
@@ -106,7 +118,6 @@ default load skips the current season until its file is published.\tabular{lll}{
    completion \tab logical \tab TRUE for a completed pass. \cr
    pass_attempt \tab logical \tab TRUE for a pass attempt. \cr
    target \tab logical \tab TRUE for a targeted receiver on the play. \cr
-   sack_vec \tab logical \tab TRUE for a sack. \cr
    sack \tab logical \tab TRUE for a sack. \cr
    int \tab logical \tab TRUE for an interception. \cr
    int_td \tab logical \tab TRUE when the play had both an interception and a touchdown. \cr
@@ -123,7 +134,6 @@ default load skips the current season until its file is published.\tabular{lll}{
    kickoff_fair_catch \tab logical \tab TRUE for a kickoff fair catch. \cr
    kickoff_downed \tab logical \tab TRUE for a kickoff downed in the field of play. \cr
    kickoff_safety \tab logical \tab TRUE for a kickoff safety. \cr
-   kick_play \tab logical \tab TRUE for a play whose text mentions a kick (kickoffs, extra points, field goals). \cr
    punt \tab logical \tab TRUE for a punt play. \cr
    punt_play \tab logical \tab TRUE for any punt-related play (includes blocks/returns). \cr
    punt_tb \tab logical \tab TRUE for a punt touchback. \cr
@@ -139,13 +149,12 @@ default load skips the current season until its file is published.\tabular{lll}{
    penalty_declined \tab logical \tab TRUE when the penalty was declined. \cr
    penalty_no_play \tab logical \tab TRUE when the penalty nullified the play (no play counted). \cr
    penalty_offset \tab logical \tab TRUE when offsetting penalties were called. \cr
-   penalty_text \tab character \tab The part of the play text that describes the penalty; null without one. \cr
+   penalty_text \tab character \tab The part of the play text that describes the penalty; NA without one. \cr
    lead_wp_before2 \tab double \tab Value of wp_before 2 plays ahead, used for sequence-aware derivations. \cr
    lead_wp_before \tab double \tab Value of wp_before on the next play, used for sequence-aware derivations. \cr
    lead_pos_team2 \tab integer \tab Value of pos_team 2 plays ahead, used for sequence-aware derivations. \cr
-   lag_change_of_pos_team \tab logical \tab Value of change_of_pos_team on the previous play, used for sequence-aware derivations. \cr
-   lag_pos_score_diff \tab integer \tab Value of pos_score_diff on the previous play, used for sequence-aware derivations. \cr
    id \tab character \tab ESPN play id, kept exact as character (up to 18 digits, beyond double precision). \cr
+   play_id \tab character \tab ESPN play id, the same value as \code{id}. NA in 17 games of 2006-2009, 2011, 2012, 2014 and 2016 stored only as ESPN's raw plays, which also have no EPA or other processed columns. \cr
    sequenceNumber \tab integer \tab ESPN sequence number of the play within the game, which can differ from \code{game_play_number}. \cr
    text \tab character \tab Full play description. \cr
    awayScore \tab integer \tab Away team's running score after the play, with errors in ESPN's feed repaired. \cr
@@ -182,10 +191,10 @@ default load skips the current season until its file is published.\tabular{lll}{
    scoringType.name \tab character \tab ESPN's name for the scoring type (e.g. touchdown, field goal). \cr
    scoringType.displayName \tab character \tab ESPN's display label for the scoring type. \cr
    scoringType.abbreviation \tab character \tab ESPN's abbreviation for the scoring type. \cr
-   pointAfterAttempt.id \tab double \tab ESPN identifier for the point-after attempt type on the scoring play. \cr
+   pointAfterAttempt.id \tab integer \tab ESPN identifier for the point-after attempt type on the scoring play. \cr
    pointAfterAttempt.text \tab character \tab ESPN description of the point-after attempt and its result. \cr
    pointAfterAttempt.abbreviation \tab character \tab ESPN abbreviation of the point-after attempt type. \cr
-   pointAfterAttempt.value \tab double \tab Points ESPN credits for the point-after attempt (1.0 made extra point, 2.0 made two-point try). \cr
+   pointAfterAttempt.value \tab integer \tab Points ESPN credits for the point-after attempt (1.0 made extra point, 2.0 made two-point try). \cr
    drive.id \tab character \tab ESPN's \code{id} field for the drive containing this play. \cr
    drive.displayResult \tab character \tab ESPN's \code{displayResult} field for the drive containing this play. \cr
    drive.isScore \tab logical \tab ESPN's \code{isScore} field for the drive containing this play. \cr
@@ -209,10 +218,14 @@ default load skips the current season until its file is published.\tabular{lll}{
    drive.end.yardLine \tab integer \tab ESPN's \code{end.yardLine} field for the drive containing this play. \cr
    drive.end.clock.displayValue \tab character \tab ESPN's \code{end.clock.displayValue} field for the drive containing this play. \cr
    seasonType \tab integer \tab ESPN season type for the game (2 = regular season, 3 = postseason). \cr
+   season_type \tab character \tab Season type of the game: "regular", "postseason", "offseason" (all-star games) and 2020's "spring_regular". ESPN restarts \code{week} at 1 for the postseason, so sort and group by both. \cr
+   season_type_id \tab integer \tab Integer code of \code{season_type}: 2 regular, 3 postseason, 4 offseason, 5 spring regular season (2020). \cr
    week \tab integer \tab Game week of the season. \cr
    status_type_completed \tab logical \tab TRUE when the game's status is completed. \cr
    homeTeamId \tab integer \tab ESPN's home-team Id for the game, stamped on every play. \cr
    awayTeamId \tab integer \tab ESPN's away-team Id for the game, stamped on every play. \cr
+   homeFinalScore \tab integer \tab Final score of the home team, repeated on every play of the game. \cr
+   awayFinalScore \tab integer \tab Final score of the away team, repeated on every play of the game. \cr
    homeTeamName \tab character \tab ESPN's home-team Name for the game, stamped on every play. \cr
    awayTeamName \tab character \tab ESPN's away-team Name for the game, stamped on every play. \cr
    homeTeamMascot \tab character \tab ESPN's home-team Mascot for the game, stamped on every play. \cr
@@ -221,11 +234,12 @@ default load skips the current season until its file is published.\tabular{lll}{
    awayTeamAbbrev \tab character \tab ESPN's away-team Abbrev for the game, stamped on every play. \cr
    homeTeamNameAlt \tab character \tab ESPN's home-team NameAlt for the game, stamped on every play. \cr
    awayTeamNameAlt \tab character \tab ESPN's away-team NameAlt for the game, stamped on every play. \cr
-   gameSpread \tab double \tab Point spread used as an input to the win-probability model. \cr
+   gameSpread \tab double \tab Size of the point spread, never negative; \code{homeFavorite} says which team it favors. Used as an input to the win-probability model. \cr
    homeFavorite \tab logical \tab True when the home team was favored by the spread. \cr
    gameSpreadAvailable \tab logical \tab True when a spread was available for the game. \cr
    overUnder \tab double \tab Over/under total used as a model input. \cr
-   homeTeamSpread \tab double \tab ESPN's home-team Spread for the game, stamped on every play. \cr
+   overUnderAvailable \tab logical \tab TRUE when \code{overUnder} is a market total, FALSE when it is the 55.5 default the models use without one. \cr
+   homeTeamSpread \tab double \tab Point spread from the home team's side: positive when the home team is favored, the opposite sign to \code{home_team_spread} in \code{\link[=load_espn_cfb_betting]{load_espn_cfb_betting()}}. The same on every play. \cr
    clock.minutes \tab integer \tab Minutes remaining on the game clock at the play. \cr
    clock.seconds \tab integer \tab Seconds component of the game clock at the play. \cr
    lag_half \tab integer \tab Value of half on the previous play, used for sequence-aware derivations. \cr
@@ -297,12 +311,23 @@ default load skips the current season until its file is published.\tabular{lll}{
    start.pos_team_receives_2H_kickoff \tab logical \tab ESPN's \code{pos_team_receives_2H_kickoff} value for the play state at the start of the play. \cr
    end.pos_team_receives_2H_kickoff \tab logical \tab ESPN's \code{pos_team_receives_2H_kickoff} value for the play state at the end of the play. \cr
    penalty_in_text \tab logical \tab True when the play description mentions a penalty. \cr
+   penalty_count \tab integer \tab Number of penalties flagged on the play. \cr
+   penalty_declined_count \tab integer \tab Number of the flagged penalties that were declined. \cr
+   penalty_all_declined \tab logical \tab Whether every penalty flagged on the play was declined. \cr
+   penalty_enforcement \tab character \tab How the penalty was resolved: "no_play", "declined", "offsetting", "negating_foul", "play_stands" or "unknown"; NA on a play without one. \cr
+   penalty_negated_play \tab logical \tab Whether the penalty negated the play's result. \cr
    pass_breakup \tab logical \tab True when a defender broke up the pass. \cr
-   pass_depth \tab character \tab Thrown-pass depth parsed from ESPN play text ("short" or "deep"); null when the text omits it (sacks, screens, pre-2025 text). \cr
-   pass_direction \tab character \tab Pass direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it. \cr
-   rush_direction \tab character \tab Rush direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it. \cr
+   pass_depth \tab character \tab Thrown-pass depth parsed from ESPN play text ("short" or "deep"); NA when the text omits it (sacks, screens, pre-2025 text). \cr
+   pass_direction \tab character \tab Pass direction parsed from ESPN play text ("left", "middle", or "right"); NA when the text omits it, as nearly all do from 2005 to 2024. \cr
+   rush_direction \tab character \tab Rush direction parsed from ESPN play text ("left", "middle", or "right"); NA when the text omits it, as nearly all do in 2005, 2006 and 2014 to 2024. \cr
    qb_hurry \tab logical \tab Whether the play text says the quarterback was hurried into the throw. Mostly recorded on incompletions, so a count of it is a floor, not a pressure rate. \cr
    fg_attempt \tab logical \tab True when the play was a field-goal attempt. \cr
+   qb_hurry_player_name \tab character \tab Player the play text says hurried the throw, as written ("B.Mohr"). Texts name hurriers in 2007-2013 and from 2025. \cr
+   qb_hurry_player_jersey \tab character \tab Jersey number of the hurrier, as text, in 2007-2013 and from 2025: from the play text, else the roster or box score. \cr
+   qb_hurry_player_id \tab integer \tab ESPN athlete id of \code{qb_hurry_player_name}, matched on the defense's roster by jersey and surname, else by name; NA when unmatched. Same seasons as the name. \cr
+   qb_hurry_player_name2 \tab character \tab Second hurrier on a play that names two, from 2025. \cr
+   qb_hurry_player_jersey2 \tab character \tab Jersey number of the second hurrier, as text, from 2025: from the play text, else the roster or box score. \cr
+   qb_hurry_player_id2 \tab integer \tab ESPN athlete id of \code{qb_hurry_player_name2}, matched the same way, from 2025. \cr
    pos_unit \tab character \tab Unit on the field for the team in possession, such as "Offense" or "Punt Offense". \cr
    def_pos_unit \tab character \tab Unit on the field for the other team, for example "Defense" or "Punt Return". \cr
    sp \tab logical \tab TRUE on a special teams play (kickoff, punt or field goal attempt). \cr
@@ -313,17 +338,47 @@ default load skips the current season until its file is published.\tabular{lll}{
    pos_score_diff_end \tab integer \tab Score differential from the possessing team's perspective at the end of the play. \cr
    fumble_lost \tab logical \tab TRUE when a fumble on the play was lost to the other team. \cr
    fumble_recovered \tab logical \tab True when a fumble on the play was recovered. \cr
-   field_goal_result \tab character \tab Outcome of the field goal attempt: "made", "missed" or "blocked"; null on other plays. \cr
-   extra_point_result \tab character \tab Outcome of the extra point kick after a touchdown on the play, such as "good" or "failed"; null when there was no kick. \cr
+   field_goal_result \tab character \tab Outcome of the field goal attempt: "made", "missed" or "blocked"; NA on other plays. \cr
+   extra_point_result \tab character \tab Outcome of the extra point kick after a touchdown on the play, such as "good" or "failed"; NA when there was no kick. \cr
    two_point_conv_result \tab character \tab Result of the two-point conversion attempt: "success", "failure" or "safety". \cr
-   air_yardsToEndzone \tab integer \tab Yards to the end zone from the spot of the catch; null before 2025 or when the play text does not give the spot. \cr
-   air_yards \tab integer \tab Yards the pass traveled in the air relative to the line of scrimmage, negative when the target was behind it. \cr
+   defensive_two_point_attempt \tab logical \tab TRUE when the defense returned a conversion try for two points. Only successful returns are flagged, so it always equals \code{defensive_two_point_conv}. \cr
+   defensive_two_point_conv \tab logical \tab TRUE when the defense scored two points on a conversion try. \cr
+   yds_punted_source \tab character \tab Where \code{yds_punted} comes from: "text" when read from the play text, "derived" when worked out from field position; NA when there is no value. \cr
+   yds_kickoff_source \tab character \tab Where \code{yds_kickoff} comes from: "text" when read from the play text, "derived" when worked out from field position; NA when there is no value. \cr
+   yds_punt_return_source \tab character \tab Where \code{yds_punt_return} comes from: "text" when read from the play text, "derived" when worked out from field position; NA when there is no value. \cr
+   air_yardsToEndzone \tab integer \tab Yards to the end zone from the catch or thrown-to spot, NA when the text gives none. Mostly from 2025: before then almost only on plays with a penalty. \cr
+   air_yards \tab integer \tab Yards the pass traveled in the air relative to the line of scrimmage, negative when the target was behind it. In the same seasons as \code{air_yardsToEndzone}. \cr
    yards_after_catch \tab integer \tab Yards the receiver gained after the catch, negative when yardage was lost. \cr
+   kickoff_return_player_name \tab character \tab Name of the player returning the kickoff, when it was returned. \cr
+   punt_return_player_name \tab character \tab Name of the player returning the punt, when it was returned. \cr
+   lateral_play \tab logical \tab TRUE when the play text names a lateral; the 2017-2020 texts never do. \cr
+   lateral_player_name \tab character \tab First player to take a lateral on the play, as the text names them; NA when there is no lateral or no name was read. At most eight a season from 2014 to 2024. \cr
+   shotgun \tab integer \tab 1 when the play text opens with a shotgun formation, else 0. Few texts state the formation before 2025, so a 0 there does not mean under center. \cr
+   no_huddle \tab integer \tab 1 when the play text opens with a no-huddle formation, else 0. Same limit before 2025 as \code{shotgun}. \cr
+   out_of_bounds \tab integer \tab 1 when the play text says the ball carrier or returner went out of bounds, else 0. A kick that went out is \code{punt_oob} or \code{kickoff_oob} instead. \cr
+   replay_or_challenge \tab integer \tab 1 when the play text carries a replay review, else 0. Mostly from 2023. \cr
+   replay_or_challenge_result \tab character \tab Result of the review: "reversed", "upheld", "confirmed", or "denied" when the text states no ruling; NA on a play not reviewed. \cr
+   holder_player_name \tab character \tab Holder on a field goal or extra point, as the play text names them, without the jersey ("A.Ruggles"). In practice from 2025. \cr
+   long_snapper_player_name \tab character \tab Long snapper on a field goal or extra point, as the play text names them, without the jersey ("M.Allen"). In practice from 2025. \cr
+   text_tackler_1_player_name \tab character \tab First tackler the play text names, without the jersey ("L.Overton"). A few hundred plays a season from 2014, most plays from 2025. \cr
+   text_tackler_2_player_name \tab character \tab Second tackler the play text names; NA when it names one. Same seasons as the first. \cr
+   text_penalty_player_name \tab character \tab First penalized player the play text names, without the jersey ("H.Tabansi"); NA on a team foul. Read from 2014. \cr
+   qb_spike \tab integer \tab 1 when the play text says the ball was spiked, else 0. Texts mark spikes from 2025 in practice, so earlier zeros say nothing. \cr
+   xp_blocked \tab integer \tab 1 when a kicked extra point was blocked, else 0. \cr
+   xp_block_player_name \tab character \tab Player who blocked the extra point, as the play text names them, without the jersey; NA when none is named. In practice from 2026. \cr
+   penalty_from_yardline \tab integer \tab Spot the penalty was enforced from, as yards (0-100) from the end zone the team with the ball at the snap is going toward. Read from texts that give both spots, mostly from 2025. \cr
+   int_spot_yardline \tab integer \tab Spot of the interception, as yards (0-100) from the end zone the throwing offense is going toward; \code{start.yardsToEndzone} minus it is how far downfield the ball was picked off. Read from texts that give it: 2005-2013 and from 2025, rarely between. \cr
+   xp_attempt \tab logical \tab Whether an extra-point kick was attempted on the play. \cr
+   xp_made \tab logical \tab Whether the extra-point kick was successful. \cr
+   xp_kicker_player_name \tab character \tab Name of the kicker attempting the extra point. \cr
    kicking_team \tab integer \tab ESPN team id of the kicking team on kickoffs, punts and field goal attempts. \cr
    return_team \tab integer \tab ESPN team id of the returning side; set on interception, fumble, kickoff, punt, and blocked-kick returns. \cr
    fumble_or_muff \tab logical \tab Whether the play includes a fumble or a muffed kick or punt. \cr
    recovery_team \tab integer \tab ESPN team id parsed from the play text as recovering the fumble or muff. \cr
    recovery_team_2 \tab integer \tab ESPN team id of the second recovery in a multi-recovery scramble, parsed from the play text. \cr
+   penalty_spot_yardline \tab integer \tab Yard line (0-50) at which the penalty was spotted, from 2014. \cr
+   penalty_spot_side \tab character \tab Side of the field the penalty was spotted on, from 2014: "home", "away" or "mid" (midfield). \cr
+   penalty_spot_yardsToEndzone \tab integer \tab Yards from the penalty spot to the end zone (0-100), from 2014. \cr
    fumbling_team \tab integer \tab ESPN team id of the side that fumbled or muffed the ball, parsed from the play text. \cr
    int_turnover \tab logical \tab Whether the play is an interception giveaway. \cr
    pos_fumble_lost \tab logical \tab Whether the possession team fumbled and lost the ball. \cr
@@ -345,7 +400,13 @@ default load skips the current season until its file is published.\tabular{lll}{
    fg_team \tab integer \tab ESPN team id of the kicking side. Filled on all kicking plays, not only field goal attempts. \cr
    punt_team \tab integer \tab ESPN team id of the kicking side. Filled on all kicking plays; filter on \code{punt}. \cr
    penalized_team \tab integer \tab ESPN team id of the penalized team. \cr
-   penalty_yards_signed \tab integer \tab \code{yds_penalty} as an integer, with 0 instead of null when there was no penalty. \cr
+   penalty_yards_signed \tab integer \tab \code{yds_penalty} as an integer, with 0 instead of NA when there was no penalty. \cr
+   penalty_side \tab character \tab Which side committed the penalty, "off" (offense) or "def" (defense), from 2005. \cr
+   penalty_yards_net \tab integer \tab Net yardage assessed for the penalty, signed relative to the possession team, from 2005. \cr
+   penalty_team_id \tab integer \tab Team id of the side that committed the penalty. \cr
+   two_point_attempt \tab logical \tab TRUE on the offense's two-point try, counted once. A kick returned for two, or a try a penalty wiped out, is not one. \cr
+   two_point_pass \tab logical \tab TRUE on a two-point try by pass. A try that names neither a pass nor a run is FALSE here and in \code{two_point_rush}. \cr
+   two_point_rush \tab logical \tab TRUE on a two-point try by run. \cr
    new_down \tab integer \tab Down after the play, including any penalty enforcement. \cr
    new_distance \tab integer \tab Distance to go after the play, including any penalty enforcement. \cr
    under_2 \tab logical \tab Whether the play began with two minutes or less remaining in the half. \cr
@@ -361,10 +422,10 @@ default load skips the current season until its file is published.\tabular{lll}{
    opp_highlight_yards \tab double \tab Highlight yards earned on opportunity runs, isolating carrier production on carries where the blocking succeeded. Assets published before the 2026-08 fix are identically 0 here, because the inverted opportunity_run gate could never co-occur with non-zero highlight yards. \cr
    short_rush_success \tab logical \tab True when a short-yardage rush gained the yardage needed. \cr
    short_rush_attempt \tab logical \tab True when the play is a rush in a short-yardage situation. \cr
-   power_rush_success \tab logical \tab True when a power rushing attempt gained the yardage needed. \cr
-   power_rush_attempt \tab logical \tab True when the play is a short-yardage power rushing attempt. \cr
    early_down \tab logical \tab True when the play is a scrimmage play on first or second down. \cr
    late_down \tab logical \tab True when the play is a scrimmage play on third or fourth down. \cr
+   power_rush_attempt \tab logical \tab True when the play is a short-yardage power rushing attempt. \cr
+   power_rush_success \tab logical \tab True when a power rushing attempt gained the yardage needed. \cr
    early_down_pass \tab logical \tab True when the play is a pass on an early down. \cr
    early_down_rush \tab logical \tab True when the play is a rush on an early down. \cr
    late_down_pass \tab logical \tab True when the play is a pass on a late down. \cr
@@ -375,10 +436,13 @@ default load skips the current season until its file is published.\tabular{lll}{
    TFL_pass \tab logical \tab True when the play was a tackle for loss on a pass play (a sack). \cr
    TFL_rush \tab logical \tab True when the play was a tackle for loss on a rush play. \cr
    havoc \tab logical \tab True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble. \cr
-   start.pos_team_spread \tab double \tab ESPN's \code{pos_team_spread} value for the play state at the start of the play. \cr
+   first_down_yards \tab logical \tab Whether the play gained enough yardage to earn a first down. \cr
+   first_down_penalty \tab logical \tab TRUE when a penalty on the play resulted in a first down. \cr
+   first_down_earned \tab logical \tab Whether the play earned a first down, by yards or by penalty. \cr
+   start.pos_team_spread \tab double \tab Point spread from the side of the team with the ball at the start of the play: positive when it is favored. \cr
    start.elapsed_share \tab double \tab ESPN's \code{elapsed_share} value for the play state at the start of the play. \cr
    start.spread_time \tab double \tab ESPN's \code{spread_time} value for the play state at the start of the play. \cr
-   end.pos_team_spread \tab double \tab ESPN's \code{pos_team_spread} value for the play state at the end of the play. \cr
+   end.pos_team_spread \tab double \tab Point spread from the side of the team with the ball at the end of the play: positive when it is favored. \cr
    end.elapsed_share \tab double \tab ESPN's \code{elapsed_share} value for the play state at the end of the play. \cr
    end.spread_time \tab double \tab ESPN's \code{spread_time} value for the play state at the end of the play. \cr
    penalty_assessed_on_kickoff \tab logical \tab Whether a penalty was assessed on a kickoff. \cr
@@ -386,6 +450,8 @@ default load skips the current season until its file is published.\tabular{lll}{
    EP_start_touchback \tab double \tab Expected points the offense would have had from a touchback on this play. \cr
    EP_start \tab double \tab Expected points for the offense at the start of the play. \cr
    EP_end \tab double \tab Expected points for the offense at the end of the play. \cr
+   EP_penalty_cf \tab double \tab Expected points had the penalty decision gone the other way, from 2005; NA when there was no decision. \cr
+   penalty_cf_yardsToEndzone \tab integer \tab Yards to the end zone had the penalty decision gone the other way. \cr
    lag_EP_end \tab double \tab Value of EP_end on the previous play, used for sequence-aware derivations. \cr
    EP_between \tab double \tab Change in expected points across the play, before penalty adjustment. \cr
    EPA_scrimmage \tab double \tab EPA credited to the play on plays from scrimmage. \cr
@@ -416,10 +482,12 @@ default load skips the current season until its file is published.\tabular{lll}{
    EPA_middle_8_success_pass \tab logical \tab True when the pass play in the middle eight was successful by EPA. \cr
    EPA_middle_8_success_rush \tab logical \tab True when the rush play in the middle eight was successful by EPA. \cr
    EPA_penalty \tab double \tab EPA credited to the play attributable to penalties. \cr
+   EPA_penalty_direct \tab double \tab EPA from the penalty itself, separate from the EPA of the play; NA when no penalty applied. \cr
    EPA_sp \tab double \tab EPA credited to the play on special-teams plays. \cr
    EPA_fg \tab double \tab EPA credited to the play on field-goal attempts. \cr
    EPA_punt \tab double \tab EPA credited to the play on punt plays. \cr
    EPA_kickoff \tab double \tab EPA credited to the play on kickoff plays. \cr
+   qb_epa \tab double \tab EPA credited to the quarterback: \code{EPA}, except on a completion the receiver then fumbled away, where the play is scored as if the receiver were tackled at the catch's gain. \cr
    start.ExpScoreDiff_touchback \tab double \tab ESPN's \code{ExpScoreDiff_touchback} value for the play state at the start of the play. \cr
    start.ExpScoreDiff \tab double \tab ESPN's \code{ExpScoreDiff} value for the play state at the start of the play. \cr
    start.ExpScoreDiff_Time_Ratio_touchback \tab double \tab ESPN's \code{ExpScoreDiff_Time_Ratio_touchback} value for the play state at the start of the play. \cr
@@ -440,6 +508,8 @@ default load skips the current season until its file is published.\tabular{lll}{
    away_wp_after_naive \tab double \tab Win probability of the away team after the play, from the model that ignores the point spread (0-1). \cr
    wpa_naive \tab double \tab Win probability added on the play, from the model that ignores the point spread. \cr
    cp \tab double \tab Modeled probability that the pass is completed (0-1). \cr
+   cp_game_state \tab double \tab Completion probability from the game-state model, scored on every pass play. On one scale across seasons, so use it rather than \code{cp} for sums and averages; NA on non-pass plays. \cr
+   cp_model \tab character \tab Model behind \code{cp} on the play: "air_yards" where the text gives a catch or target spot (mostly from 2025), otherwise "game_state". \cr
    cpoe \tab double \tab Completion percentage over expected on the pass, in percentage points: 100 x (completion, 1 or 0, minus \code{cp}). \cr
    era \tab integer \tab Rule era used by the models: 0 through 2006, 1 for 2007-2013, 2 for 2014-2020, 3 from 2021. \cr
    xpass \tab double \tab Modeled probability that the play is a pass (0-1). \cr
@@ -452,6 +522,18 @@ default load skips the current season until its file is published.\tabular{lll}{
    prog_drive_WPA \tab double \tab Cumulative win-probability added by the drive up to and including this play. \cr
    drive_offense_yards \tab integer \tab Offensive yards gained on the drive. \cr
    drive_total_yards \tab integer \tab Total yards gained on the drive. \cr
+   drive_start_transition \tab character \tab How the possession began: "KICKOFF", "PUNT", "INTERCEPTION", "FUMBLE", "DOWNS", "MISSED_FG", "BLOCKED_FG", "BLOCKED_PUNT", "MUFFED_PUNT" or "ONSIDE_KICK". \cr
+   short_field \tab integer \tab 1 when the drive began in the opponent's territory after a takeaway: an interception, fumble, turnover on downs, blocked kick or muffed punt; else 0. Constant within a drive. \cr
+   two_minute_drill \tab integer \tab 1 when the drive began with 2:00 or less left in the 2nd or 4th quarter and, in the 4th, the offense was not ahead; else 0. Constant within a drive. \cr
+   hurry_up \tab integer \tab 1 when at least half of the drive's snaps were no-huddle, else 0; NA on a game whose texts mark no no-huddle snap. In practice from 2025. \cr
+   after_timeout \tab integer \tab 1 on the first snap after a team timeout, else 0. Official and two-minute timeouts do not count. \cr
+   secs_since_prev_snap \tab double \tab Wall-clock seconds since the drive's previous snap, from ESPN's \code{wallclock}, from 2014. NA on a drive's first snap and where the gap is not positive or over 15 minutes. \cr
+   garbage_time \tab integer \tab 1 when the margin is above 43, 37, 27 or 21 points in the 1st, 2nd, 3rd or 4th quarter and later (Bill Connelly's rule), else 0. \cr
+   fixed_drive \tab integer \tab Drive number in the game, shared by both teams, counted by nflfastR's \code{fixed_drive} rule: it increases on a real change of possession. \cr
+   fixed_drive_result \tab character \tab How the fixed drive ended: "Touchdown", "Opp touchdown", "Field goal", "Missed field goal", "Safety", "Punt", "Turnover", "Turnover on downs" or "End of half". \cr
+   series \tab integer \tab Series number in the game: a new series starts on a half's first play, a new drive, or the play after a first down. \cr
+   series_result \tab character \tab How the series ended: "First down", "QB kneel", or one of the values of \code{fixed_drive_result}. \cr
+   series_success \tab integer \tab 1 when the series ended in a first down or a touchdown, else 0. \cr
    qbr_epa \tab double \tab EPA variant used as an input to the QBR calculation. \cr
    weight \tab double \tab Weight the play gets in the QBR average: 0.6 when the team's win probability before the play is below 0.1 or above 0.9, 0.9 when it is 0.1 to 0.2 or 0.8 to 0.9, and 1 otherwise. \cr
    non_fumble_sack \tab logical \tab True when the play was a sack that did not produce a fumble. \cr
@@ -465,30 +547,119 @@ default load skips the current season until its file is published.\tabular{lll}{
    pen_weight \tab double \tab Weighting applied to the penalty component of the play. \cr
    action_play \tab logical \tab True when the play advanced the game state -- excludes timeouts, end-of-period markers and other non-action rows. \cr
    athlete_name \tab character \tab The passer on a pass play or the rusher on a run, spelled as in the play text, so it can differ from passer_player_name and rusher_player_name. \cr
-   rusher_player_id \tab integer \tab ESPN athlete id of the ball carrier: ESPN's participant from 2014, else matched from the name in the play text. Null when the name in the play text could not be matched to the game roster or box score. \cr
-   passer_player_id \tab integer \tab ESPN athlete id of the passer. Negative or null when the play is filed to the team rather than a player. \cr
-   receiver_player_id \tab integer \tab ESPN athlete id of the targeted receiver. Null when the name in the play text could not be matched to the game roster or box score. \cr
-   fumble_player_id \tab integer \tab ESPN athlete id of the player who fumbled. Matched as rusher_player_id is, with the same two limits. \cr
-   sack_player_id \tab integer \tab ESPN athlete id of the player credited with the sack, the first of two on a split sack. Null when the name in the play text could not be matched to the game roster or box score. \cr
-   sack_player_id2 \tab integer \tab ESPN athlete id of the second player on a split sack. Null when the name in the play text could not be matched to the game roster or box score. \cr
+   passer_player_id \tab integer \tab ESPN athlete id of the passer. Negative or NA when the play is filed to the team rather than a player. \cr
+   rusher_player_id \tab integer \tab ESPN athlete id of the ball carrier: ESPN's participant from 2014, else matched from the name in the play text. NA when the name in the play text could not be matched to the game roster or box score. \cr
+   receiver_player_id \tab integer \tab ESPN athlete id of the targeted receiver. NA when the name in the play text could not be matched to the game roster or box score. \cr
+   punter_player_id \tab integer \tab ESPN athlete id of the punter. Matched as rusher_player_id is, with the same two limits. \cr
+   fg_kicker_player_id \tab integer \tab ESPN athlete id of the field-goal kicker. Matched as rusher_player_id is, with the same two limits. \cr
+   sack_player_id \tab integer \tab ESPN athlete id of the player credited with the sack, the first of two on a split sack. NA when the name in the play text could not be matched to the game roster or box score. \cr
+   fumble_recovered_player_id \tab integer \tab ESPN athlete id of the player who recovered the fumble. Matched as rusher_player_id is, with the same two limits. \cr
+   punt_return_player_id \tab integer \tab ESPN athlete id of the punt returner, fair catches included. NA when the name in the play text could not be matched to the game roster or box score. \cr
+   kickoff_return_player_id \tab integer \tab ESPN athlete id of the kickoff returner, fair catches included. NA when the name in the play text could not be matched to the game roster or box score. \cr
    interception_player_id \tab integer \tab ESPN athlete id of the defender who made the interception. Matched as rusher_player_id is, with the same two limits. \cr
    pass_breakup_player_id \tab integer \tab ESPN athlete id of the defender credited with the pass breakup. Matched as rusher_player_id is, with the same two limits. \cr
+   fumble_player_id \tab integer \tab ESPN athlete id of the player who fumbled. Matched as rusher_player_id is, with the same two limits. \cr
+   sack_player_id2 \tab integer \tab ESPN athlete id of the second player on a split sack. NA when the name in the play text could not be matched to the game roster or box score. \cr
    fumble_forced_player_id \tab integer \tab ESPN athlete id of the defender who forced the fumble. Matched as rusher_player_id is, with the same two limits. \cr
-   fumble_recovered_player_id \tab integer \tab ESPN athlete id of the player who recovered the fumble. Matched as rusher_player_id is, with the same two limits. \cr
-   fg_kicker_player_id \tab integer \tab ESPN athlete id of the field-goal kicker. Matched as rusher_player_id is, with the same two limits. \cr
-   punter_player_id \tab integer \tab ESPN athlete id of the punter. Matched as rusher_player_id is, with the same two limits. \cr
-   kickoff_player_id \tab integer \tab ESPN athlete id of the player kicking off. Null when the name in the play text could not be matched to the game roster or box score. \cr
-   kickoff_return_player_id \tab integer \tab ESPN athlete id of the kickoff returner, fair catches included. Null when the name in the play text could not be matched to the game roster or box score. \cr
-   punt_return_player_id \tab integer \tab ESPN athlete id of the punt returner, fair catches included. Null when the name in the play text could not be matched to the game roster or box score. \cr
+   kickoff_player_id \tab integer \tab ESPN athlete id of the player kicking off. NA when the name in the play text could not be matched to the game roster or box score. \cr
    fg_block_player_id \tab integer \tab ESPN athlete id of the player who blocked the field goal. Matched as rusher_player_id is, with the same two limits. \cr
    punt_block_player_id \tab integer \tab ESPN athlete id of the player who blocked the punt. Matched as rusher_player_id is, with the same two limits. \cr
    fg_return_player_id \tab integer \tab ESPN athlete id of the player who returned the blocked or missed field goal. Matched as rusher_player_id is, with the same two limits. \cr
-   punt_block_return_player_id \tab character \tab ESPN athlete id of the player who returned the blocked punt. Matched as rusher_player_id is, with the same two limits. \cr
+   punt_block_return_player_id \tab integer \tab ESPN athlete id of the player who returned the blocked punt. Matched as rusher_player_id is, with the same two limits. \cr
+   lateral_player_id \tab integer \tab ESPN athlete id of \code{lateral_player_name}, matched on the offense's roster by name; NA when unmatched. \cr
+   solo_tackle_1_player_id \tab integer \tab ESPN athlete id of the player who made the tackle alone, or the lone sacker, from 2014. \cr
+   solo_tackle_1_player_name \tab character \tab Name of the player who made the tackle alone, or the lone sacker, from 2014. \cr
+   tackle_with_assist_1_player_id \tab integer \tab ESPN athlete id of the tackler when ESPN also names an assisting one, in practice from 2025. NA on the usual shared tackle, which ESPN lists as two assists. \cr
+   tackle_with_assist_1_player_name \tab character \tab Name of that tackler. Same seasons as the id. \cr
+   assist_tackle_1_player_id \tab integer \tab ESPN athlete id of the first assisting tackler, or the first sacker on a split sack, from 2014. \cr
+   assist_tackle_1_player_name \tab character \tab Name of the first assisting tackler, or the first sacker on a split sack, from 2014. \cr
+   assist_tackle_2_player_id \tab integer \tab ESPN athlete id of the second assisting tackler, or the second sacker on a split sack, from 2014. \cr
+   assist_tackle_2_player_name \tab character \tab Name of the second assisting tackler, or the second sacker on a split sack, from 2014. \cr
+   tackle_for_loss_1_player_id \tab integer \tab ESPN athlete id of the player credited with the tackle for loss, from 2014: the sacker, or the tackler on a run or reception that lost yards. \cr
+   tackle_for_loss_1_player_name \tab character \tab Name of the player credited with the tackle for loss, from 2014. \cr
+   tackle_for_loss_2_player_id \tab integer \tab ESPN athlete id of the second player sharing a tackle for loss, from 2014. \cr
+   tackle_for_loss_2_player_name \tab character \tab Name of the second player sharing a tackle for loss, from 2014. \cr
+   penalty_player_id \tab integer \tab ESPN athlete id of the penalized player, from 2014. \cr
+   penalty_player_name \tab character \tab Name of the penalized player, from 2014: ESPN's participant, else the one the play text names, whose id is then NA. \cr
+   td_player_id \tab integer \tab ESPN athlete id of the player who scored the touchdown, from 2014. \cr
+   td_player_name \tab character \tab Name of the player who scored the touchdown, from 2014. \cr
+   two_point_passer_player_id \tab integer \tab ESPN athlete id of the passer on the two-point try, from 2014 but mostly from 2021. \cr
+   two_point_passer_player_name \tab character \tab Name of the passer on the two-point try, from 2014 but mostly from 2021. \cr
+   two_point_rusher_player_id \tab integer \tab ESPN athlete id of the ball carrier on a two-point run, from 2014 but mostly from 2021. \cr
+   two_point_rusher_player_name \tab character \tab Name of the ball carrier on a two-point run, from 2014 but mostly from 2021. \cr
+   two_point_receiver_player_id \tab integer \tab ESPN athlete id of the receiver on a two-point pass, from 2014 but mostly from 2021. \cr
+   two_point_receiver_player_name \tab character \tab Name of the receiver on a two-point pass, from 2014 but mostly from 2021. \cr
+   xp_kicker_player_id \tab integer \tab ESPN athlete id of the extra-point kicker, from 2014 but mostly from 2021. \cr
+   passer_player_jersey \tab character \tab Jersey number of the passer, as text: from the play text, else the roster or box score. \cr
+   passer_player_position \tab character \tab ESPN position abbreviation of the passer ("QB", "WR", "CB"), from 2014. \cr
+   rusher_player_jersey \tab character \tab Jersey number of the rusher, as text: from the play text, else the roster or box score. \cr
+   rusher_player_position \tab character \tab ESPN position abbreviation of the rusher ("QB", "WR", "CB"), from 2014. \cr
+   receiver_player_jersey \tab character \tab Jersey number of the receiver, as text: from the play text, else the roster or box score. \cr
+   receiver_player_position \tab character \tab ESPN position abbreviation of the receiver ("QB", "WR", "CB"), from 2014. \cr
+   fumble_player_jersey \tab character \tab Jersey number of the fumbler, as text: from the play text, else the roster or box score. \cr
+   fumble_player_position \tab character \tab ESPN position abbreviation of the fumbler ("QB", "WR", "CB"), from 2014. \cr
+   sack_player_jersey \tab character \tab Jersey number of the sacker, as text, from 2005: from the play text, else the roster or box score. \cr
+   sack_player_position \tab character \tab ESPN position abbreviation of the sacker ("QB", "WR", "CB"), from 2014. \cr
+   sack_player_jersey2 \tab character \tab Jersey number of the second sacker on a split sack, as text, from 2005: from the play text, else the roster or box score. \cr
+   sack_player_position2 \tab character \tab ESPN position abbreviation of the second sacker on a split sack ("QB", "WR", "CB"), from 2014. \cr
+   interception_player_jersey \tab character \tab Jersey number of the interceptor, as text: from the play text, else the roster or box score. \cr
+   interception_player_position \tab character \tab ESPN position abbreviation of the interceptor ("QB", "WR", "CB"), from 2014. \cr
+   pass_breakup_player_jersey \tab character \tab Jersey number of the defender who broke up the pass, as text, from 2005: from the play text, else the roster or box score. \cr
+   pass_breakup_player_position \tab character \tab ESPN position abbreviation of the defender who broke up the pass ("QB", "WR", "CB"), from 2014. \cr
+   fumble_forced_player_jersey \tab character \tab Jersey number of the player who forced the fumble, as text, from 2005: from the play text, else the roster or box score. \cr
+   fumble_forced_player_position \tab character \tab ESPN position abbreviation of the player who forced the fumble ("QB", "WR", "CB"), from 2014. \cr
+   fumble_recovered_player_jersey \tab character \tab Jersey number of the fumble recoverer, as text: from the play text, else the roster or box score. \cr
+   fumble_recovered_player_position \tab character \tab ESPN position abbreviation of the fumble recoverer ("QB", "WR", "CB"), from 2014. \cr
+   qb_hurry_player_position \tab character \tab ESPN position abbreviation of the hurrier ("QB", "WR", "CB"), in 2007-2013 and from 2025. \cr
+   qb_hurry_player_position2 \tab character \tab ESPN position abbreviation of the second hurrier ("QB", "WR", "CB"), from 2025. \cr
+   fg_kicker_player_jersey \tab character \tab Jersey number of the field-goal kicker, as text: from the play text, else the roster or box score. \cr
+   fg_kicker_player_position \tab character \tab ESPN position abbreviation of the field-goal kicker ("QB", "WR", "CB"), from 2014. \cr
+   punter_player_jersey \tab character \tab Jersey number of the punter, as text: from the play text, else the roster or box score. \cr
+   punter_player_position \tab character \tab ESPN position abbreviation of the punter ("QB", "WR", "CB"), from 2014. \cr
+   kickoff_player_jersey \tab character \tab Jersey number of the kickoff kicker, as text, from 2005: from the play text, else the roster or box score. \cr
+   kickoff_player_position \tab character \tab ESPN position abbreviation of the kickoff kicker ("QB", "WR", "CB"), from 2014. \cr
+   kickoff_return_player_jersey \tab character \tab Jersey number of the kickoff returner, as text: from the play text, else the roster or box score. \cr
+   kickoff_return_player_position \tab character \tab ESPN position abbreviation of the kickoff returner ("QB", "WR", "CB"), from 2014. \cr
+   punt_return_player_jersey \tab character \tab Jersey number of the punt returner, as text: from the play text, else the roster or box score. \cr
+   punt_return_player_position \tab character \tab ESPN position abbreviation of the punt returner ("QB", "WR", "CB"), from 2014. \cr
+   solo_tackle_1_player_jersey \tab character \tab Jersey number of the solo tackler, as text, from 2014: from the play text, else the roster or box score. \cr
+   solo_tackle_1_player_position \tab character \tab ESPN position abbreviation of the solo tackler ("QB", "WR", "CB"), from 2014. \cr
+   tackle_with_assist_1_player_jersey \tab character \tab Jersey number of the tackler credited with an assisted tackle, as text, in practice from 2025: from the play text, else the roster or box score. \cr
+   tackle_with_assist_1_player_position \tab character \tab ESPN position abbreviation of the tackler credited with an assisted tackle ("QB", "WR", "CB"), in practice from 2025. \cr
+   assist_tackle_1_player_jersey \tab character \tab Jersey number of the first assisting tackler, as text, from 2014: from the play text, else the roster or box score. \cr
+   assist_tackle_1_player_position \tab character \tab ESPN position abbreviation of the first assisting tackler ("QB", "WR", "CB"), from 2014. \cr
+   assist_tackle_2_player_jersey \tab character \tab Jersey number of the second assisting tackler, as text, from 2014: from the play text, else the roster or box score. \cr
+   assist_tackle_2_player_position \tab character \tab ESPN position abbreviation of the second assisting tackler ("QB", "WR", "CB"), from 2014. \cr
+   tackle_for_loss_1_player_jersey \tab character \tab Jersey number of the first player credited with the tackle for loss, as text, from 2014: from the play text, else the roster or box score. \cr
+   tackle_for_loss_1_player_position \tab character \tab ESPN position abbreviation of the first player credited with the tackle for loss ("QB", "WR", "CB"), from 2014. \cr
+   tackle_for_loss_2_player_jersey \tab character \tab Jersey number of the second player credited with the tackle for loss, as text, from 2014: from the play text, else the roster or box score. \cr
+   tackle_for_loss_2_player_position \tab character \tab ESPN position abbreviation of the second player credited with the tackle for loss ("QB", "WR", "CB"), from 2014. \cr
+   two_point_passer_player_jersey \tab character \tab Jersey number of the two-point conversion passer, as text, from 2014 but mostly from 2021: from the play text, else the roster or box score. \cr
+   two_point_passer_player_position \tab character \tab ESPN position abbreviation of the two-point conversion passer ("QB", "WR", "CB"), from 2014 but mostly from 2021. \cr
+   two_point_rusher_player_jersey \tab character \tab Jersey number of the two-point conversion rusher, as text, from 2014 but mostly from 2021: from the play text, else the roster or box score. \cr
+   two_point_rusher_player_position \tab character \tab ESPN position abbreviation of the two-point conversion rusher ("QB", "WR", "CB"), from 2014 but mostly from 2021. \cr
+   two_point_receiver_player_jersey \tab character \tab Jersey number of the two-point conversion receiver, as text, from 2014 but mostly from 2021: from the play text, else the roster or box score. \cr
+   two_point_receiver_player_position \tab character \tab ESPN position abbreviation of the two-point conversion receiver ("QB", "WR", "CB"), from 2014 but mostly from 2021. \cr
+   xp_kicker_player_jersey \tab character \tab Jersey number of the extra-point kicker, as text, from 2014 but mostly from 2021: from the play text, else the roster or box score. \cr
+   xp_kicker_player_position \tab character \tab ESPN position abbreviation of the extra-point kicker ("QB", "WR", "CB"), from 2014 but mostly from 2021. \cr
+   penalty_player_jersey \tab character \tab Jersey number of the penalized player, as text, from 2014: from the play text, else the roster or box score. \cr
+   penalty_player_position \tab character \tab ESPN position abbreviation of the penalized player ("QB", "WR", "CB"), from 2014. \cr
+   td_player_jersey \tab character \tab Jersey number of the touchdown scorer, as text, from 2014: from the play text, else the roster or box score. \cr
+   td_player_position \tab character \tab ESPN position abbreviation of the touchdown scorer ("QB", "WR", "CB"), from 2014. \cr
+   holder_player_jersey \tab character \tab Jersey number of the holder, as text, from 2025: from the play text, else the roster or box score. \cr
+   holder_player_id \tab integer \tab ESPN athlete id of \code{holder_player_name}, matched on the kicking team by jersey and surname, from 2025. \cr
+   holder_player_position \tab character \tab ESPN position abbreviation of the holder ("P", "LS"), from 2025. \cr
+   long_snapper_player_jersey \tab character \tab Jersey number of the long snapper, as text, from 2025: from the play text, else the roster or box score. \cr
+   long_snapper_player_id \tab integer \tab ESPN athlete id of \code{long_snapper_player_name}, matched on the kicking team by jersey and surname, from 2025. \cr
+   long_snapper_player_position \tab character \tab ESPN position abbreviation of the long snapper ("P", "LS"), from 2025. \cr
+   success_yards \tab integer \tab 1 when a run or pass gained at least 50\% of the distance on 1st down, 70\% on 2nd or all of it on 3rd and 4th, or the offense scored; else 0. NA on other plays. \cr
+   explosive_yards \tab integer \tab 1 when a run gained 10 or more yards or a pass 15 or more, else 0. NA on other plays. \cr
+   fake_punt \tab integer \tab 1 when the punter ran or passed on 4th down instead of punting, else 0; NA on a play that is not a run or pass. From 2014. \cr
+   fake_fg \tab integer \tab 1 when the place-kicker ran or passed on 4th down instead of kicking (a botched snap counts), else 0; NA on a play that is not a run or pass. From 2014. \cr
    go_wp \tab double \tab Win probability if the team goes for it on fourth down. The fourth-down columns (\code{go_wp} through \code{fourth_down_recommendation}) are NA off fourth downs. They are read as published; the xgboost 3.1.0 floor applies only where cfbfastR scores them (\code{cfbd_pbp_data()}, \code{cfb_fourth_down_decisions()}). \cr
    first_down_prob \tab double \tab Modeled probability of converting the fourth down when going for it (0-1). \cr
    wp_succeed \tab double \tab Mean win probability across yardage outcomes given the fourth-down attempt converts. \cr
    wp_fail \tab double \tab Mean win probability given the fourth-down attempt fails. \cr
-   fourth_down_fg_make_prob \tab double \tab Probability of making a field goal from the spot of the play, as used in the fourth-down model (0-1); 0 when the kick is too long. \cr
    make_fg_wp \tab double \tab Win probability given the field-goal attempt is made. \cr
    miss_fg_wp \tab double \tab Win probability given the field-goal attempt misses. \cr
    fg_wp \tab double \tab Make-probability-weighted win probability of attempting the field goal. \cr
@@ -503,6 +674,7 @@ default load skips the current season until its file is published.\tabular{lll}{
    prob_2pt \tab double \tab Modeled probability of converting the two-point try (0-1). \cr
    two_pt_recommendation \tab character \tab Point-after recommendation: "go_for_2" when two_pt_wp exceeds xp_wp, otherwise "kick_xp". \cr
    two_pt_wp_diff \tab double \tab two_pt_wp minus xp_wp; positive favors going for two. \cr
+   mediaId \tab character \tab ESPN id of the video clip attached to the play; NA when there is none. Seen in 2013-2019 and 2021-2024. \cr
 }
 }
 \description{
@@ -519,7 +691,7 @@ lower divisions (2013+).
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
-# Downloads a whole season of play-by-play (about 500 columns).
+# Downloads a whole season of play-by-play (about 640 columns).
 try(load_espn_cfb_pbp(2004))
 \dontshow{\}) # examplesIf}
 }

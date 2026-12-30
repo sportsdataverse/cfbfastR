@@ -46,6 +46,11 @@ default load skips the current season until its file is published.\tabular{lll}{
    CompPct \tab double \tab Completion percentage from the advanced box score. \cr
    xCompPct \tab double \tab Expected completion rate on a 0-to-1 scale: xComp divided by Att (sacks excluded). 0 when Att is 0. \cr
    CPOE \tab double \tab Completion rate over expected: CompPct minus xCompPct, both over the passer's attempts (sacks excluded), as a 0-to-1 difference. \cr
+   AirYds \tab integer \tab Air yards: distance past the line of scrimmage the ball traveled in the air, summed over the passer's attempts. In practice from 2025. \cr
+   aDOT \tab double \tab Average depth of target: mean air yards of the attempts whose text gives a spot, which can be fewer than \code{Att}. In practice from 2025. \cr
+   CompAirYds \tab integer \tab Air yards on completed passes only. In practice from 2025. \cr
+   YAC \tab integer \tab Yards after the catch. In practice from 2025. \cr
+   AirYdsPct \tab double \tab Rate published alongside \code{AirYds}. Despite the name it is not a 0-100 percentage and not \code{AirYds} over \code{Yds}. In practice from 2025. \cr
    qbr_epa \tab double \tab EPA variant used as an input to the QBR calculation. \cr
    sack_epa \tab double \tab EPA credited to the player's sacks taken. \cr
    pass_epa \tab double \tab EPA credited to the player's pass plays. \cr
@@ -66,6 +71,8 @@ default load skips the current season until its file is published.\tabular{lll}{
 Loads season-level advanced passing stats -- one row per qualifying
 passer with EPA, CPOE, air-yards, and pressure splits. Published to the
 \code{espn_cfb_adv_passing} release tag on the sportsdataverse-data repo.
+The air-yards columns are empty in most seasons before 2025; loaded without a
+season that has values, they come back as logical \code{NA}.
 }
 \examples{
 \donttest{

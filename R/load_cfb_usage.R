@@ -110,7 +110,14 @@
   epa_per_target = "double",
   target_share = "double",
   first_down_share = "double",
-  touch_share = "double"
+  touch_share = "double",
+  air_yards = "double",
+  air_yards_targets = "integer",
+  team_rz_touches = "integer",
+  team_rz_targets = "integer",
+  adot = "double",
+  rz_touch_share = "double",
+  rz_target_share = "double"
 )
 
 .load_cfb_usage_position_groups_cols <- c(
@@ -160,7 +167,14 @@
   epa_per_target = "double",
   target_share = "double",
   first_down_share = "double",
-  touch_share = "double"
+  touch_share = "double",
+  air_yards = "double",
+  air_yards_targets = "integer",
+  team_rz_touches = "integer",
+  team_rz_targets = "integer",
+  adot = "double",
+  rz_touch_share = "double",
+  rz_target_share = "double"
 )
 
 # Documented columns and R types of the other ten loaders, in the order their
@@ -271,7 +285,10 @@
     so_touchdown_rate = "double",
     so_points_per_trip = "double",
     so_success_rate = "double",
-    so_epa_per_play = "double"
+    so_epa_per_play = "double",
+    touches = "integer",
+    rz_touches = "integer",
+    so_touches = "integer"
   ),
   load_cfb_usage_drive_scripting = c(
     season = "integer",
@@ -457,15 +474,28 @@
   df
 }
 
-# Port of sdv-py's _with_split(): files built before the rush / target EPA split
-# lack its four columns, so add them as NA_real_; give an all-NA column (the
-# untyped position_group of 2004-2013) its documented type; put the documented
-# columns first, in order, and any undocumented column after them. Only the split
-# columns are filled: a documented column a release drops stays missing.
-.cfb_usage_split <- function(df, documented) {
+# The columns a file built before each was added lacks: the rush / target EPA
+# split, then aDOT and the red-zone shares, on players and position groups; the
+# touch totals on teams. The 2004 texts never name a kicker ("Razorbacks kickoff"),
+# so that season's kickers file leaves out four kickoff columns.
+.cfb_usage_late_cols <- c(
+  "rush_epa", "target_epa", "epa_per_rush", "epa_per_target", "air_yards", "air_yards_targets",
+  "adot", "team_rz_touches", "team_rz_targets", "rz_touch_share", "rz_target_share"
+)
+.cfb_team_touch_cols <- c("touches", "rz_touches", "so_touches")
+.cfb_kickoff_cols <- c(
+  "kickoff_onside", "kickoff_out_of_bounds", "kickoff_return_tds_allowed", "kickoff_epa"
+)
+
+# Port of sdv-py's _with_split(): add the `fill` columns a file lacks as NA of
+# their documented type; give an all-NA column (the untyped position_group of
+# 2004-2013) its documented type; put the documented columns first, in order, and
+# any undocumented column after them. Only `fill` is added: any other documented
+# column a release drops stays missing.
+.cfb_usage_fill <- function(df, documented, fill = .cfb_usage_late_cols) {
   if (ncol(df)) {
-    for (col in setdiff(c("rush_epa", "target_epa", "epa_per_rush", "epa_per_target"), names(df))) {
-      data.table::set(df, j = col, value = rep(NA_real_, nrow(df)))
+    for (col in setdiff(fill, names(df))) {
+      data.table::set(df, j = col, value = .cfb_empty_col(documented[[col]])[rep(1L, nrow(df))])
     }
   }
   .cfb_conform(df, documented)
@@ -547,12 +577,13 @@ NULL
 #' @author Saiem Gilani
 #' @description
 #'   Loads season-level offensive usage, one row per player and team: rushes, targets, touches,
-#'   red-zone and scoring-opportunity usage, third downs, EPA (split into rush and target EPA) and
-#'   the player's share of the team's targets, first downs and touches. `position_group` is null for
-#'   seasons whose play-by-play carried no participant positions (2004-2013). The four rush / target
-#'   split columns (`rush_epa`, `target_epa`, `epa_per_rush`, `epa_per_target`) are added as `NA`
-#'   when a season's file predates them, and the documented columns come first in the documented
-#'   order. Published to the `espn_cfb_usage_players` release tag on the sportsdataverse-data repo.
+#'   red-zone and scoring-opportunity usage, third downs, EPA (split into rush and target EPA),
+#'   depth of target and the player's share of the team's targets, first downs, touches and red-zone
+#'   work. `position_group` is null for seasons whose play-by-play carried no participant positions
+#'   (2004-2013). ESPN's text names the spot a throw went to from 2025, so `air_yards` is 0 and
+#'   `adot` is `NA` for nearly every player before then. The rush / target EPA split, depth of target
+#'   and red-zone shares are added as `NA` when a season's file predates them, and the documented
+#'   columns come first in the documented order. Published to the `espn_cfb_usage_players` release tag on the sportsdataverse-data repo.
 #' @param seasons A vector of 4-digit years associated with given college football seasons. Published coverage runs 2004 through the most recent season. Pass `seasons = TRUE` for every published season. (Min: 2004)
 #' @param ... Additional arguments passed to an underlying function that
 #'   writes the season data into a database.
@@ -614,6 +645,13 @@ NULL
 #'    |target_share             |double    |targets / team_targets: the player's share of the team's targets over the same games. |
 #'    |first_down_share         |double    |first_downs / team_first_downs: the player's share of the team's first downs. |
 #'    |touch_share              |double    |touches / team_touches: the player's share of the team's touches. |
+#'    |air_yards                |double    |Air yards summed over the player's targets that carry them (the play's air_yards: yards from the line of scrimmage to the catch or thrown-to spot the play text names); a target with no spot, such as most interceptions, adds nothing -- the numerator of adot. |
+#'    |air_yards_targets        |integer   |The player's targets that carry air yards -- the denominator of adot; at most targets, fewer where the play text names no catch or thrown-to spot. |
+#'    |team_rz_touches          |integer   |The team's red-zone touches (rushes plus completions on standing scrimmage plays snapped 20 or fewer yards from the end zone, the rz_touches definition) over the same games, whether or not a player was attributed -- the denominator of rz_touch_share. |
+#'    |team_rz_targets          |integer   |The team's red-zone targets (standing scrimmage targets snapped 20 or fewer yards from the end zone) over the same games, whether or not a receiver was attributed -- the denominator of rz_target_share. |
+#'    |adot                     |double    |Average depth of target: air_yards / air_yards_targets, the summed air yards over the targets that carry them (a season value is never a mean of game averages); null with no such target. |
+#'    |rz_touch_share           |double    |rz_touches / team_rz_touches: the player's share of the team's red-zone touches; null with no team red-zone touches. |
+#'    |rz_target_share          |double    |rz_targets / team_rz_targets: the player's share of the team's red-zone targets; null with no team red-zone targets. |
 #'
 #' @examples
 #' \donttest{
@@ -624,7 +662,7 @@ load_cfb_usage_players <- function(seasons = most_recent_cfb_season(), ...,
                                    dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_players", seasons, 2004, "player usage", ...,
                          dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
-                         post = function(df) .cfb_usage_split(df, .load_cfb_usage_players_cols))
+                         post = function(df) .cfb_usage_fill(df, .load_cfb_usage_players_cols))
 }
 
 
@@ -638,9 +676,9 @@ NULL
 #' @description
 #'   Loads season-level offensive usage, one row per position group and team: the same counts, rates
 #'   and shares as [load_cfb_usage_players()] summed over each group. Needs ESPN play participants,
-#'   so rows exist only for seasons whose play-by-play carried player positions (2014 on). The four
-#'   rush / target split columns are added as `NA` when a season's file predates them, and the
-#'   documented columns come first in the documented order. Published to the
+#'   so rows exist only for seasons whose play-by-play carried player positions (2014 on). The rush
+#'   / target EPA split, depth of target and red-zone shares are added as `NA` when a season's file
+#'   predates them, and the documented columns come first in the documented order. Published to the
 #'   `espn_cfb_usage_position_groups` release tag on the sportsdataverse-data repo.
 #' @param seasons A vector of 4-digit years associated with given college football seasons. Published coverage runs 2014 through the most recent season. Pass `seasons = TRUE` for every published season. (Min: 2014)
 #' @param ... Additional arguments passed to an underlying function that
@@ -701,6 +739,13 @@ NULL
 #'    |target_share             |double    |targets / team_targets: the position group's share of the team's targets over the same games. |
 #'    |first_down_share         |double    |first_downs / team_first_downs: the position group's share of the team's first downs. |
 #'    |touch_share              |double    |touches / team_touches: the position group's share of the team's touches. |
+#'    |air_yards                |double    |Air yards summed over the position group's targets that carry them (the play's air_yards: yards from the line of scrimmage to the catch or thrown-to spot the play text names); a target with no spot, such as most interceptions, adds nothing -- the numerator of adot. |
+#'    |air_yards_targets        |integer   |The position group's targets that carry air yards -- the denominator of adot; at most targets, fewer where the play text names no catch or thrown-to spot. |
+#'    |team_rz_touches          |integer   |The team's red-zone touches (rushes plus completions on standing scrimmage plays snapped 20 or fewer yards from the end zone, the rz_touches definition) over the same games, whether or not a player was attributed -- the denominator of rz_touch_share. |
+#'    |team_rz_targets          |integer   |The team's red-zone targets (standing scrimmage targets snapped 20 or fewer yards from the end zone) over the same games, whether or not a receiver was attributed -- the denominator of rz_target_share. |
+#'    |adot                     |double    |Average depth of target: air_yards / air_yards_targets, the summed air yards over the targets that carry them (a season value is never a mean of game averages); null with no such target. |
+#'    |rz_touch_share           |double    |rz_touches / team_rz_touches: the position group's share of the team's red-zone touches; null with no team red-zone touches. |
+#'    |rz_target_share          |double    |rz_targets / team_rz_targets: the position group's share of the team's red-zone targets; null with no team red-zone targets. |
 #'
 #' @examples
 #' \donttest{
@@ -711,7 +756,7 @@ load_cfb_usage_position_groups <- function(seasons = most_recent_cfb_season(), .
                                            dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_position_groups", seasons, 2014, "position group usage", ...,
                          dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
-                         post = function(df) .cfb_usage_split(df, .load_cfb_usage_position_groups_cols))
+                         post = function(df) .cfb_usage_fill(df, .load_cfb_usage_position_groups_cols))
 }
 
 
@@ -886,6 +931,9 @@ NULL
 #'    |so_points_per_trip       |double    |so_points / so_trips; null with no trips. |
 #'    |so_success_rate          |double    |so_successes / so_plays; null with no scoring-opportunity plays. |
 #'    |so_epa_per_play          |double    |so_epa / so_plays; null with no scoring-opportunity plays. |
+#'    |touches                  |integer   |Rushes plus completions among the standing scrimmage plays -- the team's total over the season's games; a player's team_touches is the same total over the player's games with an attributed rush or target. |
+#'    |rz_touches               |integer   |Red-zone rushes plus completions (rz_play: 20 or fewer yards to the end zone at the snap) -- the team's total over the season's games; a player's team_rz_touches is the same total over the player's games with an attributed rush or target. |
+#'    |so_touches               |integer   |Scoring-opportunity rushes plus completions (scoring_opp: 40 or fewer yards to the end zone at the snap). |
 #'
 #' @examples
 #' \donttest{
@@ -896,7 +944,7 @@ load_cfb_usage_teams <- function(seasons = most_recent_cfb_season(), ...,
                                  dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_teams", seasons, 2004, "team usage", ...,
                          dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
-                         post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_teams))
+                         post = function(df) .cfb_usage_fill(df, .cfb_espn_cols$load_cfb_usage_teams, .cfb_team_touch_cols))
 }
 
 
@@ -966,7 +1014,8 @@ NULL
 #' @author Saiem Gilani
 #' @description
 #'   Loads season-level kicking, one row per kicker and team: kickoffs (touchbacks, onside kicks,
-#'   returns allowed and EPA), field goals and extra points. Published to the
+#'   returns allowed and EPA), field goals and extra points. ESPN's 2004 text names no
+#'   kicker on a kickoff, so that season's kickoff columns are 0 or `NA`. Published to the
 #'   `espn_cfb_usage_st_kickers` release tag on the sportsdataverse-data repo.
 #' @param seasons A vector of 4-digit years associated with given college football seasons. Published coverage runs 2004 through the most recent season. Pass `seasons = TRUE` for every published season. (Min: 2004)
 #' @param ... Additional arguments passed to an underlying function that
@@ -1023,7 +1072,7 @@ load_cfb_usage_st_kickers <- function(seasons = most_recent_cfb_season(), ...,
                                       dbConnection = NULL, tablename = NULL) {
   .load_cfb_espn_release("espn_cfb_usage_st_kickers", seasons, 2004, "special teams kickers", ...,
                          dbConnection = dbConnection, tablename = tablename, default = missing(seasons),
-                         post = function(df) .cfb_conform(df, .cfb_espn_cols$load_cfb_usage_st_kickers))
+                         post = function(df) .cfb_usage_fill(df, .cfb_espn_cols$load_cfb_usage_st_kickers, .cfb_kickoff_cols))
 }
 
 

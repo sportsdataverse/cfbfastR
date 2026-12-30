@@ -405,6 +405,16 @@ The R functions also matched sdv-py on every fumble text (14,132) and every text
 of those seven files. Re-capture: `python data-raw/parity_kick_fumbler_text_oracle.py` (env
 `SDV_PY_ROOT`, `CFB_PBP_DIR`); do not hand-edit the file.
 
+`compound_names_text_oracle.csv` — captured 2026-12-30 from sportsdataverse-py `65fad8b864`
+(`_fumbler_name()` and `_recovery_name()`) on the released `espn_cfb_pbp` files of 2004-2026: all 31
+distinct fumble texts with a surname particle before a capital ("de", "de la", "del", "van", "von")
+or a pass told again after the recovery (`repeated`). `fumbler` and `fumbler_frag` are as in
+`kick_fumbler_text_oracle.csv.gz`; `recoverer` is filled on the two repeated texts only, because
+cfbfastR's recoverer otherwise keeps the school's code and sdv-py's does not. On all 25,613 distinct
+fumble texts of 2014-2026, `.pbp_fumbler_name()` matched sdv-py on 25,603 before the particle rule and
+on every one after it. Re-capture: `python data-raw/parity_compound_names_oracle.py` (env `SDV_PY_ROOT`,
+`CFB_PBP_DIR`); do not hand-edit the file.
+
 `game_story_cfb_pbp.parquet`, `game_story_tie_pbp.parquet`, `game_story_edited_pbp.parquet` and
 `game_story_{summary,edges,moment,periods,runs,performers}_oracle.parquet` — captured 2026-11-29 from
 sportsdataverse-py `bc1cd7a7ca4` (`cfb_game_story()`, `sportsdataverse/cfb/cfb_game_story.py` over the core in

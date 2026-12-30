@@ -36,7 +36,8 @@ default load skips the current season until its file is published.\tabular{lll}{
    plays_per_drive \tab double \tab Mean of ESPN's per-drive offensivePlays over the team's drives, one row per drive. \cr
    yards_per_drive \tab double \tab Mean of ESPN's per-drive yardage over the team's drives, one row per drive. \cr
    drives \tab integer \tab Number of distinct ESPN drive ids credited to the team: drives ESPN labels with the team on which it ran at least one scrimmage play. \cr
-   drive_total_gained_yards_rate \tab double \tab Available-yards conversion as a percentage from 0 to 100: each drive's yardage capped at its available yards, summed over the team's drives and divided by drive_total_available_yards. Null when no drive start is known. \cr
+   drive_total_gained_yards_rate \tab double \tab Available-yards conversion as a percentage from 0 to 100: each drive's yardage capped at its available yards, summed over the team's drives and divided by drive_total_available_yards. NA when no drive start is known. \cr
+   avg_start_ep \tab double \tab Mean expected points of the offense's drive starts, from sportsdataverse-py's college field-position curve at each drive's first scrimmage snap; a drive with no scrimmage snap is left out. \cr
    game_id \tab integer \tab ESPN game identifier. \cr
    season \tab integer \tab Season (4-digit year). \cr
    week \tab integer \tab Game week of the season. \cr
