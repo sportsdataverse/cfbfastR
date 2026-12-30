@@ -97,7 +97,7 @@ has one unused helper column, \verb{_own_fumble_td}.\tabular{lll}{
    fumble_player_name \tab character \tab Name of the player who fumbled. \cr
    fumble_forced_player_name \tab character \tab Name of the player who forced the fumble. \cr
    fumble_recovered_player_name \tab character \tab Name of the player who recovered the fumble. \cr
-   yds_fumble_return \tab integer \tab Yards gained on a fumble return. \cr
+   yds_fumble_return \tab integer \tab Yards gained on a fumble return; almost none from 2005 to 2013. \cr
    punter_player_name \tab character \tab Name of the player who punted. \cr
    yds_punted \tab integer \tab Yards the ball traveled on the punt. \cr
    yds_punt_return \tab integer \tab Yards gained on the punt return. \cr
@@ -106,7 +106,7 @@ has one unused helper column, \verb{_own_fumble_td}.\tabular{lll}{
    punt_block_return_player_name \tab character \tab Name of the player returning a blocked punt. \cr
    fg_kicker_player_name \tab character \tab Name of the field goal kicker. \cr
    yds_fg \tab integer \tab Distance of the field goal attempt in yards. \cr
-   fg_block_player_name \tab character \tab Name of the player credited with blocking the field goal. \cr
+   fg_block_player_name \tab character \tab Name of the player credited with blocking the field goal, from 2014. \cr
    fg_return_player_name \tab character \tab Name of the player returning the blocked/missed field goal. \cr
    kickoff_player_name \tab character \tab Name of the kickoff specialist. \cr
    yds_kickoff \tab integer \tab Yards the ball traveled on the kickoff. \cr
@@ -318,8 +318,8 @@ has one unused helper column, \verb{_own_fumble_td}.\tabular{lll}{
    penalty_negated_play \tab logical \tab Whether the penalty negated the play's result. \cr
    pass_breakup \tab logical \tab True when a defender broke up the pass. \cr
    pass_depth \tab character \tab Thrown-pass depth parsed from ESPN play text ("short" or "deep"); NA when the text omits it (sacks, screens, pre-2025 text). \cr
-   pass_direction \tab character \tab Pass direction parsed from ESPN play text ("left", "middle", or "right"); NA when the text omits it. \cr
-   rush_direction \tab character \tab Rush direction parsed from ESPN play text ("left", "middle", or "right"); NA when the text omits it. \cr
+   pass_direction \tab character \tab Pass direction parsed from ESPN play text ("left", "middle", or "right"); NA when the text omits it, as nearly all do from 2005 to 2024. \cr
+   rush_direction \tab character \tab Rush direction parsed from ESPN play text ("left", "middle", or "right"); NA when the text omits it, as nearly all do in 2005, 2006 and 2014 to 2024. \cr
    qb_hurry \tab logical \tab Whether the play text says the quarterback was hurried into the throw. Mostly recorded on incompletions, so a count of it is a floor, not a pressure rate. \cr
    fg_attempt \tab logical \tab True when the play was a field-goal attempt. \cr
    qb_hurry_player_name \tab character \tab Player the play text says hurried the throw, as written ("B.Mohr"). Texts name hurriers in 2007-2013 and from 2025. \cr
@@ -346,13 +346,13 @@ has one unused helper column, \verb{_own_fumble_td}.\tabular{lll}{
    yds_punted_source \tab character \tab Where \code{yds_punted} comes from: "text" when read from the play text, "derived" when worked out from field position; NA when there is no value. \cr
    yds_kickoff_source \tab character \tab Where \code{yds_kickoff} comes from: "text" when read from the play text, "derived" when worked out from field position; NA when there is no value. \cr
    yds_punt_return_source \tab character \tab Where \code{yds_punt_return} comes from: "text" when read from the play text, "derived" when worked out from field position; NA when there is no value. \cr
-   air_yardsToEndzone \tab integer \tab Yards to the end zone from the spot of the catch; NA before 2025 or when the play text does not give the spot. \cr
-   air_yards \tab integer \tab Yards the pass traveled in the air relative to the line of scrimmage, negative when the target was behind it. \cr
+   air_yardsToEndzone \tab integer \tab Yards to the end zone from the catch or thrown-to spot, NA when the text gives none. Mostly from 2025: before then almost only on plays with a penalty. \cr
+   air_yards \tab integer \tab Yards the pass traveled in the air relative to the line of scrimmage, negative when the target was behind it. In the same seasons as \code{air_yardsToEndzone}. \cr
    yards_after_catch \tab integer \tab Yards the receiver gained after the catch, negative when yardage was lost. \cr
    kickoff_return_player_name \tab character \tab Name of the player returning the kickoff, when it was returned. \cr
    punt_return_player_name \tab character \tab Name of the player returning the punt, when it was returned. \cr
    lateral_play \tab logical \tab TRUE when the play text names a lateral; the 2017-2020 texts never do. \cr
-   lateral_player_name \tab character \tab First player to take a lateral on the play, as the text names them; NA when there is no lateral or no name was read. \cr
+   lateral_player_name \tab character \tab First player to take a lateral on the play, as the text names them; NA when there is no lateral or no name was read. At most eight a season from 2014 to 2024. \cr
    shotgun \tab integer \tab 1 when the play text opens with a shotgun formation, else 0. Few texts state the formation before 2025, so a 0 there does not mean under center. \cr
    no_huddle \tab integer \tab 1 when the play text opens with a no-huddle formation, else 0. Same limit before 2025 as \code{shotgun}. \cr
    out_of_bounds \tab integer \tab 1 when the play text says the ball carrier or returner went out of bounds, else 0. A kick that went out is \code{punt_oob} or \code{kickoff_oob} instead. \cr
@@ -589,7 +589,7 @@ has one unused helper column, \verb{_own_fumble_td}.\tabular{lll}{
    two_point_rusher_player_name \tab character \tab Name of the ball carrier on a two-point run, from 2014 but mostly from 2021. \cr
    two_point_receiver_player_id \tab integer \tab ESPN athlete id of the receiver on a two-point pass, from 2014 but mostly from 2021. \cr
    two_point_receiver_player_name \tab character \tab Name of the receiver on a two-point pass, from 2014 but mostly from 2021. \cr
-   xp_kicker_player_id \tab integer \tab ESPN athlete id of the extra-point kicker, from 2014. \cr
+   xp_kicker_player_id \tab integer \tab ESPN athlete id of the extra-point kicker, from 2014 but mostly from 2021. \cr
    passer_player_jersey \tab character \tab Jersey number of the passer, as text: from the play text, else the roster or box score. \cr
    passer_player_position \tab character \tab ESPN position abbreviation of the passer ("QB", "WR", "CB"), from 2014. \cr
    rusher_player_jersey \tab character \tab Jersey number of the rusher, as text: from the play text, else the roster or box score. \cr
@@ -640,8 +640,8 @@ has one unused helper column, \verb{_own_fumble_td}.\tabular{lll}{
    two_point_rusher_player_position \tab character \tab ESPN position abbreviation of the two-point conversion rusher ("QB", "WR", "CB"), from 2014 but mostly from 2021. \cr
    two_point_receiver_player_jersey \tab character \tab Jersey number of the two-point conversion receiver, as text, from 2014 but mostly from 2021: from the play text, else the roster or box score. \cr
    two_point_receiver_player_position \tab character \tab ESPN position abbreviation of the two-point conversion receiver ("QB", "WR", "CB"), from 2014 but mostly from 2021. \cr
-   xp_kicker_player_jersey \tab character \tab Jersey number of the extra-point kicker, as text, from 2014: from the play text, else the roster or box score. \cr
-   xp_kicker_player_position \tab character \tab ESPN position abbreviation of the extra-point kicker ("QB", "WR", "CB"), from 2014. \cr
+   xp_kicker_player_jersey \tab character \tab Jersey number of the extra-point kicker, as text, from 2014 but mostly from 2021: from the play text, else the roster or box score. \cr
+   xp_kicker_player_position \tab character \tab ESPN position abbreviation of the extra-point kicker ("QB", "WR", "CB"), from 2014 but mostly from 2021. \cr
    penalty_player_jersey \tab character \tab Jersey number of the penalized player, as text, from 2014: from the play text, else the roster or box score. \cr
    penalty_player_position \tab character \tab ESPN position abbreviation of the penalized player ("QB", "WR", "CB"), from 2014. \cr
    td_player_jersey \tab character \tab Jersey number of the touchdown scorer, as text, from 2014: from the play text, else the roster or box score. \cr

@@ -58,7 +58,8 @@ types differ (100 did).
   columns added, five removed and 26 types corrected.
 * `load_espn_cfb_pbp()` returns `sequenceNumber`, `start.team.id` and
   `end.team.id` as integers in every season. Some files hold them as text, so the
-  type depended on the seasons loaded.
+  type depended on the seasons loaded. `play_id` is now character, like `id`, with
+  every digit kept.
 
 ## Fumblers, kickoff spots and overtime timeouts as in sportsdataverse-py
 

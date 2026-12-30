@@ -105,7 +105,7 @@ NULL
 #'    |fumble_player_name                      |character |Name of the player who fumbled. |
 #'    |fumble_forced_player_name               |character |Name of the player who forced the fumble. |
 #'    |fumble_recovered_player_name            |character |Name of the player who recovered the fumble. |
-#'    |yds_fumble_return                       |integer   |Yards gained on a fumble return. |
+#'    |yds_fumble_return                       |integer   |Yards gained on a fumble return; almost none from 2005 to 2013. |
 #'    |punter_player_name                      |character |Name of the player who punted. |
 #'    |yds_punted                              |integer   |Yards the ball traveled on the punt. |
 #'    |yds_punt_return                         |integer   |Yards gained on the punt return. |
@@ -114,7 +114,7 @@ NULL
 #'    |punt_block_return_player_name           |character |Name of the player returning a blocked punt. |
 #'    |fg_kicker_player_name                   |character |Name of the field goal kicker. |
 #'    |yds_fg                                  |integer   |Distance of the field goal attempt in yards. |
-#'    |fg_block_player_name                    |character |Name of the player credited with blocking the field goal. |
+#'    |fg_block_player_name                    |character |Name of the player credited with blocking the field goal, from 2014. |
 #'    |fg_return_player_name                   |character |Name of the player returning the blocked/missed field goal. |
 #'    |kickoff_player_name                     |character |Name of the kickoff specialist. |
 #'    |yds_kickoff                             |integer   |Yards the ball traveled on the kickoff. |
@@ -326,8 +326,8 @@ NULL
 #'    |penalty_negated_play                    |logical   |Whether the penalty negated the play's result. |
 #'    |pass_breakup                            |logical   |True when a defender broke up the pass. |
 #'    |pass_depth                              |character |Thrown-pass depth parsed from ESPN play text ("short" or "deep"); NA when the text omits it (sacks, screens, pre-2025 text). |
-#'    |pass_direction                          |character |Pass direction parsed from ESPN play text ("left", "middle", or "right"); NA when the text omits it. |
-#'    |rush_direction                          |character |Rush direction parsed from ESPN play text ("left", "middle", or "right"); NA when the text omits it. |
+#'    |pass_direction                          |character |Pass direction parsed from ESPN play text ("left", "middle", or "right"); NA when the text omits it, as nearly all do from 2005 to 2024. |
+#'    |rush_direction                          |character |Rush direction parsed from ESPN play text ("left", "middle", or "right"); NA when the text omits it, as nearly all do in 2005, 2006 and 2014 to 2024. |
 #'    |qb_hurry                                |logical   |Whether the play text says the quarterback was hurried into the throw. Mostly recorded on incompletions, so a count of it is a floor, not a pressure rate. |
 #'    |fg_attempt                              |logical   |True when the play was a field-goal attempt. |
 #'    |qb_hurry_player_name                    |character |Player the play text says hurried the throw, as written ("B.Mohr"). Texts name hurriers in 2007-2013 and from 2025. |
@@ -354,13 +354,13 @@ NULL
 #'    |yds_punted_source                       |character |Where `yds_punted` comes from: "text" when read from the play text, "derived" when worked out from field position; NA when there is no value. |
 #'    |yds_kickoff_source                      |character |Where `yds_kickoff` comes from: "text" when read from the play text, "derived" when worked out from field position; NA when there is no value. |
 #'    |yds_punt_return_source                  |character |Where `yds_punt_return` comes from: "text" when read from the play text, "derived" when worked out from field position; NA when there is no value. |
-#'    |air_yardsToEndzone                      |integer   |Yards to the end zone from the spot of the catch; NA before 2025 or when the play text does not give the spot. |
-#'    |air_yards                               |integer   |Yards the pass traveled in the air relative to the line of scrimmage, negative when the target was behind it. |
+#'    |air_yardsToEndzone                      |integer   |Yards to the end zone from the catch or thrown-to spot, NA when the text gives none. Mostly from 2025: before then almost only on plays with a penalty. |
+#'    |air_yards                               |integer   |Yards the pass traveled in the air relative to the line of scrimmage, negative when the target was behind it. In the same seasons as `air_yardsToEndzone`. |
 #'    |yards_after_catch                       |integer   |Yards the receiver gained after the catch, negative when yardage was lost. |
 #'    |kickoff_return_player_name              |character |Name of the player returning the kickoff, when it was returned. |
 #'    |punt_return_player_name                 |character |Name of the player returning the punt, when it was returned. |
 #'    |lateral_play                            |logical   |TRUE when the play text names a lateral; the 2017-2020 texts never do. |
-#'    |lateral_player_name                     |character |First player to take a lateral on the play, as the text names them; NA when there is no lateral or no name was read. |
+#'    |lateral_player_name                     |character |First player to take a lateral on the play, as the text names them; NA when there is no lateral or no name was read. At most eight a season from 2014 to 2024. |
 #'    |shotgun                                 |integer   |1 when the play text opens with a shotgun formation, else 0. Few texts state the formation before 2025, so a 0 there does not mean under center. |
 #'    |no_huddle                               |integer   |1 when the play text opens with a no-huddle formation, else 0. Same limit before 2025 as `shotgun`. |
 #'    |out_of_bounds                           |integer   |1 when the play text says the ball carrier or returner went out of bounds, else 0. A kick that went out is `punt_oob` or `kickoff_oob` instead. |
@@ -597,7 +597,7 @@ NULL
 #'    |two_point_rusher_player_name            |character |Name of the ball carrier on a two-point run, from 2014 but mostly from 2021. |
 #'    |two_point_receiver_player_id            |integer   |ESPN athlete id of the receiver on a two-point pass, from 2014 but mostly from 2021. |
 #'    |two_point_receiver_player_name          |character |Name of the receiver on a two-point pass, from 2014 but mostly from 2021. |
-#'    |xp_kicker_player_id                     |integer   |ESPN athlete id of the extra-point kicker, from 2014. |
+#'    |xp_kicker_player_id                     |integer   |ESPN athlete id of the extra-point kicker, from 2014 but mostly from 2021. |
 #'    |passer_player_jersey                    |character |Jersey number of the passer, as text: from the play text, else the roster or box score. |
 #'    |passer_player_position                  |character |ESPN position abbreviation of the passer ("QB", "WR", "CB"), from 2014. |
 #'    |rusher_player_jersey                    |character |Jersey number of the rusher, as text: from the play text, else the roster or box score. |
@@ -648,8 +648,8 @@ NULL
 #'    |two_point_rusher_player_position        |character |ESPN position abbreviation of the two-point conversion rusher ("QB", "WR", "CB"), from 2014 but mostly from 2021. |
 #'    |two_point_receiver_player_jersey        |character |Jersey number of the two-point conversion receiver, as text, from 2014 but mostly from 2021: from the play text, else the roster or box score. |
 #'    |two_point_receiver_player_position      |character |ESPN position abbreviation of the two-point conversion receiver ("QB", "WR", "CB"), from 2014 but mostly from 2021. |
-#'    |xp_kicker_player_jersey                 |character |Jersey number of the extra-point kicker, as text, from 2014: from the play text, else the roster or box score. |
-#'    |xp_kicker_player_position               |character |ESPN position abbreviation of the extra-point kicker ("QB", "WR", "CB"), from 2014. |
+#'    |xp_kicker_player_jersey                 |character |Jersey number of the extra-point kicker, as text, from 2014 but mostly from 2021: from the play text, else the roster or box score. |
+#'    |xp_kicker_player_position               |character |ESPN position abbreviation of the extra-point kicker ("QB", "WR", "CB"), from 2014 but mostly from 2021. |
 #'    |penalty_player_jersey                   |character |Jersey number of the penalized player, as text, from 2014: from the play text, else the roster or box score. |
 #'    |penalty_player_position                 |character |ESPN position abbreviation of the penalized player ("QB", "WR", "CB"), from 2014. |
 #'    |td_player_jersey                        |character |Jersey number of the touchdown scorer, as text, from 2014: from the play text, else the roster or box score. |
