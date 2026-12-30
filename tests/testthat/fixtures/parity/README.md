@@ -340,8 +340,8 @@ test reads them as the boards a Timeout row takes). `test-parity_wp_overtime.R`.
 `python data-raw/parity_wp_overtime_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`, `CFB_PBP_ROOT`);
 do not hand-edit the file.
 
-`sdvpy_fourth_down_2023_slice.csv` — re-captured 2026-12-30 from sportsdataverse-py `d5abfe8e`
-(branch: the punt table fit on where the next drive started, `punt_distribution.parquet` sha256
+`sdvpy_fourth_down_2023_slice.csv` — re-captured 2026-12-30 from sportsdataverse-py `78ab0238`
+(#2297: the punt table fit on where the next drive started, `punt_distribution.parquet` sha256
 `beb26279e283fa75a7dcc4da7a8856f12b5dff48804b1f75ff7f2099d28148af`). `sdvpy_punt_wp`, `sdvpy_go_boost`
 and two of the 302 recommendations moved; every other column moved by less than 1e-8. Before that,
 re-captured 2026-12-12 from sportsdataverse-py
