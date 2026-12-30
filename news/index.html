@@ -252,6 +252,7 @@
 <h3 id="new-fourth-down-decisions-as-an-exported-function-3-1-0">New: fourth-down decisions as an exported function<a class="anchor" aria-label="anchor" href="#new-fourth-down-decisions-as-an-exported-function-3-1-0"></a></h3>
 <ul><li>
 <code>cfb_fourth_down_decisions(df, season)</code> scores each fourth down of regulation with more than 30 seconds left in a frame of plays with the decision surface the play-by-play builders append (go, field goal and punt win probabilities, <code>go_boost</code> and <code>fourth_down_recommendation</code>). It returns exactly what the play-by-play pipeline adds, so cfb4th can call it instead of the internal <code>.pbp_add_fourth_down()</code>.</li>
+<li>The punt table behind <code>punt_wp</code> is new: it is built from where the next drive really started after 50,611 punts of 2019 to 2025, so touchbacks come out to the 20 instead of the 25. About 1% of fourth-down recommendations change. New R sessions read it once the model cache is a day old; <code><a href="../reference/cfb_clear_model_cache.html">cfb_clear_model_cache()</a></code> gets it at once.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-player-id-crosswalk-loader-3-1-0">New: player id crosswalk loader<a class="anchor" aria-label="anchor" href="#new-player-id-crosswalk-loader-3-1-0"></a></h3>

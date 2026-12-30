@@ -716,7 +716,7 @@ Saiem Gilani
 # Downloads a whole season of play-by-play (about 640 columns).
 try(load_espn_cfb_pbp(2004))
 #> ── ESPN college football play-by-play from the SportsDataverse data repo ───────
-#> ℹ Data updated: 2026-12-30 17:42:36 UTC
+#> ℹ Data updated: 2026-12-30 18:36:53 UTC
 #> # A tibble: 87,214 × 632
 #>    season   game_id game_play_number pos_team_id pos_team        def_pos_team_id
 #>     <int>     <int>            <int>       <int> <chr>                     <int>
