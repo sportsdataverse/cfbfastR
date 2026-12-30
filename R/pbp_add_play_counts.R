@@ -27,6 +27,47 @@
   ifelse(pos_is_home %in% TRUE, h - a, a - h)
 }
 
+#' One team's running score with the feed's errors taken out
+#'
+#' A row's score can be wrong for a row or two (a drop, or a jump to a later
+#' score), and points can be booked on a row that scored nothing and taken back
+#' later. A change counts when the next two rows repeat it. A drop they do not
+#' repeat is undone, and so is a rise on a row that is no scoring play when they do
+#' not repeat it or when the score's next change is a fall below it. Every row is
+#' judged against the last score that was kept. Matches sportsdataverse-py's
+#' `_repair_pass()`, without the final score, which CFBD's plays do not carry.
+#'
+#' @param score One team's score after each play of a game, in play order.
+#' @param scoring Is the row a scoring play? `NA` is not known, and keeps a rise.
+#' @return `score`, repaired; `NA` stays `NA`.
+#' @keywords internal
+#' @noRd
+.repair_running_score <- function(score, scoring) {
+  n <- length(score)
+  if (n < 2L) return(score)
+  # the score's next value that differs from each row's
+  runs <- rle(ifelse(is.na(score), -Inf, as.numeric(score)))
+  next_change <- rep(c(runs$values[-1], NA_real_), runs$lengths)
+  next_change[next_change %in% -Inf] <- NA_real_
+  one <- c(score[-1], NA)
+  two <- c(score[-(1:2)], NA, NA)[seq_len(n)]
+  confirmed <- (is.na(one) | one == score) & (is.na(two) | two == score)
+  taken_back <- !is.na(next_change) & next_change < score
+  last <- NA
+  for (i in which(!is.na(score))) {
+    if (!is.na(last) && score[i] != last) {
+      undo <- if (score[i] < last) {
+        !confirmed[i]
+      } else {
+        scoring[i] %in% FALSE && (!confirmed[i] || taken_back[i])
+      }
+      if (undo) score[i] <- last
+    }
+    last <- score[i]
+  }
+  score
+}
+
 #' The next (or previous) play's value, past Timeout rows
 #'
 #' ESPN files a Timeout as a row of its own, under the team that called it and
@@ -136,6 +177,17 @@
                         )
       ),
       def_pos_team = ifelse(.data$pos_team == .data$home, .data$away, .data$home),
+      # every margin below, and so EPA and WPA, reads the repaired score
+      .home_offense = .data$offense_play == .data$home,
+      .scored = .data$play_type %in% scores_vec |
+        (if ("scoring" %in% names(play_df)) .data$scoring %in% TRUE else FALSE),
+      .home_score = .repair_running_score(
+        ifelse(.data$.home_offense, .data$offense_score, .data$defense_score), .data$.scored),
+      .away_score = .repair_running_score(
+        ifelse(.data$.home_offense, .data$defense_score, .data$offense_score), .data$.scored),
+      offense_score = ifelse(.data$.home_offense, .data$.home_score, .data$.away_score),
+      defense_score = ifelse(.data$.home_offense, .data$.away_score, .data$.home_score),
+      .home_offense = NULL, .scored = NULL, .home_score = NULL, .away_score = NULL,
       # Id-keyed twins, same kickoff flip. Kept alongside rather than replacing
       # the name columns: `pos_team` is a documented output column and callers
       # read it as a name. These exist because the name columns go NA whenever

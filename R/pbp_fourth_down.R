@@ -176,7 +176,7 @@ NULL
   # bookkeeping again, layered on top of any turnover flip.
   td_mask <- ytg == 0
   pos_diff <- ifelse(td_mask, -pos_diff - 6, pos_diff)
-  ytg <- ifelse(td_mask, 75, ytg)
+  ytg <- ifelse(td_mask, .kickoff_touchback_ytg_by_row(s$season), ytg)
   td_pos_to <- ifelse(td_mask, new_def_to, new_pos_to)
   td_def_to <- ifelse(td_mask, new_pos_to, new_def_to)
   new_pos_to <- td_pos_to
@@ -309,7 +309,7 @@ NULL
   s <- .flip_team_state(orig)
 
   rtd <- ytg_end == 100
-  s$yards_to_goal <- ifelse(rtd, 75, 100 - ytg_end)
+  s$yards_to_goal <- ifelse(rtd, .kickoff_touchback_ytg_by_row(s$season), 100 - ytg_end)
   # Negating the ALREADY-FLIPPED differential and then subtracting seven leaves
   # the punting team's own lead minus the return touchdown. Negating the
   # punting team's differential instead (as sdv-py does) turns a 10-point lead
@@ -395,7 +395,7 @@ NULL
 
   # Made: the opponent receives a touchback three points down.
   mk <- .flip_team_state(st)
-  mk$yards_to_goal <- 75
+  mk$yards_to_goal <- .kickoff_touchback_ytg_by_row(mk$season)
   mk$distance <- 10
   mk$pos_score_diff_start <- mk$pos_score_diff_start - 3
   # The flip always changes possession here, so the kicking team's WP is the

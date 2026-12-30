@@ -200,7 +200,7 @@ NULL
 #' Win probability after a try worth `pts`, from the SCORING team's view
 #'
 #' The scoring team's lead grows by `pts`, the ball goes to the opponent at the
-#' 25 after a touchback, and the resulting WP is flipped back to the scoring
+#' season's touchback spot (the 25, or the 20 through 2011), and the resulting WP is flipped back to the scoring
 #' team.
 #'
 #' **Sign:** `pts` is added BEFORE the flip. `.flip_team_state()` negates the
@@ -214,7 +214,7 @@ NULL
   s <- st
   s$pos_score_diff_start <- s$pos_score_diff_start + pts
   flipped <- .flip_team_state(s)
-  flipped$yards_to_goal <- 75   # touchback to the 25
+  flipped$yards_to_goal <- .kickoff_touchback_ytg_by_row(flipped$season)
   flipped$distance <- 10
   wp <- .state_wp(flipped)
   # The flip always changes possession, so the opponent's WP is the scoring
