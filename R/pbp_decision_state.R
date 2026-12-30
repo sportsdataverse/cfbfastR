@@ -240,10 +240,9 @@ NULL
 #' and verified bit-identical to `sportsdataverse-py` to eight decimals. Two
 #' consequences follow from the rule rather than from the port:
 #'
-#' * The bundled two-point model is optimistic. It predicts conversion around
-#'   0.50 where college teams actually convert nearer 0.45, and cfb4th itself
-#'   hardcodes a flat 0.45. At 0.50 a try is worth about 1.00 points against
-#'   the extra point's 0.985, so the comparison leans toward going for two far
+#' * The bundled two-point model averages about 0.42, the rate of the tries it
+#'   was refit on (2026-12-12); cfb4th hardcodes a flat 0.45. A bundle from
+#'   before that refit averages about 0.51, so it leans toward going for two far
 #'   more often than conventional charts do.
 #' * In blowouts both branches saturate near 0 or 1 and the difference between
 #'   them collapses to numerical noise, so the strict `>` can tip either way on
