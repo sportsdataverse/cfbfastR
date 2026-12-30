@@ -148,7 +148,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_team(2004))
 #> ── college football advanced team from the SportsDataverse data repo ───────────
-#> ℹ Data updated: 2026-12-30 20:47:31 UTC
+#> ℹ Data updated: 2026-12-30 21:27:47 UTC
 #> # A tibble: 926 × 88
 #>    pos_team_id pos_team       rushing_highlight_ya…¹ total_pen_yards EPA_penalty
 #>          <int> <chr>                           <dbl>           <int>       <dbl>

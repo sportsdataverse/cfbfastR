@@ -66,7 +66,7 @@ Other CFBD Players:
 # \donttest{
    try(cfbd_player_returning(year = 2019, team = "Florida State"))
 #> ── Returning production data from CollegeFootballData.com ──── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-30 20:42:48 UTC
+#> ℹ Data updated: 2026-12-30 21:22:47 UTC
 #> # A tibble: 1 × 15
 #>   season team         conference total_ppa total_passing_ppa total_receiving_ppa
 #>    <int> <chr>        <chr>          <dbl>             <dbl>               <dbl>

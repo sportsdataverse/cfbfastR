@@ -177,6 +177,11 @@
 <li>From 2024 the automatic timeout at two minutes in the second and fourth quarters no longer counts against a team. ESPN lists it as a timeout of one of the two teams, so that team had one too few left until the half ended, which win probability reads. This is sportsdataverse-py’s rule.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="running-scores-and-touchback-spots-3-1-0">Running scores and touchback spots<a class="anchor" aria-label="anchor" href="#running-scores-and-touchback-spots-3-1-0"></a></h3>
+<ul><li>The play-by-play engine takes the feed’s errors out of the running score before it reads a margin, as sportsdataverse-py does. ESPN’s score is wrong for a row or two in many games (a jump to a later score, points booked twice, a drop), and the margins, <code>pos_score_pts</code>, EPA and WPA followed it: 142 plays of 2025 were worth more than 8 points. 64 are left, where the feed lacks the plays that scored.</li>
+<li>The fourth-down and two-point decisions kick off to the season’s touchback spot: the 20 through 2011 and the 25 from 2012. They used the 25 in every season.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="fumbles-returned-punts-and-wiped-out-plays-as-in-sportsdataverse-py-3-1-0">Fumbles, returned punts and wiped-out plays as in sportsdataverse-py<a class="anchor" aria-label="anchor" href="#fumbles-returned-punts-and-wiped-out-plays-as-in-sportsdataverse-py-3-1-0"></a></h3>
 <p>Checked against <code>sportsdataverse-py</code> on 412 games of 2014 to 2026 (73,959 plays): who recovered a fumble now agrees on every play (it differed on 724), and 12 play types differ (100 did).</p>
 <ul><li>A fumble’s recovering team is read from the way the text spells the school (“IowSt”, “NC STATE”, “Omar Jacobs (BGSU)”) and from the box score, which knows the team of the player who recovered it, rather than from ESPN’s abbreviation alone. <code>recovery_team</code>, <code>turnover_team</code>, <code>is_turnover</code> and the fumble counts behind them change with it.</li>
