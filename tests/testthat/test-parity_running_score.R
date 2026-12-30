@@ -45,6 +45,11 @@ test_that("a kickoff return touchdown keeps its score when the timeout after it 
   df$play_order <- seq_len(nrow(df))
   by_type <- .pbp_add_play_counts(df)
   expect_equal(by_type$defense_score[i + 0:2], c(14, 14, 14))
+  # a good try scores as well, with no flag from the feed
+  for (try in c("Extra Point Good", "Two-Point Conversion Good")) {
+    df$play_type[i] <- try
+    expect_equal(.pbp_add_play_counts(df)$defense_score[i + 0:2], c(14, 14, 14), info = try)
+  }
   # ESPN's own flag counts too, on a score filed as another type
   df$play_type[i] <- "Kickoff"
   expect_equal(.pbp_add_play_counts(df)$defense_score[i], 7)

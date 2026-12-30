@@ -254,10 +254,17 @@
                       "pass_depth", "pass_direction", "rush_direction", "air_yards")
   # v2 takes the feed's errors out of the running score first (.repair_running_score());
   # the legacy engine reads it as it came. A row whose score moved, and the next row,
-  # which starts from it, are not compared in the columns that read the score.
+  # which starts from it, are not compared in the columns that read the score. Nor is
+  # the play before a timeout whose score moved: its WPA reads the snap after the timeout.
   moved <- v2$offense_score[ord_v] != legacy$offense_score[ord_l] |
     v2$defense_score[ord_v] != legacy$defense_score[ord_l]
-  moved <- moved %in% TRUE | c(FALSE, moved[-length(moved)]) %in% TRUE
+  moved <- moved %in% TRUE
+  timeout <- v2$play_type[ord_v] %in% "Timeout"
+  before_timeout <- vapply(which(moved & timeout), function(i) {
+    max(0L, which(!timeout[seq_len(i)]))
+  }, integer(1))
+  moved <- moved | c(FALSE, moved[-length(moved)])
+  moved[before_timeout] <- TRUE
   expect_lte(mean(moved), 0.05, label = paste0(sample_label, ": share of rows with a repaired score"))
   reads_score <- grepl("score|pts|EPA|wp|(^|_)ep_|margin|ppa|xpass|pass_oe|^(go|fg|punt|kick|two)_|decision",
                        cols_to_check)

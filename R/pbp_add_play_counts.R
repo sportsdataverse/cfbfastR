@@ -179,8 +179,9 @@
       def_pos_team = ifelse(.data$pos_team == .data$home, .data$away, .data$home),
       # every margin below, and so EPA and WPA, reads the repaired score
       .home_offense = .data$offense_play == .data$home,
-      # `scores_vec` leaves out the two kickoff touchdowns
-      .scored = .data$play_type %in% c(scores_vec, "Kickoff Return Touchdown", "Kickoff Touchdown") |
+      # `scores_vec` leaves out the two kickoff touchdowns and the good tries
+      .scored = .data$play_type %in% c(scores_vec, "Kickoff Return Touchdown", "Kickoff Touchdown",
+                                       "Extra Point Good", "Two-Point Conversion Good") |
         (if ("scoring" %in% names(play_df)) .data$scoring %in% TRUE else FALSE) |
         (if ("feed_scoring" %in% names(play_df)) .data$feed_scoring %in% TRUE else FALSE),
       .home_score = .repair_running_score(
