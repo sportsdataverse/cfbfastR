@@ -1772,8 +1772,8 @@ NULL
 #'   default load skips the current season until its file is published.
 #'
 #'   In the percentile columns (`_pct`, `_pos_pct`) higher is always better,
-#'   also where a low value is good; the best of n players scores 100 * n / (n
-#'   + 1), less in a tie. `_pos_pct` compares players of the same
+#'   also where a low value is good; the best of n players scores
+#'   `100 * n / (n + 1)`, less in a tie. `_pos_pct` compares players of the same
 #'   `position_group`, from 2014, and is NA where fewer than 10 of them
 #'   qualify. An `_n` column is 0 where its value is NA.
 #'
@@ -1944,8 +1944,8 @@ NULL
 #'   default load skips the current season until its file is published.
 #'
 #'   In the percentile columns (`_pct`, `_pos_pct`) higher is always better,
-#'   also where a low value is good; the best of n players scores 100 * n / (n
-#'   + 1), less in a tie. `_pos_pct` compares players of the same
+#'   also where a low value is good; the best of n players scores
+#'   `100 * n / (n + 1)`, less in a tie. `_pos_pct` compares players of the same
 #'   `position_group`, from 2014, and is NA where fewer than 10 of them
 #'   qualify. An `_n` column is 0 where its value is NA.
 #'
@@ -2094,8 +2094,8 @@ NULL
 #'   default load skips the current season until its file is published.
 #'
 #'   In the percentile columns (`_pct`, `_pos_pct`) higher is always better,
-#'   also where a low value is good; the best of n players scores 100 * n / (n
-#'   + 1), less in a tie. `_pos_pct` compares players of the same
+#'   also where a low value is good; the best of n players scores
+#'   `100 * n / (n + 1)`, less in a tie. `_pos_pct` compares players of the same
 #'   `position_group`, from 2014, and is NA where fewer than 10 of them
 #'   qualify. An `_n` column is 0 where its value is NA. The per-target columns
 #'   are NA before 2012 and in 2021-2024, when too many incompletions name no
@@ -2141,7 +2141,7 @@ NULL
 #'    |targets_rank        |double   |Ordinal rank of the player's targets among qualifying players that season; ties share a fractional rank. |
 #'    |catchpct_rank       |double   |Season rank of catchpct with the best catch rate first, computed only for receivers clearing the leaderboard minimum of 1.875 targets per team game and using averaged ranks for ties. |
 #'    |yards_rank          |double   |National rank of the team's total yards, where 1 is best. |
-#'    |passing_td_rank     |double   |Ordinal rank of the player's passing touchdowns among qualifying players that season; ties share a fractional rank. |
+#'    |passing_td_rank     |double   |Ordinal rank of the player's receiving touchdowns among qualifying players that season; ties share a fractional rank. |
 #'    |fumbles_rank        |double   |Ordinal rank of the player's fumbles among qualifying players that season; ties share a fractional rank. From 2005. |
 #'    |yardsplay_rank      |double   |National rank of the team's yards per play, where 1 is best. |
 #'    |yardsgame_rank      |double   |National rank of the team's yards per game, where 1 is best. |
@@ -2154,7 +2154,7 @@ NULL
 #'    |targets_pct         |double   |Percentile position (0-100) of the player's targets among qualifying players that season. |
 #'    |catchpct_pct        |double   |Percentile position (0-100) of the player's catch rate among qualifying players that season. From 2012 without 2021-2024. |
 #'    |yards_pct           |double   |Percentile position (0-100) of the player's yards among qualifying players that season. |
-#'    |passing_td_pct      |double   |Percentile position (0-100) of the player's passing touchdowns among qualifying players that season. |
+#'    |passing_td_pct      |double   |Percentile position (0-100) of the player's receiving touchdowns among qualifying players that season. |
 #'    |fumbles_pct         |double   |Percentile position (0-100) of the player's fumbles among qualifying players that season. From 2005. |
 #'    |yardsplay_pct       |double   |Percentile position (0-100) of the player's yards per play among qualifying players that season. From 2012 without 2021-2024. |
 #'    |yardsgame_pct       |double   |Percentile position (0-100) of the player's yards per game among qualifying players that season. |
@@ -2253,7 +2253,7 @@ NULL
 #'   default load skips the current season until its file is published.
 #'
 #'   In the percentile columns (`_conf_pct`) higher is always better, also
-#'   where a low value is good; the best of n teams scores 100 * n / (n + 1),
+#'   where a low value is good; the best of n teams scores `100 * n / (n + 1)`,
 #'   less in a tie. They are NA for an independent and where fewer than 5 teams
 #'   of the conference have the value. A `_rank` is NA (unranked, not last) when
 #'   its value is, or when all teams have the same value. An `_n` column is NA
@@ -2910,7 +2910,7 @@ NULL
 #'    |yardsplay_margin_conf_pct               |double   |Percentile (0-100) of the margin in yards gained per play (an interception counts as 0 yards) (offense minus defense allowed) among teams in the same conference, higher is better. |
 #'    |explosive_margin_conf_pct               |double   |Percentile (0-100) of the margin in explosive-play rate: the share of plays carrying the explosive flag (offense minus defense allowed) among teams in the same conference, higher is better. |
 #'    |turnover_margin_conf_pct                |double   |Percentile (0-100) of `turnover_margin` among teams in the same conference, higher is better. |
-#'    |havoc_margin_conf_pct                   |double   |Percentile (0-100) of the margin in havoc rate: the share of plays carrying the defensive-disruption flag (offense minus defense allowed) among teams in the same conference, higher is better. |
+#'    |havoc_margin_conf_pct                   |double   |Percentile (0-100) of `havoc_margin` (the rate the defense created minus the rate the offense allowed) among teams in the same conference, higher is better. |
 #'    |available_yards_pct_off_conf_pct        |double   |Percentile (0-100) of `available_yards_pct_off` among teams in the same conference, higher is better. |
 #'    |pts_per_opp_off_conf_pct                |double   |Percentile (0-100) of `pts_per_opp_off` among teams in the same conference, higher is better. |
 #'    |pts_per_drive_off_conf_pct              |double   |Percentile (0-100) of `pts_per_drive_off` among teams in the same conference, higher is better. |
@@ -2927,7 +2927,7 @@ NULL
 #'    |pts_per_opp_margin_conf_pct             |double   |Percentile (0-100) of `pts_per_opp_margin` among teams in the same conference, higher is better. |
 #'    |pts_per_drive_margin_conf_pct           |double   |Percentile (0-100) of `pts_per_drive_margin` among teams in the same conference, higher is better. |
 #'    |drive_start_ep_margin_conf_pct          |double   |Percentile (0-100) of the margin in average expected points (EP) at the first snap of a drive, over the drives the side owned (offense minus defense allowed) among teams in the same conference, higher is better. |
-#'    |start_position_margin_conf_pct          |double   |Percentile (0-100) of the margin in average drive start position, measured in yards from the opponent goal line (offense minus defense allowed) among teams in the same conference, higher is better. |
+#'    |start_position_margin_conf_pct          |double   |Percentile (0-100) of `start_position_margin` (own average start minus the opponents', in yards from each team's own goal line) among teams in the same conference, higher is better. |
 #'    |playsgame_off_pass_conf_pct             |double   |Percentile (0-100) of plays run per game on pass plays with the team on offense among teams in the same conference, higher is better. |
 #'    |TEPA_off_pass_conf_pct                  |double   |Percentile (0-100) of total EPA summed over every play on pass plays with the team on offense among teams in the same conference, higher is better. |
 #'    |EPAgame_off_pass_conf_pct               |double   |Percentile (0-100) of EPA per game (total EPA divided by games) on pass plays with the team on offense among teams in the same conference, higher is better. |
@@ -3342,17 +3342,17 @@ NULL
 #'    |def_pos_team_id        |integer  |ESPN team id of the team on defense. Present for every season 2004+. |
 #'    |def_pos_team           |character|Display name of the team on defense (e.g. 'Ohio State Buckeyes'). Held an ESPN team id until the 2026-08 republish; the id now lives in def_pos_team_id. |
 #'    |player_name            |character|Display name of the defender. |
-#'    |sacks                  |double   |Sacks recorded by the defender. Available from 2005 on; NA for 2004. |
-#'    |sacks_yards            |double   |Yards lost by the offense on the defender's sacks. Available from 2005 on; NA for 2004. |
+#'    |sacks                  |double   |Sacks recorded by the defender. From 2005: the 2004 file has no such column. |
+#'    |sacks_yards            |double   |Yards lost by the offense on the defender's sacks. From 2005: the 2004 file has no such column. |
 #'    |fumble_recoveries      |integer  |Fumbles recovered by the defender. Available for every season 2004+. |
 #'    |fumble_recoveries_yards|integer  |Yards returned on the defender's fumble recoveries. Available for every season 2004+. |
 #'    |game_id                |integer  |ESPN game identifier. |
 #'    |season                 |integer  |Season (4-digit year). |
 #'    |week                   |integer  |Game week of the season. |
-#'    |pass_breakups          |integer  |Passes broken up by the defender. Available from 2005 on; NA for 2004. |
+#'    |pass_breakups          |integer  |Passes broken up by the defender. From 2005: the 2004 file has no such column. |
 #'    |interceptions          |integer  |Passes intercepted by the defender. Available from 2014 on; NA for 2004-2013, which ESPN ships without interception statistics in this block. |
 #'    |interceptions_yards    |integer  |Yards returned on the defender's interceptions. Available from 2014 on; NA for 2004-2013. |
-#'    |forced_fumbles         |integer  |Fumbles forced by the defender. Available from 2005 on; NA for 2004, which ESPN ships with only the fumble-recovery statistics. |
+#'    |forced_fumbles         |integer  |Fumbles forced by the defender. From 2005: the 2004 file has no such column. |
 #'
 #' @examples
 #' \donttest{
@@ -3486,6 +3486,8 @@ NULL
 #'   Loads season-level advanced passing stats -- one row per qualifying
 #'   passer with EPA, CPOE, air-yards, and pressure splits. Published to the
 #'   `espn_cfb_adv_passing` release tag on the sportsdataverse-data repo.
+#'   The air-yards columns are empty in most seasons before 2025; loaded without a
+#'   season that has values, they come back as logical `NA`.
 #' @param seasons A vector of 4-digit years associated with given college football seasons. Published coverage runs 2004 through the most recent season. Pass `seasons = TRUE` for every published season. (Min: 2004)
 #' @param ... Additional arguments passed to an underlying function that
 #'   writes the season data into a database.
@@ -3518,7 +3520,7 @@ NULL
 #'    |xCompPct          |double   |Expected completion rate on a 0-to-1 scale: xComp divided by Att (sacks excluded). 0 when Att is 0. |
 #'    |CPOE              |double   |Completion rate over expected: CompPct minus xCompPct, both over the passer's attempts (sacks excluded), as a 0-to-1 difference. |
 #'    |AirYds            |integer  |Air yards: distance past the line of scrimmage the ball traveled in the air, summed over the passer's attempts. In practice from 2025. |
-#'    |aDOT              |double   |Average depth of target: mean air yards per attempt. In practice from 2025. |
+#'    |aDOT              |double   |Average depth of target: mean air yards of the attempts whose text gives a spot, which can be fewer than `Att`. In practice from 2025. |
 #'    |CompAirYds        |integer  |Air yards on completed passes only. In practice from 2025. |
 #'    |YAC               |integer  |Yards after the catch. In practice from 2025. |
 #'    |AirYdsPct         |double   |Rate published alongside `AirYds`. Despite the name it is not a 0-100 percentage and not `AirYds` over `Yds`. In practice from 2025. |
@@ -3590,6 +3592,8 @@ NULL
 #'   receiver with target share, EPA per target, and YAC splits. Published
 #'   to
 #'   the `espn_cfb_adv_receiving` release tag on the sportsdataverse-data repo.
+#'   The air-yards columns are empty in most seasons before 2025; loaded without a
+#'   season that has values, they come back as logical `NA`.
 #' @param seasons A vector of 4-digit years associated with given college football seasons. Published coverage runs 2004 through the most recent season. Pass `seasons = TRUE` for every published season. (Min: 2004)
 #' @param ... Additional arguments passed to an underlying function that
 #'   writes the season data into a database.
@@ -3618,7 +3622,7 @@ NULL
 #'    |Fum                 |integer  |Count of the receiver's targeted pass plays whose text mentions a fumble; it is a play-level flag, not a fumble charged to this player. |
 #'    |Fum_Lost            |integer  |Count of the receiver's targeted plays on which a fumble was lost to the opponent. |
 #'    |AirYds              |integer  |Air yards: distance past the line of scrimmage the ball traveled in the air, summed over the receiver's targets. In practice from 2025. |
-#'    |aDOT                |double   |Average depth of target: mean air yards per target. In practice from 2025. |
+#'    |aDOT                |double   |Average depth of target: mean air yards of the targets whose text gives a spot, which can be fewer than `Tar`. In practice from 2025. |
 #'    |CompAirYds          |integer  |Air yards on completed passes only. In practice from 2025. |
 #'    |YAC                 |integer  |Yards after the catch. In practice from 2025. |
 #'    |AirYdsPct           |double   |Rate published alongside `AirYds`. Despite the name it is not a 0-100 percentage and not `AirYds` over `Yds`. In practice from 2025. |
@@ -4035,7 +4039,7 @@ NULL
 #'    |pass_yards                        |double   |Total yards the team gained on pass plays. |
 #'    |yards_per_pass                    |double   |Receiving yards per dropback, with a sack counted as a play of 0 yards. |
 #'    |sack_yards                        |double   |Sack yardage on the team's pass plays: the sum of yds_sacked, 0 or negative. passes and yards_per_pass already include sacks, each as 0 yards. |
-#'    |yards_per_dropback                |double   |Net yards per pass play: pass_yards_net / passes, sacks taken off the yards. |
+#'    |yards_per_dropback                |double   |Net yards per pass play: (pass_yards + sack_yards) / passes, where sack_yards is negative. |
 #'    |passing_first_downs_created       |integer  |Number of first downs created on pass plays. |
 #'    |passing_first_downs_created_rate  |double   |Share of pass plays that created a first down. |
 #'    |EPA_passing_overall               |double   |Total EPA on pass plays. |
@@ -4203,7 +4207,7 @@ NULL
 #'    |pass_yards                        |double   |Total yards the team gained on pass plays. |
 #'    |yards_per_pass                    |double   |Receiving yards per dropback, with a sack counted as a play of 0 yards. |
 #'    |sack_yards                        |double   |Sack yardage on the team's pass plays: the sum of yds_sacked, 0 or negative. passes and yards_per_pass already include sacks, each as 0 yards. |
-#'    |yards_per_dropback                |double   |Net yards per pass play: pass_yards_net / passes, sacks taken off the yards. |
+#'    |yards_per_dropback                |double   |Net yards per pass play: (pass_yards + sack_yards) / passes, where sack_yards is negative. |
 #'    |passing_first_downs_created       |integer  |Number of first downs created on pass plays. |
 #'    |passing_first_downs_created_rate  |double   |Share of pass plays that created a first down. |
 #'    |EPA_passing_overall               |double   |Total EPA on pass plays. |

@@ -29,14 +29,12 @@ season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.
 
 In the percentile columns (\verb{_pct}, \verb{_pos_pct}) higher is always better,
-also where a low value is good; the best of n players scores 100 * n / (n
-\itemize{
-\item 1), less in a tie. \verb{_pos_pct} compares players of the same
+also where a low value is good; the best of n players scores
+\code{100 * n / (n + 1)}, less in a tie. \verb{_pos_pct} compares players of the same
 \code{position_group}, from 2014, and is NA where fewer than 10 of them
 qualify. An \verb{_n} column is 0 where its value is NA. The per-target columns
 are NA before 2012 and in 2021-2024, when too many incompletions name no
-receiver.
-}\tabular{lll}{
+receiver.\tabular{lll}{
    col_name \tab types \tab description \cr
    team_id \tab integer \tab ESPN team id. \cr
    pos_team \tab character \tab Name of the team the row describes. \cr
@@ -76,7 +74,7 @@ receiver.
    targets_rank \tab double \tab Ordinal rank of the player's targets among qualifying players that season; ties share a fractional rank. \cr
    catchpct_rank \tab double \tab Season rank of catchpct with the best catch rate first, computed only for receivers clearing the leaderboard minimum of 1.875 targets per team game and using averaged ranks for ties. \cr
    yards_rank \tab double \tab National rank of the team's total yards, where 1 is best. \cr
-   passing_td_rank \tab double \tab Ordinal rank of the player's passing touchdowns among qualifying players that season; ties share a fractional rank. \cr
+   passing_td_rank \tab double \tab Ordinal rank of the player's receiving touchdowns among qualifying players that season; ties share a fractional rank. \cr
    fumbles_rank \tab double \tab Ordinal rank of the player's fumbles among qualifying players that season; ties share a fractional rank. From 2005. \cr
    yardsplay_rank \tab double \tab National rank of the team's yards per play, where 1 is best. \cr
    yardsgame_rank \tab double \tab National rank of the team's yards per game, where 1 is best. \cr
@@ -89,7 +87,7 @@ receiver.
    targets_pct \tab double \tab Percentile position (0-100) of the player's targets among qualifying players that season. \cr
    catchpct_pct \tab double \tab Percentile position (0-100) of the player's catch rate among qualifying players that season. From 2012 without 2021-2024. \cr
    yards_pct \tab double \tab Percentile position (0-100) of the player's yards among qualifying players that season. \cr
-   passing_td_pct \tab double \tab Percentile position (0-100) of the player's passing touchdowns among qualifying players that season. \cr
+   passing_td_pct \tab double \tab Percentile position (0-100) of the player's receiving touchdowns among qualifying players that season. \cr
    fumbles_pct \tab double \tab Percentile position (0-100) of the player's fumbles among qualifying players that season. From 2005. \cr
    yardsplay_pct \tab double \tab Percentile position (0-100) of the player's yards per play among qualifying players that season. From 2012 without 2021-2024. \cr
    yardsgame_pct \tab double \tab Percentile position (0-100) of the player's yards per game among qualifying players that season. \cr

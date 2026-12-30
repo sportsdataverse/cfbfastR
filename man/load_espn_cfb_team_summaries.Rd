@@ -38,7 +38,7 @@ season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.
 
 In the percentile columns (\verb{_conf_pct}) higher is always better, also
-where a low value is good; the best of n teams scores 100 * n / (n + 1),
+where a low value is good; the best of n teams scores \code{100 * n / (n + 1)},
 less in a tie. They are NA for an independent and where fewer than 5 teams
 of the conference have the value. A \verb{_rank} is NA (unranked, not last) when
 its value is, or when all teams have the same value. An \verb{_n} column is NA
@@ -693,7 +693,7 @@ when the team has no plays in that split.\tabular{lll}{
    yardsplay_margin_conf_pct \tab double \tab Percentile (0-100) of the margin in yards gained per play (an interception counts as 0 yards) (offense minus defense allowed) among teams in the same conference, higher is better. \cr
    explosive_margin_conf_pct \tab double \tab Percentile (0-100) of the margin in explosive-play rate: the share of plays carrying the explosive flag (offense minus defense allowed) among teams in the same conference, higher is better. \cr
    turnover_margin_conf_pct \tab double \tab Percentile (0-100) of \code{turnover_margin} among teams in the same conference, higher is better. \cr
-   havoc_margin_conf_pct \tab double \tab Percentile (0-100) of the margin in havoc rate: the share of plays carrying the defensive-disruption flag (offense minus defense allowed) among teams in the same conference, higher is better. \cr
+   havoc_margin_conf_pct \tab double \tab Percentile (0-100) of \code{havoc_margin} (the rate the defense created minus the rate the offense allowed) among teams in the same conference, higher is better. \cr
    available_yards_pct_off_conf_pct \tab double \tab Percentile (0-100) of \code{available_yards_pct_off} among teams in the same conference, higher is better. \cr
    pts_per_opp_off_conf_pct \tab double \tab Percentile (0-100) of \code{pts_per_opp_off} among teams in the same conference, higher is better. \cr
    pts_per_drive_off_conf_pct \tab double \tab Percentile (0-100) of \code{pts_per_drive_off} among teams in the same conference, higher is better. \cr
@@ -710,7 +710,7 @@ when the team has no plays in that split.\tabular{lll}{
    pts_per_opp_margin_conf_pct \tab double \tab Percentile (0-100) of \code{pts_per_opp_margin} among teams in the same conference, higher is better. \cr
    pts_per_drive_margin_conf_pct \tab double \tab Percentile (0-100) of \code{pts_per_drive_margin} among teams in the same conference, higher is better. \cr
    drive_start_ep_margin_conf_pct \tab double \tab Percentile (0-100) of the margin in average expected points (EP) at the first snap of a drive, over the drives the side owned (offense minus defense allowed) among teams in the same conference, higher is better. \cr
-   start_position_margin_conf_pct \tab double \tab Percentile (0-100) of the margin in average drive start position, measured in yards from the opponent goal line (offense minus defense allowed) among teams in the same conference, higher is better. \cr
+   start_position_margin_conf_pct \tab double \tab Percentile (0-100) of \code{start_position_margin} (own average start minus the opponents', in yards from each team's own goal line) among teams in the same conference, higher is better. \cr
    playsgame_off_pass_conf_pct \tab double \tab Percentile (0-100) of plays run per game on pass plays with the team on offense among teams in the same conference, higher is better. \cr
    TEPA_off_pass_conf_pct \tab double \tab Percentile (0-100) of total EPA summed over every play on pass plays with the team on offense among teams in the same conference, higher is better. \cr
    EPAgame_off_pass_conf_pct \tab double \tab Percentile (0-100) of EPA per game (total EPA divided by games) on pass plays with the team on offense among teams in the same conference, higher is better. \cr

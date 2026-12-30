@@ -43,7 +43,7 @@ default load skips the current season until its file is published.\tabular{lll}{
    Fum \tab integer \tab Count of the receiver's targeted pass plays whose text mentions a fumble; it is a play-level flag, not a fumble charged to this player. \cr
    Fum_Lost \tab integer \tab Count of the receiver's targeted plays on which a fumble was lost to the opponent. \cr
    AirYds \tab integer \tab Air yards: distance past the line of scrimmage the ball traveled in the air, summed over the receiver's targets. In practice from 2025. \cr
-   aDOT \tab double \tab Average depth of target: mean air yards per target. In practice from 2025. \cr
+   aDOT \tab double \tab Average depth of target: mean air yards of the targets whose text gives a spot, which can be fewer than \code{Tar}. In practice from 2025. \cr
    CompAirYds \tab integer \tab Air yards on completed passes only. In practice from 2025. \cr
    YAC \tab integer \tab Yards after the catch. In practice from 2025. \cr
    AirYdsPct \tab double \tab Rate published alongside \code{AirYds}. Despite the name it is not a 0-100 percentage and not \code{AirYds} over \code{Yds}. In practice from 2025. \cr
@@ -57,6 +57,8 @@ Loads season-level advanced receiving stats -- one row per qualifying
 receiver with target share, EPA per target, and YAC splits. Published
 to
 the \code{espn_cfb_adv_receiving} release tag on the sportsdataverse-data repo.
+The air-yards columns are empty in most seasons before 2025; loaded without a
+season that has values, they come back as logical \code{NA}.
 }
 \examples{
 \donttest{

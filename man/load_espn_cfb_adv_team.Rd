@@ -64,7 +64,7 @@ default load skips the current season until its file is published.\tabular{lll}{
    pass_yards \tab double \tab Total yards the team gained on pass plays. \cr
    yards_per_pass \tab double \tab Receiving yards per dropback, with a sack counted as a play of 0 yards. \cr
    sack_yards \tab double \tab Sack yardage on the team's pass plays: the sum of yds_sacked, 0 or negative. passes and yards_per_pass already include sacks, each as 0 yards. \cr
-   yards_per_dropback \tab double \tab Net yards per pass play: pass_yards_net / passes, sacks taken off the yards. \cr
+   yards_per_dropback \tab double \tab Net yards per pass play: (pass_yards + sack_yards) / passes, where sack_yards is negative. \cr
    passing_first_downs_created \tab integer \tab Number of first downs created on pass plays. \cr
    passing_first_downs_created_rate \tab double \tab Share of pass plays that created a first down. \cr
    EPA_passing_overall \tab double \tab Total EPA on pass plays. \cr

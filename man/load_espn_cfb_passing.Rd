@@ -29,12 +29,10 @@ season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.
 
 In the percentile columns (\verb{_pct}, \verb{_pos_pct}) higher is always better,
-also where a low value is good; the best of n players scores 100 * n / (n
-\itemize{
-\item 1), less in a tie. \verb{_pos_pct} compares players of the same
+also where a low value is good; the best of n players scores
+\code{100 * n / (n + 1)}, less in a tie. \verb{_pos_pct} compares players of the same
 \code{position_group}, from 2014, and is NA where fewer than 10 of them
-qualify. An \verb{_n} column is 0 where its value is NA.
-}\tabular{lll}{
+qualify. An \verb{_n} column is 0 where its value is NA.\tabular{lll}{
    col_name \tab types \tab description \cr
    team_id \tab integer \tab ESPN team id. \cr
    pos_team \tab character \tab Name of the team the row describes. \cr
