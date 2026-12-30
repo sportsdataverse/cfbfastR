@@ -53,7 +53,9 @@ test_that("the field-goal model is the one the oracle was scored with", {
 
 test_that("the punt table is the one the oracle was scored with", {
   skip_if_no_models()
-  punt_file <- .cfb_model_file("punt_distribution.parquet") # refetched here if the cached copy is a day old
+  .cfb_punt_distribution() # what scoring reads, refetched here if the cached copy is a day old
+  withr::local_options(cfbfastR.cache_duration = Inf) # so the file hashed is the one just loaded
+  punt_file <- .cfb_model_file("punt_distribution.parquet")
   testthat::skip_if(is.null(punt_file), "punt table unavailable")
   expect_identical(unname(tools::md5sum(punt_file)), oracle_punt_md5)
 })
