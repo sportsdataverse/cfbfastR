@@ -228,7 +228,6 @@ cannot read. CRAN 3.0.0 is not affected.
   - [What Is EPA in College Football? Expected Points Added Explained (Part IV)](https://cfbfastR.sportsdataverse.org/articles/college-football-expected-points-model-fundamentals-part-iv.html)
   - [Win Probability in College Football: wp, WPA and vegas_wp (Part V)](https://cfbfastR.sportsdataverse.org/articles/college-football-expected-points-model-fundamentals-part-v.html)
   - [CPOE, xpass, Field Goals and Fourth Downs: The Derived Models (Part VI)](https://cfbfastR.sportsdataverse.org/articles/college-football-expected-points-model-fundamentals-part-vi.html)
-  - [Team Ratings: Opponent-Adjusted EPA, Week by Week](https://cfbfastR.sportsdataverse.org/articles/college-football-team-ratings-model.html)
   - [Simulating a College Football Season with cfbseedR](https://cfbfastR.sportsdataverse.org/articles/cfbseedR-season-simulation.html)
   - [Making Animated Win Probability Charts with cfbfastR](https://cfbfastR.sportsdataverse.org/articles/animated-wp-plotting.html)
   - [Creating Fourth Down Tendency Plots Using cfbfastR](https://cfbfastR.sportsdataverse.org/articles/fourth-down-plot-tutorial.html)
