@@ -17,6 +17,16 @@ outputs from the two releases.
   of the two teams, so that team had one too few left until the half ended,
   which win probability reads. This is sportsdataverse-py's rule.
 
+## Running scores and touchback spots
+
+* The play-by-play engine takes the feed's errors out of the running score before
+  it reads a margin, as sportsdataverse-py does. ESPN's score is wrong for a row or
+  two in many games (a jump to a later score, points booked twice, a drop), and the
+  margins, `pos_score_pts`, EPA and WPA followed it: 142 plays of 2025 were worth
+  more than 8 points. 64 are left, where the feed lacks the plays that scored.
+* The fourth-down and two-point decisions kick off to the season's touchback spot:
+  the 20 through 2011 and the 25 from 2012. They used the 25 in every season.
+
 ## Fumbles, returned punts and wiped-out plays as in sportsdataverse-py
 
 Checked against `sportsdataverse-py` on 412 games of 2014 to 2026 (73,959 plays):

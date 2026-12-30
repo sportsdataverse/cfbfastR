@@ -867,6 +867,15 @@ validate_reqs <- function(...){
   if (.kickoff_2012_rules(season)) 75 else 80
 }
 
+#' `.kickoff_touchback_ytg()` for a season per row
+#' @keywords internal
+#' @noRd
+.kickoff_touchback_ytg_by_row <- function(season) {
+  if (is.null(season)) return(75)
+  season <- suppressWarnings(as.numeric(season))
+  ifelse(is.na(season) | season >= .KICKOFF_2012_RULES_FROM, 75, 80)
+}
+
 # First season a fair catch of a kickoff is a touchback (internal
 # rules notes). Python twin:
 # `CFB_KICKOFF_FAIR_CATCH_TOUCHBACK_FROM` in sdv-py `cfb/model_vars.py`.
