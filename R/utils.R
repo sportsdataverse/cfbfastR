@@ -377,6 +377,21 @@ ids_to_character <- function(df, cols) {
   }
   df
 }
+# Ids a release stores as text in some seasons and as integers in the rest. A
+# column with a value that is not a whole number in integer range stays text.
+ids_to_integer <- function(df, cols) {
+  for (col in intersect(cols, names(df))) {
+    x <- df[[col]]
+    if (!is.character(x)) next
+    value <- suppressWarnings(as.integer(x))
+    if (!identical(is.na(value), is.na(x)) || !all(grepl("^-?[0-9]+$", x[!is.na(x)]))) {
+      cli::cli_warn("{.field {col}} holds values that are not whole numbers and stays text.")
+      next
+    }
+    data.table::set(df, j = col, value = value)
+  }
+  df
+}
 # read rds that has been pre-fetched
 read_raw_rds <- function(raw) {
   con <- gzcon(rawConnection(raw))

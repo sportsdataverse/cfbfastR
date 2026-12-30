@@ -49,6 +49,16 @@ types differ (100 did).
 * `espn_cfb_player_stats()`, `espn_cfb_team_stats()` and `create_qbr()` now
   describe all 642 of the columns they list, with a note that ESPN returns 0 for
   statistics it does not track.
+* The column table of `load_espn_cfb_pbp()` matches the rebuilt 2004-2026 files:
+  172 columns are new to it (penalty enforcement, tacklers, two-point tries,
+  players' jerseys and positions, series, tempo and more), eight that no file has
+  are gone, and the types are the ones R reads. `pos_team` and `def_pos_team` are team names, not integers.
+  The table says from which season a column has values.
+* The tables of 17 more `load_espn_cfb_*()` loaders match their files too: 635
+  columns added, five removed and 26 types corrected.
+* `load_espn_cfb_pbp()` returns `sequenceNumber`, `start.team.id` and
+  `end.team.id` as integers in every season. Some files hold them as text, so the
+  type depended on the seasons loaded.
 
 ## Fumblers, kickoff spots and overtime timeouts as in sportsdataverse-py
 
@@ -58,7 +68,7 @@ types differ (100 did).
   fumbled", and is `NA` where the text names only a team, a yard line, the
   player who returned or recovered the ball, or a fumble a review overturned.
   ESPN's own placeholder "TEAM" ("TEAM fumbled") stays as it is.
-* A fumbler with a particle in his surname keeps it: "Jayden de Laura fumbled"
+* A fumbler keeps the particle of a compound surname: "Jayden de Laura fumbled"
   gives "Jayden de Laura", where it gave "Laura" or no name. The same holds for
   "de la", "del", "van" and "von".
 * `fumble_recovered_player_name` stops where ESPN's text starts to tell the pass
@@ -299,7 +309,7 @@ types differ (100 did).
   help page. Each page links to one index page, `?family_espn_cfb`, which lists
   the whole family. The smaller families keep their "See also" lists.
 * `load_cfb_team_summaries_weekly()` is now documented on the
-  `?load_espn_cfb_team_summaries` page. The two loaders return the same 385
+  `?load_espn_cfb_team_summaries` page. The two loaders return the same 804
   columns (the weekly frame adds `through_week`), and the table is no longer
   printed twice.
 * `espn_cfb_game_drive_plays()` and `espn_cfb_game_play()` are now documented

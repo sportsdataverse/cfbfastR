@@ -71,10 +71,13 @@ default load skips the current season until its file is published.\tabular{lll}{
    EPA_explosive_rushing_rate \tab double \tab Explosive-play rate on rush plays, over ESPN's qualifying-play denominator. \cr
    EPA_non_explosive_rushing \tab double \tab Total EPA on rush plays with explosive plays excluded. \cr
    EPA_non_explosive_rushing_per_play \tab double \tab EPA per rush play with explosive plays excluded. \cr
+   rushing_attempts \tab integer \tab Team rushing attempts. \cr
+   rushing_yards \tab double \tab Team rushing yards. \cr
    passes \tab integer \tab Number of pass plays the team ran. \cr
    pass_yards \tab double \tab Total yards the team gained on pass plays. \cr
    yards_per_pass \tab double \tab Receiving yards per dropback, with a sack counted as a play of 0 yards. \cr
    sack_yards \tab double \tab Sack yardage on the team's pass plays: the sum of yds_sacked, 0 or negative. passes and yards_per_pass already include sacks, each as 0 yards. \cr
+   yards_per_dropback \tab double \tab Net yards per pass play: pass_yards_net / passes, sacks taken off the yards. \cr
    passing_first_downs_created \tab integer \tab Number of first downs created on pass plays. \cr
    passing_first_downs_created_rate \tab double \tab Share of pass plays that created a first down. \cr
    EPA_passing_overall \tab double \tab Total EPA on pass plays. \cr
@@ -119,6 +122,10 @@ default load skips the current season until its file is published.\tabular{lll}{
    line_yards_per_carry \tab double \tab Line yards per rushing attempt. \cr
    second_level_yards \tab double \tab Second-level yards -- rushing yardage earned just beyond the line of scrimmage. \cr
    open_field_yards \tab double \tab Open-field yards -- rushing yardage earned well downfield, past the second level. \cr
+   first_downs \tab integer \tab First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. The usage tables' \code{first_downs} counts only scrimmage plays that stood. \cr
+   passing_first_downs \tab integer \tab Part of \code{first_downs} gained by yards on pass plays, touchdowns included unless goal-to-go. \cr
+   rushing_first_downs \tab integer \tab Part of \code{first_downs} gained by yards on every play that is not a pass, touchdowns included unless goal-to-go. \cr
+   penalty_first_downs \tab integer \tab Part of \code{first_downs} awarded by a penalty on a play that did not gain the line itself. \cr
 }
 }
 \description{

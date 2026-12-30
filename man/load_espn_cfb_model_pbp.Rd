@@ -30,7 +30,7 @@ default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
    game_id \tab integer \tab ESPN game identifier. \cr
    id \tab character \tab ESPN play id. \cr
-   sequenceNumber \tab character \tab ESPN's sequence number for the play, a large integer used to order plays within a game. \cr
+   sequenceNumber \tab integer \tab ESPN's sequence number for the play, a large integer used to order plays within a game. \cr
    game_play_number \tab integer \tab Sequential play number within the game (excludes timeouts/end markers). \cr
    drive.id \tab character \tab ESPN's drive identifier, formed as the game id followed by the drive's sequence number within that game. \cr
    season \tab integer \tab Season (4-digit year). \cr
@@ -58,6 +58,11 @@ default load skips the current season until its file is published.\tabular{lll}{
    scoring_play \tab logical \tab TRUE if the play resulted in a score. \cr
    statYardage \tab integer \tab Yards gained on the play as ESPN reports it, negative on plays that lost yardage. \cr
    passer_player_name \tab character \tab Display name of the passer -- the FIRST participant in that role on the play. \cr
+   passer_player_id \tab integer \tab ESPN athlete id of the passer (the first participant in that role). From ESPN's participants from 2014; earlier, the name is read from the play text and the id matched on the game roster (NA when unmatched). \cr
+   rusher_player_name \tab character \tab Display name of the ball carrier on a rush (the first participant in that role). From ESPN's participants from 2014; earlier, the name is read from the play text and the id matched on the game roster (NA when unmatched). \cr
+   rusher_player_id \tab integer \tab ESPN athlete id of the ball carrier on a rush (the first participant in that role). From ESPN's participants from 2014; earlier, the name is read from the play text and the id matched on the game roster (NA when unmatched). \cr
+   receiver_player_name \tab character \tab Display name of the targeted receiver (the first participant in that role). From ESPN's participants from 2014; earlier, the name is read from the play text and the id matched on the game roster (NA when unmatched). \cr
+   receiver_player_id \tab integer \tab ESPN athlete id of the targeted receiver (the first participant in that role). From ESPN's participants from 2014; earlier, the name is read from the play text and the id matched on the game roster (NA when unmatched). \cr
    ep_before \tab double \tab Expected points before the play. \cr
    ep_after \tab double \tab Expected points after the play. \cr
    epa \tab double \tab Expected points added on the play (\code{ep_after} minus \code{ep_before}). \cr

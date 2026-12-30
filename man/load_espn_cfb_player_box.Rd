@@ -28,12 +28,7 @@ to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
 default load skips the current season until its file is published.\tabular{lll}{
    col_name \tab types \tab description \cr
-   stat_1 \tab character \tab First value of ESPN's raw athlete stats array, written only when the category's key list does not line up with the stats list; on those rows the named per-category columns are all null. \cr
-   stat_2 \tab character \tab Second value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. \cr
-   stat_3 \tab character \tab Third value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. \cr
-   stat_4 \tab character \tab Fourth value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. \cr
-   stat_5 \tab character \tab Fifth value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. \cr
-   category \tab character \tab ESPN box-score category of the row, such as passing, rushing, receiving, defensive or fumbles. Columns of other categories are null. \cr
+   category \tab character \tab ESPN box-score category of the row, such as passing, rushing, receiving, defensive or fumbles. Columns of other categories are NA. \cr
    athlete_id \tab integer \tab ESPN athlete id. \cr
    athlete_name \tab character \tab Full name of the player. \cr
    jersey \tab character \tab Jersey number. \cr
@@ -43,7 +38,7 @@ default load skips the current season until its file is published.\tabular{lll}{
    yardsPerRushAttempt \tab character \tab Yards gained per rushing attempt. \cr
    rushingTouchdowns \tab character \tab Rushing touchdowns. \cr
    longRushing \tab character \tab Longest rush of the game, in yards. \cr
-   receptions \tab character \tab Passes caught by the player in the game; null outside the \code{receiving} category. \cr
+   receptions \tab character \tab Passes caught by the player in the game; NA outside the \code{receiving} category. \cr
    receivingYards \tab character \tab Receiving yards gained. \cr
    yardsPerReception \tab character \tab Yards gained per reception. \cr
    receivingTouchdowns \tab character \tab Receiving touchdowns. \cr

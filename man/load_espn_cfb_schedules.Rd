@@ -41,12 +41,12 @@ default load skips the current season until its file is published.\tabular{lll}{
    away_team \tab character \tab Full name of the away team as ESPN spells it. \cr
    home_abbreviation \tab character \tab ESPN abbreviation of the home team, such as "OSU". Not unique across college football. \cr
    away_abbreviation \tab character \tab ESPN abbreviation of the away team. Not unique across college football. \cr
-   home_score \tab character \tab Final score of the home team. \cr
-   away_score \tab character \tab Final score of the away team. \cr
-   home_winner \tab logical \tab TRUE when the home team won; null when the game was not completed. \cr
-   away_winner \tab logical \tab TRUE when the away team won; null when the game was not completed. \cr
+   home_score \tab integer \tab Final score of the home team. \cr
+   away_score \tab integer \tab Final score of the away team. \cr
+   home_winner \tab logical \tab TRUE when the home team won; NA when the game was not completed. \cr
+   away_winner \tab logical \tab TRUE when the away team won; NA when the game was not completed. \cr
    venue \tab character \tab Name of the stadium as ESPN spelled it that season; join on \code{venue_id}, since names change. \cr
-   attendance \tab character \tab Announced attendance; null when none was reported. \cr
+   attendance \tab integer \tab Announced attendance; NA when none was reported. \cr
    status \tab character \tab ESPN game status, such as "STATUS_FINAL", "STATUS_SCHEDULED", "STATUS_POSTPONED" or "STATUS_CANCELED". \cr
 }
 }

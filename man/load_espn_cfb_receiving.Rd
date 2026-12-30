@@ -26,7 +26,17 @@ Returns a \code{cfbfastR_data} tibble.
 When both \code{dbConnection} and \code{tablename} are supplied, the rows are appended
 to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
-default load skips the current season until its file is published.\tabular{lll}{
+default load skips the current season until its file is published.
+
+In the percentile columns (\verb{_pct}, \verb{_pos_pct}) higher is always better,
+also where a low value is good; the best of n players scores 100 * n / (n
+\itemize{
+\item 1), less in a tie. \verb{_pos_pct} compares players of the same
+\code{position_group}, from 2014, and is NA where fewer than 10 of them
+qualify. An \verb{_n} column is 0 where its value is NA. The per-target columns
+are NA before 2012 and in 2021-2024, when too many incompletions name no
+receiver.
+}\tabular{lll}{
    col_name \tab types \tab description \cr
    team_id \tab integer \tab ESPN team id. \cr
    pos_team \tab character \tab Name of the team the row describes. \cr
@@ -39,27 +49,73 @@ default load skips the current season until its file is published.\tabular{lll}{
    games \tab integer \tab Number of games counted. \cr
    team_games \tab integer \tab Games the team played, used as the per-game denominator. \cr
    TEPA \tab double \tab Total EPA summed over every play. \cr
-   EPAplay \tab double \tab EPA per target. Null, with any _rank, _pct and _pos_pct, in seasons where more than 30\% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. \cr
+   EPAplay \tab double \tab EPA per target. NA, with any _rank, _pct and _pos_pct, in seasons where more than 30\% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. \cr
    yards \tab integer \tab Total receiving yards for the season. \cr
-   success \tab double \tab Success rate over the receiver's targets. Null, with any _rank, _pct and _pos_pct, in seasons where more than 30\% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. \cr
+   success \tab double \tab Success rate over the receiver's targets. NA, with any _rank, _pct and _pos_pct, in seasons where more than 30\% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. \cr
    comp \tab integer \tab Completed passes. \cr
    targets \tab integer \tab Attributed targets: passes ESPN charts to this receiver. An incompletion that names no receiver counts for nobody, so this undercounts real targets: 22-24\% of incompletions name no receiver in 2014-2020, 42-77\% in 2021-2024 and under 10\% from 2025. \cr
    passing_td \tab double \tab Receiving touchdowns. \cr
    fumbles \tab double \tab Count of the receiver's targeted pass plays across the season whose play text mentions a fumble by either team. \cr
    playsgame \tab double \tab Plays per game. \cr
    EPAgame \tab double \tab EPA generated per game. \cr
-   yardsplay \tab double \tab Yards per target. Null, with any _rank, _pct and _pos_pct, in seasons where more than 30\% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. \cr
+   yardsplay \tab double \tab Yards per target. NA, with any _rank, _pct and _pos_pct, in seasons where more than 30\% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. \cr
    yardsgame \tab double \tab Yards per game. \cr
-   catchpct \tab double \tab Catch rate on a 0-to-1 scale, receptions divided by targets for the season. Null, with any _rank, _pct and _pos_pct, in seasons where more than 30\% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. \cr
+   catchpct \tab double \tab Catch rate on a 0-to-1 scale, receptions divided by targets for the season. NA, with any _rank, _pct and _pos_pct, in seasons where more than 30\% of incompletions name no receiver (2021-2024): those throws drop out of every receiver's targets, so per-target rates would read high. \cr
+   yards_per_catch \tab double \tab Receiving yards per catch: yards / comp. NA for a player with targets and no catch (2,621 of 45,547 player-seasons, 2004-2026). Unlike \code{yardsplay} it does not use targets, so 2021-2024 have it too. \cr
+   dispersion_games \tab integer \tab Games with at least one target by the receiver: the sample the dispersion columns (\code{EPAplay_sd}, \code{EPAplay_p10}, \code{EPAplay_p90}, \code{boom_rate}, \code{bust_rate}) are computed over. Those five are NA below 3 games. \cr
+   EPAplay_sd \tab double \tab Population standard deviation (ddof=0) of the receiver's per-game EPA per play (a game's EPA summed over the receiver's targets, divided by those targets), across \code{dispersion_games}. NA below 3 games. From 2012 without 2021-2024. \cr
+   EPAplay_p10 \tab double \tab 10th percentile (the floor) of the receiver's per-game EPA per play (a game's EPA summed over the receiver's targets, divided by those targets), across \code{dispersion_games}; linear interpolation (R type 7). NA below 3 games. From 2012 without 2021-2024. \cr
+   EPAplay_p90 \tab double \tab 90th percentile (the ceiling) of the receiver's per-game EPA per play (a game's EPA summed over the receiver's targets, divided by those targets), across \code{dispersion_games}; linear interpolation (R type 7). NA below 3 games. From 2012 without 2021-2024. \cr
+   boom_rate \tab double \tab Share of \code{dispersion_games} in which the receiver's EPA per play was more than one \code{EPAplay_sd} ABOVE their own unweighted per-game mean (not the play-weighted \code{EPAplay}). Strict, so a player whose games are all equal is neither a boom nor a bust. NA below 3 games. From 2012 without 2021-2024. \cr
+   bust_rate \tab double \tab Share of \code{dispersion_games} in which the receiver's EPA per play was more than one \code{EPAplay_sd} BELOW their own unweighted per-game mean (not the play-weighted \code{EPAplay}). Strict, so a player whose games are all equal is neither a boom nor a bust. NA below 3 games. From 2012 without 2021-2024. \cr
    TEPA_rank \tab double \tab National rank of the team's total EPA summed over every play, where 1 is best. \cr
    EPAgame_rank \tab double \tab National rank of the team's EPA generated per game, where 1 is best. \cr
    EPAplay_rank \tab double \tab National rank of the team's EPA generated per play, where 1 is best. \cr
    success_rank \tab double \tab National rank of the team's success rate across the team plays, where 1 is best. \cr
+   comp_rank \tab double \tab Ordinal rank of the player's completions among qualifying players that season; ties share a fractional rank. \cr
+   targets_rank \tab double \tab Ordinal rank of the player's targets among qualifying players that season; ties share a fractional rank. \cr
    catchpct_rank \tab double \tab Season rank of catchpct with the best catch rate first, computed only for receivers clearing the leaderboard minimum of 1.875 targets per team game and using averaged ranks for ties. \cr
    yards_rank \tab double \tab National rank of the team's total yards, where 1 is best. \cr
+   passing_td_rank \tab double \tab Ordinal rank of the player's passing touchdowns among qualifying players that season; ties share a fractional rank. \cr
+   fumbles_rank \tab double \tab Ordinal rank of the player's fumbles among qualifying players that season; ties share a fractional rank. From 2005. \cr
    yardsplay_rank \tab double \tab National rank of the team's yards per play, where 1 is best. \cr
    yardsgame_rank \tab double \tab National rank of the team's yards per game, where 1 is best. \cr
-   fbs_class \tab character \tab Power/Group classification for the season: P4 or G6 from 2024 on, P5 or G5 through 2023, derived from conference membership. Null for teams outside FBS. \cr
+   boom_rate_rank \tab double \tab Rank of the receiver's boom rate (share of games more than one standard deviation above their own per-game EPA per play) among receivers clearing the leaderboard minimum of 1.875 targets per team game, 1 is best. From 2012 without 2021-2024. \cr
+   TEPA_pct \tab double \tab Percentile position (0-100) of the player's total EPA among qualifying players that season. \cr
+   EPAgame_pct \tab double \tab Percentile position (0-100) of the player's EPA per game among qualifying players that season. \cr
+   EPAplay_pct \tab double \tab Percentile position (0-100) of the player's EPA per play among qualifying players that season. From 2012 without 2021-2024. \cr
+   success_pct \tab double \tab Percentile position (0-100) of the player's success rate among qualifying players that season. From 2012 without 2021-2024. \cr
+   comp_pct \tab double \tab Percentile position (0-100) of the player's completions among qualifying players that season. \cr
+   targets_pct \tab double \tab Percentile position (0-100) of the player's targets among qualifying players that season. \cr
+   catchpct_pct \tab double \tab Percentile position (0-100) of the player's catch rate among qualifying players that season. From 2012 without 2021-2024. \cr
+   yards_pct \tab double \tab Percentile position (0-100) of the player's yards among qualifying players that season. \cr
+   passing_td_pct \tab double \tab Percentile position (0-100) of the player's passing touchdowns among qualifying players that season. \cr
+   fumbles_pct \tab double \tab Percentile position (0-100) of the player's fumbles among qualifying players that season. From 2005. \cr
+   yardsplay_pct \tab double \tab Percentile position (0-100) of the player's yards per play among qualifying players that season. From 2012 without 2021-2024. \cr
+   yardsgame_pct \tab double \tab Percentile position (0-100) of the player's yards per game among qualifying players that season. \cr
+   boom_rate_pct \tab double \tab Percentile (0-100) of boom rate (share of games more than one standard deviation above their own per-game EPA per play) among receivers clearing the leaderboard minimum of 1.875 targets per team game, higher is better. From 2012 without 2021-2024. \cr
+   EPAplay_n \tab integer \tab Sample size behind \code{EPAplay}: the number of targets the receiver's value is computed over. \cr
+   success_n \tab integer \tab Sample size behind success: the number of targets the receiver's value is computed over. \cr
+   yardsplay_n \tab integer \tab Sample size behind \code{yardsplay}: the number of targets the receiver's value is computed over. \cr
+   catchpct_n \tab integer \tab Sample size behind \code{catchpct}: the number of targets the receiver's value is computed over. \cr
+   EPAgame_n \tab integer \tab Sample size behind \code{EPAgame}: the number of games the receiver's value is computed over. \cr
+   yardsgame_n \tab integer \tab Sample size behind \code{yardsgame}: the number of games the receiver's value is computed over. \cr
+   playsgame_n \tab integer \tab Sample size behind \code{playsgame}: the number of games the receiver's value is computed over. \cr
+   fbs_class \tab character \tab Power/Group classification for the season: P4 or G6 from 2024 on, P5 or G5 through 2023, derived from conference membership. NA for teams outside FBS. \cr
+   position_group \tab character \tab Position group from the season's ESPN roster: QB; RB (RB and FB); WR; TE; other for any other listed position. NA when the player is not on the season roster, is listed without a position ('-'), or is listed under two different groups. The cohort of the _pos_pct columns. From 2014. \cr
+   TEPA_pos_pct \tab double \tab Percentile (0-100) of total EPA summed over every play among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   EPAgame_pos_pct \tab double \tab Percentile (0-100) of EPA generated per game among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   EPAplay_pos_pct \tab double \tab Percentile (0-100) of EPA generated per play among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014 without 2021-2024. \cr
+   success_pos_pct \tab double \tab Percentile (0-100) of success rate across their plays among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014 without 2021-2024. \cr
+   comp_pos_pct \tab double \tab Percentile (0-100) of completions among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   targets_pos_pct \tab double \tab Percentile (0-100) of targets among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   catchpct_pos_pct \tab double \tab Percentile (0-100) of catch rate among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014 without 2021-2024. \cr
+   yards_pos_pct \tab double \tab Percentile (0-100) of total yards among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   passing_td_pos_pct \tab double \tab Percentile (0-100) of passing touchdowns among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   fumbles_pos_pct \tab double \tab Percentile (0-100) of fumbles among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   yardsplay_pos_pct \tab double \tab Percentile (0-100) of yards per play among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014 without 2021-2024. \cr
+   yardsgame_pos_pct \tab double \tab Percentile (0-100) of yards per game among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   boom_rate_pos_pct \tab double \tab Percentile (0-100) of boom rate (share of games more than one standard deviation above their own per-game EPA per play) among receivers clearing the leaderboard minimum of 1.875 targets per team game in the same \code{position_group}, higher is better. From 2014 without 2021-2024. \cr
 }
 }
 \description{

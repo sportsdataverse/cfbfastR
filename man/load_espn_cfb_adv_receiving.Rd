@@ -42,6 +42,11 @@ default load skips the current season until its file is published.\tabular{lll}{
    SR \tab double \tab Success rate on the passer's plays. \cr
    Fum \tab integer \tab Count of the receiver's targeted pass plays whose text mentions a fumble; it is a play-level flag, not a fumble charged to this player. \cr
    Fum_Lost \tab integer \tab Count of the receiver's targeted plays on which a fumble was lost to the opponent. \cr
+   AirYds \tab integer \tab Air yards: distance past the line of scrimmage the ball traveled in the air, summed over the receiver's targets. In practice from 2025. \cr
+   aDOT \tab double \tab Average depth of target: mean air yards per target. In practice from 2025. \cr
+   CompAirYds \tab integer \tab Air yards on completed passes only. In practice from 2025. \cr
+   YAC \tab integer \tab Yards after the catch. In practice from 2025. \cr
+   AirYdsPct \tab double \tab Rate published alongside \code{AirYds}. Despite the name it is not a 0-100 percentage and not \code{AirYds} over \code{Yds}. In practice from 2025. \cr
    game_id \tab integer \tab ESPN game identifier. \cr
    season \tab integer \tab Season (4-digit year). \cr
    week \tab integer \tab Game week of the season. \cr

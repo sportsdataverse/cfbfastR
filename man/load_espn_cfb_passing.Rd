@@ -26,7 +26,15 @@ Returns a \code{cfbfastR_data} tibble.
 When both \code{dbConnection} and \code{tablename} are supplied, the rows are appended
 to that table and \code{NULL} is returned instead. In that mode, if a requested
 season's file cannot be read, the load stops and nothing is written; a
-default load skips the current season until its file is published.\tabular{lll}{
+default load skips the current season until its file is published.
+
+In the percentile columns (\verb{_pct}, \verb{_pos_pct}) higher is always better,
+also where a low value is good; the best of n players scores 100 * n / (n
+\itemize{
+\item 1), less in a tie. \verb{_pos_pct} compares players of the same
+\code{position_group}, from 2014, and is NA where fewer than 10 of them
+qualify. An \verb{_n} column is 0 where its value is NA.
+}\tabular{lll}{
    col_name \tab types \tab description \cr
    team_id \tab integer \tab ESPN team id. \cr
    pos_team \tab character \tab Name of the team the row describes. \cr
@@ -58,8 +66,15 @@ default load skips the current season until its file is published.\tabular{lll}{
    detmer \tab double \tab Detmer rating -- the composite passing-efficiency measure this pipeline publishes, named for the college passing-efficiency tradition. \cr
    detmergame \tab double \tab Detmer rating expressed per game. \cr
    dropbacks \tab double \tab Dropbacks taken by the passer. \cr
+   yards_per_att \tab double \tab Passing yards per throw: yards / (att + \code{pass_int}), since att leaves interceptions out. Sacks do not count as throws. NA for a passer with no throw (162 of 11,723 player-seasons, 2004-2026). \cr
    sack_adj_yards \tab double \tab Passing yards adjusted for sack yardage lost. \cr
    yardsdropback \tab double \tab Yards per dropback. \cr
+   dispersion_games \tab integer \tab Games with at least one dropback by the passer: the sample the dispersion columns (\code{EPAplay_sd}, \code{EPAplay_p10}, \code{EPAplay_p90}, \code{boom_rate}, \code{bust_rate}) are computed over. Those five are NA below 3 games. \cr
+   EPAplay_sd \tab double \tab Population standard deviation (ddof=0) of the passer's per-game EPA per play (a game's EPA summed over the passer's dropbacks, divided by those dropbacks), across \code{dispersion_games}. NA below 3 games. \cr
+   EPAplay_p10 \tab double \tab 10th percentile (the floor) of the passer's per-game EPA per play (a game's EPA summed over the passer's dropbacks, divided by those dropbacks), across \code{dispersion_games}; linear interpolation (R type 7). NA below 3 games. \cr
+   EPAplay_p90 \tab double \tab 90th percentile (the ceiling) of the passer's per-game EPA per play (a game's EPA summed over the passer's dropbacks, divided by those dropbacks), across \code{dispersion_games}; linear interpolation (R type 7). NA below 3 games. \cr
+   boom_rate \tab double \tab Share of \code{dispersion_games} in which the passer's EPA per play was more than one \code{EPAplay_sd} ABOVE their own unweighted per-game mean (not the play-weighted \code{EPAplay}). Strict, so a player whose games are all equal is neither a boom nor a bust. NA below 3 games. \cr
+   bust_rate \tab double \tab Share of \code{dispersion_games} in which the passer's EPA per play was more than one \code{EPAplay_sd} BELOW their own unweighted per-game mean (not the play-weighted \code{EPAplay}). Strict, so a player whose games are all equal is neither a boom nor a bust. NA below 3 games. \cr
    TEPA_rank \tab double \tab National rank of the team's total EPA summed over every play, where 1 is best. \cr
    EPAgame_rank \tab double \tab National rank of the team's EPA generated per game, where 1 is best. \cr
    EPAplay_rank \tab double \tab National rank of the team's EPA generated per play, where 1 is best. \cr
@@ -72,7 +87,54 @@ default load skips the current season until its file is published.\tabular{lll}{
    yardsdropback_rank \tab double \tab National rank of the team's yards per dropback, where 1 is best. \cr
    detmer_rank \tab double \tab National rank of the team's detmer rating -- the composite passing-efficiency measure this pipeline publishes, named for the college passing-efficiency tradition, where 1 is best. \cr
    detmergame_rank \tab double \tab National rank of the team's detmer rating expressed per game, where 1 is best. \cr
-   fbs_class \tab character \tab Power/Group classification for the season: P4 or G6 from 2024 on, P5 or G5 through 2023, derived from conference membership. Null for teams outside FBS. \cr
+   passing_td_rank \tab double \tab Ordinal rank of the player's passing touchdowns among qualifying players that season; ties share a fractional rank. \cr
+   pass_int_rank \tab double \tab Ordinal rank of the player's interceptions thrown among qualifying players that season; ties share a fractional rank. \cr
+   sacked_rank \tab double \tab Ordinal rank of the player's times sacked among qualifying players that season; ties share a fractional rank. \cr
+   boom_rate_rank \tab double \tab Rank of the passer's boom rate (share of games more than one standard deviation above their own per-game EPA per play) among passers clearing the leaderboard minimum of 14 dropbacks per team game, 1 is best. \cr
+   TEPA_pct \tab double \tab Percentile position (0-100) of the player's total EPA among qualifying players that season. \cr
+   EPAgame_pct \tab double \tab Percentile position (0-100) of the player's EPA per game among qualifying players that season. \cr
+   EPAplay_pct \tab double \tab Percentile position (0-100) of the player's EPA per play among qualifying players that season. \cr
+   success_pct \tab double \tab Percentile position (0-100) of the player's success rate among qualifying players that season. \cr
+   comppct_pct \tab double \tab Percentile position (0-100) of the player's completion percentage among qualifying players that season. \cr
+   yards_pct \tab double \tab Percentile position (0-100) of the player's yards among qualifying players that season. \cr
+   yardsplay_pct \tab double \tab Percentile position (0-100) of the player's yards per play among qualifying players that season. \cr
+   yardsgame_pct \tab double \tab Percentile position (0-100) of the player's yards per game among qualifying players that season. \cr
+   sack_adj_yards_pct \tab double \tab Percentile position (0-100) of the player's sack-adjusted yards among qualifying players that season. \cr
+   yardsdropback_pct \tab double \tab Percentile position (0-100) of the player's yards per dropback among qualifying players that season. \cr
+   detmer_pct \tab double \tab Percentile position (0-100) of the player's Detmer rating among qualifying players that season. \cr
+   detmergame_pct \tab double \tab Percentile position (0-100) of the player's Detmer rating per game among qualifying players that season. \cr
+   passing_td_pct \tab double \tab Percentile position (0-100) of the player's passing touchdowns among qualifying players that season. \cr
+   pass_int_pct \tab double \tab Percentile position (0-100) of the player's interceptions thrown among qualifying players that season. \cr
+   sacked_pct \tab double \tab Percentile position (0-100) of the player's times sacked among qualifying players that season. \cr
+   boom_rate_pct \tab double \tab Percentile (0-100) of boom rate (share of games more than one standard deviation above their own per-game EPA per play) among passers clearing the leaderboard minimum of 14 dropbacks per team game, higher is better. \cr
+   EPAplay_n \tab integer \tab Sample size behind \code{EPAplay}: the number of dropbacks (completions, incompletions, sacks and interceptions) the passer's value is computed over. \cr
+   yardsdropback_n \tab integer \tab Sample size behind \code{yardsdropback}: the number of dropbacks (completions, incompletions, sacks and interceptions) the passer's value is computed over. \cr
+   comppct_n \tab integer \tab Sample size behind \code{comppct}: the number of throws (including interceptions, excluding sacks) the passer's value is computed over. \cr
+   success_n \tab integer \tab Sample size behind success: the number of dropbacks (completions, incompletions, sacks and interceptions) the passer's value is computed over. \cr
+   yardsplay_n \tab integer \tab Sample size behind \code{yardsplay}: the number of completions and incompletions (interceptions and sacks excluded) the passer's value is computed over. \cr
+   detmer_n \tab integer \tab Sample size behind detmer: the number of games the passer's value is computed over. \cr
+   detmergame_n \tab integer \tab Sample size behind \code{detmergame}: the number of games the passer's value is computed over. \cr
+   EPAgame_n \tab integer \tab Sample size behind \code{EPAgame}: the number of games the passer's value is computed over. \cr
+   yardsgame_n \tab integer \tab Sample size behind \code{yardsgame}: the number of games the passer's value is computed over. \cr
+   playsgame_n \tab integer \tab Sample size behind \code{playsgame}: the number of games the passer's value is computed over. \cr
+   fbs_class \tab character \tab Power/Group classification for the season: P4 or G6 from 2024 on, P5 or G5 through 2023, derived from conference membership. NA for teams outside FBS. \cr
+   position_group \tab character \tab Position group from the season's ESPN roster: QB; RB (RB and FB); WR; TE; other for any other listed position. NA when the player is not on the season roster, is listed without a position ('-'), or is listed under two different groups. The cohort of the _pos_pct columns. From 2014. \cr
+   TEPA_pos_pct \tab double \tab Percentile (0-100) of total EPA summed over every play among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   EPAgame_pos_pct \tab double \tab Percentile (0-100) of EPA generated per game among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   EPAplay_pos_pct \tab double \tab Percentile (0-100) of EPA generated per play among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   success_pos_pct \tab double \tab Percentile (0-100) of success rate across their plays among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   comppct_pos_pct \tab double \tab Percentile (0-100) of completion percentage among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   yards_pos_pct \tab double \tab Percentile (0-100) of total yards among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   yardsplay_pos_pct \tab double \tab Percentile (0-100) of yards per play among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   yardsgame_pos_pct \tab double \tab Percentile (0-100) of yards per game among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   sack_adj_yards_pos_pct \tab double \tab Percentile (0-100) of passing yards adjusted for sack yardage lost among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   yardsdropback_pos_pct \tab double \tab Percentile (0-100) of yards per dropback among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   detmer_pos_pct \tab double \tab Percentile (0-100) of detmer rating: the composite passing-efficiency measure this pipeline publishes, named for the college passing-efficiency tradition among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   detmergame_pos_pct \tab double \tab Percentile (0-100) of detmer rating expressed per game among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   passing_td_pos_pct \tab double \tab Percentile (0-100) of passing touchdowns among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   pass_int_pos_pct \tab double \tab Percentile (0-100) of interceptions thrown among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   sacked_pos_pct \tab double \tab Percentile (0-100) of times sacked among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
+   boom_rate_pos_pct \tab double \tab Percentile (0-100) of boom rate (share of games more than one standard deviation above their own per-game EPA per play) among passers clearing the leaderboard minimum of 14 dropbacks per team game in the same \code{position_group}, higher is better. From 2014. \cr
 }
 }
 \description{

@@ -55,6 +55,8 @@ default load skips the current season until its file is published.\tabular{lll}{
    lineyards \tab double \tab Value of line yards per rush at the percentile this row reports. \cr
    opportunity_run \tab double \tab Value of opportunity-run rate (the share of rushes gaining 4 or more yards) at the percentile this row reports. \cr
    third_down_distance \tab double \tab Value of average yards to go on third down at the percentile this row reports. \cr
+   run_stopped \tab double \tab Run-stop rate at the percentile this row reports. A team-game's rate is its share of rushes stopped for 2 yards or fewer; a rushing touchdown, a fumbled run or a safety is not a stop. \cr
+   power_success \tab double \tab Power success rate at the percentile this row reports. A team-game's rate is its successful power-situation rushes over all of them; team-games with fewer than 2 are left out. \cr
 }
 }
 \description{
