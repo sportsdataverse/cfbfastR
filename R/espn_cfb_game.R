@@ -6381,6 +6381,8 @@ espn_cfb_pbp_v2 <- function(game_id,
           plays_start_team_id          = .data$start_team_id,
           plays_home_score             = .data$home_score,
           plays_away_score             = .data$away_score,
+          # ESPN's own flag: the running score's repair reads it and drops the column
+          feed_scoring                 = if ("scoring_play" %in% names(adapter)) .data$scoring_play else NA,
           drive_id                     = .data$drive_drive_id,
           drive_start_text             = .data$drive_start_text,
           drive_start_yard_line        = .data$drive_start_yard_line,

@@ -254,11 +254,14 @@
                       "pass_depth", "pass_direction", "rush_direction", "air_yards")
   # v2 takes the feed's errors out of the running score first (.repair_running_score());
   # the legacy engine reads it as it came. A row whose score moved, and the next row,
-  # which starts from it, are not compared.
+  # which starts from it, are not compared in the columns that read the score.
   moved <- v2$offense_score[ord_v] != legacy$offense_score[ord_l] |
     v2$defense_score[ord_v] != legacy$defense_score[ord_l]
   moved <- moved %in% TRUE | c(FALSE, moved[-length(moved)]) %in% TRUE
   expect_lte(mean(moved), 0.05, label = paste0(sample_label, ": share of rows with a repaired score"))
+  reads_score <- grepl("score|pts|EPA|wp|(^|_)ep_|margin|ppa|xpass|pass_oe|^(go|fg|punt|kick|two)_|decision",
+                       cols_to_check)
+  expect_false(any(reads_score[cols_to_check %in% c("down", "distance", "yards_gained", "play_type", "pos_team")]))
   for (col in cols_to_check) {
     keep <- if (col %in% c("offense_score_play", "defense_score_play")) {
       !kick_td
@@ -268,7 +271,7 @@
       rep(TRUE, length(ord_v))
     }
     if (col %in% pass_flag_cols || grepl("_EPA_(pass|rush)$", col)) keep <- keep & !pass_flag_rows
-    keep <- keep & !moved
+    if (reads_score[match(col, cols_to_check)]) keep <- keep & !moved
     expect_equal(
       v2[[col]][ord_v][keep],
       legacy[[col]][ord_l][keep],

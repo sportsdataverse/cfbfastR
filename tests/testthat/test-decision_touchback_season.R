@@ -26,7 +26,7 @@ test_that("a try, a made field goal and a touchdown on fourth down hand the ball
   .wp_after_pts(st, 1)
   expect_identical(seen[[1]], c(80, 75))
   seen <- list()
-  .fd_fg_wp(st, fg_model = NULL)
+  .fd_fg_wp(st, fg_model = list())  # any model: the mock above ignores it
   expect_identical(seen[[1]], c(80, 75))
   seen <- list()
   .fd_go_wp(st)
