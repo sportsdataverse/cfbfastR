@@ -189,8 +189,11 @@ types differ (100 did).
   `st_kickers`, `st_punters`, `st_returners`, `st_blocks` and `st_team`. Each
   reads the same `espn_cfb_injuries` / `espn_cfb_usage_*` release asset as the
   sportsdataverse-py loader of the same name and returns the same columns.
-  `load_cfb_usage_players()` and `load_cfb_usage_position_groups()` add the
-  rush / target EPA split columns as `NA` for a season published before them.
+  `load_cfb_usage_players()` and `load_cfb_usage_position_groups()` include the
+  rush / target EPA split, depth of target (`adot`, mostly from 2025) and red-zone
+  shares, and `load_cfb_usage_teams()` the team's touches. A column a season's file
+  lacks is `NA`, as are four kickoff columns of the 2004 kickers, whom ESPN's text
+  does not name.
   Seasons start where the files do: 2004, but 2014 for the position-group and
   tackle tables and 2008 for `st_blocks`.
 

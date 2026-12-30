@@ -81,6 +81,35 @@ test_that("usage_position_groups gets the same split", {
   expect_false(anyNA(out$rush_epa[out$season == 2025]))
 })
 
+test_that("files built before aDOT, the red-zone shares and the team touches get them as NA", {
+  skip_if_not_installed("arrow")
+  late <- .load_cfb_usage_players_cols[c("air_yards", "air_yards_targets", "adot", "team_rz_touches",
+                                         "team_rz_targets", "rz_touch_share", "rz_target_share")]
+  serve_slices("usage_players")
+  out <- load_cfb_usage_players(2025)
+  expect_identical(vapply(out[names(late)], typeof, ""), late)
+  expect_true(all(is.na(unlist(out[names(late)]))))
+
+  # a team row and a 2004 kicker row without the columns their files can lack
+  row_without <- function(fn, drop) {
+    cols <- .cfb_espn_cols[[fn]]
+    data.table::as.data.table(lapply(cols[setdiff(names(cols), drop)], function(t) as(1, t)))
+  }
+  touches <- c("touches", "rz_touches", "so_touches")
+  local_mocked_bindings(parquet_from_url = function(url) row_without("load_cfb_usage_teams", touches))
+  out <- load_cfb_usage_teams(2013)
+  expect_named(out, names(.cfb_espn_cols$load_cfb_usage_teams))
+  expect_identical(unlist(out[touches], use.names = FALSE), rep(NA_integer_, 3))
+
+  kickoffs <- c("kickoff_onside", "kickoff_out_of_bounds", "kickoff_return_tds_allowed", "kickoff_epa")
+  local_mocked_bindings(parquet_from_url = function(url) row_without("load_cfb_usage_st_kickers", kickoffs))
+  out <- load_cfb_usage_st_kickers(2004)
+  expect_named(out, names(.cfb_espn_cols$load_cfb_usage_st_kickers))
+  expect_true(all(is.na(unlist(out[kickoffs]))))
+  expect_type(out$kickoff_onside, "integer")
+  expect_type(out$kickoff_epa, "double")
+})
+
 test_that("the split hook types untyped columns, keeps dropped ones missing, puts extras last", {
   skip_if_not_installed("arrow")
   documented <- names(.load_cfb_usage_players_cols)
@@ -253,8 +282,9 @@ test_that("an empty seasons vector reads no file and returns the documented empt
   expect_named(out, names(.cfb_espn_cols$load_cfb_usage_teams))
 })
 
-# Published 2026-12-14: rows in each tag's first season and in 2024, and the
-# column names every season carries.
+# Rows in each tag's first season and in 2024, and the column names every season
+# carries: published 2026-12-14; the special-teams counts are those of the
+# 2026-12-28 rebuild, which stopped listing team nicknames as players.
 usage_expected <- list(
   load_cfb_injuries = list(first = 2026, n_first = 294L, n_2024 = NA,
     names = c("as_of_date", "league", "season", "team_id", "team_display_name", "injury_id", "athlete_id",
@@ -277,7 +307,9 @@ usage_expected <- list(
       "team_touches", "games", "fd_td_rate", "explosive_rate", "success_rate",
       "epa_per_opportunity", "rz_touchdown_rate", "so_touchdown_rate", "third_down_rate",
       "third_down_over_expected", "epa_per_rush", "epa_per_target", "target_share",
-      "first_down_share", "touch_share")),
+      "first_down_share", "touch_share",
+      "air_yards", "air_yards_targets",
+      "team_rz_touches", "team_rz_targets", "adot", "rz_touch_share", "rz_target_share")),
   load_cfb_usage_position_group_tackles = list(first = 2014, n_first = 1107L, n_2024 = 1420L,
     names = c("season", "def_pos_team_id", "def_pos_team", "position_group", "tackles", "assists",
       "scrimmage_tackle_points", "tackle_points", "games", "team_tackle_points",
@@ -291,11 +323,13 @@ usage_expected <- list(
       "third_down_expected", "team_targets", "team_first_downs", "team_touches", "games",
       "fd_td_rate", "explosive_rate", "success_rate", "epa_per_opportunity", "rz_touchdown_rate",
       "so_touchdown_rate", "third_down_rate", "third_down_over_expected", "epa_per_rush",
-      "epa_per_target", "target_share", "first_down_share", "touch_share")),
-  load_cfb_usage_st_blocks = list(first = 2008, n_first = 57L, n_2024 = 80L,
+      "epa_per_target", "target_share", "first_down_share", "touch_share",
+      "air_yards", "air_yards_targets",
+      "team_rz_touches", "team_rz_targets", "adot", "rz_touch_share", "rz_target_share")),
+  load_cfb_usage_st_blocks = list(first = 2008, n_first = 64L, n_2024 = 80L,
     names = c("season", "def_pos_team_id", "def_pos_team", "player_id", "player_name", "punt_blocks",
       "fg_blocks", "blocks", "games")),
-  load_cfb_usage_st_kickers = list(first = 2004, n_first = 403L, n_2024 = 764L,
+  load_cfb_usage_st_kickers = list(first = 2004, n_first = 335L, n_2024 = 494L,
     names = c("season", "pos_team_id", "pos_team", "player_id", "player_name", "kickoffs",
       "kickoff_yards", "kickoff_touchbacks", "kickoff_onside", "kickoff_out_of_bounds",
       "kickoff_returns_allowed", "kickoff_return_yards_allowed", "kickoff_return_tds_allowed",
@@ -303,13 +337,13 @@ usage_expected <- list(
       "fg_40_49_attempts", "fg_40_49_made", "fg_50_plus_attempts", "fg_50_plus_made", "fg_epa",
       "xp_attempts", "xp_made", "fg_long", "games", "kickoff_avg", "kickoff_touchback_rate",
       "kickoff_return_avg_allowed", "fg_pct", "xp_pct")),
-  load_cfb_usage_st_punters = list(first = 2004, n_first = 460L, n_2024 = 332L,
+  load_cfb_usage_st_punters = list(first = 2004, n_first = 235L, n_2024 = 332L,
     names = c("season", "pos_team_id", "pos_team", "player_id", "player_name", "punts", "punt_yards",
       "punt_touchbacks", "punt_inside_20", "punt_fair_catches", "punt_downed",
       "punt_out_of_bounds", "punt_blocked", "punt_returns_allowed", "punt_return_yards_allowed",
       "punt_return_tds_allowed", "punt_epa", "punt_long", "games", "punt_net_yards", "punt_avg",
       "punt_net_avg", "punt_inside_20_rate", "punt_return_avg_allowed")),
-  load_cfb_usage_st_returners = list(first = 2004, n_first = 1045L, n_2024 = 1082L,
+  load_cfb_usage_st_returners = list(first = 2004, n_first = 816L, n_2024 = 1082L,
     names = c("season", "pos_team_id", "pos_team", "player_id", "player_name", "kick_returns",
       "kick_return_yards", "kick_return_tds", "kick_return_epa", "punt_returns",
       "punt_return_yards", "punt_return_tds", "punt_return_epa", "kick_return_long",
@@ -337,7 +371,8 @@ usage_expected <- list(
       "so_rushes", "so_trips", "so_points", "games", "success_rate", "explosive_rate",
       "epa_per_play", "third_down_rate", "third_down_over_expected", "rz_touchdown_rate",
       "rz_points_per_trip", "rz_success_rate", "rz_epa_per_play", "so_touchdown_rate",
-      "so_points_per_trip", "so_success_rate", "so_epa_per_play")))
+      "so_points_per_trip", "so_success_rate", "so_epa_per_play", "touches", "rz_touches",
+      "so_touches")))
 
 test_that("the injury and usage loaders read the published files (live)", {
   skip_on_cran()

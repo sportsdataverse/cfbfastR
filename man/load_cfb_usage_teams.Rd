@@ -72,6 +72,9 @@ nothing is written; a default load skips the current season until its file is pu
    so_points_per_trip \tab double \tab so_points / so_trips; null with no trips. \cr
    so_success_rate \tab double \tab so_successes / so_plays; null with no scoring-opportunity plays. \cr
    so_epa_per_play \tab double \tab so_epa / so_plays; null with no scoring-opportunity plays. \cr
+   touches \tab integer \tab Rushes plus completions among the standing scrimmage plays -- the team's total over the season's games; a player's team_touches is the same total over the player's games with an attributed rush or target. \cr
+   rz_touches \tab integer \tab Red-zone rushes plus completions (rz_play: 20 or fewer yards to the end zone at the snap) -- the team's total over the season's games; a player's team_rz_touches is the same total over the player's games with an attributed rush or target. \cr
+   so_touches \tab integer \tab Scoring-opportunity rushes plus completions (scoring_opp: 40 or fewer yards to the end zone at the snap). \cr
 }
 }
 \description{
