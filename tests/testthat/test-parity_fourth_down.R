@@ -22,6 +22,9 @@ oracle_fd_md5 <- "fe791dc28ad5471c088eed3c3f35ed54"
 # 77518927...): fg_make_prob feeds fg_wp and go_boost, so a stale cached FG
 # model would otherwise surface only as value mismatches.
 oracle_fg_md5 <- "2ce0d4835a834d5b51c535cfa27bf2be"
+# And for the punt table (the 2026-12-30 fit, sha256 beb26279...), which
+# punt_wp, go_boost and the recommendation read.
+oracle_punt_md5 <- "fe8bd2036bdcb4ef246c9bc74dae6a64"
 
 read_oracle <- function() {
   utils::read.csv(oracle_path, colClasses = c(id = "character", game_id = "character"))
@@ -46,6 +49,13 @@ test_that("the field-goal model is the one the oracle was scored with", {
   skip_if_no_models()
   withr::local_options(cfbfastR.cache_duration = Inf)
   expect_identical(unname(tools::md5sum(.cfb_model_file("fg_model.ubj"))), oracle_fg_md5)
+})
+
+test_that("the punt table is the one the oracle was scored with", {
+  skip_if_no_models()
+  testthat::skip_if(is.null(.cfb_punt_distribution()), "punt table unavailable")
+  withr::local_options(cfbfastR.cache_duration = Inf)
+  expect_identical(unname(tools::md5sum(.cfb_model_file("punt_distribution.parquet"))), oracle_punt_md5)
 })
 
 test_that("the oracle's inputs are what cfbfastR's play-by-play carries", {

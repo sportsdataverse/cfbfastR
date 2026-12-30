@@ -340,7 +340,11 @@ test reads them as the boards a Timeout row takes). `test-parity_wp_overtime.R`.
 `python data-raw/parity_wp_overtime_oracle.py` (env `SDV_PY_ROOT`, `CFB_RAW_JSON`, `CFB_PBP_ROOT`);
 do not hand-edit the file.
 
-`sdvpy_fourth_down_2023_slice.csv` — re-captured 2026-12-12 from sportsdataverse-py
+`sdvpy_fourth_down_2023_slice.csv` — re-captured 2026-12-30 from sportsdataverse-py `d5abfe8e`
+(branch: the punt table fit on where the next drive started, `punt_distribution.parquet` sha256
+`beb26279e283fa75a7dcc4da7a8856f12b5dff48804b1f75ff7f2099d28148af`). `sdvpy_punt_wp`, `sdvpy_go_boost`
+and two of the 302 recommendations moved; every other column moved by less than 1e-8. Before that,
+re-captured 2026-12-12 from sportsdataverse-py
 `2772fbcb828`, which ships the 2026-12-12 FG refit. That commit is on the branch of
 sportsdataverse-py #1646, one commit behind its head `e5580355f41` (which adds only
 `tests/cfb/test_cfb_fourth_down.py`); the PR was squash-merged as `c0db1914e23`, with the same
@@ -358,10 +362,10 @@ the CFBD home line (`-homeTeamSpread`), `pos_team_receives_2H_kickoff` is sdv-py
 (first half only), and `sdvpy_pos_team_spread` checks the spread conversion. Outputs: sdv-py's
 `go_wp`, `first_down_prob`, `wp_succeed`, `wp_fail`, `fg_make_prob`, `make_fg_wp`, `miss_fg_wp`,
 `fg_wp`, `punt_wp`, `go_boost` and `fourth_down_recommendation`, as `sdvpy_*`.
-`test-parity_fourth_down.R` pins the fourth-down and field-goal models by md5. Re-capture:
+`test-parity_fourth_down.R` pins the fourth-down and field-goal models and the punt table by md5. Re-capture:
 `python data-raw/parity_fourth_down_oracle.py` (env `SDV_PY_ROOT`); do not hand-edit the file.
-After a fourth-down or FG refit, re-capture and set `oracle_fd_md5` / `oracle_fg_md5` to the new
-models' md5.
+After a fourth-down, FG or punt refit, re-capture and set `oracle_fd_md5` / `oracle_fg_md5` /
+`oracle_punt_md5` to the new files' md5.
 An FG refit also moves the calculator fixture's `fg_make_prob`: regenerate
 `fixtures/calculators/` (see its README) and update `fixture_model_md5` in
 `test-calculator_parity.R`.

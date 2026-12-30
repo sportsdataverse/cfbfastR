@@ -173,6 +173,10 @@ types differ (100 did).
   field goal and punt win probabilities, `go_boost` and
   `fourth_down_recommendation`). It returns exactly what the play-by-play
   pipeline adds, so cfb4th can call it instead of the internal `.pbp_add_fourth_down()`.
+* The punt table behind `punt_wp` is new: it is built from where the next drive
+  really started after 50,611 punts of 2019 to 2025, so touchbacks come out to
+  the 20 instead of the 25. About 1% of fourth-down recommendations change.
+  Installed copies pick it up when the model cache refreshes.
 
 ## New: player id crosswalk loader
 
