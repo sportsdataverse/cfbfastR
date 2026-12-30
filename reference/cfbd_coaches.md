@@ -118,7 +118,7 @@ Other CFBD Coaches Functions:
 # \donttest{
   try(cfbd_coaches(first = "Nick", last = "Saban", team = "alabama"))
 #> ── Coaches data from CollegeFootballData.com ───────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-27 20:18:05 UTC
+#> ℹ Data updated: 2026-12-30 06:34:00 UTC
 #> # A tibble: 17 × 19
 #>       id first_name last_name hire_date    team_id school conference  year games
 #>    <int> <chr>      <chr>     <chr>          <int> <chr>  <chr>      <int> <int>

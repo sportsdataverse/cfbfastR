@@ -52,17 +52,17 @@ current season until its file is published.
 | def_pos_team_id | integer | ESPN team id of the team on defense. Present for every season 2004+. |
 | def_pos_team | character | Display name of the team on defense (e.g. 'Ohio State Buckeyes'). Held an ESPN team id until the 2026-08 republish; the id now lives in def_pos_team_id. |
 | player_name | character | Display name of the defender. |
-| sacks | integer | Sacks recorded by the defender. Available from 2005 on; null for 2004. |
-| sacks_yards | integer | Yards lost by the offense on the defender's sacks. Available from 2005 on; null for 2004. |
+| sacks | double | Sacks recorded by the defender. From 2005: the 2004 file has no such column. |
+| sacks_yards | double | Yards lost by the offense on the defender's sacks. From 2005: the 2004 file has no such column. |
 | fumble_recoveries | integer | Fumbles recovered by the defender. Available for every season 2004+. |
 | fumble_recoveries_yards | integer | Yards returned on the defender's fumble recoveries. Available for every season 2004+. |
 | game_id | integer | ESPN game identifier. |
 | season | integer | Season (4-digit year). |
 | week | integer | Game week of the season. |
-| pass_breakups | integer | Passes broken up by the defender. Available from 2005 on; null for 2004. |
-| interceptions | integer | Passes intercepted by the defender. Available from 2014 on; null for 2004-2013, which ESPN ships without interception statistics in this block. |
-| interceptions_yards | integer | Yards returned on the defender's interceptions. Available from 2014 on; null for 2004-2013. |
-| forced_fumbles | integer | Fumbles forced by the defender. Available from 2005 on; null for 2004, which ESPN ships with only the fumble-recovery statistics. |
+| pass_breakups | integer | Passes broken up by the defender. From 2005: the 2004 file has no such column. |
+| interceptions | integer | Passes intercepted by the defender. Available from 2014 on; NA for 2004-2013, which ESPN ships without interception statistics in this block. |
+| interceptions_yards | integer | Yards returned on the defender's interceptions. Available from 2014 on; NA for 2004-2013. |
+| forced_fumbles | integer | Fumbles forced by the defender. From 2005: the 2004 file has no such column. |
 
 ## Author
 
@@ -74,7 +74,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_defensive_players(2004))
 #> ── college football advanced defensive players from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-27 20:22:49 UTC
+#> ℹ Data updated: 2026-12-30 06:39:25 UTC
 #> # A tibble: 1,748 × 10
 #>    def_pos_team_id def_pos_team    player_name interceptions interceptions_yards
 #>              <int> <chr>           <chr>               <int>               <int>

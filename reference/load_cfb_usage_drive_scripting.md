@@ -80,19 +80,19 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_drive_scripting(2024))
 #> ── ESPN college football drive scripting from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-27 20:22:37 UTC
+#> ℹ Data updated: 2026-12-30 06:39:10 UTC
 #> # A tibble: 470 × 19
 #>    season pos_team_id pos_team       script drives plays     epa successes yards
 #>     <int>       <int> <chr>          <chr>   <int> <int>   <dbl>     <int> <dbl>
-#>  1   2024          48 Delaware Blue… non_s…     73   423  41.2         193  2744
+#>  1   2024          48 Delaware Blue… non_s…     73   423  41.5         193  2744
 #>  2   2024          48 Delaware Blue… scrip…     44   345  59.5         171  2273
-#>  3   2024        2803 Bryant Bulldo… non_s…      8    43   1.17         19   280
+#>  3   2024        2803 Bryant Bulldo… non_s…      8    43   1.23         19   280
 #>  4   2024        2803 Bryant Bulldo… scrip…      4    19  -6.44          7    67
 #>  5   2024         149 Montana Grizz… non_s…      6    41  10.1          21   279
 #>  6   2024         149 Montana Grizz… scrip…      4    17  -0.718         6   137
 #>  7   2024        2623 Missouri Stat… non_s…     90   494  57.8         235  3222
 #>  8   2024        2623 Missouri Stat… scrip…     48   251  49.7         115  1875
-#>  9   2024        2449 North Dakota … non_s…     96   609 111.          297  3865
+#>  9   2024        2449 North Dakota … non_s…     96   609 111.          298  3865
 #> 10   2024        2449 North Dakota … scrip…     64   417 109.          228  2821
 #> # ℹ 460 more rows
 #> # ℹ 10 more variables: points <dbl>, touchdowns <int>, scoring_opps <int>,

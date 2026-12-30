@@ -3,7 +3,8 @@
 Loads season-level advanced receiving stats – one row per qualifying
 receiver with target share, EPA per target, and YAC splits. Published to
 the `espn_cfb_adv_receiving` release tag on the sportsdataverse-data
-repo.
+repo. The air-yards columns are empty in most seasons before 2025;
+loaded without a season that has values, they come back as logical `NA`.
 
 ## Usage
 
@@ -63,6 +64,11 @@ current season until its file is published.
 | SR | double | Success rate on the passer's plays. |
 | Fum | integer | Count of the receiver's targeted pass plays whose text mentions a fumble; it is a play-level flag, not a fumble charged to this player. |
 | Fum_Lost | integer | Count of the receiver's targeted plays on which a fumble was lost to the opponent. |
+| AirYds | integer | Air yards: distance past the line of scrimmage the ball traveled in the air, summed over the receiver's targets. In practice from 2025. |
+| aDOT | double | Average depth of target: mean air yards of the targets whose text gives a spot, which can be fewer than `Tar`. In practice from 2025. |
+| CompAirYds | integer | Air yards on completed passes only. In practice from 2025. |
+| YAC | integer | Yards after the catch. In practice from 2025. |
+| AirYdsPct | double | Rate published alongside `AirYds`. Despite the name it is not a 0-100 percentage and not `AirYds` over `Yds`. In practice from 2025. |
 | game_id | integer | ESPN game identifier. |
 | season | integer | Season (4-digit year). |
 | week | integer | Game week of the season. |
@@ -77,8 +83,8 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_receiving(2004))
 #> ── college football advanced receiving from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-27 20:22:52 UTC
-#> # A tibble: 7,244 × 22
+#> ℹ Data updated: 2026-12-30 06:39:29 UTC
+#> # A tibble: 7,293 × 22
 #>    pos_team_id pos_team      receiver_player_name   Rec   Tar   Yds Rec_TD   YPT
 #>          <int> <chr>         <chr>                <int> <int> <dbl>  <int> <dbl>
 #>  1         259 Virginia Tec… NA                       0    15     0      0   0  
@@ -91,7 +97,7 @@ Saiem Gilani
 #>  8          30 USC Trojans   Alex Holmes              2     2    11      0   5.5
 #>  9          30 USC Trojans   Chris McFoy              2     2    11      0   5.5
 #> 10          30 USC Trojans   Dwayne Jarrett           2     2    10      0   5  
-#> # ℹ 7,234 more rows
+#> # ℹ 7,283 more rows
 #> # ℹ 14 more variables: EPA <dbl>, EPA_per_Play <dbl>, WPA <dbl>, SR <dbl>,
 #> #   Fum <int>, Fum_Lost <int>, AirYds <lgl>, aDOT <lgl>, CompAirYds <lgl>,
 #> #   YAC <lgl>, AirYdsPct <lgl>, game_id <int>, season <int>, week <int>

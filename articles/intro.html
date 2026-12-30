@@ -512,7 +512,7 @@ number to load any season from 2014 on, or pass a range such as
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">season</span> <span class="op">&lt;-</span> <span class="fl">2025</span></span>
 <span><span class="va">pbp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/load_cfb_pbp.html">load_cfb_pbp</a></span><span class="op">(</span><span class="va">season</span><span class="op">)</span></span></code></pre></div>
-<p>That is 293,200 rows (one per play) and 362 columns across 1,657
+<p>That is 291,069 rows (one per play) and 362 columns across 1,658
 games. The most useful columns sit on the left. Here are a few
 plays:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
@@ -562,9 +562,9 @@ plays:</p>
 <td align="right">65</td>
 <td align="left">Kickoff</td>
 <td align="right">0</td>
-<td align="right">0.004</td>
-<td align="right">0.490</td>
-<td align="right">0.002</td>
+<td align="right">0.086</td>
+<td align="right">0.376</td>
+<td align="right">0.020</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
@@ -576,9 +576,9 @@ plays:</p>
 <td align="right">75</td>
 <td align="left">Rush</td>
 <td align="right">6</td>
-<td align="right">0.351</td>
-<td align="right">0.493</td>
-<td align="right">0.024</td>
+<td align="right">0.463</td>
+<td align="right">0.396</td>
+<td align="right">0.019</td>
 <td align="right">1</td>
 </tr>
 <tr class="odd">
@@ -590,9 +590,9 @@ plays:</p>
 <td align="right">69</td>
 <td align="left">Pass Reception</td>
 <td align="right">12</td>
-<td align="right">1.249</td>
-<td align="right">0.516</td>
-<td align="right">0.059</td>
+<td align="right">0.893</td>
+<td align="right">0.415</td>
+<td align="right">0.030</td>
 <td align="right">1</td>
 </tr>
 <tr class="even">
@@ -604,9 +604,9 @@ plays:</p>
 <td align="right">57</td>
 <td align="left">Rush</td>
 <td align="right">3</td>
-<td align="right">-0.342</td>
-<td align="right">0.575</td>
-<td align="right">-0.007</td>
+<td align="right">-0.248</td>
+<td align="right">0.445</td>
+<td align="right">-0.027</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
@@ -618,9 +618,9 @@ plays:</p>
 <td align="right">54</td>
 <td align="left">Rush</td>
 <td align="right">5</td>
-<td align="right">0.235</td>
-<td align="right">0.569</td>
-<td align="right">0.017</td>
+<td align="right">0.009</td>
+<td align="right">0.418</td>
+<td align="right">0.020</td>
 <td align="right">1</td>
 </tr>
 <tr class="even">
@@ -632,9 +632,9 @@ plays:</p>
 <td align="right">49</td>
 <td align="left">Penalty</td>
 <td align="right">-5</td>
-<td align="right">-1.575</td>
-<td align="right">0.585</td>
-<td align="right">-0.048</td>
+<td align="right">-1.021</td>
+<td align="right">0.438</td>
+<td align="right">-0.037</td>
 <td align="right">0</td>
 </tr>
 <tr class="odd">
@@ -646,9 +646,9 @@ plays:</p>
 <td align="right">54</td>
 <td align="left">Rush</td>
 <td align="right">6</td>
-<td align="right">-0.387</td>
-<td align="right">0.537</td>
-<td align="right">-0.014</td>
+<td align="right">0.011</td>
+<td align="right">0.401</td>
+<td align="right">0.004</td>
 <td align="right">0</td>
 </tr>
 <tr class="even">
@@ -660,9 +660,9 @@ plays:</p>
 <td align="right">48</td>
 <td align="left">Rush</td>
 <td align="right">1</td>
-<td align="right">2.596</td>
-<td align="right">0.524</td>
-<td align="right">0.098</td>
+<td align="right">2.036</td>
+<td align="right">0.405</td>
+<td align="right">0.054</td>
 <td align="right">1</td>
 </tr>
 </tbody>
@@ -1250,100 +1250,100 @@ the offense’s point of view</strong>, so a defense’s EPA/play
     </tr></thead>
 <tbody class="gt_table_body">
 <tr>
-<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/be/be16f2f868f97ef01961fe3332252aa767be3a860438b9f0da054bf7205b66e4.png" style="height:30px;" alt="Texas Tech Red Raiders"></td>
-<td headers="team" class="gt_row gt_left">Texas Tech</td>
-<td headers="off_epa" class="gt_row gt_right">0.021</td>
-<td headers="off_success" class="gt_row gt_right">37.0%</td>
-<td headers="def_epa" class="gt_row gt_right">−0.415</td>
-<td headers="def_success" class="gt_row gt_right">31.5%</td>
-<td headers="net_epa" class="gt_row gt_right">0.436</td>
-</tr>
-<tr>
 <td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/6d/6dbe512c1b9b4e8c0ebcfcb4b3620b6229a05619e8bf70b3051a8e6c4964240d.png" style="height:30px;" alt="Ohio State Buckeyes"></td>
 <td headers="team" class="gt_row gt_left">Ohio State</td>
-<td headers="off_epa" class="gt_row gt_right">0.278</td>
-<td headers="off_success" class="gt_row gt_right">51.2%</td>
-<td headers="def_epa" class="gt_row gt_right">−0.137</td>
-<td headers="def_success" class="gt_row gt_right">38.4%</td>
-<td headers="net_epa" class="gt_row gt_right">0.415</td>
+<td headers="off_epa" class="gt_row gt_right">0.224</td>
+<td headers="off_success" class="gt_row gt_right">51.0%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.159</td>
+<td headers="def_success" class="gt_row gt_right">37.6%</td>
+<td headers="net_epa" class="gt_row gt_right">0.383</td>
 </tr>
 <tr>
 <td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/5c/5c0412f57d3fdf05789d255595ce014bbed36c6468f8ec3d8471450efe5f9f10.png" style="height:30px;" alt="Notre Dame Fighting Irish"></td>
 <td headers="team" class="gt_row gt_left">Notre Dame</td>
-<td headers="off_epa" class="gt_row gt_right">0.276</td>
-<td headers="off_success" class="gt_row gt_right">49.3%</td>
-<td headers="def_epa" class="gt_row gt_right">−0.123</td>
-<td headers="def_success" class="gt_row gt_right">37.6%</td>
-<td headers="net_epa" class="gt_row gt_right">0.399</td>
+<td headers="off_epa" class="gt_row gt_right">0.280</td>
+<td headers="off_success" class="gt_row gt_right">50.1%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.072</td>
+<td headers="def_success" class="gt_row gt_right">37.1%</td>
+<td headers="net_epa" class="gt_row gt_right">0.352</td>
 </tr>
 <tr>
-<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/d7/d7715a34978cfdb27bdb863a6c0de3d7a4c122e80de0c72397b8a23aa3d10fa7.png" style="height:30px;" alt="Old Dominion Monarchs"></td>
-<td headers="team" class="gt_row gt_left">Old Dominion</td>
-<td headers="off_epa" class="gt_row gt_right">0.170</td>
-<td headers="off_success" class="gt_row gt_right">47.8%</td>
-<td headers="def_epa" class="gt_row gt_right">−0.148</td>
-<td headers="def_success" class="gt_row gt_right">39.1%</td>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/be/be16f2f868f97ef01961fe3332252aa767be3a860438b9f0da054bf7205b66e4.png" style="height:30px;" alt="Texas Tech Red Raiders"></td>
+<td headers="team" class="gt_row gt_left">Texas Tech</td>
+<td headers="off_epa" class="gt_row gt_right">0.039</td>
+<td headers="off_success" class="gt_row gt_right">39.1%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.279</td>
+<td headers="def_success" class="gt_row gt_right">31.9%</td>
 <td headers="net_epa" class="gt_row gt_right">0.318</td>
-</tr>
-<tr>
-<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/0d/0dfc3e06f6e158d96df2b9729de6b1cd6a5a5756ec365cd0b998aa6ecb45aa66.png" style="height:30px;" alt="Indiana Hoosiers"></td>
-<td headers="team" class="gt_row gt_left">Indiana</td>
-<td headers="off_epa" class="gt_row gt_right">0.152</td>
-<td headers="off_success" class="gt_row gt_right">47.1%</td>
-<td headers="def_epa" class="gt_row gt_right">−0.162</td>
-<td headers="def_success" class="gt_row gt_right">36.1%</td>
-<td headers="net_epa" class="gt_row gt_right">0.314</td>
-</tr>
-<tr>
-<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/64/64a7bd6719c228709bd83551956fa1d28b0e4728dadc9dd14ed4c0fab3a0b0bb.png" style="height:30px;" alt="Toledo Rockets"></td>
-<td headers="team" class="gt_row gt_left">Toledo</td>
-<td headers="off_epa" class="gt_row gt_right">0.027</td>
-<td headers="off_success" class="gt_row gt_right">39.7%</td>
-<td headers="def_epa" class="gt_row gt_right">−0.244</td>
-<td headers="def_success" class="gt_row gt_right">33.8%</td>
-<td headers="net_epa" class="gt_row gt_right">0.272</td>
 </tr>
 <tr>
 <td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/57/57dca8a00b01bebcfb1e0c7ceafe0b046e175c47ec7225713b3930e7fcb7cd05.png" style="height:30px;" alt="Oregon Ducks"></td>
 <td headers="team" class="gt_row gt_left">Oregon</td>
-<td headers="off_epa" class="gt_row gt_right">0.105</td>
-<td headers="off_success" class="gt_row gt_right">45.3%</td>
-<td headers="def_epa" class="gt_row gt_right">−0.161</td>
-<td headers="def_success" class="gt_row gt_right">35.1%</td>
-<td headers="net_epa" class="gt_row gt_right">0.266</td>
+<td headers="off_epa" class="gt_row gt_right">0.167</td>
+<td headers="off_success" class="gt_row gt_right">47.1%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.081</td>
+<td headers="def_success" class="gt_row gt_right">36.3%</td>
+<td headers="net_epa" class="gt_row gt_right">0.248</td>
 </tr>
 <tr>
-<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/0d/0da7ac07d04adcd38707b88a4198e988b830ed49a0ab6c9378cfb4cfb980aa08.png" style="height:30px;" alt="Texas A&amp;M Aggies"></td>
-<td headers="team" class="gt_row gt_left">Texas A&amp;M</td>
-<td headers="off_epa" class="gt_row gt_right">0.145</td>
-<td headers="off_success" class="gt_row gt_right">46.7%</td>
-<td headers="def_epa" class="gt_row gt_right">−0.120</td>
-<td headers="def_success" class="gt_row gt_right">35.0%</td>
-<td headers="net_epa" class="gt_row gt_right">0.264</td>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/0d/0dfc3e06f6e158d96df2b9729de6b1cd6a5a5756ec365cd0b998aa6ecb45aa66.png" style="height:30px;" alt="Indiana Hoosiers"></td>
+<td headers="team" class="gt_row gt_left">Indiana</td>
+<td headers="off_epa" class="gt_row gt_right">0.129</td>
+<td headers="off_success" class="gt_row gt_right">48.4%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.105</td>
+<td headers="def_success" class="gt_row gt_right">36.8%</td>
+<td headers="net_epa" class="gt_row gt_right">0.234</td>
 </tr>
 <tr>
 <td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/54/54d1837e37240cb37dcbea2b2dfd518bdf8531344e5f5397ff02a1d2111b5b43.png" style="height:30px;" alt="Utah Utes"></td>
 <td headers="team" class="gt_row gt_left">Utah</td>
-<td headers="off_epa" class="gt_row gt_right">0.205</td>
-<td headers="off_success" class="gt_row gt_right">46.3%</td>
-<td headers="def_epa" class="gt_row gt_right">−0.049</td>
-<td headers="def_success" class="gt_row gt_right">40.1%</td>
-<td headers="net_epa" class="gt_row gt_right">0.254</td>
+<td headers="off_epa" class="gt_row gt_right">0.228</td>
+<td headers="off_success" class="gt_row gt_right">47.2%</td>
+<td headers="def_epa" class="gt_row gt_right">0.001</td>
+<td headers="def_success" class="gt_row gt_right">38.8%</td>
+<td headers="net_epa" class="gt_row gt_right">0.227</td>
 </tr>
 <tr>
 <td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/55/55800e4867c87bf38281043628d2c0dfadd0bf44632b27a9ab20af27a9a728fb.png" style="height:30px;" alt="Miami Hurricanes"></td>
 <td headers="team" class="gt_row gt_left">Miami</td>
-<td headers="off_epa" class="gt_row gt_right">0.123</td>
-<td headers="off_success" class="gt_row gt_right">45.9%</td>
-<td headers="def_epa" class="gt_row gt_right">−0.127</td>
-<td headers="def_success" class="gt_row gt_right">37.4%</td>
-<td headers="net_epa" class="gt_row gt_right">0.250</td>
+<td headers="off_epa" class="gt_row gt_right">0.126</td>
+<td headers="off_success" class="gt_row gt_right">44.9%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.097</td>
+<td headers="def_success" class="gt_row gt_right">38.1%</td>
+<td headers="net_epa" class="gt_row gt_right">0.222</td>
+</tr>
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/d7/d7715a34978cfdb27bdb863a6c0de3d7a4c122e80de0c72397b8a23aa3d10fa7.png" style="height:30px;" alt="Old Dominion Monarchs"></td>
+<td headers="team" class="gt_row gt_left">Old Dominion</td>
+<td headers="off_epa" class="gt_row gt_right">0.100</td>
+<td headers="off_success" class="gt_row gt_right">46.7%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.118</td>
+<td headers="def_success" class="gt_row gt_right">39.8%</td>
+<td headers="net_epa" class="gt_row gt_right">0.218</td>
+</tr>
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/58/585459126d87e56750ae902d78b198f63e44b8a6cac5c25b1a6c9483366229f5.png" style="height:30px;" alt="James Madison Dukes"></td>
+<td headers="team" class="gt_row gt_left">James Madison</td>
+<td headers="off_epa" class="gt_row gt_right">0.097</td>
+<td headers="off_success" class="gt_row gt_right">44.4%</td>
+<td headers="def_epa" class="gt_row gt_right">−0.109</td>
+<td headers="def_success" class="gt_row gt_right">32.2%</td>
+<td headers="net_epa" class="gt_row gt_right">0.206</td>
+</tr>
+<tr>
+<td headers="logo" class="gt_row gt_left"><img src="https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/35/35db0df8ce98e8180a3d6cffa1c2924f863874b3a4226d6b76192216fbfb4808.png" style="height:30px;" alt="Tulane Green Wave"></td>
+<td headers="team" class="gt_row gt_left">Tulane</td>
+<td headers="off_epa" class="gt_row gt_right">0.220</td>
+<td headers="off_success" class="gt_row gt_right">48.7%</td>
+<td headers="def_epa" class="gt_row gt_right">0.025</td>
+<td headers="def_success" class="gt_row gt_right">44.1%</td>
+<td headers="net_epa" class="gt_row gt_right">0.195</td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>Across these 136 FBS teams, the average non-garbage-time snap was
-worth +0.031 EPA, and 42.4% of snaps were successful. Texas Tech had the
+worth +0.055 EPA, and 42.3% of snaps were successful. Ohio State had the
 best net EPA per play in 2025. The <code>200</code>-play minimum is
 there because per-play averages over small samples are noisy.</p>
 <p>These are <strong>raw</strong> numbers. They are not adjusted for

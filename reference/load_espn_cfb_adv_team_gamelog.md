@@ -92,10 +92,13 @@ current season until its file is published.
 | EPA_explosive_rushing_rate | double | Explosive-play rate on rush plays, over ESPN's qualifying-play denominator. |
 | EPA_non_explosive_rushing | double | Total EPA on rush plays with explosive plays excluded. |
 | EPA_non_explosive_rushing_per_play | double | EPA per rush play with explosive plays excluded. |
+| rushing_attempts | integer | Team rushing attempts. |
+| rushing_yards | double | Team rushing yards. |
 | passes | integer | Number of pass plays the team ran. |
 | pass_yards | double | Total yards the team gained on pass plays. |
 | yards_per_pass | double | Receiving yards per dropback, with a sack counted as a play of 0 yards. |
 | sack_yards | double | Sack yardage on the team's pass plays: the sum of yds_sacked, 0 or negative. passes and yards_per_pass already include sacks, each as 0 yards. |
+| yards_per_dropback | double | Net yards per pass play: (pass_yards + sack_yards) / passes, where sack_yards is negative. |
 | passing_first_downs_created | integer | Number of first downs created on pass plays. |
 | passing_first_downs_created_rate | double | Share of pass plays that created a first down. |
 | EPA_passing_overall | double | Total EPA on pass plays. |
@@ -140,6 +143,10 @@ current season until its file is published.
 | line_yards_per_carry | double | Line yards per rushing attempt. |
 | second_level_yards | double | Second-level yards – rushing yardage earned just beyond the line of scrimmage. |
 | open_field_yards | double | Open-field yards – rushing yardage earned well downfield, past the second level. |
+| first_downs | integer | First downs the team gained, the sum of its passing, rushing and penalty parts. Each play counts once. A touchdown that reached the line to gain counts; a goal-to-go touchdown does not. The usage tables' `first_downs` counts only scrimmage plays that stood. |
+| passing_first_downs | integer | Part of `first_downs` gained by yards on pass plays, touchdowns included unless goal-to-go. |
+| rushing_first_downs | integer | Part of `first_downs` gained by yards on every play that is not a pass, touchdowns included unless goal-to-go. |
+| penalty_first_downs | integer | Part of `first_downs` awarded by a penalty on a play that did not gain the line itself. |
 
 ## Author
 
@@ -151,8 +158,8 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_team_gamelog(2004))
 #> ── college football advanced team gamelog from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-27 20:22:57 UTC
-#> # A tibble: 926 × 94
+#> ℹ Data updated: 2026-12-30 06:39:35 UTC
+#> # A tibble: 926 × 98
 #>    season  week season_type   game_id start_date       team_id team  opponent_id
 #>     <int> <int>       <int>     <int> <chr>              <int> <chr>       <int>
 #>  1   2004     1           2 242410259 2004-08-28T23:4…     259 Virg…          30
@@ -166,7 +173,7 @@ Saiem Gilani
 #>  9   2004     2           2 242460009 2004-09-03T02:0…       9 Ariz…        2638
 #> 10   2004     2           2 242460009 2004-09-03T02:0…    2638 UTEP…           9
 #> # ℹ 916 more rows
-#> # ℹ 86 more variables: opponent <chr>, is_home <lgl>, neutral_site <lgl>,
+#> # ℹ 90 more variables: opponent <chr>, is_home <lgl>, neutral_site <lgl>,
 #> #   points_for <int>, points_against <int>, margin <int>, win <lgl>,
 #> #   rushing_highlight_yards_per_opp <dbl>, total_pen_yards <int>,
 #> #   EPA_penalty <dbl>, penalty_first_downs_created <int>,

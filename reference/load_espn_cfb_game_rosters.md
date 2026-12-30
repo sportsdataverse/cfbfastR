@@ -67,18 +67,19 @@ current season until its file is published.
 | active | logical | TRUE if the player was active for the game. |
 | alternate_ids_sdr | character | ESPN's alternate (SDR) identifier for the athlete, as text. |
 | birth_place_city | character | City where the athlete was born (e.g., "Delray Beach"). |
-| birth_place_state | character | State abbreviation of the athlete's birthplace, such as "FL"; null when unknown. |
+| birth_place_state | character | State abbreviation of the athlete's birthplace, such as "FL"; NA when unknown. |
 | birth_place_country | character | Country of the athlete's birthplace (e.g., "USA", "Canada"). |
 | birth_country_alternate_id | character | ESPN's internal alternate identifier for the athlete's birth country, paired with birth_place_country and the flag fields. |
 | birth_country_abbreviation | character | Abbreviation of the athlete's birth country (e.g., "USA", "CAN"). |
 | headshot_href | character | URL of the athlete headshot image. |
-| headshot_alt | character | Alt text attached to the athlete's headshot image, typically the player's name; null when no headshot is available. |
-| hand_type | character | Uppercase handedness code for the athlete (e.g., "LEFT", "RIGHT", "BOTH"); null for most players. |
-| hand_abbreviation | character | One-letter handedness abbreviation (e.g., "L", "R", "B"); null for most players. |
-| hand_display_value | character | Display label for the athlete's handedness (e.g., "Left", "Both"); null for most players. |
+| headshot_alt | character | Alt text attached to the athlete's headshot image, typically the player's name; NA when no headshot is available. |
+| hand_type | character | Uppercase handedness code for the athlete (e.g., "LEFT", "RIGHT", "BOTH"); NA for most players. |
+| hand_abbreviation | character | One-letter handedness abbreviation (e.g., "L", "R", "B"); NA for most players. |
+| hand_display_value | character | Display label for the athlete's handedness (e.g., "Left", "Both"); NA for most players. |
+| nickname | character | Short name of the team, usually the school. From 2005. |
 | flag_href | character | URL of the birth-country flag image hosted on ESPN's CDN under teamlogos/countries. |
 | flag_alt | character | Alt text ESPN attaches to the birth-country flag image, which is the country's name spelled out. |
-| flag_rel | character | Stringified relationship list ESPN ships with the flag image; the only non-null value observed is a single country-flag entry. |
+| flag_rel | character | Stringified relationship list ESPN ships with the flag image; the only non-missing value observed is a single country-flag entry. |
 | experience_years | double | Class year of the athlete as a number, starting at 1 for a freshman. |
 | experience_display_value | character | Class-year label for the athlete's eligibility (e.g., "Senior", "Freshman"). |
 | experience_abbreviation | character | Abbreviated class year of the athlete (e.g., "SR", "FR"). |
@@ -86,15 +87,21 @@ current season until its file is published.
 | status_name | character | Athlete status: "Active" or "Inactive". |
 | status_type | character | Athlete status in lower case: "active" or "inactive". |
 | status_abbreviation | character | Athlete status label; ESPN puts the full word here ("Active", "Inactive"). |
-| middle_name | character | Athlete's middle name or initial (e.g., "J."); null for nearly all rows. |
+| middle_name | character | Athlete's middle name or initial (e.g., "J."); NA for nearly all rows. |
 | starter | logical | TRUE if the athlete started the game. |
 | jersey_right | character | Secondary or alternate jersey number display string from ESPN's roster record, distinct from the primary jersey number. |
 | valid | logical | TRUE if the roster entry is flagged valid by ESPN. |
 | did_not_play | logical | TRUE if the athlete did not play. |
 | display_name | character | Display name of the athlete. |
+| position_id | integer | ESPN position id. From 2026. |
+| position_name | character | Position name (e.g. `Quarterback`). From 2026. |
+| position_display_name | character | Human-readable position name. From 2026. |
+| position_abbreviation | character | Position abbreviation (e.g. `QB`). From 2026. |
+| position_leaf | logical | `TRUE` for a most-specific (leaf) position. From 2026. |
+| position_parent_href | character | ESPN API URL of the broader position group above a leaf position; NA for a grouping position. From 2026. |
 | athlete_href | character | ESPN Core v2 API reference URL for the athlete's season record, ending in the athlete id. |
 | position_href | character | ESPN Core v2 API reference URL for the position resource ESPN lists the athlete at. |
-| statistics_href | character | ESPN Core v2 API reference URL for this athlete's stat line in this game, null for the roughly 71 percent of listed players who recorded no stats. |
+| statistics_href | character | ESPN Core v2 API reference URL for this athlete's stat line in this game, NA for the roughly 71 percent of listed players who recorded no stats. |
 | team_id | integer | ESPN team id. |
 | order | integer | ESPN's order of the two teams in the game, 0 or 1. |
 | home_away | character | `home` or `away`. |
@@ -118,13 +125,13 @@ current season until its file is published.
 | game_id | integer | ESPN game identifier. |
 | season | integer | Season (4-digit year). |
 | week | integer | Game week of the season. |
-| age | double | Athlete's age in years as listed by ESPN; null for most rows. |
+| age | double | Athlete's age in years as listed by ESPN; NA for most rows. |
 | date_of_birth | character | Player date of birth (if published). |
-| citizenship | character | Country of the athlete's citizenship (e.g., "USA"); null for nearly all rows. |
-| draft_display_text | character | ESPN's summary of the player's NFL draft pick, for example "Year: 2021 Round: 6 Pick: 203"; null when there is none. |
-| draft_round | double | NFL draft round; null for nearly every row. |
-| draft_year | double | NFL draft year; null for nearly every row. |
-| draft_selection | double | Overall NFL draft pick number; null for nearly every row. |
+| citizenship | character | Country of the athlete's citizenship (e.g., "USA"); NA for nearly all rows. |
+| draft_display_text | character | ESPN's summary of the player's NFL draft pick, for example "Year: 2021 Round: 6 Pick: 203"; NA when there is none. |
+| draft_round | double | NFL draft round; NA for nearly every row. |
+| draft_year | double | NFL draft year; NA for nearly every row. |
+| draft_selection | double | Overall NFL draft pick number; NA for nearly every row. |
 | draft_team_href | character | API link to the team that drafted the player. Sparse: absent entirely from the 2023 and 2024 assets and populated on only a small share of 2025 rows. |
 
 ## Author
@@ -137,7 +144,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_game_rosters(2004))
 #> ── ESPN college football game rosters from the SportsDataverse data repo ───────
-#> ℹ Data updated: 2026-12-27 20:23:02 UTC
+#> ℹ Data updated: 2026-12-30 06:39:41 UTC
 #> # A tibble: 43,010 × 72
 #>    athlete_id athlete_uid        athlete_guid  athlete_type first_name last_name
 #>         <int> <chr>              <chr>         <chr>        <chr>      <chr>    

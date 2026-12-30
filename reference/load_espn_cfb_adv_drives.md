@@ -56,7 +56,8 @@ current season until its file is published.
 | plays_per_drive | double | Mean of ESPN's per-drive offensivePlays over the team's drives, one row per drive. |
 | yards_per_drive | double | Mean of ESPN's per-drive yardage over the team's drives, one row per drive. |
 | drives | integer | Number of distinct ESPN drive ids credited to the team: drives ESPN labels with the team on which it ran at least one scrimmage play. |
-| drive_total_gained_yards_rate | double | Available-yards conversion as a percentage from 0 to 100: each drive's yardage capped at its available yards, summed over the team's drives and divided by drive_total_available_yards. Null when no drive start is known. |
+| drive_total_gained_yards_rate | double | Available-yards conversion as a percentage from 0 to 100: each drive's yardage capped at its available yards, summed over the team's drives and divided by drive_total_available_yards. NA when no drive start is known. |
+| avg_start_ep | double | Mean expected points of the offense's drive starts, from sportsdataverse-py's college field-position curve at each drive's first scrimmage snap; a drive with no scrimmage snap is left out. |
 | game_id | integer | ESPN game identifier. |
 | season | integer | Season (4-digit year). |
 | week | integer | Game week of the season. |
@@ -71,7 +72,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_drives(2004))
 #> ── college football advanced drives from the SportsDataverse data repo ─────────
-#> ℹ Data updated: 2026-12-27 20:22:50 UTC
+#> ℹ Data updated: 2026-12-30 06:39:26 UTC
 #> # A tibble: 926 × 13
 #>    pos_team_id pos_team            drive_total_availabl…¹ drive_total_gained_y…²
 #>          <int> <chr>                                <dbl>                  <int>

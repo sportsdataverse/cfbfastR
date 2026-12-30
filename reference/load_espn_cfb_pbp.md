@@ -54,14 +54,25 @@ is returned instead. In that mode, if a requested season's file cannot
 be read, the load stops and nothing is written; a default load skips the
 current season until its file is published.
 
+ESPN names the players on a play from 2014. Player columns of earlier
+seasons come from the play text and the rosters, so the ones described
+as "from 2014" are empty before then. `wallclock`, the
+`pointAfterAttempt.*` columns, `extra_point_result` and
+`two_point_conv_result` are not in the 2004-2013 files at all. A column
+with no value in any season you load can come back as logical `NA`,
+whatever type is listed here. The 2011 file also has one unused helper
+column, `_own_fumble_td`.
+
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
 | season | integer | Season (4-digit year). |
 | game_id | integer | ESPN game identifier. |
 | game_play_number | integer | Sequential play number within the game (excludes timeouts/end markers). |
-| pos_team | integer | Team name in possession at the start of the play (offense, kickoff-aware). |
-| def_pos_team | integer | Name of the team on defense at the start of the play. |
+| pos_team_id | integer | Team id of the offense (possession team) on the play. |
+| pos_team | character | Team name in possession at the start of the play (offense, kickoff-aware). |
+| def_pos_team_id | integer | Team id of the defense on the play. |
+| def_pos_team | character | Name of the team on defense at the start of the play. |
 | pos_team_score | integer | Score for the team in possession at the start of the play. |
 | def_pos_team_score | integer | Score for the defensive team at the start of the play. |
 | half | integer | Half of the game: 1 or 2. Overtime counts as 2. |
@@ -75,8 +86,13 @@ current season until its file is published.
 | def_wp_before | double | Win probability for the defensive team before the play (0-1). |
 | def_wp_after | double | Win probability for the defensive team after the play (0-1). |
 | penalty_detail | character | Parsed penalty description extracted from play text. |
-| yds_penalty | integer | Enforced penalty yards, from the offense's side: positive when the defense was penalized, negative when the offense was; 0 when every foul was declined or offset, null without a penalty. |
+| yds_penalty | integer | Enforced penalty yards, from the offense's side: positive when the defense was penalized, negative when the offense was; 0 when every foul was declined or offset, NA without a penalty. |
 | penalty_1st_conv | logical | TRUE when the penalty resulted in a first down conversion. |
+| new_series | logical | TRUE on the first play of a new series of downs: a half's first play, a new drive, or the play after a first down. |
+| firstD_by_kickoff | logical | TRUE on a kickoff play. |
+| firstD_by_poss | logical | TRUE on a drive's first play from scrimmage: after a kickoff, a score, a punt, a turnover or a turnover on downs. |
+| firstD_by_penalty | logical | TRUE on the first play of a series the previous play's penalty opened with a first down. |
+| firstD_by_yards | logical | TRUE on the first play of a series the previous play's yardage opened with a first down. |
 | def_EPA | double | Expected points added on the play for the defense (`EPA` with the sign flipped). |
 | rz_play | logical | TRUE when the play started 20 yards or fewer from the opponent's end zone. |
 | scoring_opp | logical | TRUE when the play started 40 yards or fewer from the opponent's end zone. |
@@ -91,9 +107,6 @@ current season until its file is published.
 | home_wp_after | double | Home team win probability after the play (0-1). |
 | away_wp_after | double | Away team win probability after the play (0-1). |
 | end_of_half | logical | TRUE for the last play of a half. |
-| lead_pos_team | integer | Value of pos_team on the next play, used for sequence-aware derivations. |
-| lead_play_type | character | Value of play_type on the next play, used for sequence-aware derivations. |
-| lag_pos_team | integer | Value of pos_team on the previous play, used for sequence-aware derivations. |
 | orig_play_type | character | ESPN's play type before it was corrected. |
 | offense_score_play | logical | TRUE for an offensive scoring play. |
 | defense_score_play | logical | TRUE for a defensive scoring play. |
@@ -114,7 +127,7 @@ current season until its file is published.
 | fumble_player_name | character | Name of the player who fumbled. |
 | fumble_forced_player_name | character | Name of the player who forced the fumble. |
 | fumble_recovered_player_name | character | Name of the player who recovered the fumble. |
-| yds_fumble_return | integer | Yards gained on a fumble return. |
+| yds_fumble_return | integer | Yards gained on a fumble return; almost none from 2005 to 2013. |
 | punter_player_name | character | Name of the player who punted. |
 | yds_punted | integer | Yards the ball traveled on the punt. |
 | yds_punt_return | integer | Yards gained on the punt return. |
@@ -123,7 +136,7 @@ current season until its file is published.
 | punt_block_return_player_name | character | Name of the player returning a blocked punt. |
 | fg_kicker_player_name | character | Name of the field goal kicker. |
 | yds_fg | integer | Distance of the field goal attempt in yards. |
-| fg_block_player_name | character | Name of the player credited with blocking the field goal. |
+| fg_block_player_name | character | Name of the player credited with blocking the field goal, from 2014. |
 | fg_return_player_name | character | Name of the player returning the blocked/missed field goal. |
 | kickoff_player_name | character | Name of the kickoff specialist. |
 | yds_kickoff | integer | Yards the ball traveled on the kickoff. |
@@ -135,7 +148,6 @@ current season until its file is published.
 | completion | logical | TRUE for a completed pass. |
 | pass_attempt | logical | TRUE for a pass attempt. |
 | target | logical | TRUE for a targeted receiver on the play. |
-| sack_vec | logical | TRUE for a sack. |
 | sack | logical | TRUE for a sack. |
 | int | logical | TRUE for an interception. |
 | int_td | logical | TRUE when the play had both an interception and a touchdown. |
@@ -152,7 +164,6 @@ current season until its file is published.
 | kickoff_fair_catch | logical | TRUE for a kickoff fair catch. |
 | kickoff_downed | logical | TRUE for a kickoff downed in the field of play. |
 | kickoff_safety | logical | TRUE for a kickoff safety. |
-| kick_play | logical | TRUE for a play whose text mentions a kick (kickoffs, extra points, field goals). |
 | punt | logical | TRUE for a punt play. |
 | punt_play | logical | TRUE for any punt-related play (includes blocks/returns). |
 | punt_tb | logical | TRUE for a punt touchback. |
@@ -168,13 +179,12 @@ current season until its file is published.
 | penalty_declined | logical | TRUE when the penalty was declined. |
 | penalty_no_play | logical | TRUE when the penalty nullified the play (no play counted). |
 | penalty_offset | logical | TRUE when offsetting penalties were called. |
-| penalty_text | character | The part of the play text that describes the penalty; null without one. |
+| penalty_text | character | The part of the play text that describes the penalty; NA without one. |
 | lead_wp_before2 | double | Value of wp_before 2 plays ahead, used for sequence-aware derivations. |
 | lead_wp_before | double | Value of wp_before on the next play, used for sequence-aware derivations. |
 | lead_pos_team2 | integer | Value of pos_team 2 plays ahead, used for sequence-aware derivations. |
-| lag_change_of_pos_team | logical | Value of change_of_pos_team on the previous play, used for sequence-aware derivations. |
-| lag_pos_score_diff | integer | Value of pos_score_diff on the previous play, used for sequence-aware derivations. |
 | id | character | ESPN play id, kept exact as character (up to 18 digits, beyond double precision). |
+| play_id | character | ESPN play id, the same value as `id`. NA in 17 games of 2006-2009, 2011, 2012, 2014 and 2016 stored only as ESPN's raw plays, which also have no EPA or other processed columns. |
 | sequenceNumber | integer | ESPN sequence number of the play within the game, which can differ from `game_play_number`. |
 | text | character | Full play description. |
 | awayScore | integer | Away team's running score after the play, with errors in ESPN's feed repaired. |
@@ -211,10 +221,10 @@ current season until its file is published.
 | scoringType.name | character | ESPN's name for the scoring type (e.g. touchdown, field goal). |
 | scoringType.displayName | character | ESPN's display label for the scoring type. |
 | scoringType.abbreviation | character | ESPN's abbreviation for the scoring type. |
-| pointAfterAttempt.id | double | ESPN identifier for the point-after attempt type on the scoring play. |
+| pointAfterAttempt.id | integer | ESPN identifier for the point-after attempt type on the scoring play. |
 | pointAfterAttempt.text | character | ESPN description of the point-after attempt and its result. |
 | pointAfterAttempt.abbreviation | character | ESPN abbreviation of the point-after attempt type. |
-| pointAfterAttempt.value | double | Points ESPN credits for the point-after attempt (1.0 made extra point, 2.0 made two-point try). |
+| pointAfterAttempt.value | integer | Points ESPN credits for the point-after attempt (1.0 made extra point, 2.0 made two-point try). |
 | drive.id | character | ESPN's `id` field for the drive containing this play. |
 | drive.displayResult | character | ESPN's `displayResult` field for the drive containing this play. |
 | drive.isScore | logical | ESPN's `isScore` field for the drive containing this play. |
@@ -238,10 +248,14 @@ current season until its file is published.
 | drive.end.yardLine | integer | ESPN's `end.yardLine` field for the drive containing this play. |
 | drive.end.clock.displayValue | character | ESPN's `end.clock.displayValue` field for the drive containing this play. |
 | seasonType | integer | ESPN season type for the game (2 = regular season, 3 = postseason). |
+| season_type | character | Season type of the game: "regular", "postseason", "offseason" (all-star games) and 2020's "spring_regular". ESPN restarts `week` at 1 for the postseason, so sort and group by both. |
+| season_type_id | integer | Integer code of `season_type`: 2 regular, 3 postseason, 4 offseason, 5 spring regular season (2020). |
 | week | integer | Game week of the season. |
 | status_type_completed | logical | TRUE when the game's status is completed. |
 | homeTeamId | integer | ESPN's home-team Id for the game, stamped on every play. |
 | awayTeamId | integer | ESPN's away-team Id for the game, stamped on every play. |
+| homeFinalScore | integer | Final score of the home team, repeated on every play of the game. |
+| awayFinalScore | integer | Final score of the away team, repeated on every play of the game. |
 | homeTeamName | character | ESPN's home-team Name for the game, stamped on every play. |
 | awayTeamName | character | ESPN's away-team Name for the game, stamped on every play. |
 | homeTeamMascot | character | ESPN's home-team Mascot for the game, stamped on every play. |
@@ -250,11 +264,12 @@ current season until its file is published.
 | awayTeamAbbrev | character | ESPN's away-team Abbrev for the game, stamped on every play. |
 | homeTeamNameAlt | character | ESPN's home-team NameAlt for the game, stamped on every play. |
 | awayTeamNameAlt | character | ESPN's away-team NameAlt for the game, stamped on every play. |
-| gameSpread | double | Point spread used as an input to the win-probability model. |
+| gameSpread | double | Size of the point spread, never negative; `homeFavorite` says which team it favors. Used as an input to the win-probability model. |
 | homeFavorite | logical | True when the home team was favored by the spread. |
 | gameSpreadAvailable | logical | True when a spread was available for the game. |
 | overUnder | double | Over/under total used as a model input. |
-| homeTeamSpread | double | ESPN's home-team Spread for the game, stamped on every play. |
+| overUnderAvailable | logical | TRUE when `overUnder` is a market total, FALSE when it is the 55.5 default the models use without one. |
+| homeTeamSpread | double | Point spread from the home team's side: positive when the home team is favored, the opposite sign to `home_team_spread` in [`load_espn_cfb_betting()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_betting.md). The same on every play. |
 | clock.minutes | integer | Minutes remaining on the game clock at the play. |
 | clock.seconds | integer | Seconds component of the game clock at the play. |
 | lag_half | integer | Value of half on the previous play, used for sequence-aware derivations. |
@@ -326,12 +341,23 @@ current season until its file is published.
 | start.pos_team_receives_2H_kickoff | logical | ESPN's `pos_team_receives_2H_kickoff` value for the play state at the start of the play. |
 | end.pos_team_receives_2H_kickoff | logical | ESPN's `pos_team_receives_2H_kickoff` value for the play state at the end of the play. |
 | penalty_in_text | logical | True when the play description mentions a penalty. |
+| penalty_count | integer | Number of penalties flagged on the play. |
+| penalty_declined_count | integer | Number of the flagged penalties that were declined. |
+| penalty_all_declined | logical | Whether every penalty flagged on the play was declined. |
+| penalty_enforcement | character | How the penalty was resolved: "no_play", "declined", "offsetting", "negating_foul", "play_stands" or "unknown"; NA on a play without one. |
+| penalty_negated_play | logical | Whether the penalty negated the play's result. |
 | pass_breakup | logical | True when a defender broke up the pass. |
-| pass_depth | character | Thrown-pass depth parsed from ESPN play text ("short" or "deep"); null when the text omits it (sacks, screens, pre-2025 text). |
-| pass_direction | character | Pass direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it. |
-| rush_direction | character | Rush direction parsed from ESPN play text ("left", "middle", or "right"); null when the text omits it. |
+| pass_depth | character | Thrown-pass depth parsed from ESPN play text ("short" or "deep"); NA when the text omits it (sacks, screens, pre-2025 text). |
+| pass_direction | character | Pass direction parsed from ESPN play text ("left", "middle", or "right"); NA when the text omits it, as nearly all do from 2005 to 2024. |
+| rush_direction | character | Rush direction parsed from ESPN play text ("left", "middle", or "right"); NA when the text omits it, as nearly all do in 2005, 2006 and 2014 to 2024. |
 | qb_hurry | logical | Whether the play text says the quarterback was hurried into the throw. Mostly recorded on incompletions, so a count of it is a floor, not a pressure rate. |
 | fg_attempt | logical | True when the play was a field-goal attempt. |
+| qb_hurry_player_name | character | Player the play text says hurried the throw, as written ("B.Mohr"). Texts name hurriers in 2007-2013 and from 2025. |
+| qb_hurry_player_jersey | character | Jersey number of the hurrier, as text, in 2007-2013 and from 2025: from the play text, else the roster or box score. |
+| qb_hurry_player_id | integer | ESPN athlete id of `qb_hurry_player_name`, matched on the defense's roster by jersey and surname, else by name; NA when unmatched. Same seasons as the name. |
+| qb_hurry_player_name2 | character | Second hurrier on a play that names two, from 2025. |
+| qb_hurry_player_jersey2 | character | Jersey number of the second hurrier, as text, from 2025: from the play text, else the roster or box score. |
+| qb_hurry_player_id2 | integer | ESPN athlete id of `qb_hurry_player_name2`, matched the same way, from 2025. |
 | pos_unit | character | Unit on the field for the team in possession, such as "Offense" or "Punt Offense". |
 | def_pos_unit | character | Unit on the field for the other team, for example "Defense" or "Punt Return". |
 | sp | logical | TRUE on a special teams play (kickoff, punt or field goal attempt). |
@@ -342,17 +368,47 @@ current season until its file is published.
 | pos_score_diff_end | integer | Score differential from the possessing team's perspective at the end of the play. |
 | fumble_lost | logical | TRUE when a fumble on the play was lost to the other team. |
 | fumble_recovered | logical | True when a fumble on the play was recovered. |
-| field_goal_result | character | Outcome of the field goal attempt: "made", "missed" or "blocked"; null on other plays. |
-| extra_point_result | character | Outcome of the extra point kick after a touchdown on the play, such as "good" or "failed"; null when there was no kick. |
+| field_goal_result | character | Outcome of the field goal attempt: "made", "missed" or "blocked"; NA on other plays. |
+| extra_point_result | character | Outcome of the extra point kick after a touchdown on the play, such as "good" or "failed"; NA when there was no kick. |
 | two_point_conv_result | character | Result of the two-point conversion attempt: "success", "failure" or "safety". |
-| air_yardsToEndzone | integer | Yards to the end zone from the spot of the catch; null before 2025 or when the play text does not give the spot. |
-| air_yards | integer | Yards the pass traveled in the air relative to the line of scrimmage, negative when the target was behind it. |
+| defensive_two_point_attempt | logical | TRUE when the defense returned a conversion try for two points. Only successful returns are flagged, so it always equals `defensive_two_point_conv`. |
+| defensive_two_point_conv | logical | TRUE when the defense scored two points on a conversion try. |
+| yds_punted_source | character | Where `yds_punted` comes from: "text" when read from the play text, "derived" when worked out from field position; NA when there is no value. |
+| yds_kickoff_source | character | Where `yds_kickoff` comes from: "text" when read from the play text, "derived" when worked out from field position; NA when there is no value. |
+| yds_punt_return_source | character | Where `yds_punt_return` comes from: "text" when read from the play text, "derived" when worked out from field position; NA when there is no value. |
+| air_yardsToEndzone | integer | Yards to the end zone from the catch or thrown-to spot, NA when the text gives none. Mostly from 2025: before then almost only on plays with a penalty. |
+| air_yards | integer | Yards the pass traveled in the air relative to the line of scrimmage, negative when the target was behind it. In the same seasons as `air_yardsToEndzone`. |
 | yards_after_catch | integer | Yards the receiver gained after the catch, negative when yardage was lost. |
+| kickoff_return_player_name | character | Name of the player returning the kickoff, when it was returned. |
+| punt_return_player_name | character | Name of the player returning the punt, when it was returned. |
+| lateral_play | logical | TRUE when the play text names a lateral; the 2017-2020 texts never do. |
+| lateral_player_name | character | First player to take a lateral on the play, as the text names them; NA when there is no lateral or no name was read. At most eight a season from 2014 to 2024. |
+| shotgun | integer | 1 when the play text opens with a shotgun formation, else 0. Few texts state the formation before 2025, so a 0 there does not mean under center. |
+| no_huddle | integer | 1 when the play text opens with a no-huddle formation, else 0. Same limit before 2025 as `shotgun`. |
+| out_of_bounds | integer | 1 when the play text says the ball carrier or returner went out of bounds, else 0. A kick that went out is `punt_oob` or `kickoff_oob` instead. |
+| replay_or_challenge | integer | 1 when the play text carries a replay review, else 0. Mostly from 2023. |
+| replay_or_challenge_result | character | Result of the review: "reversed", "upheld", "confirmed", or "denied" when the text states no ruling; NA on a play not reviewed. |
+| holder_player_name | character | Holder on a field goal or extra point, as the play text names them, without the jersey ("A.Ruggles"). In practice from 2025. |
+| long_snapper_player_name | character | Long snapper on a field goal or extra point, as the play text names them, without the jersey ("M.Allen"). In practice from 2025. |
+| text_tackler_1_player_name | character | First tackler the play text names, without the jersey ("L.Overton"). A few hundred plays a season from 2014, most plays from 2025. |
+| text_tackler_2_player_name | character | Second tackler the play text names; NA when it names one. Same seasons as the first. |
+| text_penalty_player_name | character | First penalized player the play text names, without the jersey ("H.Tabansi"); NA on a team foul. Read from 2014. |
+| qb_spike | integer | 1 when the play text says the ball was spiked, else 0. Texts mark spikes from 2025 in practice, so earlier zeros say nothing. |
+| xp_blocked | integer | 1 when a kicked extra point was blocked, else 0. |
+| xp_block_player_name | character | Player who blocked the extra point, as the play text names them, without the jersey; NA when none is named. In practice from 2026. |
+| penalty_from_yardline | integer | Spot the penalty was enforced from, as yards (0-100) from the end zone the team with the ball at the snap is going toward. Read from texts that give both spots, mostly from 2025. |
+| int_spot_yardline | integer | Spot of the interception, as yards (0-100) from the end zone the throwing offense is going toward; `start.yardsToEndzone` minus it is how far downfield the ball was picked off. Read from texts that give it: 2005-2013 and from 2025, rarely between. |
+| xp_attempt | logical | Whether an extra-point kick was attempted on the play. |
+| xp_made | logical | Whether the extra-point kick was successful. |
+| xp_kicker_player_name | character | Name of the kicker attempting the extra point. |
 | kicking_team | integer | ESPN team id of the kicking team on kickoffs, punts and field goal attempts. |
 | return_team | integer | ESPN team id of the returning side; set on interception, fumble, kickoff, punt, and blocked-kick returns. |
 | fumble_or_muff | logical | Whether the play includes a fumble or a muffed kick or punt. |
 | recovery_team | integer | ESPN team id parsed from the play text as recovering the fumble or muff. |
 | recovery_team_2 | integer | ESPN team id of the second recovery in a multi-recovery scramble, parsed from the play text. |
+| penalty_spot_yardline | integer | Yard line (0-50) at which the penalty was spotted, from 2014. |
+| penalty_spot_side | character | Side of the field the penalty was spotted on, from 2014: "home", "away" or "mid" (midfield). |
+| penalty_spot_yardsToEndzone | integer | Yards from the penalty spot to the end zone (0-100), from 2014. |
 | fumbling_team | integer | ESPN team id of the side that fumbled or muffed the ball, parsed from the play text. |
 | int_turnover | logical | Whether the play is an interception giveaway. |
 | pos_fumble_lost | logical | Whether the possession team fumbled and lost the ball. |
@@ -374,7 +430,13 @@ current season until its file is published.
 | fg_team | integer | ESPN team id of the kicking side. Filled on all kicking plays, not only field goal attempts. |
 | punt_team | integer | ESPN team id of the kicking side. Filled on all kicking plays; filter on `punt`. |
 | penalized_team | integer | ESPN team id of the penalized team. |
-| penalty_yards_signed | integer | `yds_penalty` as an integer, with 0 instead of null when there was no penalty. |
+| penalty_yards_signed | integer | `yds_penalty` as an integer, with 0 instead of NA when there was no penalty. |
+| penalty_side | character | Which side committed the penalty, "off" (offense) or "def" (defense), from 2005. |
+| penalty_yards_net | integer | Net yardage assessed for the penalty, signed relative to the possession team, from 2005. |
+| penalty_team_id | integer | Team id of the side that committed the penalty. |
+| two_point_attempt | logical | TRUE on the offense's two-point try, counted once. A kick returned for two, or a try a penalty wiped out, is not one. |
+| two_point_pass | logical | TRUE on a two-point try by pass. A try that names neither a pass nor a run is FALSE here and in `two_point_rush`. |
+| two_point_rush | logical | TRUE on a two-point try by run. |
 | new_down | integer | Down after the play, including any penalty enforcement. |
 | new_distance | integer | Distance to go after the play, including any penalty enforcement. |
 | under_2 | logical | Whether the play began with two minutes or less remaining in the half. |
@@ -390,10 +452,10 @@ current season until its file is published.
 | opp_highlight_yards | double | Highlight yards earned on opportunity runs, isolating carrier production on carries where the blocking succeeded. Assets published before the 2026-08 fix are identically 0 here, because the inverted opportunity_run gate could never co-occur with non-zero highlight yards. |
 | short_rush_success | logical | True when a short-yardage rush gained the yardage needed. |
 | short_rush_attempt | logical | True when the play is a rush in a short-yardage situation. |
-| power_rush_success | logical | True when a power rushing attempt gained the yardage needed. |
-| power_rush_attempt | logical | True when the play is a short-yardage power rushing attempt. |
 | early_down | logical | True when the play is a scrimmage play on first or second down. |
 | late_down | logical | True when the play is a scrimmage play on third or fourth down. |
+| power_rush_attempt | logical | True when the play is a short-yardage power rushing attempt. |
+| power_rush_success | logical | True when a power rushing attempt gained the yardage needed. |
 | early_down_pass | logical | True when the play is a pass on an early down. |
 | early_down_rush | logical | True when the play is a rush on an early down. |
 | late_down_pass | logical | True when the play is a pass on a late down. |
@@ -404,10 +466,13 @@ current season until its file is published.
 | TFL_pass | logical | True when the play was a tackle for loss on a pass play (a sack). |
 | TFL_rush | logical | True when the play was a tackle for loss on a rush play. |
 | havoc | logical | True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble. |
-| start.pos_team_spread | double | ESPN's `pos_team_spread` value for the play state at the start of the play. |
+| first_down_yards | logical | Whether the play gained enough yardage to earn a first down. |
+| first_down_penalty | logical | TRUE when a penalty on the play resulted in a first down. |
+| first_down_earned | logical | Whether the play earned a first down, by yards or by penalty. |
+| start.pos_team_spread | double | Point spread from the side of the team with the ball at the start of the play: positive when it is favored. |
 | start.elapsed_share | double | ESPN's `elapsed_share` value for the play state at the start of the play. |
 | start.spread_time | double | ESPN's `spread_time` value for the play state at the start of the play. |
-| end.pos_team_spread | double | ESPN's `pos_team_spread` value for the play state at the end of the play. |
+| end.pos_team_spread | double | Point spread from the side of the team with the ball at the end of the play: positive when it is favored. |
 | end.elapsed_share | double | ESPN's `elapsed_share` value for the play state at the end of the play. |
 | end.spread_time | double | ESPN's `spread_time` value for the play state at the end of the play. |
 | penalty_assessed_on_kickoff | logical | Whether a penalty was assessed on a kickoff. |
@@ -415,6 +480,8 @@ current season until its file is published.
 | EP_start_touchback | double | Expected points the offense would have had from a touchback on this play. |
 | EP_start | double | Expected points for the offense at the start of the play. |
 | EP_end | double | Expected points for the offense at the end of the play. |
+| EP_penalty_cf | double | Expected points had the penalty decision gone the other way, from 2005; NA when there was no decision. |
+| penalty_cf_yardsToEndzone | integer | Yards to the end zone had the penalty decision gone the other way. |
 | lag_EP_end | double | Value of EP_end on the previous play, used for sequence-aware derivations. |
 | EP_between | double | Change in expected points across the play, before penalty adjustment. |
 | EPA_scrimmage | double | EPA credited to the play on plays from scrimmage. |
@@ -445,10 +512,12 @@ current season until its file is published.
 | EPA_middle_8_success_pass | logical | True when the pass play in the middle eight was successful by EPA. |
 | EPA_middle_8_success_rush | logical | True when the rush play in the middle eight was successful by EPA. |
 | EPA_penalty | double | EPA credited to the play attributable to penalties. |
+| EPA_penalty_direct | double | EPA from the penalty itself, separate from the EPA of the play; NA when no penalty applied. |
 | EPA_sp | double | EPA credited to the play on special-teams plays. |
 | EPA_fg | double | EPA credited to the play on field-goal attempts. |
 | EPA_punt | double | EPA credited to the play on punt plays. |
 | EPA_kickoff | double | EPA credited to the play on kickoff plays. |
+| qb_epa | double | EPA credited to the quarterback: `EPA`, except on a completion the receiver then fumbled away, where the play is scored as if the receiver were tackled at the catch's gain. |
 | start.ExpScoreDiff_touchback | double | ESPN's `ExpScoreDiff_touchback` value for the play state at the start of the play. |
 | start.ExpScoreDiff | double | ESPN's `ExpScoreDiff` value for the play state at the start of the play. |
 | start.ExpScoreDiff_Time_Ratio_touchback | double | ESPN's `ExpScoreDiff_Time_Ratio_touchback` value for the play state at the start of the play. |
@@ -469,6 +538,8 @@ current season until its file is published.
 | away_wp_after_naive | double | Win probability of the away team after the play, from the model that ignores the point spread (0-1). |
 | wpa_naive | double | Win probability added on the play, from the model that ignores the point spread. |
 | cp | double | Modeled probability that the pass is completed (0-1). |
+| cp_game_state | double | Completion probability from the game-state model, scored on every pass play. On one scale across seasons, so use it rather than `cp` for sums and averages; NA on non-pass plays. |
+| cp_model | character | Model behind `cp` on the play: "air_yards" where the text gives a catch or target spot (mostly from 2025), otherwise "game_state". |
 | cpoe | double | Completion percentage over expected on the pass, in percentage points: 100 x (completion, 1 or 0, minus `cp`). |
 | era | integer | Rule era used by the models: 0 through 2006, 1 for 2007-2013, 2 for 2014-2020, 3 from 2021. |
 | xpass | double | Modeled probability that the play is a pass (0-1). |
@@ -481,6 +552,18 @@ current season until its file is published.
 | prog_drive_WPA | double | Cumulative win-probability added by the drive up to and including this play. |
 | drive_offense_yards | integer | Offensive yards gained on the drive. |
 | drive_total_yards | integer | Total yards gained on the drive. |
+| drive_start_transition | character | How the possession began: "KICKOFF", "PUNT", "INTERCEPTION", "FUMBLE", "DOWNS", "MISSED_FG", "BLOCKED_FG", "BLOCKED_PUNT", "MUFFED_PUNT" or "ONSIDE_KICK". |
+| short_field | integer | 1 when the drive began in the opponent's territory after a takeaway: an interception, fumble, turnover on downs, blocked kick or muffed punt; else 0. Constant within a drive. |
+| two_minute_drill | integer | 1 when the drive began with 2:00 or less left in the 2nd or 4th quarter and, in the 4th, the offense was not ahead; else 0. Constant within a drive. |
+| hurry_up | integer | 1 when at least half of the drive's snaps were no-huddle, else 0; NA on a game whose texts mark no no-huddle snap. In practice from 2025. |
+| after_timeout | integer | 1 on the first snap after a team timeout, else 0. Official and two-minute timeouts do not count. |
+| secs_since_prev_snap | double | Wall-clock seconds since the drive's previous snap, from ESPN's `wallclock`, from 2014. NA on a drive's first snap and where the gap is not positive or over 15 minutes. |
+| garbage_time | integer | 1 when the margin is above 43, 37, 27 or 21 points in the 1st, 2nd, 3rd or 4th quarter and later (Bill Connelly's rule), else 0. |
+| fixed_drive | integer | Drive number in the game, shared by both teams, counted by nflfastR's `fixed_drive` rule: it increases on a real change of possession. |
+| fixed_drive_result | character | How the fixed drive ended: "Touchdown", "Opp touchdown", "Field goal", "Missed field goal", "Safety", "Punt", "Turnover", "Turnover on downs" or "End of half". |
+| series | integer | Series number in the game: a new series starts on a half's first play, a new drive, or the play after a first down. |
+| series_result | character | How the series ended: "First down", "QB kneel", or one of the values of `fixed_drive_result`. |
+| series_success | integer | 1 when the series ended in a first down or a touchdown, else 0. |
 | qbr_epa | double | EPA variant used as an input to the QBR calculation. |
 | weight | double | Weight the play gets in the QBR average: 0.6 when the team's win probability before the play is below 0.1 or above 0.9, 0.9 when it is 0.1 to 0.2 or 0.8 to 0.9, and 1 otherwise. |
 | non_fumble_sack | logical | True when the play was a sack that did not produce a fumble. |
@@ -494,30 +577,119 @@ current season until its file is published.
 | pen_weight | double | Weighting applied to the penalty component of the play. |
 | action_play | logical | True when the play advanced the game state – excludes timeouts, end-of-period markers and other non-action rows. |
 | athlete_name | character | The passer on a pass play or the rusher on a run, spelled as in the play text, so it can differ from passer_player_name and rusher_player_name. |
-| rusher_player_id | integer | ESPN athlete id of the ball carrier: ESPN's participant from 2014, else matched from the name in the play text. Null when the name in the play text could not be matched to the game roster or box score. |
-| passer_player_id | integer | ESPN athlete id of the passer. Negative or null when the play is filed to the team rather than a player. |
-| receiver_player_id | integer | ESPN athlete id of the targeted receiver. Null when the name in the play text could not be matched to the game roster or box score. |
-| fumble_player_id | integer | ESPN athlete id of the player who fumbled. Matched as rusher_player_id is, with the same two limits. |
-| sack_player_id | integer | ESPN athlete id of the player credited with the sack, the first of two on a split sack. Null when the name in the play text could not be matched to the game roster or box score. |
-| sack_player_id2 | integer | ESPN athlete id of the second player on a split sack. Null when the name in the play text could not be matched to the game roster or box score. |
+| passer_player_id | integer | ESPN athlete id of the passer. Negative or NA when the play is filed to the team rather than a player. |
+| rusher_player_id | integer | ESPN athlete id of the ball carrier: ESPN's participant from 2014, else matched from the name in the play text. NA when the name in the play text could not be matched to the game roster or box score. |
+| receiver_player_id | integer | ESPN athlete id of the targeted receiver. NA when the name in the play text could not be matched to the game roster or box score. |
+| punter_player_id | integer | ESPN athlete id of the punter. Matched as rusher_player_id is, with the same two limits. |
+| fg_kicker_player_id | integer | ESPN athlete id of the field-goal kicker. Matched as rusher_player_id is, with the same two limits. |
+| sack_player_id | integer | ESPN athlete id of the player credited with the sack, the first of two on a split sack. NA when the name in the play text could not be matched to the game roster or box score. |
+| fumble_recovered_player_id | integer | ESPN athlete id of the player who recovered the fumble. Matched as rusher_player_id is, with the same two limits. |
+| punt_return_player_id | integer | ESPN athlete id of the punt returner, fair catches included. NA when the name in the play text could not be matched to the game roster or box score. |
+| kickoff_return_player_id | integer | ESPN athlete id of the kickoff returner, fair catches included. NA when the name in the play text could not be matched to the game roster or box score. |
 | interception_player_id | integer | ESPN athlete id of the defender who made the interception. Matched as rusher_player_id is, with the same two limits. |
 | pass_breakup_player_id | integer | ESPN athlete id of the defender credited with the pass breakup. Matched as rusher_player_id is, with the same two limits. |
+| fumble_player_id | integer | ESPN athlete id of the player who fumbled. Matched as rusher_player_id is, with the same two limits. |
+| sack_player_id2 | integer | ESPN athlete id of the second player on a split sack. NA when the name in the play text could not be matched to the game roster or box score. |
 | fumble_forced_player_id | integer | ESPN athlete id of the defender who forced the fumble. Matched as rusher_player_id is, with the same two limits. |
-| fumble_recovered_player_id | integer | ESPN athlete id of the player who recovered the fumble. Matched as rusher_player_id is, with the same two limits. |
-| fg_kicker_player_id | integer | ESPN athlete id of the field-goal kicker. Matched as rusher_player_id is, with the same two limits. |
-| punter_player_id | integer | ESPN athlete id of the punter. Matched as rusher_player_id is, with the same two limits. |
-| kickoff_player_id | integer | ESPN athlete id of the player kicking off. Null when the name in the play text could not be matched to the game roster or box score. |
-| kickoff_return_player_id | integer | ESPN athlete id of the kickoff returner, fair catches included. Null when the name in the play text could not be matched to the game roster or box score. |
-| punt_return_player_id | integer | ESPN athlete id of the punt returner, fair catches included. Null when the name in the play text could not be matched to the game roster or box score. |
+| kickoff_player_id | integer | ESPN athlete id of the player kicking off. NA when the name in the play text could not be matched to the game roster or box score. |
 | fg_block_player_id | integer | ESPN athlete id of the player who blocked the field goal. Matched as rusher_player_id is, with the same two limits. |
 | punt_block_player_id | integer | ESPN athlete id of the player who blocked the punt. Matched as rusher_player_id is, with the same two limits. |
 | fg_return_player_id | integer | ESPN athlete id of the player who returned the blocked or missed field goal. Matched as rusher_player_id is, with the same two limits. |
-| punt_block_return_player_id | character | ESPN athlete id of the player who returned the blocked punt. Matched as rusher_player_id is, with the same two limits. |
+| punt_block_return_player_id | integer | ESPN athlete id of the player who returned the blocked punt. Matched as rusher_player_id is, with the same two limits. |
+| lateral_player_id | integer | ESPN athlete id of `lateral_player_name`, matched on the offense's roster by name; NA when unmatched. |
+| solo_tackle_1_player_id | integer | ESPN athlete id of the player who made the tackle alone, or the lone sacker, from 2014. |
+| solo_tackle_1_player_name | character | Name of the player who made the tackle alone, or the lone sacker, from 2014. |
+| tackle_with_assist_1_player_id | integer | ESPN athlete id of the tackler when ESPN also names an assisting one, in practice from 2025. NA on the usual shared tackle, which ESPN lists as two assists. |
+| tackle_with_assist_1_player_name | character | Name of that tackler. Same seasons as the id. |
+| assist_tackle_1_player_id | integer | ESPN athlete id of the first assisting tackler, or the first sacker on a split sack, from 2014. |
+| assist_tackle_1_player_name | character | Name of the first assisting tackler, or the first sacker on a split sack, from 2014. |
+| assist_tackle_2_player_id | integer | ESPN athlete id of the second assisting tackler, or the second sacker on a split sack, from 2014. |
+| assist_tackle_2_player_name | character | Name of the second assisting tackler, or the second sacker on a split sack, from 2014. |
+| tackle_for_loss_1_player_id | integer | ESPN athlete id of the player credited with the tackle for loss, from 2014: the sacker, or the tackler on a run or reception that lost yards. |
+| tackle_for_loss_1_player_name | character | Name of the player credited with the tackle for loss, from 2014. |
+| tackle_for_loss_2_player_id | integer | ESPN athlete id of the second player sharing a tackle for loss, from 2014. |
+| tackle_for_loss_2_player_name | character | Name of the second player sharing a tackle for loss, from 2014. |
+| penalty_player_id | integer | ESPN athlete id of the penalized player, from 2014. |
+| penalty_player_name | character | Name of the penalized player, from 2014: ESPN's participant, else the one the play text names, whose id is then NA. |
+| td_player_id | integer | ESPN athlete id of the player who scored the touchdown, from 2014. |
+| td_player_name | character | Name of the player who scored the touchdown, from 2014. |
+| two_point_passer_player_id | integer | ESPN athlete id of the passer on the two-point try, from 2014 but mostly from 2021. |
+| two_point_passer_player_name | character | Name of the passer on the two-point try, from 2014 but mostly from 2021. |
+| two_point_rusher_player_id | integer | ESPN athlete id of the ball carrier on a two-point run, from 2014 but mostly from 2021. |
+| two_point_rusher_player_name | character | Name of the ball carrier on a two-point run, from 2014 but mostly from 2021. |
+| two_point_receiver_player_id | integer | ESPN athlete id of the receiver on a two-point pass, from 2014 but mostly from 2021. |
+| two_point_receiver_player_name | character | Name of the receiver on a two-point pass, from 2014 but mostly from 2021. |
+| xp_kicker_player_id | integer | ESPN athlete id of the extra-point kicker, from 2014 but mostly from 2021. |
+| passer_player_jersey | character | Jersey number of the passer, as text: from the play text, else the roster or box score. |
+| passer_player_position | character | ESPN position abbreviation of the passer ("QB", "WR", "CB"), from 2014. |
+| rusher_player_jersey | character | Jersey number of the rusher, as text: from the play text, else the roster or box score. |
+| rusher_player_position | character | ESPN position abbreviation of the rusher ("QB", "WR", "CB"), from 2014. |
+| receiver_player_jersey | character | Jersey number of the receiver, as text: from the play text, else the roster or box score. |
+| receiver_player_position | character | ESPN position abbreviation of the receiver ("QB", "WR", "CB"), from 2014. |
+| fumble_player_jersey | character | Jersey number of the fumbler, as text: from the play text, else the roster or box score. |
+| fumble_player_position | character | ESPN position abbreviation of the fumbler ("QB", "WR", "CB"), from 2014. |
+| sack_player_jersey | character | Jersey number of the sacker, as text, from 2005: from the play text, else the roster or box score. |
+| sack_player_position | character | ESPN position abbreviation of the sacker ("QB", "WR", "CB"), from 2014. |
+| sack_player_jersey2 | character | Jersey number of the second sacker on a split sack, as text, from 2005: from the play text, else the roster or box score. |
+| sack_player_position2 | character | ESPN position abbreviation of the second sacker on a split sack ("QB", "WR", "CB"), from 2014. |
+| interception_player_jersey | character | Jersey number of the interceptor, as text: from the play text, else the roster or box score. |
+| interception_player_position | character | ESPN position abbreviation of the interceptor ("QB", "WR", "CB"), from 2014. |
+| pass_breakup_player_jersey | character | Jersey number of the defender who broke up the pass, as text, from 2005: from the play text, else the roster or box score. |
+| pass_breakup_player_position | character | ESPN position abbreviation of the defender who broke up the pass ("QB", "WR", "CB"), from 2014. |
+| fumble_forced_player_jersey | character | Jersey number of the player who forced the fumble, as text, from 2005: from the play text, else the roster or box score. |
+| fumble_forced_player_position | character | ESPN position abbreviation of the player who forced the fumble ("QB", "WR", "CB"), from 2014. |
+| fumble_recovered_player_jersey | character | Jersey number of the fumble recoverer, as text: from the play text, else the roster or box score. |
+| fumble_recovered_player_position | character | ESPN position abbreviation of the fumble recoverer ("QB", "WR", "CB"), from 2014. |
+| qb_hurry_player_position | character | ESPN position abbreviation of the hurrier ("QB", "WR", "CB"), in 2007-2013 and from 2025. |
+| qb_hurry_player_position2 | character | ESPN position abbreviation of the second hurrier ("QB", "WR", "CB"), from 2025. |
+| fg_kicker_player_jersey | character | Jersey number of the field-goal kicker, as text: from the play text, else the roster or box score. |
+| fg_kicker_player_position | character | ESPN position abbreviation of the field-goal kicker ("QB", "WR", "CB"), from 2014. |
+| punter_player_jersey | character | Jersey number of the punter, as text: from the play text, else the roster or box score. |
+| punter_player_position | character | ESPN position abbreviation of the punter ("QB", "WR", "CB"), from 2014. |
+| kickoff_player_jersey | character | Jersey number of the kickoff kicker, as text, from 2005: from the play text, else the roster or box score. |
+| kickoff_player_position | character | ESPN position abbreviation of the kickoff kicker ("QB", "WR", "CB"), from 2014. |
+| kickoff_return_player_jersey | character | Jersey number of the kickoff returner, as text: from the play text, else the roster or box score. |
+| kickoff_return_player_position | character | ESPN position abbreviation of the kickoff returner ("QB", "WR", "CB"), from 2014. |
+| punt_return_player_jersey | character | Jersey number of the punt returner, as text: from the play text, else the roster or box score. |
+| punt_return_player_position | character | ESPN position abbreviation of the punt returner ("QB", "WR", "CB"), from 2014. |
+| solo_tackle_1_player_jersey | character | Jersey number of the solo tackler, as text, from 2014: from the play text, else the roster or box score. |
+| solo_tackle_1_player_position | character | ESPN position abbreviation of the solo tackler ("QB", "WR", "CB"), from 2014. |
+| tackle_with_assist_1_player_jersey | character | Jersey number of the tackler credited with an assisted tackle, as text, in practice from 2025: from the play text, else the roster or box score. |
+| tackle_with_assist_1_player_position | character | ESPN position abbreviation of the tackler credited with an assisted tackle ("QB", "WR", "CB"), in practice from 2025. |
+| assist_tackle_1_player_jersey | character | Jersey number of the first assisting tackler, as text, from 2014: from the play text, else the roster or box score. |
+| assist_tackle_1_player_position | character | ESPN position abbreviation of the first assisting tackler ("QB", "WR", "CB"), from 2014. |
+| assist_tackle_2_player_jersey | character | Jersey number of the second assisting tackler, as text, from 2014: from the play text, else the roster or box score. |
+| assist_tackle_2_player_position | character | ESPN position abbreviation of the second assisting tackler ("QB", "WR", "CB"), from 2014. |
+| tackle_for_loss_1_player_jersey | character | Jersey number of the first player credited with the tackle for loss, as text, from 2014: from the play text, else the roster or box score. |
+| tackle_for_loss_1_player_position | character | ESPN position abbreviation of the first player credited with the tackle for loss ("QB", "WR", "CB"), from 2014. |
+| tackle_for_loss_2_player_jersey | character | Jersey number of the second player credited with the tackle for loss, as text, from 2014: from the play text, else the roster or box score. |
+| tackle_for_loss_2_player_position | character | ESPN position abbreviation of the second player credited with the tackle for loss ("QB", "WR", "CB"), from 2014. |
+| two_point_passer_player_jersey | character | Jersey number of the two-point conversion passer, as text, from 2014 but mostly from 2021: from the play text, else the roster or box score. |
+| two_point_passer_player_position | character | ESPN position abbreviation of the two-point conversion passer ("QB", "WR", "CB"), from 2014 but mostly from 2021. |
+| two_point_rusher_player_jersey | character | Jersey number of the two-point conversion rusher, as text, from 2014 but mostly from 2021: from the play text, else the roster or box score. |
+| two_point_rusher_player_position | character | ESPN position abbreviation of the two-point conversion rusher ("QB", "WR", "CB"), from 2014 but mostly from 2021. |
+| two_point_receiver_player_jersey | character | Jersey number of the two-point conversion receiver, as text, from 2014 but mostly from 2021: from the play text, else the roster or box score. |
+| two_point_receiver_player_position | character | ESPN position abbreviation of the two-point conversion receiver ("QB", "WR", "CB"), from 2014 but mostly from 2021. |
+| xp_kicker_player_jersey | character | Jersey number of the extra-point kicker, as text, from 2014 but mostly from 2021: from the play text, else the roster or box score. |
+| xp_kicker_player_position | character | ESPN position abbreviation of the extra-point kicker ("QB", "WR", "CB"), from 2014 but mostly from 2021. |
+| penalty_player_jersey | character | Jersey number of the penalized player, as text, from 2014: from the play text, else the roster or box score. |
+| penalty_player_position | character | ESPN position abbreviation of the penalized player ("QB", "WR", "CB"), from 2014. |
+| td_player_jersey | character | Jersey number of the touchdown scorer, as text, from 2014: from the play text, else the roster or box score. |
+| td_player_position | character | ESPN position abbreviation of the touchdown scorer ("QB", "WR", "CB"), from 2014. |
+| holder_player_jersey | character | Jersey number of the holder, as text, from 2025: from the play text, else the roster or box score. |
+| holder_player_id | integer | ESPN athlete id of `holder_player_name`, matched on the kicking team by jersey and surname, from 2025. |
+| holder_player_position | character | ESPN position abbreviation of the holder ("P", "LS"), from 2025. |
+| long_snapper_player_jersey | character | Jersey number of the long snapper, as text, from 2025: from the play text, else the roster or box score. |
+| long_snapper_player_id | integer | ESPN athlete id of `long_snapper_player_name`, matched on the kicking team by jersey and surname, from 2025. |
+| long_snapper_player_position | character | ESPN position abbreviation of the long snapper ("P", "LS"), from 2025. |
+| success_yards | integer | 1 when a run or pass gained at least 50% of the distance on 1st down, 70% on 2nd or all of it on 3rd and 4th, or the offense scored; else 0. NA on other plays. |
+| explosive_yards | integer | 1 when a run gained 10 or more yards or a pass 15 or more, else 0. NA on other plays. |
+| fake_punt | integer | 1 when the punter ran or passed on 4th down instead of punting, else 0; NA on a play that is not a run or pass. From 2014. |
+| fake_fg | integer | 1 when the place-kicker ran or passed on 4th down instead of kicking (a botched snap counts), else 0; NA on a play that is not a run or pass. From 2014. |
 | go_wp | double | Win probability if the team goes for it on fourth down. The fourth-down columns (`go_wp` through `fourth_down_recommendation`) are NA off fourth downs. They are read as published; the xgboost 3.1.0 floor applies only where cfbfastR scores them ([`cfbd_pbp_data()`](https://cfbfastR.sportsdataverse.org/reference/cfbd_pbp_data.md), [`cfb_fourth_down_decisions()`](https://cfbfastR.sportsdataverse.org/reference/cfb_fourth_down_decisions.md)). |
 | first_down_prob | double | Modeled probability of converting the fourth down when going for it (0-1). |
 | wp_succeed | double | Mean win probability across yardage outcomes given the fourth-down attempt converts. |
 | wp_fail | double | Mean win probability given the fourth-down attempt fails. |
-| fourth_down_fg_make_prob | double | Probability of making a field goal from the spot of the play, as used in the fourth-down model (0-1); 0 when the kick is too long. |
 | make_fg_wp | double | Win probability given the field-goal attempt is made. |
 | miss_fg_wp | double | Win probability given the field-goal attempt misses. |
 | fg_wp | double | Make-probability-weighted win probability of attempting the field goal. |
@@ -532,6 +704,7 @@ current season until its file is published.
 | prob_2pt | double | Modeled probability of converting the two-point try (0-1). |
 | two_pt_recommendation | character | Point-after recommendation: "go_for_2" when two_pt_wp exceeds xp_wp, otherwise "kick_xp". |
 | two_pt_wp_diff | double | two_pt_wp minus xp_wp; positive favors going for two. |
+| mediaId | character | ESPN id of the video clip attached to the play; NA when there is none. Seen in 2013-2019 and 2021-2024. |
 
 ## Author
 
@@ -540,11 +713,11 @@ Saiem Gilani
 ## Examples
 
 ``` r
-# Downloads a whole season of play-by-play (about 500 columns).
+# Downloads a whole season of play-by-play (about 640 columns).
 try(load_espn_cfb_pbp(2004))
 #> ── ESPN college football play-by-play from the SportsDataverse data repo ───────
-#> ℹ Data updated: 2026-12-27 20:23:08 UTC
-#> # A tibble: 87,214 × 631
+#> ℹ Data updated: 2026-12-30 06:39:49 UTC
+#> # A tibble: 87,214 × 632
 #>    season   game_id game_play_number pos_team_id pos_team        def_pos_team_id
 #>     <int>     <int>            <int>       <int> <chr>                     <int>
 #>  1   2004 242410259                1         259 Virginia Tech …              30
@@ -558,7 +731,7 @@ try(load_espn_cfb_pbp(2004))
 #>  9   2004 242410259                9         259 Virginia Tech …              30
 #> 10   2004 242410259               10          30 USC Trojans                 259
 #> # ℹ 87,204 more rows
-#> # ℹ 625 more variables: def_pos_team <chr>, pos_team_score <int>,
+#> # ℹ 626 more variables: def_pos_team <chr>, pos_team_score <int>,
 #> #   def_pos_team_score <int>, half <int>, period <int>, down <int>,
 #> #   distance <int>, EPA <dbl>, wpa <dbl>, wp_before <dbl>, wp_after <dbl>,
 #> #   def_wp_before <dbl>, def_wp_after <dbl>, penalty_detail <chr>,

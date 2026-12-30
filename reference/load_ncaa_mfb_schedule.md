@@ -73,8 +73,8 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_schedule(2013))
 #> ── NCAA men's football schedules (stats.ncaa.org) from the SportsDataverse data 
-#> ℹ Data updated: 2026-12-27 20:23:32 UTC
-#> # A tibble: 3,349 × 13
+#> ℹ Data updated: 2026-12-30 06:40:17 UTC
+#> # A tibble: 3,349 × 14
 #>    team_id team_name  date       opponent_id opponent  result outcome team_score
 #>    <chr>   <chr>      <chr>      <chr>       <chr>     <chr>  <chr>        <int>
 #>  1 62681   Akron Zips Date       NA          Opponent  Result NA              NA
@@ -88,7 +88,7 @@ Saiem Gilani
 #>  9 62681   Akron Zips 10/19/2013 62736       @ Miami … W 24 … NA              NA
 #> 10 62681   Akron Zips 10/26/2013 62690       Ball St.  L 24 … NA              NA
 #> # ℹ 3,339 more rows
-#> # ℹ 5 more variables: opponent_score <int>, contest_id <chr>, attendance <int>,
-#> #   academic_year <int>, season <int>
+#> # ℹ 6 more variables: opponent_score <int>, contest_id <chr>, attendance <int>,
+#> #   academic_year <int>, espn_game_id <chr>, season <int>
 # }
 ```

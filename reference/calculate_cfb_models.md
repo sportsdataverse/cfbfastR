@@ -233,10 +233,13 @@ try(calculate_fourth_down(data.frame(season = 2024, down = 4, distance = 2,
 # Downloads the model from GitHub on first use.
 try(calculate_qbr(data.frame(season = 2024, qbr_epa = 0.1, sack_epa = -0.2,
   pass_epa = 0.3, rush_epa = 0.05, pen_epa = 0, spread = -3)))
-#>   season qbr_epa sack_epa pass_epa rush_epa pen_epa spread era0 era1 era2 era3
-#> 1   2024     0.1     -0.2      0.3     0.05       0     -3    0    0    0    1
-#>        qbr
-#> 1 55.02954
+#> Error : Could not obtain the "qbr_model" model.
+#> ✖ URL
+#>   'https://release-assets.githubusercontent.com/github-production-release-asset/609614414/2cbaff34-f720-4c79-9dda-7192e86d8e2b?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-30T07%3A21%3A22Z&rscd=attachment%3B+filename%3Dqbr_model.ubj&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-30T06%3A20%3A23Z&ske=2026-12-30T07%3A21%3A22Z&sks=b&skv=2018-11-09&sig=h9sXgKocyY5Ne9dTXoRxppQDscODKVXOo%2F1UVdocW8k%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5ODYxMjcwNywibmJmIjoxNzk4NjEyNDA3LCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.LOyEX09MfTUJdtQFFWnAMG8XaotyQVfA3A8SU8PdeMY&response-content-disposition=attachment%3B%20filename%3Dqbr_model.ubj&response-content-type=application%2Foctet-stream':
+#>   status was 'SSL connect error' cannot open URL
+#>   'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_model_artifacts/qbr_model.ubj'
+#> ℹ cfbfastR downloads its models from GitHub on first use; check the connection
+#>   and try again.
 # Downloads the model from GitHub on first use.
 try(calculate_expected_points(data.frame(TimeSecsRem = 1800,
   yards_to_goal = 75, distance = 10, down_1 = 1, down_2 = 0, down_3 = 0,

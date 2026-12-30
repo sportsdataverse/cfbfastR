@@ -65,7 +65,7 @@ Other CFBD Ratings and Rankings:
 # \donttest{
   try(cfbd_ratings_fpi(year = 2019, team = "Texas"))
 #> ── ESPN FPI ratings from CollegeFootballData.com ───────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-27 20:19:27 UTC
+#> ℹ Data updated: 2026-12-30 06:35:22 UTC
 #> # A tibble: 1 × 14
 #>    year team  conference   fpi resume_ranks_strength_of_record resume_ranks_fpi
 #>   <int> <chr> <chr>      <dbl>                           <int>            <int>
@@ -79,7 +79,7 @@ Other CFBD Ratings and Rankings:
 
   try(cfbd_ratings_fpi(year = 2018, conference = "SEC"))
 #> ── ESPN FPI ratings from CollegeFootballData.com ───────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-27 20:19:27 UTC
+#> ℹ Data updated: 2026-12-30 06:35:22 UTC
 #> # A tibble: 14 × 14
 #>     year team           conference   fpi resume_ranks_strengt…¹ resume_ranks_fpi
 #>    <int> <chr>          <chr>      <dbl>                  <int>            <int>

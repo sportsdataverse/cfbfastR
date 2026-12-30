@@ -187,7 +187,7 @@ season <- 2025
 pbp <- load_cfb_pbp(season)
 ```
 
-That is 293,200 rows (one per play) and 362 columns across 1,657 games.
+That is 291,069 rows (one per play) and 362 columns across 1,658 games.
 The most useful columns sit on the left. Here are a few plays:
 
 ``` r
@@ -203,14 +203,14 @@ pbp |>
 
 | pos_team | def_pos_team | period | down | distance | yards_to_goal | play_type | yards_gained | EPA | wp_before | wpa | success |
 |:---|:---|---:|---:|---:|---:|:---|---:|---:|---:|---:|---:|
-| Alabama | Florida State | 1 | 1 | 10 | 65 | Kickoff | 0 | 0.004 | 0.490 | 0.002 | 0 |
-| Alabama | Florida State | 1 | 1 | 10 | 75 | Rush | 6 | 0.351 | 0.493 | 0.024 | 1 |
-| Alabama | Florida State | 1 | 2 | 4 | 69 | Pass Reception | 12 | 1.249 | 0.516 | 0.059 | 1 |
-| Alabama | Florida State | 1 | 1 | 10 | 57 | Rush | 3 | -0.342 | 0.575 | -0.007 | 0 |
-| Alabama | Florida State | 1 | 2 | 7 | 54 | Rush | 5 | 0.235 | 0.569 | 0.017 | 1 |
-| Alabama | Florida State | 1 | 3 | 2 | 49 | Penalty | -5 | -1.575 | 0.585 | -0.048 | 0 |
-| Alabama | Florida State | 1 | 3 | 7 | 54 | Rush | 6 | -0.387 | 0.537 | -0.014 | 0 |
-| Alabama | Florida State | 1 | 4 | 1 | 48 | Rush | 1 | 2.596 | 0.524 | 0.098 | 1 |
+| Alabama | Florida State | 1 | 1 | 10 | 65 | Kickoff | 0 | 0.086 | 0.376 | 0.020 | 0 |
+| Alabama | Florida State | 1 | 1 | 10 | 75 | Rush | 6 | 0.463 | 0.396 | 0.019 | 1 |
+| Alabama | Florida State | 1 | 2 | 4 | 69 | Pass Reception | 12 | 0.893 | 0.415 | 0.030 | 1 |
+| Alabama | Florida State | 1 | 1 | 10 | 57 | Rush | 3 | -0.248 | 0.445 | -0.027 | 0 |
+| Alabama | Florida State | 1 | 2 | 7 | 54 | Rush | 5 | 0.009 | 0.418 | 0.020 | 1 |
+| Alabama | Florida State | 1 | 3 | 2 | 49 | Penalty | -5 | -1.021 | 0.438 | -0.037 | 0 |
+| Alabama | Florida State | 1 | 3 | 7 | 54 | Rush | 6 | 0.011 | 0.401 | 0.004 | 0 |
+| Alabama | Florida State | 1 | 4 | 1 | 48 | Rush | 1 | 2.036 | 0.405 | 0.054 | 1 |
 
 ## Step 6: Compute EPA per play and success rate
 
@@ -286,19 +286,19 @@ teams |>
 
 |  | Team | Off EPA/play | Off success | Def EPA/play | Def success | Net EPA/play |
 |----|----|----|----|----|----|----|
-| ![Texas Tech Red Raiders](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/be/be16f2f868f97ef01961fe3332252aa767be3a860438b9f0da054bf7205b66e4.png) | Texas Tech | 0.021 | 37.0% | −0.415 | 31.5% | 0.436 |
-| ![Ohio State Buckeyes](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/6d/6dbe512c1b9b4e8c0ebcfcb4b3620b6229a05619e8bf70b3051a8e6c4964240d.png) | Ohio State | 0.278 | 51.2% | −0.137 | 38.4% | 0.415 |
-| ![Notre Dame Fighting Irish](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/5c/5c0412f57d3fdf05789d255595ce014bbed36c6468f8ec3d8471450efe5f9f10.png) | Notre Dame | 0.276 | 49.3% | −0.123 | 37.6% | 0.399 |
-| ![Old Dominion Monarchs](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/d7/d7715a34978cfdb27bdb863a6c0de3d7a4c122e80de0c72397b8a23aa3d10fa7.png) | Old Dominion | 0.170 | 47.8% | −0.148 | 39.1% | 0.318 |
-| ![Indiana Hoosiers](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/0d/0dfc3e06f6e158d96df2b9729de6b1cd6a5a5756ec365cd0b998aa6ecb45aa66.png) | Indiana | 0.152 | 47.1% | −0.162 | 36.1% | 0.314 |
-| ![Toledo Rockets](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/64/64a7bd6719c228709bd83551956fa1d28b0e4728dadc9dd14ed4c0fab3a0b0bb.png) | Toledo | 0.027 | 39.7% | −0.244 | 33.8% | 0.272 |
-| ![Oregon Ducks](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/57/57dca8a00b01bebcfb1e0c7ceafe0b046e175c47ec7225713b3930e7fcb7cd05.png) | Oregon | 0.105 | 45.3% | −0.161 | 35.1% | 0.266 |
-| ![Texas A&M Aggies](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/0d/0da7ac07d04adcd38707b88a4198e988b830ed49a0ab6c9378cfb4cfb980aa08.png) | Texas A&M | 0.145 | 46.7% | −0.120 | 35.0% | 0.264 |
-| ![Utah Utes](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/54/54d1837e37240cb37dcbea2b2dfd518bdf8531344e5f5397ff02a1d2111b5b43.png) | Utah | 0.205 | 46.3% | −0.049 | 40.1% | 0.254 |
-| ![Miami Hurricanes](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/55/55800e4867c87bf38281043628d2c0dfadd0bf44632b27a9ab20af27a9a728fb.png) | Miami | 0.123 | 45.9% | −0.127 | 37.4% | 0.250 |
+| ![Ohio State Buckeyes](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/6d/6dbe512c1b9b4e8c0ebcfcb4b3620b6229a05619e8bf70b3051a8e6c4964240d.png) | Ohio State | 0.224 | 51.0% | −0.159 | 37.6% | 0.383 |
+| ![Notre Dame Fighting Irish](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/5c/5c0412f57d3fdf05789d255595ce014bbed36c6468f8ec3d8471450efe5f9f10.png) | Notre Dame | 0.280 | 50.1% | −0.072 | 37.1% | 0.352 |
+| ![Texas Tech Red Raiders](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/be/be16f2f868f97ef01961fe3332252aa767be3a860438b9f0da054bf7205b66e4.png) | Texas Tech | 0.039 | 39.1% | −0.279 | 31.9% | 0.318 |
+| ![Oregon Ducks](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/57/57dca8a00b01bebcfb1e0c7ceafe0b046e175c47ec7225713b3930e7fcb7cd05.png) | Oregon | 0.167 | 47.1% | −0.081 | 36.3% | 0.248 |
+| ![Indiana Hoosiers](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/0d/0dfc3e06f6e158d96df2b9729de6b1cd6a5a5756ec365cd0b998aa6ecb45aa66.png) | Indiana | 0.129 | 48.4% | −0.105 | 36.8% | 0.234 |
+| ![Utah Utes](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/54/54d1837e37240cb37dcbea2b2dfd518bdf8531344e5f5397ff02a1d2111b5b43.png) | Utah | 0.228 | 47.2% | 0.001 | 38.8% | 0.227 |
+| ![Miami Hurricanes](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/55/55800e4867c87bf38281043628d2c0dfadd0bf44632b27a9ab20af27a9a728fb.png) | Miami | 0.126 | 44.9% | −0.097 | 38.1% | 0.222 |
+| ![Old Dominion Monarchs](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/d7/d7715a34978cfdb27bdb863a6c0de3d7a4c122e80de0c72397b8a23aa3d10fa7.png) | Old Dominion | 0.100 | 46.7% | −0.118 | 39.8% | 0.218 |
+| ![James Madison Dukes](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/58/585459126d87e56750ae902d78b198f63e44b8a6cac5c25b1a6c9483366229f5.png) | James Madison | 0.097 | 44.4% | −0.109 | 32.2% | 0.206 |
+| ![Tulane Green Wave](https://sdv.nyc3.cdn.digitaloceanspaces.com/assets/public/sha256/35/35db0df8ce98e8180a3d6cffa1c2924f863874b3a4226d6b76192216fbfb4808.png) | Tulane | 0.220 | 48.7% | 0.025 | 44.1% | 0.195 |
 
 Across these 136 FBS teams, the average non-garbage-time snap was worth
-+0.031 EPA, and 42.4% of snaps were successful. Texas Tech had the best
++0.055 EPA, and 42.3% of snaps were successful. Ohio State had the best
 net EPA per play in 2025. The `200`-play minimum is there because
 per-play averages over small samples are noisy.
 

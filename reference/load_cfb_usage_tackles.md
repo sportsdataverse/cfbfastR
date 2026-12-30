@@ -76,8 +76,8 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_tackles(2024))
 #> ── ESPN college football player tackles from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-27 20:22:46 UTC
-#> # A tibble: 8,254 × 14
+#> ℹ Data updated: 2026-12-30 06:39:22 UTC
+#> # A tibble: 8,253 × 14
 #>    season def_pos_team_id def_pos_team      player_id player_name position_group
 #>     <int>           <int> <chr>                 <int> <chr>       <chr>         
 #>  1   2024              48 Delaware Blue He…   4427461 Tyron Herr… DB            
@@ -90,7 +90,7 @@ Saiem Gilani
 #>  8   2024              48 Delaware Blue He…   4698346 Alex Villas DB            
 #>  9   2024              48 Delaware Blue He…   4838688 Blake Matt… LB            
 #> 10   2024              48 Delaware Blue He…   4921274 Kion Wright DL            
-#> # ℹ 8,244 more rows
+#> # ℹ 8,243 more rows
 #> # ℹ 8 more variables: tackles <int>, assists <int>,
 #> #   scrimmage_tackle_points <dbl>, tackle_points <dbl>, games <int>,
 #> #   team_tackle_points <dbl>, team_scrimmage_tackle_points <dbl>,

@@ -63,12 +63,12 @@ current season until its file is published.
 | away_team | character | Full name of the away team as ESPN spells it. |
 | home_abbreviation | character | ESPN abbreviation of the home team, such as "OSU". Not unique across college football. |
 | away_abbreviation | character | ESPN abbreviation of the away team. Not unique across college football. |
-| home_score | character | Final score of the home team. |
-| away_score | character | Final score of the away team. |
-| home_winner | logical | TRUE when the home team won; null when the game was not completed. |
-| away_winner | logical | TRUE when the away team won; null when the game was not completed. |
+| home_score | integer | Final score of the home team. |
+| away_score | integer | Final score of the away team. |
+| home_winner | logical | TRUE when the home team won; NA when the game was not completed. |
+| away_winner | logical | TRUE when the away team won; NA when the game was not completed. |
 | venue | character | Name of the stadium as ESPN spelled it that season; join on `venue_id`, since names change. |
-| attendance | character | Announced attendance; null when none was reported. |
+| attendance | integer | Announced attendance; NA when none was reported. |
 | status | character | ESPN game status, such as "STATUS_FINAL", "STATUS_SCHEDULED", "STATUS_POSTPONED" or "STATUS_CANCELED". |
 
 ## Author
@@ -81,7 +81,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_schedules(2004))
 #> ── ESPN college football schedules from the SportsDataverse data repo ──────────
-#> ℹ Data updated: 2026-12-27 20:23:15 UTC
+#> ℹ Data updated: 2026-12-30 06:39:58 UTC
 #> # A tibble: 712 × 20
 #>      game_id season  week season_type game_date         neutral_site
 #>        <int>  <int> <int>       <int> <chr>             <lgl>       

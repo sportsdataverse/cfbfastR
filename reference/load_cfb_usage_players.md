@@ -2,13 +2,15 @@
 
 Loads season-level offensive usage, one row per player and team: rushes,
 targets, touches, red-zone and scoring-opportunity usage, third downs,
-EPA (split into rush and target EPA) and the player's share of the
-team's targets, first downs and touches. `position_group` is null for
-seasons whose play-by-play carried no participant positions (2004-2013).
-The four rush / target split columns (`rush_epa`, `target_epa`,
-`epa_per_rush`, `epa_per_target`) are added as `NA` when a season's file
-predates them, and the documented columns come first in the documented
-order. Published to the `espn_cfb_usage_players` release tag on the
+EPA (split into rush and target EPA), depth of target and the player's
+share of the team's targets, first downs, touches and red-zone work.
+`position_group` is null for seasons whose play-by-play carried no
+participant positions (2004-2013). ESPN's text names the spot a throw
+went to from 2025, so `air_yards` is 0 and `adot` is `NA` for nearly
+every player before then. The rush / target EPA split, depth of target
+and red-zone shares are added as `NA` when a season's file predates
+them, and the documented columns come first in the documented order.
+Published to the `espn_cfb_usage_players` release tag on the
 sportsdataverse-data repo.
 
 ## Usage
@@ -104,6 +106,13 @@ current season until its file is published.
 | target_share | double | targets / team_targets: the player's share of the team's targets over the same games. |
 | first_down_share | double | first_downs / team_first_downs: the player's share of the team's first downs. |
 | touch_share | double | touches / team_touches: the player's share of the team's touches. |
+| air_yards | double | Air yards summed over the player's targets that carry them (the play's air_yards: yards from the line of scrimmage to the catch or thrown-to spot the play text names); a target with no spot, such as most interceptions, adds nothing – the numerator of adot. |
+| air_yards_targets | integer | The player's targets that carry air yards – the denominator of adot; at most targets, fewer where the play text names no catch or thrown-to spot. |
+| team_rz_touches | integer | The team's red-zone touches (rushes plus completions on standing scrimmage plays snapped 20 or fewer yards from the end zone, the rz_touches definition) over the same games, whether or not a player was attributed – the denominator of rz_touch_share. |
+| team_rz_targets | integer | The team's red-zone targets (standing scrimmage targets snapped 20 or fewer yards from the end zone) over the same games, whether or not a receiver was attributed – the denominator of rz_target_share. |
+| adot | double | Average depth of target: air_yards / air_yards_targets, the summed air yards over the targets that carry them (a season value is never a mean of game averages); null with no such target. |
+| rz_touch_share | double | rz_touches / team_rz_touches: the player's share of the team's red-zone touches; null with no team red-zone touches. |
+| rz_target_share | double | rz_targets / team_rz_targets: the player's share of the team's red-zone targets; null with no team red-zone targets. |
 
 ## Author
 
@@ -115,8 +124,8 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_players(2024))
 #> ── ESPN college football player usage from the SportsDataverse data repo ───────
-#> ℹ Data updated: 2026-12-27 20:22:38 UTC
-#> # A tibble: 4,151 × 49
+#> ℹ Data updated: 2026-12-30 06:39:12 UTC
+#> # A tibble: 4,150 × 56
 #>    season pos_team_id pos_team       player_id player_name position_group rushes
 #>     <int>       <int> <chr>              <int> <chr>       <chr>           <int>
 #>  1   2024          48 Delaware Blue…   4428806 Quincy Wat… RB                 37
@@ -129,8 +138,8 @@ Saiem Gilani
 #>  8   2024          48 Delaware Blue…   4876989 Jalyn Witc… WR                  0
 #>  9   2024          48 Delaware Blue…   5086952 Jo Silver   RB                 69
 #> 10   2024          48 Delaware Blue…   5086972 Kaelin Cos… RB                 10
-#> # ℹ 4,141 more rows
-#> # ℹ 42 more variables: targets <int>, receptions <int>, touches <int>,
+#> # ℹ 4,140 more rows
+#> # ℹ 49 more variables: targets <int>, receptions <int>, touches <int>,
 #> #   opportunities <int>, rush_yards <dbl>, receiving_yards <dbl>,
 #> #   first_downs <int>, touchdowns <int>, fd_or_td <int>, explosive_plays <int>,
 #> #   successful_plays <int>, epa <dbl>, rush_epa <dbl>, target_epa <dbl>,

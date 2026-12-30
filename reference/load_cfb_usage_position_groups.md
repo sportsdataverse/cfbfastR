@@ -5,10 +5,11 @@ the same counts, rates and shares as
 [`load_cfb_usage_players()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_players.md)
 summed over each group. Needs ESPN play participants, so rows exist only
 for seasons whose play-by-play carried player positions (2014 on). The
-four rush / target split columns are added as `NA` when a season's file
-predates them, and the documented columns come first in the documented
-order. Published to the `espn_cfb_usage_position_groups` release tag on
-the sportsdataverse-data repo.
+rush / target EPA split, depth of target and red-zone shares are added
+as `NA` when a season's file predates them, and the documented columns
+come first in the documented order. Published to the
+`espn_cfb_usage_position_groups` release tag on the sportsdataverse-data
+repo.
 
 ## Usage
 
@@ -101,6 +102,13 @@ current season until its file is published.
 | target_share | double | targets / team_targets: the position group's share of the team's targets over the same games. |
 | first_down_share | double | first_downs / team_first_downs: the position group's share of the team's first downs. |
 | touch_share | double | touches / team_touches: the position group's share of the team's touches. |
+| air_yards | double | Air yards summed over the position group's targets that carry them (the play's air_yards: yards from the line of scrimmage to the catch or thrown-to spot the play text names); a target with no spot, such as most interceptions, adds nothing – the numerator of adot. |
+| air_yards_targets | integer | The position group's targets that carry air yards – the denominator of adot; at most targets, fewer where the play text names no catch or thrown-to spot. |
+| team_rz_touches | integer | The team's red-zone touches (rushes plus completions on standing scrimmage plays snapped 20 or fewer yards from the end zone, the rz_touches definition) over the same games, whether or not a player was attributed – the denominator of rz_touch_share. |
+| team_rz_targets | integer | The team's red-zone targets (standing scrimmage targets snapped 20 or fewer yards from the end zone) over the same games, whether or not a receiver was attributed – the denominator of rz_target_share. |
+| adot | double | Average depth of target: air_yards / air_yards_targets, the summed air yards over the targets that carry them (a season value is never a mean of game averages); null with no such target. |
+| rz_touch_share | double | rz_touches / team_rz_touches: the position group's share of the team's red-zone touches; null with no team red-zone touches. |
+| rz_target_share | double | rz_targets / team_rz_targets: the position group's share of the team's red-zone targets; null with no team red-zone targets. |
 
 ## Author
 
@@ -112,8 +120,8 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_position_groups(2024))
 #> ── ESPN college football position group usage from the SportsDataverse data repo
-#> ℹ Data updated: 2026-12-27 20:22:40 UTC
-#> # A tibble: 1,050 × 47
+#> ℹ Data updated: 2026-12-30 06:39:15 UTC
+#> # A tibble: 1,050 × 54
 #>    season pos_team_id pos_team  position_group rushes targets receptions touches
 #>     <int>       <int> <chr>     <chr>           <int>   <int>      <int>   <int>
 #>  1   2024          48 Delaware… QB                 66       1          1      67
@@ -127,7 +135,7 @@ Saiem Gilani
 #>  9   2024         149 Montana … QB                  7       0          0       7
 #> 10   2024         149 Montana … RB                 24       6          6      30
 #> # ℹ 1,040 more rows
-#> # ℹ 39 more variables: opportunities <int>, rush_yards <dbl>,
+#> # ℹ 46 more variables: opportunities <int>, rush_yards <dbl>,
 #> #   receiving_yards <dbl>, first_downs <int>, touchdowns <int>, fd_or_td <int>,
 #> #   explosive_plays <int>, successful_plays <int>, epa <dbl>, rush_epa <dbl>,
 #> #   target_epa <dbl>, rz_rushes <int>, rz_targets <int>, rz_touches <int>,

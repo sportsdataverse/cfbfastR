@@ -75,24 +75,24 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_ratings_weekly(2004))
 #> ── college football weekly power ratings from the SportsDataverse data repo ────
-#> ℹ Data updated: 2026-12-27 20:22:22 UTC
-#> # A tibble: 1,585 × 19
-#>    season team_id adj_off_epa adj_def_epa adj_st_epa adj_net fei_off fei_def
-#>     <int>   <int>       <dbl>       <dbl>      <dbl>   <dbl>   <dbl>   <dbl>
-#>  1   2004      30      0.107      -0.107      -1.18   0.215   0.106  -0.106 
-#>  2   2004     259     -0.107       0.107       1.13  -0.215  -0.106   0.106 
-#>  3   2004      25      0.314       0.102      -0.552  0.211   1.24    0.142 
-#>  4   2004      97      0.0638     -0.332      -0.497  0.396  -0.0644 -0.688 
-#>  5   2004     142      0.396       0.0714      0.108  0.324   0.748   0.232 
-#>  6   2004      23     -0.148       0.0973     -0.167 -0.245  -0.205   0.472 
-#>  7   2004    2655     -0.238       0.0360      0.127 -0.274  -0.396   0.0294
-#>  8   2004    2117     -0.294       0.272       0.250 -0.567  -0.345   0.478 
-#>  9   2004     166     -0.0483      0.407      -2.34  -0.455  -0.0238  0.679 
-#> 10   2004    2050     -0.196      -0.125       1.67  -0.0710 -1.12   -0.637 
+#> ℹ Data updated: 2026-12-30 06:38:51 UTC
+#> # A tibble: 1,585 × 20
+#>    season team_id adj_off_epa adj_def_epa adj_st_epa  adj_net fei_off fei_def
+#>     <int>   <int>       <dbl>       <dbl>      <dbl>    <dbl>   <dbl>   <dbl>
+#>  1   2004      30      0.107      -0.107      -1.18   0.215    0.106  -0.106 
+#>  2   2004     259     -0.107       0.107       1.13  -0.215   -0.106   0.106 
+#>  3   2004      26      0.0746      0.0456      2.35   0.0290   0.0129  0.359 
+#>  4   2004     154     -0.0162      0.0107      1.08  -0.0269  -0.0713 -0.123 
+#>  5   2004     150     -0.0718      0.227      -0.528 -0.298   -0.303   0.0626
+#>  6   2004      77      0.0981      0.230      -1.31  -0.132    0.641   0.238 
+#>  7   2004     356      0.402      -0.119       1.02   0.521    0.771   0.0737
+#>  8   2004     328     -0.220       0.134       1.61  -0.354   -0.0319  0.406 
+#>  9   2004     235     -0.110      -0.0431      0.864 -0.0665  -0.200  -0.206 
+#> 10   2004      99     -0.166      -0.160      -1.84  -0.00612 -0.734  -0.577 
 #> # ℹ 1,575 more rows
-#> # ℹ 11 more variables: fei_net <dbl>, games <int>, off_pace <dbl>,
+#> # ℹ 12 more variables: fei_net <dbl>, games <int>, off_pace <dbl>,
 #> #   off_rank <int>, def_rank <int>, net_rank <int>, net_z <dbl>,
 #> #   fei_off_rank <int>, fei_def_rank <int>, fei_net_rank <int>,
-#> #   through_week <int>
+#> #   ratings_engine <chr>, through_week <int>
 # }
 ```

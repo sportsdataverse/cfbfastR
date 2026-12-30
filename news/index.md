@@ -58,6 +58,21 @@ differed on 724), and 12 play types differ (100 did).
   [`create_qbr()`](https://cfbfastR.sportsdataverse.org/reference/create_qbr.md)
   now describe all 642 of the columns they list, with a note that ESPN
   returns 0 for statistics it does not track.
+- The column table of
+  [`load_espn_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.md)
+  matches the rebuilt 2004-2026 files: 172 columns are new to it
+  (penalty enforcement, tacklers, two-point tries, players’ jerseys and
+  positions, series, tempo and more), eight that no file has are gone,
+  and the types are the ones R reads. `pos_team` and `def_pos_team` are
+  team names, not integers. The table says from which season a column
+  has values.
+- The tables of 17 more `load_espn_cfb_*()` loaders match their files
+  too: 635 columns added, five removed and 26 types corrected.
+- [`load_espn_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_pbp.md)
+  returns `sequenceNumber`, `start.team.id` and `end.team.id` as
+  integers in every season. Some files hold them as text, so the type
+  depended on the seasons loaded. `play_id` is now character, like `id`,
+  with every digit kept.
 
 ### Fumblers, kickoff spots and overtime timeouts as in sportsdataverse-py
 
@@ -68,6 +83,13 @@ differed on 724), and 12 play types differ (100 did).
   only a team, a yard line, the player who returned or recovered the
   ball, or a fumble a review overturned. ESPN’s own placeholder “TEAM”
   (“TEAM fumbled”) stays as it is.
+- A fumbler keeps the particle of a compound surname: “Jayden de Laura
+  fumbled” gives “Jayden de Laura”, where it gave “Laura” or no name.
+  The same holds for “de la”, “del”, “van” and “von”.
+- `fumble_recovered_player_name` stops where ESPN’s text starts to tell
+  the pass again (“recovered by NMSU Chris Bellamy PAVIA, Diego pass
+  short”), so it reads “Chris Bellamy” and his player id is found. A
+  text that names only the school there gives `NA`.
 - A kickoff fair-caught beyond the 25 is no longer a touchback: the next
   state starts at the catch, not the 25. A penalty enforced after a
   touchback or a fair catch moves the next state to where it was
@@ -214,8 +236,12 @@ differed on 724), and 12 play types differ (100 did).
   [`load_cfb_usage_players()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_players.md)
   and
   [`load_cfb_usage_position_groups()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_position_groups.md)
-  add the rush / target EPA split columns as `NA` for a season published
-  before them. Seasons start where the files do: 2004, but 2014 for the
+  include the rush / target EPA split, depth of target (`adot`, mostly
+  from 2025) and red-zone shares, and
+  [`load_cfb_usage_teams()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_usage_teams.md)
+  the team’s touches. A column a season’s file lacks is `NA`, as are
+  four kickoff columns of the 2004 kickers, whom ESPN’s text does not
+  name. Seasons start where the files do: 2004, but 2014 for the
   position-group and tackle tables and 2008 for `st_blocks`.
 
 ### Changed: a release loader writing to a database stops before writing a partial batch
@@ -375,7 +401,7 @@ differed on 724), and 12 play types differ (100 did).
 - [`load_cfb_team_summaries_weekly()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_team_summaries.md)
   is now documented on the
   [`?load_espn_cfb_team_summaries`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_team_summaries.md)
-  page. The two loaders return the same 385 columns (the weekly frame
+  page. The two loaders return the same 804 columns (the weekly frame
   adds `through_week`), and the table is no longer printed twice.
 - [`espn_cfb_game_drive_plays()`](https://cfbfastR.sportsdataverse.org/reference/espn_cfb_game_pbp.md)
   and

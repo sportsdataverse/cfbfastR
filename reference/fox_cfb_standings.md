@@ -31,22 +31,22 @@ template.
 # \donttest{
   try(fox_cfb_standings(team_id = "11"))
 #> ── Standings data from Fox Sports (Bifrost) ────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-27 20:22:00 UTC
+#> ℹ Data updated: 2026-12-30 06:38:28 UTC
 #> # A tibble: 17 × 12
 #>    team_id section    atlantic_coast v2      conf  w_l   home  away  pf    pa   
 #>    <chr>   <chr>      <chr>          <chr>   <chr> <chr> <chr> <chr> <chr> <chr>
 #>  1 11      CONFERENCE 1              Miami … 9-0   12-2  8-0   4-1   580   296  
 #>  2 11      CONFERENCE 2              Wake F… 8-1   12-1  5-1   6-0   554   217  
 #>  3 11      CONFERENCE 3              Louisv… 7-2   8-4   5-1   3-2   446   281  
-#>  4 11      CONFERENCE 4              Clemson 5-3   8-4   4-3   4-1   251   233  
+#>  4 11      CONFERENCE 4              Clemson 5-3   8-5   4-3   4-1   272   277  
 #>  5 11      CONFERENCE 5              Stanfo… 5-4   8-5   5-1   2-4   352   455  
 #>  6 11      CONFERENCE 6              SMU     5-4   7-5   6-1   1-4   377   314  
 #>  7 11      CONFERENCE 7              Virgin… 5-4   7-6   6-1   1-3   361   272  
-#>  8 11      CONFERENCE 8              Duke    4-5   7-5   4-2   3-3   339   204  
+#>  8 11      CONFERENCE 8              Duke    4-5   7-6   4-2   3-3   353   228  
 #>  9 11      CONFERENCE 9              North … 3-5   6-7   2-4   3-2   331   303  
 #> 10 11      CONFERENCE 10             Florid… 3-5   5-7   3-4   2-3   312   319  
 #> 11 11      CONFERENCE 11             Boston… 3-5   5-7   4-2   1-5   242   344  
-#> 12 11      CONFERENCE 12             Virgin… 3-6   6-6   3-3   3-3   363   320  
+#> 12 11      CONFERENCE 12             Virgin… 3-6   6-7   3-3   3-3   381   354  
 #> 13 11      CONFERENCE 13             Pittsb… 3-6   6-7   5-2   1-4   341   308  
 #> 14 11      CONFERENCE 14             Syracu… 3-6   5-7   2-4   3-3   330   339  
 #> 15 11      CONFERENCE 15             NC Sta… 3-6   5-7   4-3   1-4   325   327  

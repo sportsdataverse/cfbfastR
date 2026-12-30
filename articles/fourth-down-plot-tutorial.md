@@ -42,7 +42,7 @@ progressr::with_progress({
 tictoc::toc()
 ```
 
-    ## 32.673 sec elapsed
+    ## 38.753 sec elapsed
 
 Next, we’ll need to get the coaching information, so we’ll use the
 `cfbd_coaches` function:
@@ -76,7 +76,7 @@ pbp <- pbp |>
 ```
 
     ## Warning in dplyr::inner_join(pbp, coaches, by = c(offense_play = "school", : Detected an unexpected many-to-many relationship between `x` and `y`.
-    ## ℹ Row 160134 of `x` matches multiple rows in `y`.
+    ## ℹ Row 160242 of `x` matches multiple rows in `y`.
     ## ℹ Row 101 of `y` matches multiple rows in `x`.
     ## ℹ If a many-to-many relationship is expected, set `relationship =
     ##   "many-to-many"` to silence this warning.
@@ -197,8 +197,8 @@ big_12_down4 |>
     ##    <chr>           <int>   <dbl>                <dbl>
     ##  1 Dave Aranda        16   0.5                  0.655
     ##  2 Steve Sarkisian    36   0.5                  0.660
-    ##  3 Lincoln Riley     112   0.429                0.624
-    ##  4 Matt Campbell     211   0.408                0.629
+    ##  3 Lincoln Riley     114   0.421                0.627
+    ##  4 Matt Campbell     214   0.407                0.629
     ##  5 Neal Brown        170   0.394                0.626
     ##  6 Chris Klieman      41   0.390                0.631
     ##  7 Les Miles          96   0.375                0.633

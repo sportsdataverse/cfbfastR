@@ -94,6 +94,9 @@ current season until its file is published.
 | so_points_per_trip | double | so_points / so_trips; null with no trips. |
 | so_success_rate | double | so_successes / so_plays; null with no scoring-opportunity plays. |
 | so_epa_per_play | double | so_epa / so_plays; null with no scoring-opportunity plays. |
+| touches | integer | Rushes plus completions among the standing scrimmage plays – the team's total over the season's games; a player's team_touches is the same total over the player's games with an attributed rush or target. |
+| rz_touches | integer | Red-zone rushes plus completions (rz_play: 20 or fewer yards to the end zone at the snap) – the team's total over the season's games; a player's team_rz_touches is the same total over the player's games with an attributed rush or target. |
+| so_touches | integer | Scoring-opportunity rushes plus completions (scoring_opp: 40 or fewer yards to the end zone at the snap). |
 
 ## Author
 
@@ -105,22 +108,22 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_teams(2024))
 #> ── ESPN college football team usage from the SportsDataverse data repo ─────────
-#> ℹ Data updated: 2026-12-27 20:22:47 UTC
-#> # A tibble: 235 × 45
+#> ℹ Data updated: 2026-12-30 06:39:23 UTC
+#> # A tibble: 235 × 48
 #>    season pos_team_id pos_team      plays rushes targets completions first_downs
 #>     <int>       <int> <chr>         <int>  <int>   <int>       <int>       <int>
-#>  1   2024          48 Delaware Blu…   768    361     391         236         205
-#>  2   2024        2803 Bryant Bulld…    62     23      36          19          14
-#>  3   2024         149 Montana Griz…    58     31      26          14          18
-#>  4   2024        2623 Missouri Sta…   745    321     385         264         210
-#>  5   2024        2449 North Dakota…  1026    618     388         278         283
+#>  1   2024          48 Delaware Blu…   768    361     391         236         236
+#>  2   2024        2803 Bryant Bulld…    62     23      36          19          15
+#>  3   2024         149 Montana Griz…    58     31      26          14          21
+#>  4   2024        2623 Missouri Sta…   745    321     385         264         239
+#>  5   2024        2449 North Dakota…  1026    618     388         278         323
 #>  6   2024        2634 Tennessee St…    53     26      24          16          10
-#>  7   2024        2448 North Caroli…   134     67      59          33          38
-#>  8   2024        2193 East Tenness…   113     73      36          17          28
-#>  9   2024        2815 Lindenwood L…   107     48      55          32          26
-#> 10   2024          16 Sacramento S…   754    332     412         252         196
+#>  7   2024        2448 North Caroli…   134     67      59          33          40
+#>  8   2024        2193 East Tenness…   113     73      36          17          32
+#>  9   2024        2815 Lindenwood L…   107     48      55          32          28
+#> 10   2024          16 Sacramento S…   754    332     412         252         217
 #> # ℹ 225 more rows
-#> # ℹ 37 more variables: touchdowns <int>, explosive_plays <int>,
+#> # ℹ 40 more variables: touchdowns <int>, explosive_plays <int>,
 #> #   successful_plays <int>, epa <dbl>, third_down_opportunities <int>,
 #> #   third_down_conversions <int>, third_down_expected <dbl>, rz_plays <int>,
 #> #   rz_successes <int>, rz_epa <dbl>, rz_touchdowns <int>, rz_targets <int>,

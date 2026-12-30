@@ -78,8 +78,8 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_st_returners(2024))
 #> ── ESPN college football special teams returners from the SportsDataverse data r
-#> ℹ Data updated: 2026-12-27 20:22:44 UTC
-#> # A tibble: 1,082 × 18
+#> ℹ Data updated: 2026-12-30 06:39:19 UTC
+#> # A tibble: 1,085 × 18
 #>    season pos_team_id pos_team                player_id player_name kick_returns
 #>     <int>       <int> <chr>                       <int> <chr>              <int>
 #>  1   2024          48 Delaware Blue Hens        4690298 Jake Thaw              2
@@ -92,7 +92,7 @@ Saiem Gilani
 #>  8   2024        2623 Missouri State Bears      4511722 Hunter Wood            0
 #>  9   2024        2449 North Dakota State Bis…   4879264 Truman Wer…            1
 #> 10   2024        2449 North Dakota State Bis…   5087160 John Gores             0
-#> # ℹ 1,072 more rows
+#> # ℹ 1,075 more rows
 #> # ℹ 12 more variables: kick_return_yards <dbl>, kick_return_tds <int>,
 #> #   kick_return_epa <dbl>, punt_returns <int>, punt_return_yards <dbl>,
 #> #   punt_return_tds <int>, punt_return_epa <dbl>, kick_return_long <dbl>,

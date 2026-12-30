@@ -53,7 +53,7 @@ current season until its file is published.
 | col_name | types | description |
 | game_id | integer | ESPN game identifier. |
 | id | character | ESPN play id. |
-| sequenceNumber | character | ESPN's sequence number for the play, a large integer used to order plays within a game. |
+| sequenceNumber | integer | ESPN's sequence number for the play, a large integer used to order plays within a game. |
 | game_play_number | integer | Sequential play number within the game (excludes timeouts/end markers). |
 | drive.id | character | ESPN's drive identifier, formed as the game id followed by the drive's sequence number within that game. |
 | season | integer | Season (4-digit year). |
@@ -81,6 +81,11 @@ current season until its file is published.
 | scoring_play | logical | TRUE if the play resulted in a score. |
 | statYardage | integer | Yards gained on the play as ESPN reports it, negative on plays that lost yardage. |
 | passer_player_name | character | Display name of the passer – the FIRST participant in that role on the play. |
+| passer_player_id | integer | ESPN athlete id of the passer (the first participant in that role). From ESPN's participants from 2014; earlier, the name is read from the play text and the id matched on the game roster (NA when unmatched). |
+| rusher_player_name | character | Display name of the ball carrier on a rush (the first participant in that role). From ESPN's participants from 2014; earlier, the name is read from the play text and the id matched on the game roster (NA when unmatched). |
+| rusher_player_id | integer | ESPN athlete id of the ball carrier on a rush (the first participant in that role). From ESPN's participants from 2014; earlier, the name is read from the play text and the id matched on the game roster (NA when unmatched). |
+| receiver_player_name | character | Display name of the targeted receiver (the first participant in that role). From ESPN's participants from 2014; earlier, the name is read from the play text and the id matched on the game roster (NA when unmatched). |
+| receiver_player_id | integer | ESPN athlete id of the targeted receiver (the first participant in that role). From ESPN's participants from 2014; earlier, the name is read from the play text and the id matched on the game roster (NA when unmatched). |
 | ep_before | double | Expected points before the play. |
 | ep_after | double | Expected points after the play. |
 | epa | double | Expected points added on the play (`ep_after` minus `ep_before`). |
@@ -105,7 +110,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_model_pbp(2004))
 #> ── college football model-enriched play-by-play from the SportsDataverse data re
-#> ℹ Data updated: 2026-12-27 20:23:05 UTC
+#> ℹ Data updated: 2026-12-30 06:39:46 UTC
 #> # A tibble: 87,214 × 48
 #>      game_id id     sequenceNumber game_play_number drive.id season  week period
 #>        <int> <chr>           <int>            <int> <chr>     <int> <int>  <int>

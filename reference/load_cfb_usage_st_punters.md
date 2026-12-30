@@ -84,8 +84,8 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_st_punters(2024))
 #> ── ESPN college football special teams punters from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-27 20:22:43 UTC
-#> # A tibble: 332 × 24
+#> ℹ Data updated: 2026-12-30 06:39:18 UTC
+#> # A tibble: 323 × 24
 #>    season pos_team_id pos_team            player_id player_name punts punt_yards
 #>     <int>       <int> <chr>                   <int> <chr>       <int>      <dbl>
 #>  1   2024          48 Delaware Blue Hens    4694314 Brandon Ra…     1         46
@@ -98,7 +98,7 @@ Saiem Gilani
 #>  8   2024        2634 Tennessee State Ti…   4575706 Jackson Fo…     3        125
 #>  9   2024        2634 Tennessee State Ti…   5160096 Mark Sheno…     4        159
 #> 10   2024        2448 North Carolina A&T…   5226779 DJ Page         6        233
-#> # ℹ 322 more rows
+#> # ℹ 313 more rows
 #> # ℹ 17 more variables: punt_touchbacks <int>, punt_inside_20 <int>,
 #> #   punt_fair_catches <int>, punt_downed <int>, punt_out_of_bounds <int>,
 #> #   punt_blocked <int>, punt_returns_allowed <int>,

@@ -262,7 +262,7 @@ between 45-90 seconds to run.</p>
 <span>  <span class="va">pbp</span> <span class="op">&lt;-</span> <span class="fu">cfbfastR</span><span class="fu">::</span><span class="fu"><a href="../reference/load_cfb_pbp.html">load_cfb_pbp</a></span><span class="op">(</span><span class="va">seasons</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="fu">tictoc</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tictoc/man/tic.html" class="external-link">toc</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## 32.673 sec elapsed</span></span></code></pre>
+<pre><code><span><span class="co">## 38.753 sec elapsed</span></span></code></pre>
 <p>Next, we’ll need to get the coaching information, so we’ll use the
 <code>cfbd_coaches</code> function:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -283,7 +283,7 @@ functions</p>
 <code class="sourceCode R"><span><span class="va">pbp</span> <span class="op">&lt;-</span> <span class="va">pbp</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span><span class="va">coaches</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"offense_play"</span> <span class="op">=</span> <span class="st">"school"</span>, <span class="st">"year"</span> <span class="op">=</span> <span class="st">"year"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Warning in dplyr::inner_join(pbp, coaches, by = c(offense_play = "school", : Detected an unexpected many-to-many relationship between `x` and `y`.</span></span>
-<span><span class="co">## <span style="color: #00BBBB;">ℹ</span> Row 160134 of `x` matches multiple rows in `y`.</span></span>
+<span><span class="co">## <span style="color: #00BBBB;">ℹ</span> Row 160242 of `x` matches multiple rows in `y`.</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> Row 101 of `y` matches multiple rows in `x`.</span></span>
 <span><span class="co">## <span style="color: #00BBBB;">ℹ</span> If a many-to-many relationship is expected, set `relationship =</span></span>
 <span><span class="co">##   "many-to-many"` to silence this warning.</span></span></code></pre>
@@ -381,8 +381,8 @@ convert, how often did each coach keep the offense on the field?</p>
 <span><span class="co">##    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">## <span style="color: #BCBCBC;"> 1</span> Dave Aranda        16   0.5                  0.655</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;"> 2</span> Steve Sarkisian    36   0.5                  0.660</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> Lincoln Riley     112   0.429                0.624</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> Matt Campbell     211   0.408                0.629</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> Lincoln Riley     114   0.421                0.627</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> Matt Campbell     214   0.407                0.629</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;"> 5</span> Neal Brown        170   0.394                0.626</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;"> 6</span> Chris Klieman      41   0.390                0.631</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;"> 7</span> Les Miles          96   0.375                0.633</span></span>

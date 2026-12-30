@@ -2,8 +2,10 @@
 
 Loads season-level kicking, one row per kicker and team: kickoffs
 (touchbacks, onside kicks, returns allowed and EPA), field goals and
-extra points. Published to the `espn_cfb_usage_st_kickers` release tag
-on the sportsdataverse-data repo.
+extra points. ESPN's 2004 text names no kicker on a kickoff, so that
+season's kickoff columns are 0 or `NA`. Published to the
+`espn_cfb_usage_st_kickers` release tag on the sportsdataverse-data
+repo.
 
 ## Usage
 
@@ -93,8 +95,8 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_st_kickers(2024))
 #> ── ESPN college football special teams kickers from the SportsDataverse data rep
-#> ℹ Data updated: 2026-12-27 20:22:42 UTC
-#> # A tibble: 764 × 33
+#> ℹ Data updated: 2026-12-30 06:39:17 UTC
+#> # A tibble: 494 × 33
 #>    season pos_team_id pos_team      player_id player_name kickoffs kickoff_yards
 #>     <int>       <int> <chr>             <int> <chr>          <int>         <dbl>
 #>  1   2024          48 Delaware Blu…   5153872 Nate Reed         71          4388
@@ -107,7 +109,7 @@ Saiem Gilani
 #>  8   2024        2449 North Dakota…   5157006 Eli Ozick        113          6924
 #>  9   2024        2634 Tennessee St…   4695072 James Lowe…        2           104
 #> 10   2024          48 Delaware Blu…   4694314 Brandon Ra…        0             0
-#> # ℹ 754 more rows
+#> # ℹ 484 more rows
 #> # ℹ 26 more variables: kickoff_touchbacks <int>, kickoff_onside <int>,
 #> #   kickoff_out_of_bounds <int>, kickoff_returns_allowed <int>,
 #> #   kickoff_return_yards_allowed <dbl>, kickoff_return_tds_allowed <int>,

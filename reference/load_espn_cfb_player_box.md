@@ -48,12 +48,7 @@ current season until its file is published.
 |  |  |  |
 |----|----|----|
 | col_name | types | description |
-| stat_1 | character | First value of ESPN's raw athlete stats array, written only when the category's key list does not line up with the stats list; on those rows the named per-category columns are all null. |
-| stat_2 | character | Second value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. |
-| stat_3 | character | Third value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. |
-| stat_4 | character | Fourth value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. |
-| stat_5 | character | Fifth value of ESPN's raw athlete stats array, written only on rows where the category keys did not line up and the named columns could not be filled. |
-| category | character | ESPN box-score category of the row, such as passing, rushing, receiving, defensive or fumbles. Columns of other categories are null. |
+| category | character | ESPN box-score category of the row, such as passing, rushing, receiving, defensive or fumbles. Columns of other categories are NA. |
 | athlete_id | integer | ESPN athlete id. |
 | athlete_name | character | Full name of the player. |
 | jersey | character | Jersey number. |
@@ -63,7 +58,7 @@ current season until its file is published.
 | yardsPerRushAttempt | character | Yards gained per rushing attempt. |
 | rushingTouchdowns | character | Rushing touchdowns. |
 | longRushing | character | Longest rush of the game, in yards. |
-| receptions | character | Passes caught by the player in the game; null outside the `receiving` category. |
+| receptions | character | Passes caught by the player in the game; NA outside the `receiving` category. |
 | receivingYards | character | Receiving yards gained. |
 | yardsPerReception | character | Yards gained per reception. |
 | receivingTouchdowns | character | Receiving touchdowns. |
@@ -120,7 +115,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_player_box(2004))
 #> ── ESPN college football player box scores from the SportsDataverse data repo ──
-#> ℹ Data updated: 2026-12-27 20:23:11 UTC
+#> ℹ Data updated: 2026-12-30 06:39:53 UTC
 #> # A tibble: 23,981 × 41
 #>    completions/passingAttem…¹ passingYards yardsPerPassAttempt passingTouchdowns
 #>    <chr>                      <chr>        <chr>               <chr>            

@@ -57,7 +57,10 @@ current season until its file is published.
 | home_favorite | logical | TRUE if the home team is the favorite. |
 | home_team_spread | double | Point spread for the game expressed from the home team's side, in points (e.g., -13.5). |
 | game_spread_available | logical | TRUE when a point spread was available for the game from an odds source. |
+| over_under_available | logical | TRUE when `over_under` is a market total, FALSE when it is missing or a default. |
 | odds_source | character | Where the spread and total came from: `summary_pickcenter` (ESPN's game page), `core_odds_api` (ESPN's odds endpoint), `injected` (filled in later) or `default` (no odds found). |
+| odds_provider | character | Sportsbook of the line, from ESPN's odds feed. NA in every season published so far. |
+| odds_line_type | character | Which of the book's quotes the line is: "close", "current" or "open". NA in every season published so far. |
 
 ## Author
 
@@ -69,7 +72,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_betting(2004))
 #> ── ESPN college football betting lines from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-27 20:22:59 UTC
+#> ℹ Data updated: 2026-12-30 06:39:39 UTC
 #> # A tibble: 712 × 12
 #>      game_id season  week game_spread over_under home_favorite home_team_spread
 #>        <int>  <int> <int>       <dbl>      <dbl> <lgl>                    <dbl>

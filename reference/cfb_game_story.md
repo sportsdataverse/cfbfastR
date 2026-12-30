@@ -201,5 +201,5 @@ story$moment[, c("text", "winner_wpa")]
 #> # A tibble: 1 × 2
 #>   text                         winner_wpa
 #>   <chr>                             <dbl>
-#> 1 Brock Taylor 43 yd FG MISSED     -0.287
+#> 1 Brock Taylor 43 yd FG MISSED     -0.343
 ```

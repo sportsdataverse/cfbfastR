@@ -99,21 +99,21 @@ Other loaders:
 # One season is about 160,000 plays and 400 MB in memory.
 try(load_cfb_pbp(2024))
 #> ── PBP from data repo and CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-27 20:22:16 UTC
-#> # A tibble: 277,048 × 362
-#>     year  week id_play   game_id game_play_number half_play_number
-#>    <int> <int>   <dbl>     <int>            <dbl>            <dbl>
-#>  1  2024     1 4.02e17 401628319                1                1
-#>  2  2024     1 4.02e17 401628319                2                2
-#>  3  2024     1 4.02e17 401628319                3                3
-#>  4  2024     1 4.02e17 401628319                4                4
-#>  5  2024     1 4.02e17 401628319                5                5
-#>  6  2024     1 4.02e17 401628319                6                6
-#>  7  2024     1 4.02e17 401628319                7                7
-#>  8  2024     1 4.02e17 401628319                8                8
-#>  9  2024     1 4.02e17 401628319                9                9
-#> 10  2024     1 4.02e17 401628319               10               10
-#> # ℹ 277,038 more rows
+#> ℹ Data updated: 2026-12-30 06:38:45 UTC
+#> # A tibble: 276,465 × 362
+#>     year  week id_play              game_id game_play_number half_play_number
+#>    <int> <int> <chr>                  <int>            <dbl>            <dbl>
+#>  1  2024     1 401628319101849902 401628319                1                1
+#>  2  2024     1 401628319101849903 401628319                2                2
+#>  3  2024     1 401628319101856101 401628319                3                3
+#>  4  2024     1 401628319101857901 401628319                4                4
+#>  5  2024     1 401628319101859401 401628319                5                5
+#>  6  2024     1 401628319101866901 401628319                6                6
+#>  7  2024     1 401628319101874901 401628319                7                7
+#>  8  2024     1 401628319101874902 401628319                8                8
+#>  9  2024     1 401628319101877701 401628319                9                9
+#> 10  2024     1 401628319101886501 401628319               10               10
+#> # ℹ 276,455 more rows
 #> # ℹ 356 more variables: drive_play_number <dbl>, pos_team <chr>,
 #> #   def_pos_team <chr>, pos_team_score <int>, def_pos_team_score <int>,
 #> #   half <dbl>, period <int>, clock_minutes <int>, clock_seconds <int>,

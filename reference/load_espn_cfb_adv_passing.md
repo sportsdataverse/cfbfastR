@@ -2,7 +2,9 @@
 
 Loads season-level advanced passing stats – one row per qualifying
 passer with EPA, CPOE, air-yards, and pressure splits. Published to the
-`espn_cfb_adv_passing` release tag on the sportsdataverse-data repo.
+`espn_cfb_adv_passing` release tag on the sportsdataverse-data repo. The
+air-yards columns are empty in most seasons before 2025; loaded without
+a season that has values, they come back as logical `NA`.
 
 ## Usage
 
@@ -66,6 +68,11 @@ current season until its file is published.
 | CompPct | double | Completion percentage from the advanced box score. |
 | xCompPct | double | Expected completion rate on a 0-to-1 scale: xComp divided by Att (sacks excluded). 0 when Att is 0. |
 | CPOE | double | Completion rate over expected: CompPct minus xCompPct, both over the passer's attempts (sacks excluded), as a 0-to-1 difference. |
+| AirYds | integer | Air yards: distance past the line of scrimmage the ball traveled in the air, summed over the passer's attempts. In practice from 2025. |
+| aDOT | double | Average depth of target: mean air yards of the attempts whose text gives a spot, which can be fewer than `Att`. In practice from 2025. |
+| CompAirYds | integer | Air yards on completed passes only. In practice from 2025. |
+| YAC | integer | Yards after the catch. In practice from 2025. |
+| AirYdsPct | double | Rate published alongside `AirYds`. Despite the name it is not a 0-100 percentage and not `AirYds` over `Yds`. In practice from 2025. |
 | qbr_epa | double | EPA variant used as an input to the QBR calculation. |
 | sack_epa | double | EPA credited to the player's sacks taken. |
 | pass_epa | double | EPA credited to the player's pass plays. |
@@ -91,8 +98,8 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_passing(2004))
 #> ── college football advanced passing from the SportsDataverse data repo ────────
-#> ℹ Data updated: 2026-12-27 20:22:51 UTC
-#> # A tibble: 1,517 × 37
+#> ℹ Data updated: 2026-12-30 06:39:28 UTC
+#> # A tibble: 1,518 × 37
 #>    pos_team_id pos_team passer_player_name  Comp   Att xComp   Yds Pass_TD   Int
 #>          <int> <chr>    <chr>              <int> <int> <dbl> <dbl>   <int> <int>
 #>  1          30 USC Tro… Matt Leinart          19    29 16.7    272       3     0
@@ -105,7 +112,7 @@ Saiem Gilani
 #>  8         103 Boston … Paul Peterson         13    24 13.6    140       1     1
 #>  9          77 Northwe… Brett Basanez         37    59 31.3    495       4     1
 #> 10        2628 TCU Hor… Tye Gunn              20    38 22.5    375       4     1
-#> # ℹ 1,507 more rows
+#> # ℹ 1,508 more rows
 #> # ℹ 28 more variables: YPA <dbl>, EPA <dbl>, EPA_per_Play <dbl>, WPA <dbl>,
 #> #   SR <dbl>, Sck <int>, CompPct <dbl>, xCompPct <dbl>, CPOE <dbl>,
 #> #   AirYds <lgl>, aDOT <lgl>, CompAirYds <lgl>, YAC <lgl>, AirYdsPct <lgl>,

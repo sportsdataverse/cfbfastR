@@ -75,6 +75,8 @@ current season until its file is published.
 | lineyards | double | Value of line yards per rush at the percentile this row reports. |
 | opportunity_run | double | Value of opportunity-run rate (the share of rushes gaining 4 or more yards) at the percentile this row reports. |
 | third_down_distance | double | Value of average yards to go on third down at the percentile this row reports. |
+| run_stopped | double | Run-stop rate at the percentile this row reports. A team-game's rate is its share of rushes stopped for 2 yards or fewer; a rushing touchdown, a fumbled run or a safety is not a stop. |
+| power_success | double | Power success rate at the percentile this row reports. A team-game's rate is its successful power-situation rushes over all of them; team-games with fewer than 2 are left out. |
 
 ## Author
 
@@ -86,19 +88,19 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_percentiles(2004))
 #> ── college football team percentile profiles from the SportsDataverse data repo 
-#> ℹ Data updated: 2026-12-27 20:23:09 UTC
+#> ℹ Data updated: 2026-12-30 06:39:50 UTC
 #> # A tibble: 99 × 29
 #>    pctile   GEI EPAplay pass_success rush_success early_down_success
 #>     <dbl> <dbl>   <dbl>        <dbl>        <dbl>              <dbl>
-#>  1   0.01 0.826  -0.542        0.143        0.154              0.199
-#>  2   0.02 1.00   -0.483        0.180        0.179              0.226
+#>  1   0.01 0.834  -0.542        0.143        0.154              0.199
+#>  2   0.02 1.01   -0.483        0.180        0.179              0.226
 #>  3   0.03 1.12   -0.445        0.205        0.2                0.244
-#>  4   0.04 1.17   -0.395        0.222        0.213              0.25 
+#>  4   0.04 1.18   -0.395        0.222        0.213              0.25 
 #>  5   0.05 1.23   -0.374        0.233        0.229              0.259
 #>  6   0.06 1.30   -0.354        0.242        0.238              0.265
 #>  7   0.07 1.33   -0.338        0.25         0.242              0.277
 #>  8   0.08 1.38   -0.331        0.259        0.256              0.281
-#>  9   0.09 1.44   -0.313        0.263        0.263              0.289
+#>  9   0.09 1.42   -0.313        0.263        0.263              0.289
 #> 10   0.1  1.50   -0.295        0.273        0.268              0.296
 #> # ℹ 89 more rows
 #> # ℹ 23 more variables: early_down_EPA <dbl>, late_down_success <dbl>,

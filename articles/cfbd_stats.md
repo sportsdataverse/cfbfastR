@@ -32,7 +32,6 @@ pak::pak(c("dplyr", "tidyr", "gt"))
 
     ## Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
 
-    ## Hit:6 https://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease
     ## Hit:2 http://azure.archive.ubuntu.com/ubuntu jammy InRelease
 
     ## Hit:3 http://azure.archive.ubuntu.com/ubuntu jammy-updates InRelease
@@ -40,6 +39,8 @@ pak::pak(c("dplyr", "tidyr", "gt"))
     ## Hit:4 http://azure.archive.ubuntu.com/ubuntu jammy-backports InRelease
 
     ## Hit:5 http://azure.archive.ubuntu.com/ubuntu jammy-security InRelease
+
+    ## Hit:6 https://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease
 
     ## Reading package lists...
 
@@ -54,15 +55,15 @@ pak::pak(c("dplyr", "tidyr", "gt"))
     ## make is already the newest version (4.3-4.1build1).
     ## pandoc is already the newest version (2.9.2.1-3ubuntu2).
     ## cmake is already the newest version (3.22.1-1ubuntu1.22.04.2).
-    ## libcurl4-openssl-dev is already the newest version (7.81.0-1ubuntu1.32).
+    ## libcurl4-openssl-dev is already the newest version (7.81.0-1ubuntu1.33).
     ## libicu-dev is already the newest version (70.1-2ubuntu1.2).
     ## libssl-dev is already the newest version (3.0.2-0ubuntu1.31).
     ## libuv1-dev is already the newest version (1.43.0-1ubuntu0.1).
     ## libxml2-dev is already the newest version (2.9.13+dfsg-1ubuntu0.14).
     ## libnode-dev is already the newest version (12.22.9~dfsg-1ubuntu3.6).
-    ## 0 upgraded, 0 newly installed, 0 to remove and 140 not upgraded.
+    ## 0 upgraded, 0 newly installed, 0 to remove and 145 not upgraded.
 
-    ## ✔ 3 pkgs + 62 deps: kept 65 [9.9s]
+    ## ✔ 3 pkgs + 62 deps: kept 65 [10.3s]
 
 ``` r
 
@@ -245,7 +246,7 @@ tex_pass |>
 
     ## ── Player season passing data from CollegeFootballData.com ─── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-27 20:29:42 UTC
+    ## ℹ Data updated: 2026-12-30 06:46:39 UTC
 
     ## # A tibble: 1 × 5
     ##   player       attempts completion_rate average_depth_of_target   ppa
@@ -312,7 +313,7 @@ tex_pass |>
 
     ## ── Player season passing data from CollegeFootballData.com ─── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-27 20:29:42 UTC
+    ## ℹ Data updated: 2026-12-30 06:46:39 UTC
 
     ## # A tibble: 1 × 5
     ##   player       attempts air_yards_parsed adot_correct adot_naive
@@ -333,7 +334,7 @@ cfbd_passing_plays(year = 2025, week = 5, outcome = "completion") |>
 
     ## ── Passing plays data from CollegeFootballData.com ─────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-27 20:29:43 UTC
+    ## ℹ Data updated: 2026-12-30 06:46:40 UTC
 
     ## # A tibble: 10 × 7
     ##    offense    defense    passer       target         total_yards   ppa success
@@ -383,7 +384,7 @@ cfbd_punting_teams_season(year = 2025, conference = "SEC") |>
 
     ## ── Team season punting data from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-27 20:29:44 UTC
+    ## ℹ Data updated: 2026-12-30 06:46:41 UTC
 
     ## # A tibble: 16 × 6
     ##    team              punting_punts punting_yards_per_punt punting_net_yards_pe…¹
@@ -420,7 +421,7 @@ cfbd_stats_categories()
 
     ## ── Stat categories for CollegeFootballData.com ─────────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-27 20:29:45 UTC
+    ## ℹ Data updated: 2026-12-30 06:46:41 UTC
 
     ## # A tibble: 38 × 1
     ##    category          

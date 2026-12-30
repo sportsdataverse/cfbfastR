@@ -76,8 +76,8 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_rushing(2004))
 #> ── college football advanced rushing from the SportsDataverse data repo ────────
-#> ℹ Data updated: 2026-12-27 20:22:53 UTC
-#> # A tibble: 4,802 × 16
+#> ℹ Data updated: 2026-12-30 06:39:30 UTC
+#> # A tibble: 4,807 × 16
 #>    pos_team_id pos_team       rusher_player_name   Car   Yds Rush_TD   YPC   EPA
 #>          <int> <chr>          <chr>              <int> <dbl>   <int> <dbl> <dbl>
 #>  1         259 Virginia Tech… Bryan Randall         17    81       0  4.76  9.42
@@ -90,7 +90,7 @@ Saiem Gilani
 #>  8         254 Utah Utes      Marty Johnson         20    77       0  3.85 -5.99
 #>  9         245 Texas A&M Agg… Reggie McNeal         13    97       2  7.46  7.3 
 #> 10         254 Utah Utes      Alex Smith            13    94       2  7.23 -1.44
-#> # ℹ 4,792 more rows
+#> # ℹ 4,797 more rows
 #> # ℹ 8 more variables: EPA_per_Play <dbl>, WPA <dbl>, SR <dbl>, Fum <int>,
 #> #   Fum_Lost <int>, game_id <int>, season <int>, week <int>
 # }
