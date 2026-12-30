@@ -2,7 +2,7 @@
 title: "How the Expected Points Model Is Built (Part II)"
 description: "Why expected points is a multiclass problem, why linear and binary logistic regression fail at it, and how the cfbfastR EP model went from 96 hand-built regression variables to eight gradient-boosted features."
 author: "Saiem Gilani, Akshay Easwaran, Jared Lee"
-date: "2026-09-03"
+date: "2026-12-30"
 opengraph:
   image:
     src: "https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/themes/social_card_cfbfastR_final_quote.png"
@@ -124,7 +124,7 @@ The hand-built columns become unnecessary.
 | Estimator | `nnet::multinom` | XGBoost `multi:softprob` |
 | Inputs | 96 constructed variables | **8 raw features** |
 | Sees the score | no (weights only) | yes (`pos_score_diff_start`) |
-| Training rows | 2014–2019, non-overtime | **2004–2025, 2,219,971 plays** |
+| Training rows | 2014–2019, non-overtime | **2004–2026, 2,336,419 plays** |
 | Field goals | separate GAM | separate gradient-boosted `fg_model` |
 
 The eight features are simply:
@@ -146,18 +146,18 @@ sum(grepl("^booster\\[", xgboost::xgb.dump(ep_model)))   # 3675 = 525 rounds x 7
 
 ### What the model actually leans on
 
-Gain-based importance, computed from the shipped booster:
+Each feature's share of the total gain, computed from the shipped booster:
 
 | Feature | Gain |
 |---|---|
-| `TimeSecsRem` | 30.9% |
-| `yards_to_goal` | 21.9% |
-| `down_4` | 14.5% |
-| `down_3` | 9.4% |
-| `down_1` | 7.9% |
-| `down_2` | 6.9% |
-| `pos_score_diff_start` | 5.0% |
-| `distance` | 3.6% |
+| `TimeSecsRem` | 52.3% |
+| `yards_to_goal` | 28.5% |
+| `pos_score_diff_start` | 9.9% |
+| `down_4` | 4.0% |
+| `distance` | 2.3% |
+| `down_1` | 1.5% |
+| `down_3` | 0.9% |
+| `down_2` | 0.6% |
 
 ```{r importance, eval=FALSE}
 imp <- xgboost::xgb.importance(model = ep_model)
@@ -173,6 +173,9 @@ of its capacity on that.
 Note also that `down_4` carries more gain than the other three downs combined
 with each other — fourth down is where the possession itself is at risk, and the
 distribution shifts hardest.
+
+(Until December 2026 this table showed the *average* gain per split, which is a
+different measure and not what the code above returns.)
 
 ## A worked example, end to end
 
@@ -198,14 +201,14 @@ data.frame(
 
 | Outcome | Probability | Value | Contribution |
 |---|---|---|---|
-| Touchdown | 0.3965 | +7 | +2.7753 |
-| Opponent touchdown | 0.3182 | −7 | −2.2274 |
-| Field goal | 0.1564 | +3 | +0.4691 |
-| Opponent field goal | 0.1185 | −3 | −0.3555 |
-| Safety | 0.0034 | +2 | +0.0068 |
-| Opponent safety | 0.0024 | −2 | −0.0048 |
-| No score | 0.0047 | 0 | 0.0000 |
-| | | | **EP = +0.6635** |
+| Touchdown | 0.3969 | +7 | +2.7780 |
+| Opponent touchdown | 0.3192 | −7 | −2.2348 |
+| Field goal | 0.1568 | +3 | +0.4703 |
+| Opponent field goal | 0.1177 | −3 | −0.3530 |
+| Safety | 0.0033 | +2 | +0.0065 |
+| Opponent safety | 0.0023 | −2 | −0.0047 |
+| No score | 0.0038 | 0 | 0.0000 |
+| | | | **EP = +0.6625** |
 
 Two thirds of a point, from a near-coin-flip between the two touchdown
 outcomes. That is what "expected points" means concretely: not a prediction that
@@ -219,11 +222,11 @@ margin:
 
 | Score margin | EP at own 25 |
 |---|---|
-| −21 | −1.38 |
-| −7 | −0.18 |
+| −21 | −1.43 |
+| −7 | −0.19 |
 | Tied | +0.66 |
-| +7 | +1.71 |
-| +21 | +2.71 |
+| +7 | +1.69 |
+| +21 | +2.84 |
 
 **Read this carefully.** It does not mean leading causes you to score more from
 your own 25. It means teams that are up 21 are, on average, better teams playing
@@ -273,6 +276,17 @@ completely invisible in the output.
 If you score the booster yourself, apply the point values in the **bundle's**
 order, as in the worked example above.
 
+## How well does it do?
+
+Each of the 23 seasons was predicted by a model fitted on the other 22, so no play
+was scored by a model that had seen its season. Over 2,336,419 plays the average
+prediction was 1.693 points and the average outcome 1.693. Grouped by predicted
+value, predictions and outcomes were 0.014 points apart on average
+([model report](https://github.com/sportsdataverse/cfbfastR-cfb-data/blob/main/docs/models/ep.md)).
+
+That says the *averages* can be trusted. A single play can't be called: the most
+likely of the seven outcomes was the right one about half the time.
+
 ## Where the estimates are weakest
 
 Being explicit about limits, since the point of this series is transparency:
@@ -285,9 +299,9 @@ Being explicit about limits, since the point of this series is transparency:
 - **Punts are not modelled separately.** Their effect is field position, which
   the EP model already handles well.
 - **Overtime** is not represented in the next-score-in-half framing.
-- **Era effects** are handled in the FG, two-point, QBR and fourth-down models
-  through explicit `era0`–`era3` features, but the EP model itself has no era
-  term — it pools 2004 through 2025.
+- **Era effects** are handled in the field goal, QBR, fourth-down and expected
+  pass models through an explicit era feature, but the EP model itself has no era
+  term — it pools 2004 through 2026.
 
 ## Next
 

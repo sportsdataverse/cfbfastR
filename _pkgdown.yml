@@ -220,6 +220,8 @@ navbar:
         href: articles/college-football-expected-points-model-fundamentals-part-v.html
       - text: "CPOE, xpass, Field Goals and Fourth Downs (Part VI)"
         href: articles/college-football-expected-points-model-fundamentals-part-vi.html
+      - text: "Team Ratings: Opponent-Adjusted EPA, Week by Week"
+        href: articles/college-football-team-ratings-model.html
       - text: ---
       - text: Making Animated Win Probability Charts with cfbfastR
         href: articles/animated-wp-plotting.html
@@ -607,6 +609,10 @@ articles:
       - college-football-expected-points-model-fundamentals-part-iv
       - college-football-expected-points-model-fundamentals-part-v
       - college-football-expected-points-model-fundamentals-part-vi
+  - title: "Team Ratings"
+    desc: "How good each FBS team is after every week, adjusted for who it played."
+    contents:
+      - college-football-team-ratings-model
   - title: "Cookbooks & Guides"
     desc: "End-to-end recipes and reference guides."
     contents:

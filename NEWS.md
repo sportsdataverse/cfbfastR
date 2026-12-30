@@ -44,6 +44,19 @@ types differ (100 did).
 * The penalized team is right where 2004 texts give only a nickname ("15 yard
   penalty on Sooners"), and for more spellings of later seasons.
 
+## Model articles describe the December 2026 models
+
+* Every number in the six "Expected Points Model" articles comes from the current
+  model bundle (2026.12.12) again; they still described the August one. The field
+  goal, two-point and QBR sections change most. New there: how each model did on
+  seasons it was not fitted on, completion probability with air yards, and how
+  overtime enters win probability.
+* Two mistakes are corrected. An interception at the line of scrimmage was valued as
+  if the other team got the ball at its own 25, not yours, and the feature importance
+  tables showed the average gain per split where their code returns the total.
+* A new article covers the weekly team ratings (`load_cfb_ratings_weekly()`), with a
+  test on the games of 2023 to 2025.
+
 ## Column descriptions for player, team and quarterback tables
 
 * `espn_cfb_player_stats()`, `espn_cfb_team_stats()` and `create_qbr()` now
