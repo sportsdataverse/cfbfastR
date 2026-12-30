@@ -106,7 +106,7 @@ participating in this project you agree to abide by its terms.
     `plays_df <- NULL`, etc.) **before** the `tryCatch` block. Otherwise
     an API error leaves the variable unbound and `return(<var>)` throws
     `object '<var>' not found` instead of the intended
-    [`cli::cli_alert_danger()`](https://rdrr.io/pkg/cli/man/cli_alert.html) +
+    [`cli::cli_alert_danger()`](https://cli.r-lib.org/reference/cli_alert.html) +
     empty fallback.
     - Wrap the `tryCatch` body as
       `expr = .cfb_with_warnings("<function name>", { ... })` and give
@@ -158,7 +158,7 @@ When extending the catalog:
   for invalidation.
 - If your wrapper accepts a column-tier argument, follow the
   `output = "default"` scalar default +
-  [`cli::cli_abort()`](https://rdrr.io/pkg/cli/man/cli_abort.html)
+  [`cli::cli_abort()`](https://cli.r-lib.org/reference/cli_abort.html)
   validation pattern. **Do not** use
   `output = c("default", "lean", "full")` as a default – defaults must
   be a single chosen value, with the allowed choices documented in
@@ -228,15 +228,15 @@ Every exported function needs:
   upstream is survivable.
 - Use `%||%` (rlang) for null-safe defaults when parsing API responses.
 - All user-facing messages go through `cli`:
-  [`cli::cli_alert_danger()`](https://rdrr.io/pkg/cli/man/cli_alert.html)
+  [`cli::cli_alert_danger()`](https://cli.r-lib.org/reference/cli_alert.html)
   in error handlers,
-  [`cli::cli_alert_warning()`](https://rdrr.io/pkg/cli/man/cli_alert.html)
+  [`cli::cli_alert_warning()`](https://cli.r-lib.org/reference/cli_alert.html)
   for warnings,
-  [`cli::cli_alert_info()`](https://rdrr.io/pkg/cli/man/cli_alert.html)
+  [`cli::cli_alert_info()`](https://cli.r-lib.org/reference/cli_alert.html)
   for informational notes,
-  [`cli::cli_warn()`](https://rdrr.io/pkg/cli/man/cli_abort.html) /
-  [`cli::cli_abort()`](https://rdrr.io/pkg/cli/man/cli_abort.html) for
-  raised conditions. Do **not** pass a raw condition object directly
+  [`cli::cli_warn()`](https://cli.r-lib.org/reference/cli_abort.html) /
+  [`cli::cli_abort()`](https://cli.r-lib.org/reference/cli_abort.html)
+  for raised conditions. Do **not** pass a raw condition object directly
   into a `cli_*` call (it is glue-interpolated); pass
   `conditionMessage(cond)` through a value placeholder instead.
 

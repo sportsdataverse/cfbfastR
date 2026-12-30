@@ -17,8 +17,8 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="CPOE, xpass, Field Goals and Fourth Downs: The Derived Models (Part VI)">
-<meta name="description" content="The six models cfbfastR builds on top of expected points and win probability: completion probability and CPOE, expected pass rate, field goals, two-point conversions, fourth-down decisions and QBR — with their real outputs and their limits.">
-<meta property="og:description" content="The six models cfbfastR builds on top of expected points and win probability: completion probability and CPOE, expected pass rate, field goals, two-point conversions, fourth-down decisions and QBR — with their real outputs and their limits.">
+<meta name="description" content="The models cfbfastR builds on top of expected points and win probability: completion probability and CPOE, expected pass rate, field goals, two-point conversions, fourth-down decisions and QBR — with their real outputs and their limits.">
+<meta property="og:description" content="The models cfbfastR builds on top of expected points and win probability: completion probability and CPOE, expected pass rate, field goals, two-point conversions, fourth-down decisions and QBR — with their real outputs and their limits.">
 <meta property="og:image" content="https://raw.githubusercontent.com/sportsdataverse/cfbfastR-data/main/themes/social_card_cfbfastR_final_quote.png">
 <meta property="og:image:alt" content="When you code good, you know good. When you know good, you win good. When you win good, they pay good.">
 <meta name="twitter:card" content="summary_large_image">
@@ -111,6 +111,7 @@
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-iv.html">What Is EPA? Expected Points Added Explained (Part IV)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-v.html">Win Probability: wp, WPA and vegas_wp (Part V)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-vi.html">CPOE, xpass, Field Goals and Fourth Downs (Part VI)</a></li>
+    <li><a class="dropdown-item" href="../articles/college-football-team-ratings-model.html">Team Ratings: Opponent-Adjusted EPA, Week by Week</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/animated-wp-plotting.html">Making Animated Win Probability Charts with cfbfastR</a></li>
     <li><a class="dropdown-item" href="../articles/cfbd_betting.html">CFB Data Betting Lines Examples</a></li>
@@ -213,7 +214,7 @@
                         <h4 data-toc-skip class="author">Saiem Gilani,
 Akshay Easwaran, Jared Lee</h4>
             
-            <h4 data-toc-skip class="date">2026-09-03</h4>
+            <h4 data-toc-skip class="date">2026-12-30</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sportsdataverse/cfbfastR/blob/main/vignettes/college-football-expected-points-model-fundamentals-part-vi.Rmd" class="external-link"><code>vignettes/college-football-expected-points-model-fundamentals-part-vi.Rmd</code></a></small>
       <div class="d-none name"><code>college-football-expected-points-model-fundamentals-part-vi.Rmd</code></div>
@@ -295,23 +296,37 @@ are ports of <a href="https://github.com/sportsdataverse/cfb4th" class="external
 <td>field-goal probability</td>
 </tr>
 <tr class="odd">
-<td><code>two_pt_model</code></td>
+<td><code>cfb_cp_model_air_yards</code></td>
 <td><code>binary:logistic</code></td>
-<td>4</td>
-<td><code>prob_2pt</code></td>
+<td>11</td>
+<td>
+<code>cp</code> where the target spot is known</td>
 </tr>
 <tr class="even">
+<td><code>two_pt_model</code></td>
+<td><code>binary:logistic</code></td>
+<td>3</td>
+<td><code>prob_2pt</code></td>
+</tr>
+<tr class="odd">
 <td><code>fd_model</code></td>
 <td>
 <code>multi:softprob</code> (<strong>76</strong>)</td>
 <td>9</td>
 <td>fourth-down gain distribution</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>qbr_model</code></td>
 <td><code>reg:squarederror</code></td>
-<td>10</td>
+<td>9</td>
 <td>QBR</td>
+</tr>
+<tr class="odd">
+<td><code>wp_ot_reach</code></td>
+<td><code>binary:logistic</code></td>
+<td>8</td>
+<td>the overtime part of <code>wp_before</code> (<a href="college-football-expected-points-model-fundamentals-part-v.html#overtime">Part
+V</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -335,29 +350,81 @@ scale:</p>
 <tbody>
 <tr class="odd">
 <td>1st &amp; 10, own 25</td>
-<td>0.639</td>
+<td>0.688</td>
 </tr>
 <tr class="even">
 <td>3rd &amp; 3, opponent 40</td>
-<td>0.595</td>
+<td>0.608</td>
 </tr>
 <tr class="odd">
 <td>2nd &amp; 20, own 20</td>
-<td>0.627</td>
+<td>0.670</td>
 </tr>
 <tr class="even">
 <td>3rd &amp; 12, own 30</td>
-<td>0.489</td>
+<td>0.504</td>
 </tr>
 </tbody>
 </table>
+<p>(Home team, tied, at the start of the game.)</p>
 <p>CPOE is the standard way to separate a quarterback’s accuracy from
 his situation. A 65% completion rate throwing 3rd-and-12s is a much
 better performance than 65% throwing 1st-and-10s, and CPOE is what says
 so.</p>
-<p>Note that the model has <strong>no receiver, pressure, or air-yards
+<p>Note that this model has <strong>no receiver, pressure, or air-yards
 input</strong> — it is a situational baseline, not a throw-difficulty
 model. A quarterback checking down constantly will post good CPOE.</p>
+<div class="section level3">
+<h3 id="from-2025-a-second-model-with-air-yards">From 2025: a second model with air yards<a class="anchor" aria-label="anchor" href="#from-2025-a-second-model-with-air-yards"></a>
+</h3>
+<p>ESPN’s play-by-play gives the spot of the target from 2025 on. Where
+it does, <code>cp</code> comes from a second model that also reads the
+length of the throw, whether it went over the middle, and whether ESPN
+names a hurry. On 1st and 10 at your own 25:</p>
+<table class="table">
+<thead><tr class="header">
+<th>Air yards</th>
+<th><code>cp</code></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>0.731</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>0.662</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td>0.459</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>0.348</td>
+</tr>
+<tr class="odd">
+<td>30</td>
+<td>0.273</td>
+</tr>
+<tr class="even">
+<td>40</td>
+<td>0.258</td>
+</tr>
+</tbody>
+</table>
+<p>In <code><a href="../reference/load_espn_cfb_pbp.html">load_espn_cfb_pbp()</a></code>, <code>cp_model</code> says which
+model scored the play (<code>"air_yards"</code> or
+<code>"game_state"</code>), and <code>cp_game_state</code> always holds
+the first model’s answer. <strong>The two are not on one scale.</strong>
+Use <code>cp</code> for a single throw and <code>cp_game_state</code>
+for anything you sum or average, above all across seasons.</p>
+<p>Read the hurry input with care. ESPN mentions a hurry mostly when the
+pass falls incomplete: in 2026, 7.5% of the passes with a hurry were
+caught, against 62% of the others. So a hurry here says as much about
+the result as about the pressure, and a completed pass with one earns
+about 90 points of CPOE.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="expected-pass-rate-xpass-and-pass_oe">Expected pass rate (<code>xpass</code> and
@@ -376,34 +443,37 @@ a team is than its situations warrant.</p>
 <tbody>
 <tr class="odd">
 <td>1st &amp; goal, opponent 3</td>
-<td>0.141</td>
+<td>0.162</td>
 </tr>
 <tr class="even">
-<td>2nd &amp; 2, own 33</td>
-<td>0.247</td>
+<td>3rd &amp; 2, opponent 40</td>
+<td>0.286</td>
 </tr>
 <tr class="odd">
-<td>3rd &amp; 2, opponent 40</td>
-<td>0.255</td>
+<td>2nd &amp; 2, own 33</td>
+<td>0.331</td>
 </tr>
 <tr class="even">
 <td>1st &amp; 10, own 25</td>
-<td>0.373</td>
+<td>0.451</td>
 </tr>
 <tr class="odd">
 <td>2nd &amp; 8, own 27</td>
-<td>0.536</td>
+<td>0.572</td>
 </tr>
 <tr class="even">
 <td>3rd &amp; 8, opponent 40</td>
-<td>0.782</td>
+<td>0.805</td>
 </tr>
 </tbody>
 </table>
-<p>The spread is the point: 14% on 1st and goal from the 3, 78% on 3rd
-and 8. Any raw pass-rate statistic is mostly measuring which of these
-situations a team found itself in. <code>pass_oe</code> removes
-that.</p>
+<p>(2026 season, tied, at the start of the game.) The spread is the
+point: 16% on 1st and goal from the 3, 81% on 3rd and 8. Any raw
+pass-rate statistic is mostly measuring which of these situations a team
+found itself in. <code>pass_oe</code> removes that.</p>
+<p>Predicting each season from the others, forecasts and actual pass
+rates were 0.7 percentage points apart on average (<a href="https://github.com/sportsdataverse/cfbfastR-cfb-data/blob/main/docs/models/xpass.md" class="external-link">model
+report</a>).</p>
 <div class="section level3">
 <h3 id="an-era-encoding-trap">An era-encoding trap<a class="anchor" aria-label="anchor" href="#an-era-encoding-trap"></a>
 </h3>
@@ -424,9 +494,7 @@ set of cutpoints</strong>:</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>
-<code>xpass</code>, <code>two_pt</code>
-</td>
+<td><code>xpass</code></td>
 <td>ordinal <code>era</code>, 0–3</td>
 <td>2006 / 2013 / 2020</td>
 <td><code>.XPASS_ERA_CUTS</code></td>
@@ -453,11 +521,11 @@ consumers cut the ordinal <code>era</code> at 2017, while the trainer
 (<code>cfbfastR-cfb-data</code>) derives both encodings from one
 constant, <code>ERA_BOUNDS = (2006, 2013, 2020)</code>. So 2018–2020
 were scored in bucket 3 by a model trained with them in bucket 2.
-<code>era</code> carries only ~1% of <code>xpass</code>’s gain, so the
+<code>era</code> carries under 1% of <code>xpass</code>’s gain, so the
 effect was small but not zero: across a grid of realistic situations it
 moved <code>xpass</code> by a mean of <strong>0.9 percentage
 points</strong> and at most <strong>2.9</strong>. It never touched
-<code>prob_2pt</code>, since that model does not split on
+<code>prob_2pt</code>, since that model did not split on
 <code>era</code>. Keep it in mind when comparing <code>pass_oe</code>
 from earlier releases (<a href="https://github.com/sportsdataverse/cfbfastR-cfb-data/issues/70" class="external-link">cfbfastR-cfb-data#70</a>).</p>
 </div>
@@ -477,12 +545,12 @@ distance is <code>yards_to_goal + 17</code>.</p>
 <tr class="odd">
 <td>2</td>
 <td>19</td>
-<td>0.956</td>
+<td>0.955</td>
 </tr>
 <tr class="even">
 <td>10</td>
 <td>27</td>
-<td>0.893</td>
+<td>0.896</td>
 </tr>
 <tr class="odd">
 <td>17</td>
@@ -492,7 +560,7 @@ distance is <code>yards_to_goal + 17</code>.</p>
 <tr class="even">
 <td>20</td>
 <td>37</td>
-<td>0.754</td>
+<td>0.765</td>
 </tr>
 <tr class="odd">
 <td>25</td>
@@ -502,32 +570,32 @@ distance is <code>yards_to_goal + 17</code>.</p>
 <tr class="even">
 <td>30</td>
 <td>47</td>
-<td>0.614</td>
+<td>0.616</td>
 </tr>
 <tr class="odd">
 <td>33</td>
 <td>50</td>
-<td>0.542</td>
+<td>0.537</td>
 </tr>
 <tr class="even">
 <td>38</td>
 <td>55</td>
-<td>0.455</td>
+<td>0.432</td>
 </tr>
 <tr class="odd">
 <td>43</td>
 <td>60</td>
-<td>0.366</td>
+<td>0.346</td>
 </tr>
 <tr class="even">
 <td>48</td>
 <td>65</td>
-<td>0.366</td>
+<td>0.310</td>
 </tr>
 </tbody>
 </table>
-<p>A 50-yarder is a coin flip, which is a useful number to carry
-around.</p>
+<p>(2021 season or later.) A 50-yarder is close to a coin flip, which is
+a useful number to carry around.</p>
 <p><strong>Era matters, and it is not a rounding effect.</strong>
 Kicking has genuinely improved, and the model captures it — the same
 42-yard attempt across the four eras:</p>
@@ -539,44 +607,45 @@ Kicking has genuinely improved, and the model captures it — the same
 <tbody>
 <tr class="odd">
 <td>
-<code>era0</code> (pre-2006)</td>
-<td>0.556</td>
+<code>era0</code> (through 2006)</td>
+<td>0.560</td>
 </tr>
 <tr class="even">
 <td>
-<code>era1</code> (2006–2012)</td>
-<td>0.598</td>
+<code>era1</code> (2007–2013)</td>
+<td>0.594</td>
 </tr>
 <tr class="odd">
 <td>
-<code>era2</code> (2013–2019)</td>
-<td>0.612</td>
+<code>era2</code> (2014–2020)</td>
+<td>0.613</td>
 </tr>
 <tr class="even">
 <td>
-<code>era3</code> (2020+)</td>
+<code>era3</code> (2021+)</td>
 <td>0.675</td>
 </tr>
 </tbody>
 </table>
-<p>Twelve percentage points from the oldest era to the current one. The
-era features carry about 20% of the model’s gain between them, so
+<p>Nearly twelve percentage points from the oldest era to the current
+one. Distance carries 95% of the model’s gain and the era about 5%, but
 scoring a historical kick with <code>era3</code> — or a modern one with
-<code>era0</code> — is a real error, not a nicety.</p>
-<p><strong>The tail runs out at 57 yards.</strong> From
-<code>yards_to_goal</code> 40 outward the model returns a constant
-<strong>0.3656</strong> — a 57-yard and a 70-yard attempt get identical
-probabilities. Nobody attempts many 65-yarders except in desperation, so
-there is nothing to learn from and the model extrapolates flat. Treat
-anything past a 57-yard kick as “the model has run out of evidence”
-rather than an estimate.</p>
-<p><strong>Two small monotonicity violations.</strong> Across 58 steps
-the curve rises twice where it should fall: a 49-yard kick is rated
-0.5882 against 0.5647 for a 48-yarder, and 51 yards beats 50. Both are
-sub-3-point artifacts of tree splitting rather than anything meaningful,
-but if you are differencing adjacent yard lines — as the fourth-down
-surface does when it weighs a make against a miss — be aware the curve
-is not strictly monotone.</p>
+<code>era0</code> — is still a real error, not a nicety.</p>
+<p><strong>The tail runs out at 61 yards.</strong> From there outward
+the model returns a constant <strong>0.310</strong>: a 61-yard and a
+70-yard attempt get identical probabilities. Only 39 of the 44,835 kicks
+it was trained on were that long, so there is almost nothing to learn
+from. Treat anything past 60 yards as “the model has run out of
+evidence” rather than an estimate.</p>
+<p><strong>A longer kick is never rated easier.</strong> Since December
+2026 the model is held to that rule. Earlier versions broke it in two
+places by up to 3 points.</p>
+<p><strong>How well does it do?</strong> Each season was predicted by a
+model fitted on the other 22. The average forecast was 73.4% and 73.5%
+of the kicks were good. Its Brier score (the mean squared error of a
+probability, lower is better) was 0.174, against 0.195 for giving every
+kick the average, and it was the better of the two in all 23
+seasons.</p>
 <p>The model also has <strong>no kicker identity, weather or altitude
 input</strong>. A kick in Laramie and a kick in a dome get the same
 number.</p>
@@ -584,11 +653,11 @@ number.</p>
 <div class="section level2">
 <h2 id="the-two-point-model">The two-point model<a class="anchor" aria-label="anchor" href="#the-two-point-model"></a>
 </h2>
-<p>Four features: <code>posteam_spread</code>,
-<code>posteam_total</code>, <code>pos_score_diff</code>,
-<code>era</code>. It produces <code>prob_2pt</code>, which feeds the
-two-point decision surface — <code>two_pt_wp</code>, <code>xp_wp</code>,
-<code>two_pt_wp_diff</code> and <code>two_pt_recommendation</code>.</p>
+<p>Three features: <code>posteam_spread</code>,
+<code>posteam_total</code> and <code>pos_score_diff</code>. It produces
+<code>prob_2pt</code>, which feeds the two-point decision surface —
+<code>two_pt_wp</code>, <code>xp_wp</code>, <code>two_pt_wp_diff</code>
+and <code>two_pt_recommendation</code>.</p>
 <p><strong><code>posteam_total</code> is not the game total.</strong> It
 is the possessing team’s <em>implied team total</em>, built from the
 line and the over/under:</p>
@@ -600,7 +669,7 @@ feature lives around <strong>14–42</strong>, not 45–65. This matters if
 you score the model yourself: feed it a game total and every prediction
 lands off the end of the training support, where the model is flat and
 meaningless.</p>
-<p>Over the real support it is the model’s strongest input:</p>
+<p>Over the real support, for an even line in a tied game:</p>
 <table class="table">
 <thead><tr class="header">
 <th><code>posteam_total</code></th>
@@ -609,52 +678,50 @@ meaningless.</p>
 <tbody>
 <tr class="odd">
 <td>14</td>
-<td>0.4521</td>
+<td>0.344</td>
 </tr>
 <tr class="even">
 <td>20</td>
-<td>0.5024</td>
+<td>0.397</td>
 </tr>
 <tr class="odd">
 <td>24</td>
-<td>0.5213</td>
+<td>0.409</td>
 </tr>
 <tr class="even">
 <td>30</td>
-<td>0.5100</td>
+<td>0.421</td>
 </tr>
 <tr class="odd">
 <td>32</td>
-<td>0.5774</td>
+<td>0.421</td>
 </tr>
 <tr class="even">
 <td>38</td>
-<td>0.5780</td>
+<td>0.417</td>
 </tr>
 </tbody>
 </table>
 <p>Across a realistic grid — spread ±21, team total 16–40, score margin
-±10, all eras — the model runs <strong>0.365 to 0.592</strong>, mean
-<strong>0.511</strong>. Its <code>base_score</code> is
-<strong>0.4816</strong>, the observed success rate in training, so it
-sits about <strong>3 percentage points above its own base rate</strong>,
-which is what conditioning should do. Split counts back that up:
-<code>posteam_total</code> 54, <code>pos_score_diff</code> 32,
-<code>posteam_spread</code> 20.</p>
+±10 — the model runs <strong>0.344 to 0.499</strong>, mean
+<strong>0.422</strong>. Teams made <strong>42.5%</strong> of the 3,560
+tries it was trained on.</p>
 <div class="section level3">
-<h3 id="the-one-real-gap-era-is-never-used">The one real gap: <code>era</code> is never used<a class="anchor" aria-label="anchor" href="#the-one-real-gap-era-is-never-used"></a>
+<h3 id="it-got-more-pessimistic-in-december-2026">It got more pessimistic in December 2026<a class="anchor" aria-label="anchor" href="#it-got-more-pessimistic-in-december-2026"></a>
 </h3>
-<p><code>era</code> is in the feature list and in none of the 40
-trees:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">xgboost</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/xgboost/man/xgb.importance.html" class="external-link">xgb.importance</a></span><span class="op">(</span>model <span class="op">=</span> <span class="va">two_pt_model</span><span class="op">)</span><span class="op">$</span><span class="va">Feature</span></span>
-<span><span class="co">#&gt; "posteam_total"  "pos_score_diff"  "posteam_spread"     # no "era"</span></span></code></pre></div>
-<p>Sweeping era 0 → 3 with everything else fixed moves the prediction by
-<strong>0.0000</strong>. Two-point conversion rates have moved across
-2004–2025 and this model cannot express that. With
-<code>max_depth = 2</code>, <code>min_child_weight = 40</code> and 40
-rounds over a relatively small set of attempts, the other three features
-win every split.</p>
+<p>The first version averaged 0.511 on this grid, well above what teams
+make. The current one learns from the scoreboard, and its average
+forecast matches what happened (42.4% against 42.5% when each season is
+predicted from the others). That matters for the decision: at 42%, a try
+is worth about 0.84 points, less than the extra point.</p>
+<p><strong>It separates good chances from bad ones only a
+little.</strong> Its Brier score was 0.2437, against 0.2445 for giving
+every try the average, and it was the better of the two in 12 of 19
+seasons. Think of <code>prob_2pt</code> as “about 42%, a bit less for a
+team that was not expected to score much”.</p>
+<p>ESPN’s touchdown rows rarely carry the try before 2014, so nearly all
+the training tries are from 2014 on. Treat earlier seasons as an
+extrapolation.</p>
 <p><strong>Practical consequence.</strong> The surface’s arithmetic is
 sound — verified <strong>bit-identical to
 <code>sportsdataverse-py</code> to eight decimal places</strong> — but
@@ -684,6 +751,48 @@ field position.</li>
 </ol>
 <p>That average is <code>go_wp</code> — the win probability of going for
 it, integrated over everything that could happen.</p>
+<p>Adding up the outcomes that reach the line to gain turns the
+distribution into a conversion probability. At midfield, for an even
+game with a 28-point team total:</p>
+<table class="table">
+<thead><tr class="header">
+<th>4th and</th>
+<th>Conversion</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>73%</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>60%</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>52%</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>45%</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td>36%</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>31%</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>20%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How well does it do?</strong> On 25,326 third and fourth
+downs of 2026, a season it was not trained on, it expected 42.7% to
+convert and 41.7% did.</p>
 <p>The punt branch is different again. <strong><code>cfb4th</code> does
 not model punts.</strong> It joins an empirical distribution of punt
 end-yardlines from <code>punt_distribution.parquet</code>, expands to
@@ -734,7 +843,7 @@ field position each produces.</p>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Do not add an install step for cfbfastR here. pkgdown and R CMD check</span></span>
 <span><span class="co"># render this vignette against the package being built; installing the</span></span>
 <span><span class="co"># CRAN release would overwrite that dev build, and any function added</span></span>
@@ -760,10 +869,12 @@ are different decisions, and only the magnitude distinguishes them.</p>
 <div class="section level2">
 <h2 id="qbr">QBR<a class="anchor" aria-label="anchor" href="#qbr"></a>
 </h2>
-<p>A regression (<code>reg:squarederror</code>) on ten features, all of
-which are already EPA components: <code>qbr_epa</code>,
-<code>sack_epa</code>, <code>pass_epa</code>, <code>rush_epa</code>,
-<code>pen_epa</code>, plus <code>spread</code> and the one-hot era.</p>
+<p>A regression (<code>reg:squarederror</code>) on nine features: five
+EPA components (<code>qbr_epa</code>, <code>sack_epa</code>,
+<code>pass_epa</code>, <code>rush_epa</code>, <code>pen_epa</code>) and
+the one-hot era. <code>qbr_epa</code> carries 92% of the gain. The
+pre-game spread was an input until December 2026, when leaving it out
+did better on games the model had not seen.</p>
 <p>This is worth being clear about, because QBR is often described as a
 black box. Here it is not a new measurement of anything — it is
 <strong>a re-scaling of EPA components onto the 0–100 scale people
@@ -771,6 +882,10 @@ recognise</strong>, fit to reproduce the published QBR values.
 Everything it knows, it knows from EPA. If you want to understand why a
 quarterback’s QBR is what it is, look at his EPA splits; there is
 nothing else in there.</p>
+<p>On 1,110 quarterback games of 2026, which it was not trained on, its
+correlation with ESPN’s number was 0.91 and its typical miss was 9
+points. It also came out about 4 points too low on average, so compare
+it with itself, not with ESPN’s.</p>
 </div>
 <div class="section level2">
 <h2 id="everything-degrades-to-na">Everything degrades to <code>NA</code><a class="anchor" aria-label="anchor" href="#everything-degrades-to-na"></a>
@@ -785,7 +900,7 @@ assuming a column is populated</strong> — particularly
 <code>vegas_wp</code> and the two decision surfaces, which need a
 spread. The upside is that a network problem degrades your play-by-play
 instead of destroying it.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pbp</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">EPA</span>, <span class="va">wpa</span>, <span class="va">vegas_wp</span>, <span class="va">cpoe</span>, <span class="va">xpass</span>, <span class="va">go_boost</span><span class="op">)</span>,</span>
@@ -812,17 +927,17 @@ accuracy from difficulty of situation.</p>
 its down, distance, score and clock suggest. It measures aggression, not
 effectiveness.</p>
 <p><strong>How accurate is the college field goal model?</strong> In the
-modern era (<code>era3</code>, 2020+) it gives about 81% at 34 yards and
+modern era (<code>era3</code>, 2021+) it gives about 81% at 34 yards and
 54% at 50. Older eras are materially lower — 42 yards is 0.68 in
 <code>era3</code> against 0.56 in <code>era0</code>. It has no kicker,
-weather or altitude input, and flattens beyond roughly 57 yards where
-data runs out.</p>
+weather or altitude input, and is flat beyond 60 yards, where data runs
+out.</p>
 <p><strong>Should I trust <code>two_pt_recommendation</code>?</strong>
 Not on its own — <code>cfb4th</code>’s rule has no margin and will
 recommend two on a difference of 0.0001. Read
 <code>two_pt_wp_diff</code> and treat small margins as coin flips. The
-underlying <code>prob_2pt</code> model is reasonable (mean 0.511 against
-a 0.4816 base rate) but ignores <code>era</code>.</p>
+underlying <code>prob_2pt</code> model is right on average (about 42%)
+but separates one try from another only slightly.</p>
 <p><strong>Should I trust
 <code>fourth_down_recommendation</code>?</strong> Use
 <code>go_boost</code> instead. The recommendation has no margin, so it

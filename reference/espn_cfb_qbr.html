@@ -82,6 +82,7 @@ of clutch-weighted EPA components for a college football season."><meta property
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-iv.html">What Is EPA? Expected Points Added Explained (Part IV)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-v.html">Win Probability: wp, WPA and vegas_wp (Part V)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-vi.html">CPOE, xpass, Field Goals and Fourth Downs (Part VI)</a></li>
+    <li><a class="dropdown-item" href="../articles/college-football-team-ratings-model.html">Team Ratings: Opponent-Adjusted EPA, Week by Week</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/animated-wp-plotting.html">Making Animated Win Probability Charts with cfbfastR</a></li>
     <li><a class="dropdown-item" href="../articles/cfbd_betting.html">CFB Data Betting Lines Examples</a></li>
@@ -245,7 +246,7 @@ calls, join <code>athlete_id</code> to another athlete source (e.g.
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span>  <span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu">espn_cfb_qbr</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── QBR data from ESPN ──────────────────────────────────────── <span style="font-style: italic;">cfbfastR 3.1.0</span> ──</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-30 06:37:40 UTC</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Data updated: <span style="color: #00BB00;">2026-12-30 17:40:33 UTC</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 129 × 26</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    season season_type group_id athlete_id team_id  qbpaa cwepa_passes_condensed</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>

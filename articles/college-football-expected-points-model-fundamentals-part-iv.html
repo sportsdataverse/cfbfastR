@@ -111,6 +111,7 @@
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-iv.html">What Is EPA? Expected Points Added Explained (Part IV)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-v.html">Win Probability: wp, WPA and vegas_wp (Part V)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-vi.html">CPOE, xpass, Field Goals and Fourth Downs (Part VI)</a></li>
+    <li><a class="dropdown-item" href="../articles/college-football-team-ratings-model.html">Team Ratings: Opponent-Adjusted EPA, Week by Week</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/animated-wp-plotting.html">Making Animated Win Probability Charts with cfbfastR</a></li>
     <li><a class="dropdown-item" href="../articles/cfbd_betting.html">CFB Data Betting Lines Examples</a></li>
@@ -213,7 +214,7 @@
                         <h4 data-toc-skip class="author">Saiem Gilani,
 Akshay Easwaran, Jared Lee</h4>
             
-            <h4 data-toc-skip class="date">2026-09-03</h4>
+            <h4 data-toc-skip class="date">2026-12-30</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sportsdataverse/cfbfastR/blob/main/vignettes/college-football-expected-points-model-fundamentals-part-iv.Rmd" class="external-link"><code>vignettes/college-football-expected-points-model-fundamentals-part-iv.Rmd</code></a></small>
       <div class="d-none name"><code>college-football-expected-points-model-fundamentals-part-iv.Rmd</code></div>
@@ -223,8 +224,8 @@ Akshay Easwaran, Jared Lee</h4>
     
 <p><strong>EPA — expected points added — is the change in expected
 points across a single play.</strong> If a team’s situation was worth
-0.66 expected points before the snap and 1.92 after it, the play was
-worth <strong>+1.26 EPA</strong>. It is the standard way to put a points
+0.66 expected points before the snap and 1.87 after it, the play was
+worth <strong>+1.21 EPA</strong>. It is the standard way to put a points
 value on one football play, and nearly every modern team and player
 metric is built by summing or averaging it.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi><mi mathvariant="normal">A</mi></mrow><mo>=</mo><msub><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi></mrow><mtext mathvariant="normal">after</mtext></msub><mo>−</mo><msub><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">P</mi></mrow><mtext mathvariant="normal">before</mtext></msub></mrow><annotation encoding="application/x-tex">\mathrm{EPA} = \mathrm{EP}_{\text{after}} - \mathrm{EP}_{\text{before}}</annotation></semantics></math></p>
@@ -259,26 +260,26 @@ points. Here is what various outcomes of that single play are worth:</p>
 <tbody>
 <tr class="odd">
 <td>Gain of 40</td>
-<td>1st &amp; 10, own 65</td>
-<td>+3.57</td>
-<td><strong>+2.90</strong></td>
+<td>1st &amp; 10, opponent 35</td>
+<td>+3.59</td>
+<td><strong>+2.93</strong></td>
 </tr>
 <tr class="even">
 <td>Gain of 25</td>
 <td>1st &amp; 10, midfield</td>
-<td>+2.61</td>
-<td><strong>+1.95</strong></td>
+<td>+2.58</td>
+<td><strong>+1.92</strong></td>
 </tr>
 <tr class="odd">
 <td>Gain of 15</td>
 <td>1st &amp; 10, own 40</td>
-<td>+1.92</td>
-<td><strong>+1.25</strong></td>
+<td>+1.87</td>
+<td><strong>+1.21</strong></td>
 </tr>
 <tr class="even">
 <td>Gain of 8</td>
 <td>2nd &amp; 2, own 33</td>
-<td>+1.62</td>
+<td>+1.61</td>
 <td><strong>+0.95</strong></td>
 </tr>
 <tr class="odd">
@@ -290,8 +291,8 @@ points. Here is what various outcomes of that single play are worth:</p>
 <tr class="even">
 <td>Gain of 5</td>
 <td>2nd &amp; 5, own 30</td>
-<td>+0.96</td>
-<td><strong>+0.30</strong></td>
+<td>+0.95</td>
+<td><strong>+0.28</strong></td>
 </tr>
 <tr class="odd">
 <td>Gain of 3</td>
@@ -302,26 +303,32 @@ points. Here is what various outcomes of that single play are worth:</p>
 <tr class="even">
 <td>Incompletion</td>
 <td>2nd &amp; 10, own 25</td>
-<td>−0.02</td>
-<td><strong>−0.69</strong></td>
+<td>−0.04</td>
+<td><strong>−0.70</strong></td>
 </tr>
 <tr class="odd">
 <td>Sack for −7</td>
 <td>2nd &amp; 17, own 18</td>
-<td>−1.13</td>
-<td><strong>−1.79</strong></td>
+<td>−1.10</td>
+<td><strong>−1.76</strong></td>
 </tr>
 <tr class="even">
-<td>Interception at the spot</td>
-<td>Opponent 1st &amp; 10</td>
+<td>Interception 50 yards downfield</td>
+<td>Opponent 1st &amp; 10, their own 25</td>
 <td>−0.66</td>
-<td><strong>−1.33</strong></td>
+<td><strong>−1.32</strong></td>
 </tr>
 <tr class="odd">
-<td>Pick six risk: INT returned to your 10</td>
-<td>Opponent 1st &amp; 10, your 10</td>
-<td>−4.96</td>
-<td><strong>−5.62</strong></td>
+<td>Interception at the line of scrimmage</td>
+<td>Opponent 1st &amp; 10, your 25</td>
+<td>−4.21</td>
+<td><strong>−4.87</strong></td>
+</tr>
+<tr class="even">
+<td>Interception returned to your 10</td>
+<td>Opponent 1st &amp; goal, your 10</td>
+<td>−4.99</td>
+<td><strong>−5.65</strong></td>
 </tr>
 </tbody>
 </table>
@@ -342,7 +349,7 @@ situation demands is a loss.</p>
 <h2 id="the-third-down-case">The third-down case<a class="anchor" aria-label="anchor" href="#the-third-down-case"></a>
 </h2>
 <p>The same idea, sharper. 3rd and 3 at the opponent’s 35 is worth
-<strong>+2.75</strong>:</p>
+<strong>+2.73</strong>:</p>
 <table class="table">
 <thead><tr class="header">
 <th>Outcome</th>
@@ -352,28 +359,28 @@ situation demands is a loss.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Convert, gain of 5</td>
-<td>1st &amp; 10, opponent 30</td>
-<td>+3.98</td>
-<td><strong>+1.23</strong></td>
+<td>Convert, gain of 3</td>
+<td>1st &amp; 10, opponent 32</td>
+<td>+3.89</td>
+<td><strong>+1.16</strong></td>
 </tr>
 <tr class="even">
 <td>Stuffed for no gain</td>
 <td>4th &amp; 3, opponent 35</td>
-<td>+0.88</td>
-<td><strong>−1.87</strong></td>
+<td>+0.93</td>
+<td><strong>−1.80</strong></td>
 </tr>
 <tr class="odd">
 <td>Turnover on downs</td>
 <td>Opponent ball, their 35</td>
 <td>−1.55</td>
-<td><strong>−4.30</strong></td>
+<td><strong>−4.28</strong></td>
 </tr>
 </tbody>
 </table>
-<p>A three-yard gain here is worth +1.23. A no-gain is worth −1.87.
+<p>A three-yard gain here is worth +1.16. A no-gain is worth −1.80.
 <strong>The same three yards that were worth −0.36 on 1st and 10 are
-worth +1.23 on 3rd and 3.</strong></p>
+worth +1.16 on 3rd and 3.</strong></p>
 </div>
 <div class="section level2">
 <h2 id="sign-conventions">Sign conventions<a class="anchor" aria-label="anchor" href="#sign-conventions"></a>
@@ -393,9 +400,10 @@ is better. <code>cfbfastR</code> reports the offense-signed value; the
 flip is yours to make.</li>
 <li>
 <strong>On a turnover, expected points for the new offense is
-negated</strong> before differencing. That is why an interception at the
-spot costs −1.33 rather than −0.66: you lose your own +0.66 <em>and</em>
-hand the opponent an equivalent situation.</li>
+negated</strong> before differencing. That is why an interception 50
+yards downfield costs −1.32 rather than −0.66: you lose your own +0.66
+<em>and</em> hand the opponent an equivalent situation. Thrown at the
+line of scrimmage, it hands them your 25 and costs −4.87.</li>
 <li>
 <strong>Return men differ by play type.</strong> On a kickoff the
 returning team is the possession team, so returner EPA is positive-good.
@@ -450,8 +458,11 @@ workload.</p>
 <div class="section level2">
 <h2 id="what-is-a-good-epa-per-play">What is a good EPA per play?<a class="anchor" aria-label="anchor" href="#what-is-a-good-epa-per-play"></a>
 </h2>
-<p>For <strong>teams</strong>, from the 2025 FBS season as ranked on <a href="https://gameonpaper.com/year/2025/teams/offensive" class="external-link">Game on
-Paper</a> (adjusted offensive EPA per play, 135 teams):</p>
+<p>For <strong>teams</strong>, from the 2025 FBS season (adjusted
+offensive EPA per play, <code>adj_off_epa</code> in
+<code>load_espn_cfb_team_summaries(2025)</code>, 136 teams; the same
+numbers <a href="https://gameonpaper.com/year/2025/teams/offensive" class="external-link">Game
+on Paper</a> ranks):</p>
 <table class="table">
 <thead><tr class="header">
 <th>Rank</th>
@@ -462,60 +473,66 @@ Paper</a> (adjusted offensive EPA per play, 135 teams):</p>
 <tr class="odd">
 <td>1</td>
 <td>Vanderbilt</td>
-<td>+0.35</td>
+<td>+0.38</td>
 </tr>
 <tr class="even">
-<td>4</td>
-<td>Ohio State</td>
-<td>+0.26</td>
+<td>2</td>
+<td>Notre Dame</td>
+<td>+0.33</td>
 </tr>
 <tr class="odd">
-<td>11</td>
-<td>Miami</td>
-<td>+0.22</td>
+<td>5</td>
+<td>Indiana</td>
+<td>+0.26</td>
 </tr>
 <tr class="even">
-<td>21</td>
+<td>20</td>
 <td>Georgia</td>
 <td>+0.15</td>
 </tr>
 <tr class="odd">
-<td>51</td>
-<td>Pittsburgh</td>
+<td>50</td>
+<td>Iowa</td>
 <td>+0.04</td>
 </tr>
 <tr class="even">
-<td>81</td>
-<td>Kennesaw State</td>
-<td>−0.01</td>
+<td>68</td>
+<td>Army</td>
+<td>0.00</td>
 </tr>
 <tr class="odd">
-<td>135</td>
-<td>Ball State</td>
-<td>−0.31</td>
+<td>100</td>
+<td>Georgia State</td>
+<td>−0.09</td>
+</tr>
+<tr class="even">
+<td>136</td>
+<td>Charlotte</td>
+<td>−0.34</td>
 </tr>
 </tbody>
 </table>
 <p>So, as a rule of thumb for team offenses:</p>
 <ul>
 <li>
-<strong>above +0.25</strong> — elite, top-five</li>
+<strong>above +0.25</strong> — elite, about the top seven</li>
 <li>
-<strong>+0.10 to +0.25</strong> — very good</li>
+<strong>+0.10 to +0.25</strong> — very good, the rest of the top
+32</li>
 <li>
 <strong>around 0.00</strong> — average; the median FBS offense sits
 near zero by construction</li>
 <li>
 <strong>below −0.20</strong> — among the worst in the country</li>
 </ul>
-<p>The full range across 135 FBS teams is roughly <strong>−0.31 to
-+0.35</strong>. That is a narrower spread than newcomers expect: the gap
-between the best and worst offense in the country is about two thirds of
-a point per snap.</p>
+<p>The full range across 136 FBS teams is roughly <strong>−0.34 to
++0.38</strong>. That is a narrower spread than newcomers expect: the gap
+between the best and worst offense in the country is about seven tenths
+of a point per snap.</p>
 <p>Note these are <em>adjusted</em> — corrected for opponent strength,
-home field and garbage time. Raw EPA per play runs wider and flatters
-teams with easy schedules, which is exactly why the adjustment
-exists.</p>
+home field and garbage time. Raw EPA per play flatters teams with easy
+schedules, which is exactly why the adjustment exists. It also runs
+<em>narrower</em>: from −0.20 to +0.32 in 2025.</p>
 </div>
 <div class="section level2">
 <h2 id="computing-it-yourself">Computing it yourself<a class="anchor" aria-label="anchor" href="#computing-it-yourself"></a>
@@ -648,7 +665,7 @@ EPA means the play improved its scoring expectation. For a defense the
 sign flips: you want the offense’s EPA against you to be negative.</p>
 <p><strong>What is a good EPA per play?</strong> For an FBS offense,
 above +0.25 is elite and around 0.00 is average. The full 2025 range was
-roughly −0.31 to +0.35.</p>
+roughly −0.34 to +0.38.</p>
 <p><strong>What is the difference between EPA and EPA per play?</strong>
 EPA is one play’s value; total EPA sums it (a volume measure); EPA per
 play averages it (an efficiency measure).</p>

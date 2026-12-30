@@ -228,22 +228,22 @@ sim$overall |>
     ## # A tibble: 16 × 7
     ##    team          conference         wins conf_champ playoff seed1 won_natty
     ##    <chr>         <chr>             <dbl>      <dbl>   <dbl> <dbl>     <dbl>
-    ##  1 Indiana       Big Ten           11.8       0.486   0.922 0.254     0.246
-    ##  2 Ohio State    Big Ten           11.8       0.514   0.9   0.266     0.224
-    ##  3 Georgia       SEC               10.7       0.588   0.67  0.06      0.104
-    ##  4 Alabama       SEC               10.7       0.412   0.642 0.06      0.086
-    ##  5 North Texas   American Athletic 10.7       0.526   0.632 0.016     0.01 
-    ##  6 Texas A&M     SEC               10.7       0       0.614 0.09      0.048
-    ##  7 James Madison Sun Belt          10.5       0.8     0.596 0.026     0.012
-    ##  8 Texas Tech    Big 12            10.4       0.604   0.58  0.05      0.03 
-    ##  9 Memphis       American Athletic  9.81      0       0.548 0         0    
-    ## 10 Oregon        Big Ten            9.95      0       0.548 0         0.098
-    ## 11 Ole Miss      SEC               10.4       0       0.546 0         0.048
-    ## 12 BYU           Big 12            10.5       0.396   0.526 0.09      0.006
-    ## 13 Georgia Tech  ACC               10.1       0       0.524 0.05      0.004
-    ## 14 Boise State   Mountain West      9.77      0.732   0.384 0         0.006
-    ## 15 Louisville    ACC                9.33      0       0.374 0.002     0.006
-    ## 16 Miami         ACC                9.77      0       0.366 0.004     0.022
+    ##  1 Indiana       Big Ten           11.8       0.484   0.922 0.266     0.244
+    ##  2 Ohio State    Big Ten           11.8       0.516   0.898 0.254     0.218
+    ##  3 Georgia       SEC               10.7       0.586   0.652 0.062     0.12 
+    ##  4 Texas A&M     SEC               10.6       0       0.604 0.068     0.016
+    ##  5 James Madison Sun Belt          10.5       0.794   0.604 0.032     0.004
+    ##  6 Texas Tech    Big 12            10.4       0.602   0.598 0.05      0.036
+    ##  7 North Texas   American Athletic 10.6       0.516   0.594 0.036     0.004
+    ##  8 Alabama       SEC               10.6       0.414   0.594 0.064     0.084
+    ##  9 Ole Miss      SEC               10.4       0       0.564 0         0.05 
+    ## 10 Memphis       American Athletic  9.78      0       0.56  0.006     0.002
+    ## 11 Oregon        Big Ten            9.97      0       0.524 0.004     0.114
+    ## 12 BYU           Big 12            10.5       0.398   0.502 0.086     0.014
+    ## 13 Georgia Tech  ACC               10.1       0       0.498 0.042     0.006
+    ## 14 Boise State   Mountain West      9.79      0.728   0.42  0         0.002
+    ## 15 Louisville    ACC                9.37      0       0.404 0         0.004
+    ## 16 Miami         ACC                9.70      0       0.378 0         0.016
 
 [`summary()`](https://rdrr.io/r/base/summary.html) turns the same
 numbers into a table grouped by conference:

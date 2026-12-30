@@ -45,8 +45,8 @@ A `cfbfastR`-tagged tibble with one row per player:
 # \donttest{
   try(fox_cfb_team_roster(team_id = "11"))
 #> ── Roster data from Fox Sports (Bifrost) ───────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-30 06:38:29 UTC
-#> # A tibble: 117 × 8
+#> ℹ Data updated: 2026-12-30 17:41:20 UTC
+#> # A tibble: 116 × 8
 #>    team_id position_group player             pos   cls   ht     wt    athlete_id
 #>    <chr>   <chr>          <chr>              <chr> <chr> <chr>  <chr> <chr>     
 #>  1 11      OFFENSE        Seuseu Alofaituli  OL    SO    "6'2\… 298 … 233452    
@@ -59,6 +59,6 @@ A `cfbfastR`-tagged tibble with one row per player:
 #>  8 11      OFFENSE        Max Buchanan       OL    SO    "6'4\… 310 … 233455    
 #>  9 11      OFFENSE        Brennan Burton     WR    SO    "6'0\… 205 … 227766    
 #> 10 11      OFFENSE        Demetrius Campbell OL    FR    "6'6\… 330 … 233461    
-#> # ℹ 107 more rows
+#> # ℹ 106 more rows
 # }
 ```

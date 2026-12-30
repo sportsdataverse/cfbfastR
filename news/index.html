@@ -80,6 +80,7 @@
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-iv.html">What Is EPA? Expected Points Added Explained (Part IV)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-v.html">Win Probability: wp, WPA and vegas_wp (Part V)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-vi.html">CPOE, xpass, Field Goals and Fourth Downs (Part VI)</a></li>
+    <li><a class="dropdown-item" href="../articles/college-football-team-ratings-model.html">Team Ratings: Opponent-Adjusted EPA, Week by Week</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/animated-wp-plotting.html">Making Animated Win Probability Charts with cfbfastR</a></li>
     <li><a class="dropdown-item" href="../articles/cfbd_betting.html">CFB Data Betting Lines Examples</a></li>
@@ -184,6 +185,12 @@
 <li>A timeout ESPN files without a team (2025 on) no longer leaves the plays after it without timeouts, EPA or win probability, and a play with no text keeps its type.</li>
 <li>Kicks the feed types by the fumble that followed them are kicks again, <code>kickoff_oob</code>, <code>punt_oob</code> and <code>fg_made</code> ignore a kick named only in a penalty or wiped out by one, and <code>yds_rushed</code> reads losses, kneel-downs and runs cut back to the spot of a foul.</li>
 <li>The penalized team is right where 2004 texts give only a nickname (“15 yard penalty on Sooners”), and for more spellings of later seasons.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="model-articles-describe-the-december-models-3-1-0">Model articles describe the December 2026 models<a class="anchor" aria-label="anchor" href="#model-articles-describe-the-december-models-3-1-0"></a></h3>
+<ul><li>Every number in the six “Expected Points Model” articles comes from the current model bundle (2026.12.12) again; they still described the August one. The field goal, two-point and QBR sections change most. New there: how each model did on seasons it was not fitted on, completion probability with air yards, and how overtime enters win probability.</li>
+<li>Two mistakes are corrected. An interception at the line of scrimmage was valued as if the other team got the ball at its own 25, not yours, and the feature importance tables showed the average gain per split where their code returns the total.</li>
+<li>A new article covers the weekly team ratings (<code><a href="../reference/load_cfb_ratings_weekly.html">load_cfb_ratings_weekly()</a></code>), with a test on the games of 2023 to 2025.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="column-descriptions-for-player-team-and-quarterback-tables-3-1-0">Column descriptions for player, team and quarterback tables<a class="anchor" aria-label="anchor" href="#column-descriptions-for-player-team-and-quarterback-tables-3-1-0"></a></h3>

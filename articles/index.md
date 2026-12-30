@@ -48,10 +48,21 @@ the published cfb_model_artifacts bundle.
 - [CPOE, xpass, Field Goals and Fourth Downs: The Derived Models (Part
   VI)](https://cfbfastR.sportsdataverse.org/articles/college-football-expected-points-model-fundamentals-part-vi.md):
 
-  The six models cfbfastR builds on top of expected points and win
+  The models cfbfastR builds on top of expected points and win
   probability: completion probability and CPOE, expected pass rate,
   field goals, two-point conversions, fourth-down decisions and QBR —
   with their real outputs and their limits.
+
+### Team Ratings
+
+How good each FBS team is after every week, adjusted for who it played.
+
+- [College Football Team Ratings: Opponent-Adjusted EPA, Week by
+  Week](https://cfbfastR.sportsdataverse.org/articles/college-football-team-ratings-model.md):
+
+  How good is each FBS team once you account for who it played? How
+  cfbfastR’s weekly team ratings work, how well they call the next game,
+  and where they fall short.
 
 ### Cookbooks & Guides
 

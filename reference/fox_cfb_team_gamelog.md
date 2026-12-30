@@ -44,7 +44,7 @@ A `cfbfastR`-tagged tibble with one row per (game, stat):
 # \donttest{
   try(fox_cfb_team_gamelog(team_id = "11"))
 #> ── Team game log from Fox Sports (Bifrost) ─────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-30 06:38:29 UTC
+#> ℹ Data updated: 2026-12-30 17:41:19 UTC
 #> # A tibble: 340 × 8
 #>    team_id season_type category game_id game_date opponent stat     value
 #>    <chr>   <chr>       <chr>    <chr>   <chr>     <chr>    <chr>    <chr>

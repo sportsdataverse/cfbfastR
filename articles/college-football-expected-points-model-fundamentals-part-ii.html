@@ -111,6 +111,7 @@
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-iv.html">What Is EPA? Expected Points Added Explained (Part IV)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-v.html">Win Probability: wp, WPA and vegas_wp (Part V)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-vi.html">CPOE, xpass, Field Goals and Fourth Downs (Part VI)</a></li>
+    <li><a class="dropdown-item" href="../articles/college-football-team-ratings-model.html">Team Ratings: Opponent-Adjusted EPA, Week by Week</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/animated-wp-plotting.html">Making Animated Win Probability Charts with cfbfastR</a></li>
     <li><a class="dropdown-item" href="../articles/cfbd_betting.html">CFB Data Betting Lines Examples</a></li>
@@ -213,7 +214,7 @@
                         <h4 data-toc-skip class="author">Saiem Gilani,
 Akshay Easwaran, Jared Lee</h4>
             
-            <h4 data-toc-skip class="date">2026-09-03</h4>
+            <h4 data-toc-skip class="date">2026-12-30</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sportsdataverse/cfbfastR/blob/main/vignettes/college-football-expected-points-model-fundamentals-part-ii.Rmd" class="external-link"><code>vignettes/college-football-expected-points-model-fundamentals-part-ii.Rmd</code></a></small>
       <div class="d-none name"><code>college-football-expected-points-model-fundamentals-part-ii.Rmd</code></div>
@@ -384,7 +385,7 @@ discovered from the data. The hand-built columns become unnecessary.</p>
 <tr class="even">
 <td>Training rows</td>
 <td>2014–2019, non-overtime</td>
-<td><strong>2004–2025, 2,219,971 plays</strong></td>
+<td><strong>2004–2026, 2,336,419 plays</strong></td>
 </tr>
 <tr class="odd">
 <td>Field goals</td>
@@ -409,7 +410,8 @@ sanity check when you load it:</p>
 <div class="section level3">
 <h3 id="what-the-model-actually-leans-on">What the model actually leans on<a class="anchor" aria-label="anchor" href="#what-the-model-actually-leans-on"></a>
 </h3>
-<p>Gain-based importance, computed from the shipped booster:</p>
+<p>Each feature’s share of the total gain, computed from the shipped
+booster:</p>
 <table class="table">
 <thead><tr class="header">
 <th>Feature</th>
@@ -418,35 +420,35 @@ sanity check when you load it:</p>
 <tbody>
 <tr class="odd">
 <td><code>TimeSecsRem</code></td>
-<td>30.9%</td>
+<td>52.3%</td>
 </tr>
 <tr class="even">
 <td><code>yards_to_goal</code></td>
-<td>21.9%</td>
-</tr>
-<tr class="odd">
-<td><code>down_4</code></td>
-<td>14.5%</td>
-</tr>
-<tr class="even">
-<td><code>down_3</code></td>
-<td>9.4%</td>
-</tr>
-<tr class="odd">
-<td><code>down_1</code></td>
-<td>7.9%</td>
-</tr>
-<tr class="even">
-<td><code>down_2</code></td>
-<td>6.9%</td>
+<td>28.5%</td>
 </tr>
 <tr class="odd">
 <td><code>pos_score_diff_start</code></td>
-<td>5.0%</td>
+<td>9.9%</td>
 </tr>
 <tr class="even">
+<td><code>down_4</code></td>
+<td>4.0%</td>
+</tr>
+<tr class="odd">
 <td><code>distance</code></td>
-<td>3.6%</td>
+<td>2.3%</td>
+</tr>
+<tr class="even">
+<td><code>down_1</code></td>
+<td>1.5%</td>
+</tr>
+<tr class="odd">
+<td><code>down_3</code></td>
+<td>0.9%</td>
+</tr>
+<tr class="even">
+<td><code>down_2</code></td>
+<td>0.6%</td>
 </tr>
 </tbody>
 </table>
@@ -461,6 +463,9 @@ of field position. The model spends most of its capacity on that.</p>
 <p>Note also that <code>down_4</code> carries more gain than the other
 three downs combined with each other — fourth down is where the
 possession itself is at risk, and the distribution shifts hardest.</p>
+<p>(Until December 2026 this table showed the <em>average</em> gain per
+split, which is a different measure and not what the code above
+returns.)</p>
 </div>
 </div>
 <div class="section level2">
@@ -493,43 +498,43 @@ tied, thirty minutes left in the half:</p>
 <tbody>
 <tr class="odd">
 <td>Touchdown</td>
-<td>0.3965</td>
+<td>0.3969</td>
 <td>+7</td>
-<td>+2.7753</td>
+<td>+2.7780</td>
 </tr>
 <tr class="even">
 <td>Opponent touchdown</td>
-<td>0.3182</td>
+<td>0.3192</td>
 <td>−7</td>
-<td>−2.2274</td>
+<td>−2.2348</td>
 </tr>
 <tr class="odd">
 <td>Field goal</td>
-<td>0.1564</td>
+<td>0.1568</td>
 <td>+3</td>
-<td>+0.4691</td>
+<td>+0.4703</td>
 </tr>
 <tr class="even">
 <td>Opponent field goal</td>
-<td>0.1185</td>
+<td>0.1177</td>
 <td>−3</td>
-<td>−0.3555</td>
+<td>−0.3530</td>
 </tr>
 <tr class="odd">
 <td>Safety</td>
-<td>0.0034</td>
+<td>0.0033</td>
 <td>+2</td>
-<td>+0.0068</td>
+<td>+0.0065</td>
 </tr>
 <tr class="even">
 <td>Opponent safety</td>
-<td>0.0024</td>
+<td>0.0023</td>
 <td>−2</td>
-<td>−0.0048</td>
+<td>−0.0047</td>
 </tr>
 <tr class="odd">
 <td>No score</td>
-<td>0.0047</td>
+<td>0.0038</td>
 <td>0</td>
 <td>0.0000</td>
 </tr>
@@ -537,7 +542,7 @@ tied, thirty minutes left in the half:</p>
 <td></td>
 <td></td>
 <td></td>
-<td><strong>EP = +0.6635</strong></td>
+<td><strong>EP = +0.6625</strong></td>
 </tr>
 </tbody>
 </table>
@@ -558,11 +563,11 @@ with the margin:</p>
 <tbody>
 <tr class="odd">
 <td>−21</td>
-<td>−1.38</td>
+<td>−1.43</td>
 </tr>
 <tr class="even">
 <td>−7</td>
-<td>−0.18</td>
+<td>−0.19</td>
 </tr>
 <tr class="odd">
 <td>Tied</td>
@@ -570,11 +575,11 @@ with the margin:</p>
 </tr>
 <tr class="even">
 <td>+7</td>
-<td>+1.71</td>
+<td>+1.69</td>
 </tr>
 <tr class="odd">
 <td>+21</td>
-<td>+2.71</td>
+<td>+2.84</td>
 </tr>
 </tbody>
 </table>
@@ -623,6 +628,19 @@ completely invisible in the output.</p>
 <strong>bundle’s</strong> order, as in the worked example above.</p>
 </div>
 <div class="section level2">
+<h2 id="how-well-does-it-do">How well does it do?<a class="anchor" aria-label="anchor" href="#how-well-does-it-do"></a>
+</h2>
+<p>Each of the 23 seasons was predicted by a model fitted on the other
+22, so no play was scored by a model that had seen its season. Over
+2,336,419 plays the average prediction was 1.693 points and the average
+outcome 1.693. Grouped by predicted value, predictions and outcomes were
+0.014 points apart on average (<a href="https://github.com/sportsdataverse/cfbfastR-cfb-data/blob/main/docs/models/ep.md" class="external-link">model
+report</a>).</p>
+<p>That says the <em>averages</em> can be trusted. A single play can’t
+be called: the most likely of the seven outcomes was the right one about
+half the time.</p>
+</div>
+<div class="section level2">
 <h2 id="where-the-estimates-are-weakest">Where the estimates are weakest<a class="anchor" aria-label="anchor" href="#where-the-estimates-are-weakest"></a>
 </h2>
 <p>Being explicit about limits, since the point of this series is
@@ -644,10 +662,10 @@ field position, which the EP model already handles well.</li>
 <strong>Overtime</strong> is not represented in the
 next-score-in-half framing.</li>
 <li>
-<strong>Era effects</strong> are handled in the FG, two-point, QBR
-and fourth-down models through explicit
-<code>era0</code>–<code>era3</code> features, but the EP model itself
-has no era term — it pools 2004 through 2025.</li>
+<strong>Era effects</strong> are handled in the field goal, QBR,
+fourth-down and expected pass models through an explicit era feature,
+but the EP model itself has no era term — it pools 2004 through
+2026.</li>
 </ul>
 </div>
 <div class="section level2">

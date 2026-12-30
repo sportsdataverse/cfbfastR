@@ -203,8 +203,8 @@ someone built by hand.
 
 The current model answers the same seven-class question and computes
 expected points the same way, but estimates the probabilities with
-gradient-boosted trees instead — **eight raw features**, 2,219,971 plays
-from 2004 to 2025, and no hand-specified interactions at all. Trees find
+gradient-boosted trees instead — **eight raw features**, 2,336,419 plays
+from 2004 to 2026, and no hand-specified interactions at all. Trees find
 interactions by splitting, so the other 88 columns stopped being
 necessary. [Part
 II](https://cfbfastR.sportsdataverse.org/articles/college-football-expected-points-model-fundamentals-part-ii.md)
@@ -221,7 +221,7 @@ Python report the same EPA for the same play and a retrain reaches both
 by publishing.
 
 Fifty-five years after Carter and his wife Judy hand-coded 8,373 plays
-from 56 games, the same question is answered from 2.2 million plays by
+from 56 games, the same question is answered from 2.3 million plays by
 an artifact two languages download at runtime. The question itself has
 not changed at all.
 

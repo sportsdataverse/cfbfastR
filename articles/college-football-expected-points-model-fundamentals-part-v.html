@@ -111,6 +111,7 @@
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-iv.html">What Is EPA? Expected Points Added Explained (Part IV)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-v.html">Win Probability: wp, WPA and vegas_wp (Part V)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-vi.html">CPOE, xpass, Field Goals and Fourth Downs (Part VI)</a></li>
+    <li><a class="dropdown-item" href="../articles/college-football-team-ratings-model.html">Team Ratings: Opponent-Adjusted EPA, Week by Week</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/animated-wp-plotting.html">Making Animated Win Probability Charts with cfbfastR</a></li>
     <li><a class="dropdown-item" href="../articles/cfbd_betting.html">CFB Data Betting Lines Examples</a></li>
@@ -213,7 +214,7 @@
                         <h4 data-toc-skip class="author">Saiem Gilani,
 Akshay Easwaran, Jared Lee</h4>
             
-            <h4 data-toc-skip class="date">2026-09-03</h4>
+            <h4 data-toc-skip class="date">2026-12-30</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sportsdataverse/cfbfastR/blob/main/vignettes/college-football-expected-points-model-fundamentals-part-v.Rmd" class="external-link"><code>vignettes/college-football-expected-points-model-fundamentals-part-v.Rmd</code></a></small>
       <div class="d-none name"><code>college-football-expected-points-model-fundamentals-part-v.Rmd</code></div>
@@ -306,7 +307,7 @@ features:</p>
 </tr>
 </tbody>
 </table>
-<p>Gain-based importance from the shipped booster:</p>
+<p>Each feature’s share of the total gain in the shipped booster:</p>
 <table class="table">
 <thead><tr class="header">
 <th>Feature</th>
@@ -315,36 +316,32 @@ features:</p>
 <tbody>
 <tr class="odd">
 <td><code>pos_score_diff_start</code></td>
-<td>53.1%</td>
+<td>49.9%</td>
 </tr>
 <tr class="even">
 <td><code>ExpScoreDiff_Time_Ratio</code></td>
-<td>25.6%</td>
+<td>45.6%</td>
 </tr>
 <tr class="odd">
 <td><code>is_home</code></td>
-<td>11.5%</td>
+<td>2.5%</td>
 </tr>
 <tr class="even">
-<td><code>pos_team_receives_2H_kickoff</code></td>
-<td>3.5%</td>
-</tr>
-<tr class="odd">
 <td><code>yards_to_goal</code></td>
-<td>2.0%</td>
-</tr>
-<tr class="even">
-<td><code>adj_TimeSecsRem</code></td>
-<td>1.5%</td>
+<td>0.6%</td>
 </tr>
 <tr class="odd">
+<td><code>adj_TimeSecsRem</code></td>
+<td>0.6%</td>
+</tr>
+<tr class="even">
 <td>everything else</td>
-<td>&lt; 1% each</td>
+<td>&lt; 0.5% each</td>
 </tr>
 </tbody>
 </table>
-<p>Nearly 80% of the model is <em>score margin and score margin scaled
-by time</em>. That is the correct shape for the problem — football win
+<p>About 95% of the model is <em>score margin and score margin scaled by
+time</em>. That is the correct shape for the problem — football win
 probability is overwhelmingly about the lead and how long the opponent
 has to erase it — but it is worth knowing before you over-interpret a WP
 swing on a 2nd-and-7.</p>
@@ -369,7 +366,8 @@ estimate.</p>
 <div class="section level2">
 <h2 id="what-the-numbers-look-like">What the numbers look like<a class="anchor" aria-label="anchor" href="#what-the-numbers-look-like"></a>
 </h2>
-<p>Scoring the naive model for a home team with all timeouts:</p>
+<p>Scoring the naive model for a home team that has the ball, with both
+teams holding all their timeouts:</p>
 <table class="table">
 <thead><tr class="header">
 <th>Situation</th>
@@ -381,42 +379,44 @@ estimate.</p>
 <td><strong>0.573</strong></td>
 </tr>
 <tr class="even">
-<td>1st &amp; 10 own 25, down 7, Q1</td>
-<td>0.318</td>
+<td>1st &amp; 10 own 25, down 7, Q1 10:00</td>
+<td>0.320</td>
 </tr>
 <tr class="odd">
-<td>1st &amp; 10 own 25, up 7, Q1</td>
-<td>0.792</td>
+<td>1st &amp; 10 own 25, up 7, Q1 10:00</td>
+<td>0.800</td>
 </tr>
 <tr class="even">
 <td>1st &amp; 10 own 25, tied, Q4 5:00</td>
-<td>0.648</td>
+<td>0.647</td>
 </tr>
 <tr class="odd">
 <td>1st &amp; 10 own 25, down 3, Q4 2:00</td>
-<td>0.255</td>
+<td>0.279</td>
 </tr>
 <tr class="even">
 <td>4th &amp; 2 opp 35, down 2, Q4 1:00</td>
-<td>0.400</td>
+<td>0.370</td>
 </tr>
 <tr class="odd">
 <td>1st &amp; goal opp 5, down 4, Q4 0:30</td>
-<td>0.846</td>
+<td>0.788</td>
 </tr>
 <tr class="even">
 <td>1st &amp; 10 own 25, up 21, Q4 10:00</td>
-<td>0.998</td>
+<td>0.999</td>
 </tr>
 </tbody>
 </table>
+<p>These are the booster’s own numbers. Close to the end of a tied game,
+the <code>wp_before</code> in your play-by-play is a little different,
+because the chance of <a href="#overtime">overtime</a> is mixed in.</p>
 <p>Two of these are worth pausing on.</p>
 <p><strong>The opening drive is 0.573, not 0.500.</strong> That is
-home-field advantage, and it is why <code>is_home</code> carries 11.5%
-of the model’s gain. A tied game is not a coin flip if you are the home
-team.</p>
+home-field advantage: the same drive is 0.371 for the visitors. A tied
+game is not a coin flip if you are the home team.</p>
 <p><strong>1st and goal from the 5, trailing by 4, with thirty seconds
-left is 0.846.</strong> Down by more than a field goal, needing a
+left is 0.788.</strong> Down by more than a field goal, needing a
 touchdown, with almost no time — and you are a heavy favourite, because
 you are five yards from the win with four downs to get there. No
 expected-points figure conveys that. This is precisely the kind of
@@ -542,10 +542,10 @@ for 13% of what it did at kickoff.” <strong>That is wrong, and it is
 worth understanding why.</strong></p>
 <p><code>spread_time</code> is an <em>input</em>. What matters is the
 model’s response to it, which is a learned, non-linear function — and a
-tree ensemble is free to react sharply to small values. Measuring the
-actual effect, as the gap between <code>vegas_wp</code> and the naive
-<code>wp</code> in an otherwise identical state, expressed as a share of
-the same gap at kickoff:</p>
+tree ensemble is free to react sharply to small values. The actual
+effect is how far <code>vegas_wp</code> moves from the same model’s
+answer for an even line, in an otherwise identical tied game. As a share
+of that move at kickoff:</p>
 <table class="table">
 <thead><tr class="header">
 <th>Line</th>
@@ -559,60 +559,61 @@ the same gap at kickoff:</p>
 <tr class="odd">
 <td>+7</td>
 <td>100%</td>
-<td>61%</td>
-<td>62%</td>
-<td>27%</td>
-<td>−15%</td>
+<td>77%</td>
+<td>69%</td>
+<td>46%</td>
+<td>32%</td>
 </tr>
 <tr class="even">
 <td>+10</td>
 <td>100%</td>
-<td>70%</td>
-<td>55%</td>
-<td>28%</td>
-<td>16%</td>
+<td>88%</td>
+<td>68%</td>
+<td>45%</td>
+<td>40%</td>
 </tr>
 <tr class="odd">
 <td>+14</td>
 <td>100%</td>
-<td>84%</td>
-<td>64%</td>
+<td>90%</td>
+<td>66%</td>
+<td>49%</td>
 <td>36%</td>
-<td>23%</td>
 </tr>
 <tr class="even">
 <td>+21</td>
 <td>100%</td>
-<td>85%</td>
-<td>67%</td>
-<td>43%</td>
-<td>31%</td>
+<td>91%</td>
+<td>73%</td>
+<td>54%</td>
+<td>45%</td>
 </tr>
 <tr class="odd">
 <td>−14 (underdog has ball)</td>
 <td>100%</td>
-<td>99%</td>
-<td>82%</td>
-<td>61%</td>
-<td>50%</td>
+<td>100%</td>
+<td>76%</td>
+<td>51%</td>
+<td>40%</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Roughly 55–80% of the spread’s influence survives to
-halftime</strong>, not 13%. The model compensates for the shrinking
-feature by responding to it more steeply. The exponential decay sets the
-<em>scale</em> the model trains against; it does not set the weight the
-model gives it.</p>
+<p><strong>Roughly two thirds to three quarters of the spread’s
+influence survives to halftime</strong>, not 13%. The model compensates
+for the shrinking feature by responding to it more steeply. The
+exponential decay sets the <em>scale</em> the model trains against; it
+does not set the weight the model gives it.</p>
 </div>
 <div class="section level3">
 <h3 id="the-two-models-do-not-share-a-baseline">The two models do not share a baseline<a class="anchor" aria-label="anchor" href="#the-two-models-do-not-share-a-baseline"></a>
 </h3>
-<p>That table has a trap in it, and it is worth being precise because
-the obvious reading is wrong.</p>
+<p>It is tempting to measure the market’s effect as
+<code>vegas_wp − wp</code> instead. That does not work, and it is worth
+being precise about why.</p>
 <p><code>wp_spread</code> is <strong>well behaved in
 <code>spread_time</code></strong>. Sweeping the feature from −20 to +20
 with the state held fixed, win probability rises essentially
-monotonically at every point in the game — 0.11 to 0.91 at kickoff —
+monotonically at every point in the game — 0.11 to 0.92 at kickoff —
 with only a handful of tiny decreasing steps out of eighty. A bigger
 favourite does not get a lower win probability. There is no
 reversal.</p>
@@ -633,52 +634,52 @@ zero and comparing:</p>
 <tr class="odd">
 <td>Kickoff</td>
 <td>0.573</td>
-<td>0.499</td>
-<td>−0.074</td>
+<td>0.488</td>
+<td>−0.086</td>
 </tr>
 <tr class="even">
 <td>Halftime</td>
-<td>0.595</td>
-<td>0.517</td>
-<td>−0.077</td>
+<td>0.596</td>
+<td>0.511</td>
+<td>−0.085</td>
 </tr>
 <tr class="odd">
 <td>End of Q3</td>
-<td>0.617</td>
-<td>0.537</td>
-<td>−0.080</td>
+<td>0.614</td>
+<td>0.536</td>
+<td>−0.078</td>
 </tr>
 <tr class="even">
 <td>Q4 10:00</td>
-<td>0.624</td>
+<td>0.623</td>
 <td>0.547</td>
-<td>−0.078</td>
+<td>−0.076</td>
 </tr>
 <tr class="odd">
 <td>Q4 2:00</td>
-<td>0.694</td>
-<td>0.636</td>
-<td>−0.058</td>
+<td>0.746</td>
+<td>0.650</td>
+<td>−0.096</td>
 </tr>
 </tbody>
 </table>
-<p>A <strong>constant offset of roughly −0.08</strong>, present
+<p>An <strong>offset of roughly −0.08 to −0.10</strong>, present
 everywhere.</p>
 <p>This is not a bug — it is the two models answering different
 questions. A pick’em line for the <em>home</em> team means the market
 rates the visitor as the better side by about a field position’s worth
-of home advantage. So <code>wp_spread</code> is right to say 0.50, and
-<code>wp</code> is right to say 0.573 for an <em>average</em> home team.
-They disagree because “no spread information” and “a spread of zero” are
-different statements.</p>
+of home advantage. So <code>wp_spread</code> is right to say about 0.49,
+and <code>wp</code> is right to say 0.573 for an <em>average</em> home
+team. They disagree because “no spread information” and “a spread of
+zero” are different statements.</p>
 <p>The consequence is the practical one:</p>
 <p><strong><code>vegas_wp − wp</code> is not the market’s
 contribution.</strong> It is the market’s contribution <em>plus</em> a
-−0.08 baseline difference between two separately-trained models. For a
-modest line late in a game, where the decayed <code>spread_time</code>
-is worth only a few hundredths, the offset dominates and the difference
-goes negative — which looks like the spread reversing sign and is
-nothing of the kind.</p>
+baseline difference of −0.08 or more between two separately-trained
+models. For a modest line late in a game, where the decayed
+<code>spread_time</code> is worth only a few hundredths, the offset
+dominates and the difference goes negative — which looks like the spread
+reversing sign and is nothing of the kind.</p>
 <p>Practical guidance:</p>
 <ul>
 <li>Use <code>wp</code> <strong>or</strong> <code>vegas_wp</code> for a
@@ -735,6 +736,64 @@ against an even opponent.</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="how-well-do-they-do">How well do they do?<a class="anchor" aria-label="anchor" href="#how-well-do-they-do"></a>
+</h2>
+<p>Each season was predicted by models fitted on the other seasons,
+2,336,419 plays in all:</p>
+<table class="table">
+<thead><tr class="header">
+<th>Model</th>
+<th>Brier score</th>
+<th>Gap between forecast and outcome</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>wp</code> (naive)</td>
+<td>0.133</td>
+<td>0.4 percentage points</td>
+</tr>
+<tr class="even">
+<td><code>vegas_wp</code></td>
+<td>0.113</td>
+<td>0.4 percentage points</td>
+</tr>
+</tbody>
+</table>
+<p>The Brier score is the mean squared error of a probability, so lower
+is better: knowing the line helps. The second number compares groups of
+plays with a similar forecast to how often those teams won. When either
+model says 70%, the team wins about 70% of the time (<a href="https://github.com/sportsdataverse/cfbfastR-cfb-data/blob/main/docs/models/wp_naive.md" class="external-link">naive
+report</a>, <a href="https://github.com/sportsdataverse/cfbfastR-cfb-data/blob/main/docs/models/wp_spread.md" class="external-link">spread
+report</a>).</p>
+</div>
+<div class="section level2">
+<h2 id="overtime">Overtime<a class="anchor" aria-label="anchor" href="#overtime"></a>
+</h2>
+<p>Both boosters were trained on games settled in regulation, so on
+their own they answer “who wins if this does not go to overtime”. A
+third model corrects that. <code>wp_ot_reach</code> estimates the chance
+that the game reaches overtime:</p>
+<ul>
+<li>
+<strong>In regulation</strong>, <code>wp_before</code> is the
+booster’s answer weighted by the chance of finishing in regulation, plus
+the value of an overtime game weighted by the chance of reaching it.
+That value is a coin flip for <code>wp</code>, and depends on the
+pre-game line for <code>vegas_wp</code>. It matters late in tied games,
+where the boosters alone overrate the team with the ball.</li>
+<li>
+<strong>In overtime</strong>, the boosters are not used. The
+possession is played out through the overtime rules: how often a drive
+from here ends in a touchdown, a field goal or nothing, and what the
+other team can answer with. The two-point shootout that starts in the
+third overtime (since 2021) is not modeled on its own: its plays are
+valued like any other overtime possession.</li>
+</ul>
+<p>ESPN’s overtime feed has possession and score errors, so treat
+overtime win probabilities as rougher than the rest.</p>
+</div>
+<div class="section level2">
 <h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a>
 </h2>
 <ul>
@@ -746,15 +805,13 @@ spread.</strong> The naive model knows nothing at all;
 <strong>No injury, weather, or personnel information</strong> enters
 either.</li>
 <li>
-<strong>Overtime is not modelled</strong> in the same framing.</li>
-<li>
 <strong>The tails are the hardest part.</strong> A model trained on
-2.2 million plays sees very few genuine 0.99 → 0.20 collapses, so
+2.3 million plays sees very few genuine 0.99 → 0.20 collapses, so
 extreme values are the least well-estimated. Treat 0.997 and 0.999 as
 “almost certainly won”, not as a meaningful ordering.</li>
 <li>
-<strong>Timeouts are in the model but carry under 1% of
-gain</strong>, which is probably an underweight relative to how much
+<strong>Timeouts are in the model but carry about 0.1% of the gain
+each</strong>, which is probably an underweight relative to how much
 late-game coaches agonise over them.</li>
 </ul>
 </div>

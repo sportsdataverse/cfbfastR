@@ -111,6 +111,7 @@
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-iv.html">What Is EPA? Expected Points Added Explained (Part IV)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-v.html">Win Probability: wp, WPA and vegas_wp (Part V)</a></li>
     <li><a class="dropdown-item" href="../articles/college-football-expected-points-model-fundamentals-part-vi.html">CPOE, xpass, Field Goals and Fourth Downs (Part VI)</a></li>
+    <li><a class="dropdown-item" href="../articles/college-football-team-ratings-model.html">Team Ratings: Opponent-Adjusted EPA, Week by Week</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/animated-wp-plotting.html">Making Animated Win Probability Charts with cfbfastR</a></li>
     <li><a class="dropdown-item" href="../articles/cfbd_betting.html">CFB Data Betting Lines Examples</a></li>
@@ -213,7 +214,7 @@
                         <h4 data-toc-skip class="author">Saiem Gilani,
 Akshay Easwaran, Jared Lee</h4>
             
-            <h4 data-toc-skip class="date">2026-09-03</h4>
+            <h4 data-toc-skip class="date">2026-12-30</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sportsdataverse/cfbfastR/blob/main/vignettes/college-football-expected-points-model-fundamentals-part-i.Rmd" class="external-link"><code>vignettes/college-football-expected-points-model-fundamentals-part-i.Rmd</code></a></small>
       <div class="d-none name"><code>college-football-expected-points-model-fundamentals-part-i.Rmd</code></div>
@@ -224,7 +225,7 @@ Akshay Easwaran, Jared Lee</h4>
 <p><strong>Expected points (EP) is the number of points a team can
 expect to score, net of what its opponent scores, before the next score
 of the half — given down, distance, field position and time.</strong> A
-first-and-10 on your own 1-yard line is worth about −1.3 points. The
+first-and-10 on your own 1-yard line is worth about −1.25 points. The
 same down and distance on your opponent’s 20 is worth about +4. The
 difference between those two numbers is what makes a 40-yard gain
 valuable, and <em>expected points added</em> (EPA) is simply the change
@@ -319,7 +320,7 @@ factor expansions</td>
 <tr class="odd">
 <td>Training data</td>
 <td>non-overtime plays, 2014–2019</td>
-<td>2004–2025, 2,219,971 plays</td>
+<td>2004–2026, 2,336,419 plays</td>
 </tr>
 <tr class="even">
 <td>Validation</td>
@@ -447,7 +448,7 @@ below needs an API key.</p>
 <span></span>
 <span><span class="va">manifest</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">base</span>, <span class="st">"MANIFEST.json"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">manifest</span><span class="op">$</span><span class="va">model_version</span>          <span class="co"># "2026.08.27"</span></span>
+<span><span class="va">manifest</span><span class="op">$</span><span class="va">model_version</span>          <span class="co"># "2026.12.12"</span></span>
 <span><span class="va">manifest</span><span class="op">$</span><span class="va">consumers</span>              <span class="co"># "cfbfastR (R)", "sportsdataverse-py (Python)"</span></span>
 <span><span class="va">manifest</span><span class="op">$</span><span class="va">ep_class_contract</span><span class="op">$</span><span class="va">class_order</span></span>
 <span><span class="co">#&gt; "TD" "Opp_TD" "FG" "Opp_FG" "Safety" "Opp_Safety" "No_Score"</span></span>
@@ -474,11 +475,11 @@ below needs an API key.</p>
 </tr>
 <tr class="odd">
 <td><code>training_seasons</code></td>
-<td>2004–2025</td>
+<td>2004–2026</td>
 </tr>
 <tr class="even">
 <td><code>n_training_rows</code></td>
-<td>2,219,971</td>
+<td>2,336,419</td>
 </tr>
 <tr class="odd">
 <td><code>num_boost_round</code></td>
@@ -496,7 +497,7 @@ below needs an API key.</p>
 </tr>
 <tr class="even">
 <td><code>trained_date</code></td>
-<td>2026-08-02</td>
+<td>2026-12-01</td>
 </tr>
 </tbody>
 </table>
@@ -522,7 +523,7 @@ the downloaded booster:</p>
 <span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">ep_model</span>, <span class="va">x</span><span class="op">)</span>                       <span class="co"># 7 class probabilities</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">p</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="op">-</span><span class="fl">7</span>, <span class="fl">3</span>, <span class="op">-</span><span class="fl">3</span>, <span class="fl">2</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>              <span class="co"># bundle class order -&gt; EP</span></span>
-<span><span class="co">#&gt; [1] 0.6636</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.6625</span></span></code></pre></div>
 <p>So a routine 1st and 10 after a touchback is worth about <strong>two
 thirds of a point</strong>. Every EPA figure in college football
 analytics is a difference of two numbers computed exactly this way.</p>
@@ -590,7 +591,7 @@ field reproduces it:</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Yards to opponent's end zone"</span>, y <span class="op">=</span> <span class="st">"Expected points"</span>,</span>
 <span>    title <span class="op">=</span> <span class="st">"Expected points by field position"</span>,</span>
-<span>    subtitle <span class="op">=</span> <span class="st">"1st &amp; 10, tied, 30:00 left in the half | model_version 2026.08.27"</span>,</span>
+<span>    subtitle <span class="op">=</span> <span class="st">"1st &amp; 10, tied, 30:00 left in the half | model_version 2026.12.12"</span>,</span>
 <span>    caption <span class="op">=</span> <span class="st">"cfbfastR | @cfbfastR"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -605,12 +606,12 @@ field reproduces it:</p>
 <tr class="odd">
 <td>Own 1</td>
 <td>99</td>
-<td><strong>−1.23</strong></td>
+<td><strong>−1.25</strong></td>
 </tr>
 <tr class="even">
 <td>Own 10</td>
 <td>90</td>
-<td>−0.30</td>
+<td>−0.25</td>
 </tr>
 <tr class="odd">
 <td>Own 25 (touchback)</td>
@@ -620,12 +621,12 @@ field reproduces it:</p>
 <tr class="even">
 <td>Own 40</td>
 <td>60</td>
-<td>+1.92</td>
+<td>+1.87</td>
 </tr>
 <tr class="odd">
 <td>Midfield</td>
 <td>50</td>
-<td>+2.61</td>
+<td>+2.58</td>
 </tr>
 <tr class="even">
 <td>Opponent 40</td>
@@ -635,17 +636,17 @@ field reproduces it:</p>
 <tr class="odd">
 <td>Opponent 25</td>
 <td>25</td>
-<td>+4.20</td>
+<td>+4.21</td>
 </tr>
 <tr class="even">
 <td>Opponent 10</td>
 <td>10</td>
-<td>+4.96</td>
+<td>+4.99</td>
 </tr>
 <tr class="odd">
-<td>Opponent 1</td>
+<td>Opponent 1 (1st &amp; goal)</td>
 <td>1</td>
-<td>+6.03</td>
+<td>+6.07</td>
 </tr>
 </tbody>
 </table>
@@ -653,7 +654,7 @@ field reproduces it:</p>
 <ul>
 <li>Deep in your own territory EP is <strong>negative</strong> — the
 opponent is more likely to score next than you are. At your own 1 it is
-−1.23.</li>
+−1.25.</li>
 <li>
 <strong>EP crosses zero at your own 15.</strong> Inside that,
 possession is a liability.</li>
@@ -707,69 +708,69 @@ is what a down is <em>worth</em>, in points:</p>
 <tr class="odd">
 <td>Own 25</td>
 <td>+0.66</td>
-<td>−0.02</td>
-<td>−0.93</td>
-<td>−2.30</td>
+<td>−0.04</td>
+<td>−0.96</td>
+<td>−2.32</td>
 </tr>
 <tr class="even">
 <td>Own 40</td>
-<td>+1.92</td>
-<td>+1.27</td>
-<td>+0.31</td>
+<td>+1.87</td>
+<td>+1.20</td>
+<td>+0.24</td>
 <td>−1.25</td>
 </tr>
 <tr class="odd">
 <td>Midfield</td>
-<td>+2.61</td>
-<td>+1.95</td>
-<td>+0.85</td>
-<td>−0.88</td>
+<td>+2.58</td>
+<td>+1.93</td>
+<td>+0.86</td>
+<td>−0.93</td>
 </tr>
 <tr class="even">
 <td>Opponent 40</td>
 <td>+3.33</td>
 <td>+2.69</td>
-<td>+1.67</td>
-<td>−0.31</td>
+<td>+1.66</td>
+<td>−0.33</td>
 </tr>
 <tr class="odd">
 <td>Opponent 25</td>
-<td>+4.20</td>
-<td>+3.65</td>
-<td>+2.90</td>
-<td>+1.50</td>
+<td>+4.21</td>
+<td>+3.64</td>
+<td>+2.89</td>
+<td>+1.45</td>
 </tr>
 <tr class="even">
 <td>Opponent 10</td>
-<td>+4.96</td>
-<td>+4.39</td>
+<td>+4.99</td>
+<td>+4.37</td>
 <td>+3.59</td>
-<td>+2.58</td>
+<td>+2.61</td>
 </tr>
 </tbody>
 </table>
 <p>Averaged across the middle 60 yards of the field:</p>
 <ul>
 <li>
-<strong>1st → 2nd down: 0.65 points.</strong> A steady, modest
+<strong>1st → 2nd down: 0.67 points.</strong> A steady, modest
 gap.</li>
 <li>
-<strong>2nd → 3rd down: 0.93 points</strong>, about 1.4× the first
+<strong>2nd → 3rd down: 0.94 points</strong>, about 1.4× the first
 gap.</li>
 <li>
-<strong>3rd → 4th down: 1.59 points</strong>, by far the largest —
+<strong>3rd → 4th down: 1.57 points</strong>, by far the largest —
 4th down is where the possession itself is at stake.</li>
 </ul>
 <p>Two things in that table are worth dwelling on. First, <strong>a 4th
-and 10 is negative EP everywhere outside the opponent’s 35</strong> — at
-midfield it is −0.88, meaning the opponent is the favourite to score
+and 10 is negative EP everywhere outside the opponent’s 36</strong> — at
+midfield it is −0.93, meaning the opponent is the favourite to score
 next. That is the whole reason punting exists, and the whole reason the
 fourth-down decision is interesting.</p>
-<p>Second, the 3rd → 4th gap is not constant: it peaks at <strong>1.98
-points at the opponent’s 40</strong> and falls steadily to <strong>1.24
-at the opponent’s 15</strong>. Inside field-goal range a 4th down still
-has value, because three points are reachable without converting; at the
-40 it does not. The model was never told that field goals exist as a
+<p>Second, the 3rd → 4th gap is not constant: it peaks at <strong>1.99
+points at the opponent’s 40</strong> and falls to <strong>1.23 at the
+opponent’s 15</strong>. Inside field-goal range a 4th down still has
+value, because three points are reachable without converting; at the 40
+it does not. The model was never told that field goals exist as a
 separate option in this feature set — it recovered the shape of
 field-goal range from eight columns and two million plays. That is the
 clearest single argument for why the gradient-boosted version needs no

@@ -2,7 +2,7 @@
 
 **EPA — expected points added — is the change in expected points across
 a single play.** If a team’s situation was worth 0.66 expected points
-before the snap and 1.92 after it, the play was worth **+1.26 EPA**. It
+before the snap and 1.87 after it, the play was worth **+1.21 EPA**. It
 is the standard way to put a points value on one football play, and
 nearly every modern team and player metric is built by summing or
 averaging it.
@@ -33,17 +33,18 @@ various outcomes of that single play are worth:
 
 | Play outcome | Resulting situation | EP after | **EPA** |
 |----|----|----|----|
-| Gain of 40 | 1st & 10, own 65 | +3.57 | **+2.90** |
-| Gain of 25 | 1st & 10, midfield | +2.61 | **+1.95** |
-| Gain of 15 | 1st & 10, own 40 | +1.92 | **+1.25** |
-| Gain of 8 | 2nd & 2, own 33 | +1.62 | **+0.95** |
+| Gain of 40 | 1st & 10, opponent 35 | +3.59 | **+2.93** |
+| Gain of 25 | 1st & 10, midfield | +2.58 | **+1.92** |
+| Gain of 15 | 1st & 10, own 40 | +1.87 | **+1.21** |
+| Gain of 8 | 2nd & 2, own 33 | +1.61 | **+0.95** |
 | Gain of 10 | 1st & 10, own 35 | +1.55 | **+0.89** |
-| Gain of 5 | 2nd & 5, own 30 | +0.96 | **+0.30** |
+| Gain of 5 | 2nd & 5, own 30 | +0.95 | **+0.28** |
 | Gain of 3 | 2nd & 7, own 28 | +0.30 | **−0.36** |
-| Incompletion | 2nd & 10, own 25 | −0.02 | **−0.69** |
-| Sack for −7 | 2nd & 17, own 18 | −1.13 | **−1.79** |
-| Interception at the spot | Opponent 1st & 10 | −0.66 | **−1.33** |
-| Pick six risk: INT returned to your 10 | Opponent 1st & 10, your 10 | −4.96 | **−5.62** |
+| Incompletion | 2nd & 10, own 25 | −0.04 | **−0.70** |
+| Sack for −7 | 2nd & 17, own 18 | −1.10 | **−1.76** |
+| Interception 50 yards downfield | Opponent 1st & 10, their own 25 | −0.66 | **−1.32** |
+| Interception at the line of scrimmage | Opponent 1st & 10, your 25 | −4.21 | **−4.87** |
+| Interception returned to your 10 | Opponent 1st & goal, your 10 | −4.99 | **−5.65** |
 
 Look at rows four and five. **A gain of 8 yards is worth more EPA than a
 gain of 10.** Eight yards leaves 2nd and 2; ten yards leaves 1st and 10
@@ -62,16 +63,16 @@ demands is a loss.
 ## The third-down case
 
 The same idea, sharper. 3rd and 3 at the opponent’s 35 is worth
-**+2.75**:
+**+2.73**:
 
 | Outcome             | Resulting situation     | EP after | **EPA**   |
 |---------------------|-------------------------|----------|-----------|
-| Convert, gain of 5  | 1st & 10, opponent 30   | +3.98    | **+1.23** |
-| Stuffed for no gain | 4th & 3, opponent 35    | +0.88    | **−1.87** |
-| Turnover on downs   | Opponent ball, their 35 | −1.55    | **−4.30** |
+| Convert, gain of 3  | 1st & 10, opponent 32   | +3.89    | **+1.16** |
+| Stuffed for no gain | 4th & 3, opponent 35    | +0.93    | **−1.80** |
+| Turnover on downs   | Opponent ball, their 35 | −1.55    | **−4.28** |
 
-A three-yard gain here is worth +1.23. A no-gain is worth −1.87. **The
-same three yards that were worth −0.36 on 1st and 10 are worth +1.23 on
+A three-yard gain here is worth +1.16. A no-gain is worth −1.80. **The
+same three yards that were worth −0.36 on 1st and 10 are worth +1.16 on
 3rd and 3.**
 
 ## Sign conventions
@@ -89,9 +90,10 @@ Consequences that catch people out:
   `cfbfastR` reports the offense-signed value; the flip is yours to
   make.
 - **On a turnover, expected points for the new offense is negated**
-  before differencing. That is why an interception at the spot costs
-  −1.33 rather than −0.66: you lose your own +0.66 *and* hand the
-  opponent an equivalent situation.
+  before differencing. That is why an interception 50 yards downfield
+  costs −1.32 rather than −0.66: you lose your own +0.66 *and* hand the
+  opponent an equivalent situation. Thrown at the line of scrimmage, it
+  hands them your 25 and costs −4.87.
 - **Return men differ by play type.** On a kickoff the returning team is
   the possession team, so returner EPA is positive-good. On a punt
   return the punting team is the possession team at the snap, so the
@@ -117,35 +119,38 @@ workload.
 
 ## What is a good EPA per play?
 
-For **teams**, from the 2025 FBS season as ranked on [Game on
-Paper](https://gameonpaper.com/year/2025/teams/offensive) (adjusted
-offensive EPA per play, 135 teams):
+For **teams**, from the 2025 FBS season (adjusted offensive EPA per
+play, `adj_off_epa` in `load_espn_cfb_team_summaries(2025)`, 136 teams;
+the same numbers [Game on
+Paper](https://gameonpaper.com/year/2025/teams/offensive) ranks):
 
-| Rank | Team           | Adj. EPA/play |
-|------|----------------|---------------|
-| 1    | Vanderbilt     | +0.35         |
-| 4    | Ohio State     | +0.26         |
-| 11   | Miami          | +0.22         |
-| 21   | Georgia        | +0.15         |
-| 51   | Pittsburgh     | +0.04         |
-| 81   | Kennesaw State | −0.01         |
-| 135  | Ball State     | −0.31         |
+| Rank | Team          | Adj. EPA/play |
+|------|---------------|---------------|
+| 1    | Vanderbilt    | +0.38         |
+| 2    | Notre Dame    | +0.33         |
+| 5    | Indiana       | +0.26         |
+| 20   | Georgia       | +0.15         |
+| 50   | Iowa          | +0.04         |
+| 68   | Army          | 0.00          |
+| 100  | Georgia State | −0.09         |
+| 136  | Charlotte     | −0.34         |
 
 So, as a rule of thumb for team offenses:
 
-- **above +0.25** — elite, top-five
-- **+0.10 to +0.25** — very good
+- **above +0.25** — elite, about the top seven
+- **+0.10 to +0.25** — very good, the rest of the top 32
 - **around 0.00** — average; the median FBS offense sits near zero by
   construction
 - **below −0.20** — among the worst in the country
 
-The full range across 135 FBS teams is roughly **−0.31 to +0.35**. That
+The full range across 136 FBS teams is roughly **−0.34 to +0.38**. That
 is a narrower spread than newcomers expect: the gap between the best and
-worst offense in the country is about two thirds of a point per snap.
+worst offense in the country is about seven tenths of a point per snap.
 
 Note these are *adjusted* — corrected for opponent strength, home field
-and garbage time. Raw EPA per play runs wider and flatters teams with
-easy schedules, which is exactly why the adjustment exists.
+and garbage time. Raw EPA per play flatters teams with easy schedules,
+which is exactly why the adjustment exists. It also runs *narrower*:
+from −0.20 to +0.32 in 2025.
 
 ## Computing it yourself
 
@@ -278,8 +283,8 @@ play improved its scoring expectation. For a defense the sign flips: you
 want the offense’s EPA against you to be negative.
 
 **What is a good EPA per play?** For an FBS offense, above +0.25 is
-elite and around 0.00 is average. The full 2025 range was roughly −0.31
-to +0.35.
+elite and around 0.00 is average. The full 2025 range was roughly −0.34
+to +0.38.
 
 **What is the difference between EPA and EPA per play?** EPA is one
 play’s value; total EPA sums it (a volume measure); EPA per play

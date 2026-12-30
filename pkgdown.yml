@@ -18,13 +18,14 @@ articles:
   college-football-expected-points-model-fundamentals-part-iv: college-football-expected-points-model-fundamentals-part-iv.html
   college-football-expected-points-model-fundamentals-part-v: college-football-expected-points-model-fundamentals-part-v.html
   college-football-expected-points-model-fundamentals-part-vi: college-football-expected-points-model-fundamentals-part-vi.html
+  college-football-team-ratings-model: college-football-team-ratings-model.html
   fourth-down-plot-tutorial: fourth-down-plot-tutorial.html
   intro: intro.html
   map-tutorial: map-tutorial.html
   nth-rated-recruit: nth-rated-recruit.html
   pbp-pull-comparison: pbp-pull-comparison.html
   rolling-epa-graph: rolling-epa-graph.html
-last_built: 2026-12-30T06:33Z
+last_built: 2026-12-30T17:36Z
 urls:
   reference: https://cfbfastR.sportsdataverse.org/reference
   article: https://cfbfastR.sportsdataverse.org/articles

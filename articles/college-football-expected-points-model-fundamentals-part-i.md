@@ -3,7 +3,7 @@
 **Expected points (EP) is the number of points a team can expect to
 score, net of what its opponent scores, before the next score of the
 half — given down, distance, field position and time.** A first-and-10
-on your own 1-yard line is worth about −1.3 points. The same down and
+on your own 1-yard line is worth about −1.25 points. The same down and
 distance on your opponent’s 20 is worth about +4. The difference between
 those two numbers is what makes a 40-yard gain valuable, and *expected
 points added* (EPA) is simply the change in EP across a single play.
@@ -53,7 +53,7 @@ philosophy rather than a version bump.
 |----|----|----|
 | Estimator | multinomial logistic regression ([`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)) | XGBoost, `multi:softprob` |
 | Inputs | **96 model variables** — hand-built interactions and factor expansions | **8 features** |
-| Training data | non-overtime plays, 2014–2019 | 2004–2025, 2,219,971 plays |
+| Training data | non-overtime plays, 2014–2019 | 2004–2026, 2,336,419 plays |
 | Validation | leave-one-season-out CV | see the model card |
 | Published as | an `.rda` in `cfbfastR-data` | a versioned release asset both libraries read |
 | Field goals | GAM on smoothed kick distance | a separate gradient-boosted `fg_model` |
@@ -141,7 +141,7 @@ base <- paste0(
 
 manifest <- jsonlite::fromJSON(paste0(base, "MANIFEST.json"))
 
-manifest$model_version          # "2026.08.27"
+manifest$model_version          # "2026.12.12"
 manifest$consumers              # "cfbfastR (R)", "sportsdataverse-py (Python)"
 manifest$ep_class_contract$class_order
 #> "TD" "Opp_TD" "FG" "Opp_FG" "Safety" "Opp_Safety" "No_Score"
@@ -163,12 +163,12 @@ which currently reports:
 |---------------------|------------------|
 | `objective`         | `multi:softprob` |
 | `n_features`        | 8                |
-| `training_seasons`  | 2004–2025        |
-| `n_training_rows`   | 2,219,971        |
+| `training_seasons`  | 2004–2026        |
+| `n_training_rows`   | 2,336,419        |
 | `num_boost_round`   | 525              |
 | `max_depth` / `eta` | 5 / 0.025        |
 | `xgboost_version`   | 3.2.0            |
-| `trained_date`      | 2026-08-02       |
+| `trained_date`      | 2026-12-01       |
 
 ### Scoring a play by hand
 
@@ -193,7 +193,7 @@ x <- matrix(
 
 p <- predict(ep_model, x)                       # 7 class probabilities
 sum(p * c(7, -7, 3, -3, 2, -2, 0))              # bundle class order -> EP
-#> [1] 0.6636
+#> [1] 0.6625
 ```
 
 So a routine 1st and 10 after a touchback is worth about **two thirds of
@@ -266,7 +266,7 @@ ggplot(fp, aes(x = yards_to_goal, y = ep)) +
   labs(
     x = "Yards to opponent's end zone", y = "Expected points",
     title = "Expected points by field position",
-    subtitle = "1st & 10, tied, 30:00 left in the half | model_version 2026.08.27",
+    subtitle = "1st & 10, tied, 30:00 left in the half | model_version 2026.12.12",
     caption = "cfbfastR | @cfbfastR"
   ) +
   theme_minimal()
@@ -274,22 +274,22 @@ ggplot(fp, aes(x = yards_to_goal, y = ep)) +
 
 Values from that curve, on the current model:
 
-| Situation          | `yards_to_goal` | EP        |
-|--------------------|-----------------|-----------|
-| Own 1              | 99              | **−1.23** |
-| Own 10             | 90              | −0.30     |
-| Own 25 (touchback) | 75              | +0.66     |
-| Own 40             | 60              | +1.92     |
-| Midfield           | 50              | +2.61     |
-| Opponent 40        | 40              | +3.33     |
-| Opponent 25        | 25              | +4.20     |
-| Opponent 10        | 10              | +4.96     |
-| Opponent 1         | 1               | +6.03     |
+| Situation               | `yards_to_goal` | EP        |
+|-------------------------|-----------------|-----------|
+| Own 1                   | 99              | **−1.25** |
+| Own 10                  | 90              | −0.25     |
+| Own 25 (touchback)      | 75              | +0.66     |
+| Own 40                  | 60              | +1.87     |
+| Midfield                | 50              | +2.58     |
+| Opponent 40             | 40              | +3.33     |
+| Opponent 25             | 25              | +4.21     |
+| Opponent 10             | 10              | +4.99     |
+| Opponent 1 (1st & goal) | 1               | +6.07     |
 
 The shape is the intuition behind every EP-based statistic:
 
 - Deep in your own territory EP is **negative** — the opponent is more
-  likely to score next than you are. At your own 1 it is −1.23.
+  likely to score next than you are. At your own 1 it is −1.25.
 - **EP crosses zero at your own 15.** Inside that, possession is a
   liability.
 - It passes **+3, the value of a field goal, at the opponent’s 44.**
@@ -336,33 +336,33 @@ what a down is *worth*, in points:
 
 | Spot        | 1st   | 2nd   | 3rd   | 4th   |
 |-------------|-------|-------|-------|-------|
-| Own 25      | +0.66 | −0.02 | −0.93 | −2.30 |
-| Own 40      | +1.92 | +1.27 | +0.31 | −1.25 |
-| Midfield    | +2.61 | +1.95 | +0.85 | −0.88 |
-| Opponent 40 | +3.33 | +2.69 | +1.67 | −0.31 |
-| Opponent 25 | +4.20 | +3.65 | +2.90 | +1.50 |
-| Opponent 10 | +4.96 | +4.39 | +3.59 | +2.58 |
+| Own 25      | +0.66 | −0.04 | −0.96 | −2.32 |
+| Own 40      | +1.87 | +1.20 | +0.24 | −1.25 |
+| Midfield    | +2.58 | +1.93 | +0.86 | −0.93 |
+| Opponent 40 | +3.33 | +2.69 | +1.66 | −0.33 |
+| Opponent 25 | +4.21 | +3.64 | +2.89 | +1.45 |
+| Opponent 10 | +4.99 | +4.37 | +3.59 | +2.61 |
 
 Averaged across the middle 60 yards of the field:
 
-- **1st → 2nd down: 0.65 points.** A steady, modest gap.
-- **2nd → 3rd down: 0.93 points**, about 1.4× the first gap.
-- **3rd → 4th down: 1.59 points**, by far the largest — 4th down is
+- **1st → 2nd down: 0.67 points.** A steady, modest gap.
+- **2nd → 3rd down: 0.94 points**, about 1.4× the first gap.
+- **3rd → 4th down: 1.57 points**, by far the largest — 4th down is
   where the possession itself is at stake.
 
 Two things in that table are worth dwelling on. First, **a 4th and 10 is
-negative EP everywhere outside the opponent’s 35** — at midfield it is
-−0.88, meaning the opponent is the favourite to score next. That is the
+negative EP everywhere outside the opponent’s 36** — at midfield it is
+−0.93, meaning the opponent is the favourite to score next. That is the
 whole reason punting exists, and the whole reason the fourth-down
 decision is interesting.
 
-Second, the 3rd → 4th gap is not constant: it peaks at **1.98 points at
-the opponent’s 40** and falls steadily to **1.24 at the opponent’s 15**.
-Inside field-goal range a 4th down still has value, because three points
-are reachable without converting; at the 40 it does not. The model was
-never told that field goals exist as a separate option in this feature
-set — it recovered the shape of field-goal range from eight columns and
-two million plays. That is the clearest single argument for why the
+Second, the 3rd → 4th gap is not constant: it peaks at **1.99 points at
+the opponent’s 40** and falls to **1.23 at the opponent’s 15**. Inside
+field-goal range a 4th down still has value, because three points are
+reachable without converting; at the 40 it does not. The model was never
+told that field goals exist as a separate option in this feature set —
+it recovered the shape of field-goal range from eight columns and two
+million plays. That is the clearest single argument for why the
 gradient-boosted version needs no hand-specified `yards_to_goal × down`
 interaction term.
 

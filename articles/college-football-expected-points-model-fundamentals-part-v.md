@@ -48,19 +48,18 @@ features:
 | `pos_team_timeouts_rem_before`, `def_pos_team_timeouts_rem_before` | clock control |
 | `period` | quarter |
 
-Gain-based importance from the shipped booster:
+Each feature’s share of the total gain in the shipped booster:
 
-| Feature                        | Gain       |
-|--------------------------------|------------|
-| `pos_score_diff_start`         | 53.1%      |
-| `ExpScoreDiff_Time_Ratio`      | 25.6%      |
-| `is_home`                      | 11.5%      |
-| `pos_team_receives_2H_kickoff` | 3.5%       |
-| `yards_to_goal`                | 2.0%       |
-| `adj_TimeSecsRem`              | 1.5%       |
-| everything else                | \< 1% each |
+| Feature                   | Gain         |
+|---------------------------|--------------|
+| `pos_score_diff_start`    | 49.9%        |
+| `ExpScoreDiff_Time_Ratio` | 45.6%        |
+| `is_home`                 | 2.5%         |
+| `yards_to_goal`           | 0.6%         |
+| `adj_TimeSecsRem`         | 0.6%         |
+| everything else           | \< 0.5% each |
 
-Nearly 80% of the model is *score margin and score margin scaled by
+About 95% of the model is *score margin and score margin scaled by
 time*. That is the correct shape for the problem — football win
 probability is overwhelmingly about the lead and how long the opponent
 has to erase it — but it is worth knowing before you over-interpret a WP
@@ -88,27 +87,32 @@ estimate.
 
 ## What the numbers look like
 
-Scoring the naive model for a home team with all timeouts:
+Scoring the naive model for a home team that has the ball, with both
+teams holding all their timeouts:
 
 | Situation                            | WP        |
 |--------------------------------------|-----------|
 | 1st & 10 own 25, tied, opening drive | **0.573** |
-| 1st & 10 own 25, down 7, Q1          | 0.318     |
-| 1st & 10 own 25, up 7, Q1            | 0.792     |
-| 1st & 10 own 25, tied, Q4 5:00       | 0.648     |
-| 1st & 10 own 25, down 3, Q4 2:00     | 0.255     |
-| 4th & 2 opp 35, down 2, Q4 1:00      | 0.400     |
-| 1st & goal opp 5, down 4, Q4 0:30    | 0.846     |
-| 1st & 10 own 25, up 21, Q4 10:00     | 0.998     |
+| 1st & 10 own 25, down 7, Q1 10:00    | 0.320     |
+| 1st & 10 own 25, up 7, Q1 10:00      | 0.800     |
+| 1st & 10 own 25, tied, Q4 5:00       | 0.647     |
+| 1st & 10 own 25, down 3, Q4 2:00     | 0.279     |
+| 4th & 2 opp 35, down 2, Q4 1:00      | 0.370     |
+| 1st & goal opp 5, down 4, Q4 0:30    | 0.788     |
+| 1st & 10 own 25, up 21, Q4 10:00     | 0.999     |
+
+These are the booster’s own numbers. Close to the end of a tied game,
+the `wp_before` in your play-by-play is a little different, because the
+chance of [overtime](#overtime) is mixed in.
 
 Two of these are worth pausing on.
 
-**The opening drive is 0.573, not 0.500.** That is home-field advantage,
-and it is why `is_home` carries 11.5% of the model’s gain. A tied game
-is not a coin flip if you are the home team.
+**The opening drive is 0.573, not 0.500.** That is home-field advantage:
+the same drive is 0.371 for the visitors. A tied game is not a coin flip
+if you are the home team.
 
 **1st and goal from the 5, trailing by 4, with thirty seconds left is
-0.846.** Down by more than a field goal, needing a touchdown, with
+0.788.** Down by more than a field goal, needing a touchdown, with
 almost no time — and you are a heavy favourite, because you are five
 yards from the win with four downs to get there. No expected-points
 figure conveys that. This is precisely the kind of situation where EPA
@@ -193,31 +197,32 @@ understanding why.**
 
 `spread_time` is an *input*. What matters is the model’s response to it,
 which is a learned, non-linear function — and a tree ensemble is free to
-react sharply to small values. Measuring the actual effect, as the gap
-between `vegas_wp` and the naive `wp` in an otherwise identical state,
-expressed as a share of the same gap at kickoff:
+react sharply to small values. The actual effect is how far `vegas_wp`
+moves from the same model’s answer for an even line, in an otherwise
+identical tied game. As a share of that move at kickoff:
 
 | Line                    | Kickoff | Q1 end | Halftime | Q3 end | Q4 10:00 |
 |-------------------------|---------|--------|----------|--------|----------|
-| +7                      | 100%    | 61%    | 62%      | 27%    | −15%     |
-| +10                     | 100%    | 70%    | 55%      | 28%    | 16%      |
-| +14                     | 100%    | 84%    | 64%      | 36%    | 23%      |
-| +21                     | 100%    | 85%    | 67%      | 43%    | 31%      |
-| −14 (underdog has ball) | 100%    | 99%    | 82%      | 61%    | 50%      |
+| +7                      | 100%    | 77%    | 69%      | 46%    | 32%      |
+| +10                     | 100%    | 88%    | 68%      | 45%    | 40%      |
+| +14                     | 100%    | 90%    | 66%      | 49%    | 36%      |
+| +21                     | 100%    | 91%    | 73%      | 54%    | 45%      |
+| −14 (underdog has ball) | 100%    | 100%   | 76%      | 51%    | 40%      |
 
-**Roughly 55–80% of the spread’s influence survives to halftime**, not
-13%. The model compensates for the shrinking feature by responding to it
-more steeply. The exponential decay sets the *scale* the model trains
-against; it does not set the weight the model gives it.
+**Roughly two thirds to three quarters of the spread’s influence
+survives to halftime**, not 13%. The model compensates for the shrinking
+feature by responding to it more steeply. The exponential decay sets the
+*scale* the model trains against; it does not set the weight the model
+gives it.
 
 ### The two models do not share a baseline
 
-That table has a trap in it, and it is worth being precise because the
-obvious reading is wrong.
+It is tempting to measure the market’s effect as `vegas_wp − wp`
+instead. That does not work, and it is worth being precise about why.
 
 `wp_spread` is **well behaved in `spread_time`**. Sweeping the feature
 from −20 to +20 with the state held fixed, win probability rises
-essentially monotonically at every point in the game — 0.11 to 0.91 at
+essentially monotonically at every point in the game — 0.11 to 0.92 at
 kickoff — with only a handful of tiny decreasing steps out of eighty. A
 bigger favourite does not get a lower win probability. There is no
 reversal.
@@ -227,25 +232,25 @@ pick’em case**. Setting `spread_time` to exactly zero and comparing:
 
 | Game point | `wp` (naive) | `wp_spread` at `spread_time = 0` | Gap    |
 |------------|--------------|----------------------------------|--------|
-| Kickoff    | 0.573        | 0.499                            | −0.074 |
-| Halftime   | 0.595        | 0.517                            | −0.077 |
-| End of Q3  | 0.617        | 0.537                            | −0.080 |
-| Q4 10:00   | 0.624        | 0.547                            | −0.078 |
-| Q4 2:00    | 0.694        | 0.636                            | −0.058 |
+| Kickoff    | 0.573        | 0.488                            | −0.086 |
+| Halftime   | 0.596        | 0.511                            | −0.085 |
+| End of Q3  | 0.614        | 0.536                            | −0.078 |
+| Q4 10:00   | 0.623        | 0.547                            | −0.076 |
+| Q4 2:00    | 0.746        | 0.650                            | −0.096 |
 
-A **constant offset of roughly −0.08**, present everywhere.
+An **offset of roughly −0.08 to −0.10**, present everywhere.
 
 This is not a bug — it is the two models answering different questions.
 A pick’em line for the *home* team means the market rates the visitor as
 the better side by about a field position’s worth of home advantage. So
-`wp_spread` is right to say 0.50, and `wp` is right to say 0.573 for an
-*average* home team. They disagree because “no spread information” and
-“a spread of zero” are different statements.
+`wp_spread` is right to say about 0.49, and `wp` is right to say 0.573
+for an *average* home team. They disagree because “no spread
+information” and “a spread of zero” are different statements.
 
 The consequence is the practical one:
 
 **`vegas_wp − wp` is not the market’s contribution.** It is the market’s
-contribution *plus* a −0.08 baseline difference between two
+contribution *plus* a baseline difference of −0.08 or more between two
 separately-trained models. For a modest line late in a game, where the
 decayed `spread_time` is worth only a few hundredths, the offset
 dominates and the difference goes negative — which looks like the spread
@@ -299,20 +304,60 @@ is worth to anybody. For “how surprising was this result”, `vegas_wp` is
 right, because a 14-point comeback against a 21-point favourite is a
 different event from the same comeback against an even opponent.
 
+## How well do they do?
+
+Each season was predicted by models fitted on the other seasons,
+2,336,419 plays in all:
+
+| Model        | Brier score | Gap between forecast and outcome |
+|--------------|-------------|----------------------------------|
+| `wp` (naive) | 0.133       | 0.4 percentage points            |
+| `vegas_wp`   | 0.113       | 0.4 percentage points            |
+
+The Brier score is the mean squared error of a probability, so lower is
+better: knowing the line helps. The second number compares groups of
+plays with a similar forecast to how often those teams won. When either
+model says 70%, the team wins about 70% of the time ([naive
+report](https://github.com/sportsdataverse/cfbfastR-cfb-data/blob/main/docs/models/wp_naive.md),
+[spread
+report](https://github.com/sportsdataverse/cfbfastR-cfb-data/blob/main/docs/models/wp_spread.md)).
+
+## Overtime
+
+Both boosters were trained on games settled in regulation, so on their
+own they answer “who wins if this does not go to overtime”. A third
+model corrects that. `wp_ot_reach` estimates the chance that the game
+reaches overtime:
+
+- **In regulation**, `wp_before` is the booster’s answer weighted by the
+  chance of finishing in regulation, plus the value of an overtime game
+  weighted by the chance of reaching it. That value is a coin flip for
+  `wp`, and depends on the pre-game line for `vegas_wp`. It matters late
+  in tied games, where the boosters alone overrate the team with the
+  ball.
+- **In overtime**, the boosters are not used. The possession is played
+  out through the overtime rules: how often a drive from here ends in a
+  touchdown, a field goal or nothing, and what the other team can answer
+  with. The two-point shootout that starts in the third overtime
+  (since 2021) is not modeled on its own: its plays are valued like any
+  other overtime possession.
+
+ESPN’s overtime feed has possession and score errors, so treat overtime
+win probabilities as rougher than the rest.
+
 ## Limits
 
 - **Neither model knows anything about the teams beyond the spread.**
   The naive model knows nothing at all; `vegas_wp` knows only the
   market’s pre-game number.
 - **No injury, weather, or personnel information** enters either.
-- **Overtime is not modelled** in the same framing.
-- **The tails are the hardest part.** A model trained on 2.2 million
+- **The tails are the hardest part.** A model trained on 2.3 million
   plays sees very few genuine 0.99 → 0.20 collapses, so extreme values
   are the least well-estimated. Treat 0.997 and 0.999 as “almost
   certainly won”, not as a meaningful ordering.
-- **Timeouts are in the model but carry under 1% of gain**, which is
-  probably an underweight relative to how much late-game coaches agonise
-  over them.
+- **Timeouts are in the model but carry about 0.1% of the gain each**,
+  which is probably an underweight relative to how much late-game
+  coaches agonise over them.
 
 ## Seeing it applied
 

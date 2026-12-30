@@ -471,6 +471,7 @@ comfortable with the example above.
 | [Part IV: What Is EPA?](https://cfbfastR.sportsdataverse.org/articles/college-football-expected-points-model-fundamentals-part-iv.md) | how EPA is calculated, what a good EPA/play looks like, sign conventions |
 | [Part V: Win Probability](https://cfbfastR.sportsdataverse.org/articles/college-football-expected-points-model-fundamentals-part-v.md) | `wp`, `wpa` and the spread-aware `vegas_wp` |
 | [Part VI: The Derived Models](https://cfbfastR.sportsdataverse.org/articles/college-football-expected-points-model-fundamentals-part-vi.md) | CPOE, expected pass rate, field goals, two-point tries, fourth downs and QBR |
+| [Team Ratings](https://cfbfastR.sportsdataverse.org/articles/college-football-team-ratings-model.md) | How good each FBS team is after every week, adjusted for who it played |
 
 **Cookbooks and tutorials**
 
