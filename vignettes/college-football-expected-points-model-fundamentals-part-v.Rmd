@@ -334,7 +334,9 @@ answer "who wins if this does not go to overtime". A third model corrects that.
   boosters alone overrate the team with the ball.
 - **In overtime**, the boosters are not used. The possession is played out through
   the overtime rules: how often a drive from here ends in a touchdown, a field
-  goal or nothing, and what the other team can answer with.
+  goal or nothing, and what the other team can answer with. The two-point
+  shootout that starts in the third overtime (since 2021) is not modeled on its
+  own: its plays are valued like any other overtime possession.
 
 ESPN's overtime feed has possession and score errors, so treat overtime win
 probabilities as rougher than the rest.

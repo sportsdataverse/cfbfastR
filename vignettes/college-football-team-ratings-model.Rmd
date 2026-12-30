@@ -76,14 +76,14 @@ from last year.
 
 ## Offense and defense
 
-```{r plot, fig.height = 6, fig.alt = "Scatter plot of each FBS team's adjusted offensive EPA per play against its adjusted defensive EPA per play at the end of 2025. Teams in the upper right are good at both."}
+```{r plot, fig.height = 6, fig.alt = "Scatter plot of each FBS team's adjusted offensive EPA per play against its adjusted defensive EPA per play at the end of the 2025 regular season. Teams in the upper right are good at both."}
 ggplot(final_2025, aes(adj_off_epa, adj_def_epa)) +
   geom_hline(yintercept = 0, colour = "grey70") +
   geom_vline(xintercept = 0, colour = "grey70") +
   geom_point(alpha = 0.6, size = 2, colour = "#2C3D50") +
   scale_y_reverse() +
   labs(
-    title = "Adjusted offense and defense, end of 2025",
+    title = "Adjusted offense and defense, end of the 2025 regular season",
     subtitle = "EPA per play, FBS teams. Up and to the right is better",
     x = "Offense (EPA per play)",
     y = "Defense (EPA per play allowed, reversed)",
@@ -95,7 +95,7 @@ ggplot(final_2025, aes(adj_off_epa, adj_def_epa)) +
 ## How early can you trust it?
 
 Not in September. This is how closely each week's rating agrees with the same team's
-rating at the end of the season, 2015 to 2025 (1 is perfect agreement):
+rating at the end of the regular season, 2015 to 2025 (1 is perfect agreement):
 
 ```{r early}
 season_end <- ratings |>
