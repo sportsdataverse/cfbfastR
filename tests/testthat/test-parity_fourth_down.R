@@ -53,9 +53,9 @@ test_that("the field-goal model is the one the oracle was scored with", {
 
 test_that("the punt table is the one the oracle was scored with", {
   skip_if_no_models()
-  testthat::skip_if(is.null(.cfb_punt_distribution()), "punt table unavailable")
-  withr::local_options(cfbfastR.cache_duration = Inf)
-  expect_identical(unname(tools::md5sum(.cfb_model_file("punt_distribution.parquet"))), oracle_punt_md5)
+  punt_file <- .cfb_model_file("punt_distribution.parquet") # refetched here if the cached copy is a day old
+  testthat::skip_if(is.null(punt_file), "punt table unavailable")
+  expect_identical(unname(tools::md5sum(punt_file)), oracle_punt_md5)
 })
 
 test_that("the oracle's inputs are what cfbfastR's play-by-play carries", {

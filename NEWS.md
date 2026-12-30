@@ -189,7 +189,8 @@ types differ (100 did).
 * The punt table behind `punt_wp` is new: it is built from where the next drive
   really started after 50,611 punts of 2019 to 2025, so touchbacks come out to
   the 20 instead of the 25. About 1% of fourth-down recommendations change.
-  Installed copies pick it up when the model cache refreshes.
+  New R sessions read it once the model cache is a day old;
+  `cfb_clear_model_cache()` gets it at once.
 
 ## New: player id crosswalk loader
 

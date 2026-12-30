@@ -31,7 +31,9 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   stay exact, and every published season is accepted.
 * Exports `cfb_fourth_down_decisions()`, which scores fourth downs with the
   decision surface the play-by-play builders append (go, field goal and punt
-  win probabilities and the recommendation); the cfb4th package calls it.
+  win probabilities and the recommendation); the cfb4th package calls it. Punts
+  are scored with a new punt table from the same release, which changes about
+  1% of recommendations.
 * Adds ten `calculate_*()` functions that score a data frame with those models,
   validated against each model's published card, and `cfb_model_card()`,
   `cfb_card_features()`, `cfb_card_era_contract()` and `cfb_card_reset_cache()`
