@@ -276,7 +276,7 @@ NULL
 #' averaged weighted by `pct`.
 #'
 #' The rare return-touchdown rows (`yards_to_goal_end == 100`, carrying under
-#' 0.2% of the mass) hand the ball straight back: everything the flip swapped is
+#' 1% of the mass on average) hand the ball straight back: everything the flip swapped is
 #' swapped again so the punting team is the one receiving a kickoff, and the
 #' seven points come off its differential.
 #'
