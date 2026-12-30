@@ -258,6 +258,8 @@ read. CRAN 3.0.0 is not affected.
     V)](https://cfbfastR.sportsdataverse.org/articles/college-football-expected-points-model-fundamentals-part-v.html)
   - [CPOE, xpass, Field Goals and Fourth Downs: The Derived Models (Part
     VI)](https://cfbfastR.sportsdataverse.org/articles/college-football-expected-points-model-fundamentals-part-vi.html)
+  - [College Football Team Ratings: Opponent-Adjusted EPA, Week by
+    Week](https://cfbfastR.sportsdataverse.org/articles/college-football-team-ratings-model.html)
   - [Simulating a College Football Season with
     cfbseedR](https://cfbfastR.sportsdataverse.org/articles/cfbseedR-season-simulation.html)
   - [Making Animated Win Probability Charts with

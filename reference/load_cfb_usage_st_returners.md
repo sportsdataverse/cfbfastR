@@ -78,7 +78,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_st_returners(2024))
 #> ── ESPN college football special teams returners from the SportsDataverse data r
-#> ℹ Data updated: 2026-12-30 18:36:28 UTC
+#> ℹ Data updated: 2026-12-30 20:47:15 UTC
 #> # A tibble: 1,085 × 18
 #>    season pos_team_id pos_team                player_id player_name kick_returns
 #>     <int>       <int> <chr>                       <int> <chr>              <int>

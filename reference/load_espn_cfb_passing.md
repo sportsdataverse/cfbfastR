@@ -165,7 +165,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_passing(2004))
 #> ── college football passing EPA splits from the SportsDataverse data repo ──────
-#> ℹ Data updated: 2026-12-30 18:36:51 UTC
+#> ℹ Data updated: 2026-12-30 20:47:42 UTC
 #> # A tibble: 373 × 99
 #>    team_id pos_team      division conference season player_id passer_player_name
 #>      <int> <chr>         <chr>    <chr>       <int>     <int> <chr>             

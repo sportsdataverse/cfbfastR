@@ -263,12 +263,12 @@ Unique variables when there are completed games
 # \donttest{
   try(espn_cfb_scoreboard())
 #> ── Live Scoreboard Data from ESPN ──────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-30 18:34:43 UTC
+#> ℹ Data updated: 2026-12-30 20:45:37 UTC
 #> # A tibble: 47 × 60
 #>    matchup          matchup_short season type  slug  game_id game_uid game_date 
 #>    <chr>            <chr>          <int> <chr> <chr> <chr>   <chr>    <date>    
-#>  1 Louisville Card… LOU VS AUB      2026 post… post… 401874… s:20~l:… 2026-12-30
-#>  2 Penn State Nitt… PSU VS UK       2026 post… post… 401874… s:20~l:… 2026-12-30
+#>  1 Penn State Nitt… PSU VS UK       2026 post… post… 401874… s:20~l:… 2026-12-30
+#>  2 Louisville Card… LOU VS AUB      2026 post… post… 401874… s:20~l:… 2026-12-30
 #>  3 Miami Hurricane… MIA VS UTAH     2026 post… post… 401874… s:20~l:… 2026-12-30
 #>  4 Kennesaw State … KENN VS TLSA    2026 post… post… 401874… s:20~l:… 2026-12-15
 #>  5 Buffalo Bulls a… BUFF VS UNT     2026 post… post… 401874… s:20~l:… 2026-12-15
@@ -289,7 +289,7 @@ Unique variables when there are completed games
 # \donttest{
   try(espn_cfb_schedule(2021, week = 8))
 #> ── Schedule Data from ESPN ─────────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-30 18:34:44 UTC
+#> ℹ Data updated: 2026-12-30 20:45:37 UTC
 #> # A tibble: 54 × 62
 #>    season_type week    matchup matchup_short season type  slug  game_id game_uid
 #>    <chr>       <chr>   <chr>   <chr>          <int> <chr> <chr> <chr>   <chr>   

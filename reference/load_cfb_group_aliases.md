@@ -57,7 +57,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_group_aliases())
 #> ── college football conference and division aliases from the SportsDataverse dat
-#> ℹ Data updated: 2026-12-30 18:35:47 UTC
+#> ℹ Data updated: 2026-12-30 20:46:30 UTC
 #> # A tibble: 2,009 × 8
 #>    league group_id source source_id name_kind    value       valid_from valid_to
 #>    <chr>  <chr>    <chr>  <chr>     <chr>        <chr>            <int>    <int>

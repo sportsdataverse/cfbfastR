@@ -45,7 +45,7 @@ A `cfbfastR`-tagged tibble with one row per player:
 # \donttest{
   try(fox_cfb_team_roster(team_id = "11"))
 #> ── Roster data from Fox Sports (Bifrost) ───────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-30 18:35:43 UTC
+#> ℹ Data updated: 2026-12-30 20:46:25 UTC
 #> # A tibble: 116 × 8
 #>    team_id position_group player             pos   cls   ht     wt    athlete_id
 #>    <chr>   <chr>          <chr>              <chr> <chr> <chr>  <chr> <chr>     
