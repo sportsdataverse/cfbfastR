@@ -58,6 +58,13 @@ types differ (100 did).
   fumbled", and is `NA` where the text names only a team, a yard line, the
   player who returned or recovered the ball, or a fumble a review overturned.
   ESPN's own placeholder "TEAM" ("TEAM fumbled") stays as it is.
+* A fumbler with a particle in his surname keeps it: "Jayden de Laura fumbled"
+  gives "Jayden de Laura", where it gave "Laura" or no name. The same holds for
+  "de la", "del", "van" and "von".
+* `fumble_recovered_player_name` stops where ESPN's text starts to tell the pass
+  again ("recovered by NMSU Chris Bellamy PAVIA, Diego pass short"), so it reads
+  "Chris Bellamy" and his player id is found. A text that names only the school
+  there gives `NA`.
 * A kickoff fair-caught beyond the 25 is no longer a touchback: the next state
   starts at the catch, not the 25. A penalty enforced after a touchback or a fair
   catch moves the next state to where it was enforced.
