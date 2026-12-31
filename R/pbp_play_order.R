@@ -429,6 +429,150 @@
   ord
 }
 
+#' Settle a game whose plays CFBD lists under two id schemes
+#'
+#' CFBD keeps rows of ESPN's provisional feed beside the final ones in some games
+#' (34 of 2025): ids of the game id and one to four digits, among the final ids'
+#' nine. Most repeat a final row, so the play counted twice; the rest are plays the
+#' final rows lack. By id they all sorted to the front of the game.
+#'
+#' The final rows stand. A provisional row is a copy when a final row that no other
+#' copy has claimed agrees with it, tried from the strictest rule down:
+#' 1. the period, clock, offense, down, distance and spot;
+#' 2. the same but the clock, no more than two minutes apart;
+#' 3. the period, clock and offense, and the gain or a spot within 3 yards (in
+#'    overtime, where the clock stands still, the gain and the play type);
+#' 4. a timeout or a period's end: the period (and a timeout's clock).
+#'
+#' A provisional row that is no copy goes after the last final row that comes before
+#' it by period and clock, or shares its clock and is of no later drive; in overtime,
+#' before the snap that continues it, else after the provisional snap before it. ESPN's own list has none of the provisional ids, and holds
+#' the plays that stay (tests/testthat/test-parity_two_id_schemes.R).
+#'
+#' @param df One game's plays in id order, with the engine's column names.
+#' @return Row indices of `df` to keep, in play order.
+#' @keywords internal
+#' @noRd
+.settle_provisional_rows <- function(df) {
+  n <- nrow(df)
+  need <- c("period", "clock_minutes", "clock_seconds", "offense_play", "down", "distance",
+            "yards_to_goal", "yards_gained", "play_type", "drive_number")
+  width <- nchar(.id_digits(df$id_play)) - nchar(.id_digits(df$game_id))
+  final <- width >= 9
+  early <- width %in% 1:8 & startsWith(.id_digits(df$id_play), .id_digits(df$game_id))
+  if (!all(need %in% names(df))) return(seq_len(n))
+  clock <- df$clock_minutes * 60 + df$clock_seconds
+  if (!any(early) || sum(final) <= sum(early)) {
+    return(.place_wrong_quarter_rows(df$period, clock, df$drive_number))
+  }
+
+  half_end <- df$play_type %in% c("End Period", "End of Half")
+  snap <- !(half_end | df$play_type %in% c("Timeout", "placeholder", "End of Game"))
+  same <- function(x, i, js) (x[js] == x[i]) %in% TRUE
+  open <- final
+  copy <- df$play_type %in% "placeholder" & early
+  twin <- rep(NA_integer_, n) # the final row a copy repeats
+  rules <- list(
+    function(i, js) snap[i] & snap[js] & same(clock, i, js) & same(df$offense_play, i, js) &
+      same(df$down, i, js) & same(df$distance, i, js) & same(df$yards_to_goal, i, js),
+    function(i, js) snap[i] & snap[js] & (abs(clock[js] - clock[i]) <= 120) %in% TRUE &
+      same(df$offense_play, i, js) & same(df$down, i, js) & same(df$distance, i, js) &
+      same(df$yards_to_goal, i, js),
+    function(i, js) snap[i] & snap[js] & same(clock, i, js) & same(df$offense_play, i, js) &
+      (if (df$period[i] %in% 1:4) {
+        same(df$yards_gained, i, js) | (abs(df$yards_to_goal[js] - df$yards_to_goal[i]) <= 3) %in% TRUE
+      } else {
+        # the clock stands still in overtime
+        same(df$yards_gained, i, js) & same(df$play_type, i, js)
+      }),
+    function(i, js) (half_end[i] & half_end[js]) |
+      (df$play_type[i] %in% "Timeout" & df$play_type[js] %in% "Timeout" & same(clock, i, js))
+  )
+  for (rule in rules) {
+    for (i in which(early & !copy)) {
+      js <- which(open & same(df$period, i, seq_len(n)))
+      js <- js[rule(i, js) %in% TRUE]
+      if (!length(js)) next
+      j <- js[which.min(abs(clock[js] - clock[i]))]
+      open[j] <- FALSE
+      twin[i] <- j
+      copy[i] <- TRUE
+    }
+  }
+
+  keep <- which(!early)
+  keep <- keep[.place_wrong_quarter_rows(df$period[keep], clock[keep], df$drive_number[keep])]
+  for (i in which(early & !copy)) {
+    # the clock stands still in overtime: go before the snap that continues this one, else
+    # after the final twin of the provisional snap before it
+    if (!(df$period[i] %in% 1:4)) {
+      spot <- df$yards_to_goal[i] - df$yards_gained[i]
+      goes_on <- snap[i] & snap[keep] & same(df$period, i, keep) & same(df$offense_play, i, keep) &
+        df$yards_to_goal[keep] == spot & (df$down[keep] == df$down[i] + 1 | df$down[keep] == 1)
+      mates <- which(early & snap & same(df$period, i, seq_len(n)) & seq_len(n) < i)
+      twins <- match(ifelse(copy, twin, seq_len(n))[mates], keep)
+      at <- if (any(goes_on %in% TRUE)) which(goes_on %in% TRUE)[1L] - 1L else utils::tail(twins[!is.na(twins)], 1L)
+      if (length(at)) {
+        keep <- append(keep, i, after = at)
+        next
+      }
+    }
+    later_drive <- (df$drive_number[keep] > df$drive_number[i]) %in% TRUE
+    before <- df$period[keep] < df$period[i] | (df$period[keep] == df$period[i] &
+      (clock[keep] > clock[i] | (clock[keep] == clock[i] & !later_drive)))
+    keep <- append(keep, i, after = max(0L, which(before %in% TRUE)))
+  }
+  keep
+}
+
+#' Put a play filed in the wrong quarter back into its own
+#'
+#' A play CFBD (from ESPN) adds late has an id past the game's last, or one among
+#' another quarter's: 401752687's first touchdown sorted after the end of the game.
+#' The most rows that already run in period order stay; each other one goes after
+#' the last row of its own drive and quarter with no less time left, else after the
+#' last row of its quarter with no less time left, else to the quarter's start.
+#'
+#' @param per,clock,drive Period, seconds left in it and drive number of one game's
+#'   rows, in the order found.
+#' @return A permutation.
+#' @keywords internal
+#' @noRd
+.place_wrong_quarter_rows <- function(per, clock, drive) {
+  n <- length(per)
+  if (n < 3L || anyNA(per) || !any(diff(per) < 0)) return(seq_len(n))
+  # the longest run of rows, in order, whose period never falls
+  best <- integer(n)
+  prev <- integer(n)
+  values <- sort(unique(per))
+  len <- integer(length(values))
+  end <- integer(length(values))
+  for (i in seq_len(n)) {
+    v <- match(per[i], values)
+    k <- which.max(len[seq_len(v)])
+    prev[i] <- if (len[k] > 0L) end[k] else 0L
+    best[i] <- len[k] + 1L
+    len[v] <- best[i]
+    end[v] <- i
+  }
+  stay <- logical(n)
+  i <- end[which.max(len)]
+  while (i > 0L) {
+    stay[i] <- TRUE
+    i <- prev[i]
+  }
+  ord <- which(stay)
+  for (i in which(!stay)) {
+    # overtime has one clock, so there the order found decides
+    sooner <- if (per[i] >= 5) ord < i else (clock[ord] >= clock[i]) %in% TRUE
+    own <- which(per[ord] == per[i] & sooner)
+    mates <- if (per[i] >= 5) integer(0) else own[(drive[ord[own]] == drive[i]) %in% TRUE]
+    at <- if (length(mates)) max(mates) else if (length(own)) max(own) else sum(per[ord] < per[i])
+    ord <- append(ord, i, after = at)
+  }
+  ord
+}
+
 #' Give the engine frame a `play_order` if the adapter did not
 #'
 #' ESPN adapters set it from `.espn_play_order()`. Elsewhere (the CFBD path, whose
@@ -436,15 +580,22 @@
 #' as digit strings so 18-digit ids sort exactly. CFBD numbers some plays below
 #' zero, larger magnitudes later: every play of 116 games from 2020 to 2024 (44 of
 #' them in 2021, 38 in 2022), and only the overtime of 13 games in 2025, so a
-#' negative id goes after the game's positive ones.
+#' negative id goes after the game's positive ones. Then `.settle_provisional_rows()`
+#' drops second copies of plays and `.place_wrong_quarter_rows()` moves the plays id
+#' order files in the wrong quarter.
+#' @return `df` with `play_order`; without the copies, when CFBD lists some.
 #' @keywords internal
 #' @noRd
 .pbp_ensure_play_order <- function(df) {
   if ("play_order" %in% names(df) && !anyNA(df$play_order)) return(df)
   idc <- .id_digits(df$id_play)
-  df$play_order <- order(order(as.character(df$game_id), startsWith(idc, "-"), nchar(idc), idc,
-                               method = "radix"))
-  df
+  by_id <- order(as.character(df$game_id), startsWith(idc, "-"), nchar(idc), idc, method = "radix")
+  game <- factor(df$game_id[by_id], unique(df$game_id[by_id]))
+  ord <- unlist(lapply(split(by_id, game), function(rows) {
+    rows[.settle_provisional_rows(df[rows, , drop = FALSE])]
+  }), use.names = FALSE)
+  df$play_order <- match(seq_len(nrow(df)), ord)
+  df[!is.na(df$play_order), , drop = FALSE]
 }
 
 #' [.espn_play_order()] of the ESPN v2 play frame
