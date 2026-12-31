@@ -440,11 +440,12 @@
 #' copy has claimed agrees with it, tried from the strictest rule down:
 #' 1. the period, clock, offense, down, distance and spot;
 #' 2. the same but the clock, no more than two minutes apart;
-#' 3. the period, clock and offense, and the gain or a spot within 3 yards;
+#' 3. the period, clock and offense, and the gain or a spot within 3 yards (in
+#'    overtime, where the clock stands still, the gain and the play type);
 #' 4. a timeout or a period's end: the period (and a timeout's clock).
 #'
 #' A provisional row that is no copy goes after the last final row that comes before
-#' it by period and clock. ESPN's own list has none of the provisional ids, and holds
+#' it by period and clock, or shares its clock and is of no later drive. ESPN's own list has none of the provisional ids, and holds
 #' the plays that stay (tests/testthat/test-parity_two_id_schemes.R).
 #'
 #' @param df One game's plays in id order, with the engine's column names.
@@ -476,7 +477,12 @@
       same(df$offense_play, i, js) & same(df$down, i, js) & same(df$distance, i, js) &
       same(df$yards_to_goal, i, js),
     function(i, js) snap[i] & snap[js] & same(clock, i, js) & same(df$offense_play, i, js) &
-      (same(df$yards_gained, i, js) | (abs(df$yards_to_goal[js] - df$yards_to_goal[i]) <= 3) %in% TRUE),
+      (if (df$period[i] %in% 1:4) {
+        same(df$yards_gained, i, js) | (abs(df$yards_to_goal[js] - df$yards_to_goal[i]) <= 3) %in% TRUE
+      } else {
+        # the clock stands still in overtime
+        same(df$yards_gained, i, js) & same(df$play_type, i, js)
+      }),
     function(i, js) (half_end[i] & half_end[js]) |
       (df$play_type[i] %in% "Timeout" & df$play_type[js] %in% "Timeout" & same(clock, i, js))
   )
@@ -493,7 +499,9 @@
   keep <- which(!early)
   keep <- keep[.place_wrong_quarter_rows(df$period[keep], clock[keep], df$drive_number[keep])]
   for (i in which(early & !copy)) {
-    before <- df$period[keep] < df$period[i] | (df$period[keep] == df$period[i] & clock[keep] >= clock[i])
+    later_drive <- (df$drive_number[keep] > df$drive_number[i]) %in% TRUE
+    before <- df$period[keep] < df$period[i] | (df$period[keep] == df$period[i] &
+      (clock[keep] > clock[i] | (clock[keep] == clock[i] & !later_drive)))
     keep <- append(keep, i, after = max(0L, which(before %in% TRUE)))
   }
   keep

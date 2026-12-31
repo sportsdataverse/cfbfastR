@@ -32,6 +32,9 @@ test_that("a second copy of a play is dropped and a play the final rows lack sta
   real <- function(d) state(d$game_id, d$period, d$down, d$distance, d$yards_to_goal) %in% gone
   expect_gt(mean(real(snaps[kept, ])), 0.85)
   expect_lt(mean(real(snaps[!kept, ])), 0.05)
+  # overtime has one clock: a three-yard completion the final rows lack stays, a second copy goes
+  expect_true("401752816763" %in% out$id_play)
+  expect_false("401752816783" %in% out$id_play)
   expect_lte(nrow(out[out$game_id == "401752816", ]), sum(espn$game_id == "401752816"))
 })
 
@@ -52,6 +55,28 @@ test_that("every row is in its own quarter, where ESPN has it", {
   expect_identical(g$play_type[i], "Passing Touchdown")
   expect_identical(which(cfbd$id_play[cfbd$game_id == "401752687"] == "401752687104999903"), sum(cfbd$game_id == "401752687"))
   expect_true(abs(espn$espn_order[espn$id_play == g$id_play[i]] - i) <= 3)
+})
+
+test_that("a provisional row goes before a later drive's plays on the same clock, and after its own", {
+  row <- function(id, type, clock, drive, gain = 0) {
+    data.frame(
+      game_id = "401000002", id_play = paste0("401000002", id), period = 1, clock_minutes = clock, clock_seconds = 0,
+      offense_play = "A", down = 1, distance = 10, yards_to_goal = 40 + gain, yards_gained = gain, play_type = type,
+      drive_number = drive
+    )
+  }
+  type_order <- function(df) {
+    out <- .pbp_ensure_play_order(df)
+    out$play_type[order(out$play_order)]
+  }
+  # a touchdown, then the kickoff that opens the next drive
+  df <- rbind(row(101849901, "Punt", 9, 1), row(101859901, "Kickoff", 8, 3), row(101869901, "Rush", 7, 3),
+              row(21, "Passing Touchdown", 8, 2, 40))
+  expect_identical(type_order(df), c("Punt", "Passing Touchdown", "Kickoff", "Rush"))
+  # a kickoff and its return for a touchdown
+  df$play_type[4] <- "Kickoff Return Touchdown"
+  df$drive_number[4] <- 3
+  expect_identical(type_order(df), c("Punt", "Kickoff", "Kickoff Return Touchdown", "Rush"))
 })
 
 test_that("games with one id scheme in period order are left as they are", {

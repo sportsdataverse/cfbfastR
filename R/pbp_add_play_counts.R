@@ -75,8 +75,8 @@
 #' "worth" 34, a field goal "worth" 10. Two rules put them where they belong.
 #'
 #' * **A score posted late.** A touchdown, field goal or safety whose row still has
-#'   the old score gets its points from the next row that is no Timeout, and a
-#'   touchdown its try (1 or 2), when the sum is what such a play is worth.
+#'   the old score gets its points from the next play (past timeouts and period
+#'   ends), if its own team gained them there, and a touchdown its try (1 or 2), when the sum is what such a play is worth.
 #' * **A score from a missing play.** What a row cannot have scored was on the board
 #'   before it: every point of a row that is no scoring play, and of a scoring play
 #'   the points past its own (a field goal's 3, a safety's 2, a touchdown's 6 to 8,
@@ -113,16 +113,19 @@
   }
 
   board <- list(home = home, away = away)
-  plays <- which(!(play_type %in% "Timeout"))
+  plays <- which(!(play_type %in% c("Timeout", "End Period", "End of Half")))
   for (k in seq_along(plays)[-1]) {
     i <- plays[k]
     j <- plays[k - 1L]
-    if (scored[i] || is.na(worth[j])) next
+    if (is.na(worth[j])) next
     now <- c(gain(board$home[c(max(1L, j - 1L), j, i)])[3], gain(board$away[c(max(1L, j - 1L), j, i)])[3])
     was <- c(board$home[j], board$away[j]) -
       (if (j > 1L) c(board$home[j - 1L], board$away[j - 1L]) else c(0, 0))
     side <- which(now > 0)
+    # a play that scored itself can only carry the other team's late points
+    if (scored[i]) side <- if (is.na(home_scores[i])) integer(0) else setdiff(side, if (home_scores[i]) 1L else 2L)
     if (length(side) != 1L || anyNA(was) || was[3L - side] != 0) next
+    if (!is.na(home_scores[j]) && side != (if (home_scores[j]) 1L else 2L)) next
     late <- if (was[side] == 0) TRUE else worth[j] %in% 7 && was[side] == 6 && now[side] %in% 1:2
     if (late && fits(was[side] + now[side], j)) {
       rows <- j:(i - 1L)

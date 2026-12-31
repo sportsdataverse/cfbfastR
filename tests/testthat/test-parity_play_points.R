@@ -48,6 +48,19 @@ test_that("points of missing plays belong to no row, and late points to the play
   p <- .play_points(c(0, 0, 0), c(6, 7, 7), c(TRUE, FALSE, FALSE), c("Passing Touchdown", "Kickoff", "Rush"), c(FALSE, NA, NA))
   expect_identical(p$away, c(7, 7, 7))
   expect_identical(p$away_pts, c(7, 0, 0))
+  # past a period's end too, but never another team's points
+  type <- c("Rush", "Field Goal Good", "End Period", "Kickoff")
+  p <- .play_points(c(0, 0, 0, 3), rep(0, 4), c(FALSE, TRUE, FALSE, FALSE), type, c(NA, TRUE, NA, NA))
+  expect_identical(p$home_pts, c(0, 3, 0, 0))
+  p <- .play_points(rep(0, 4), c(0, 0, 0, 3), c(FALSE, TRUE, FALSE, FALSE), type, c(NA, TRUE, NA, NA))
+  expect_identical(p$away_pts, c(0, 0, 0, 0))
+  # the next play scores for the other team: the field goal still gets its three
+  p <- .play_points(
+    c(0, 0, 3, 3), c(0, 0, 7, 7), c(FALSE, TRUE, TRUE, FALSE),
+    c("Rush", "Field Goal Good", "Kickoff Return Touchdown", "Rush"), c(NA, TRUE, FALSE, NA)
+  )
+  expect_identical(p$home_pts, c(0, 3, 0, 0))
+  expect_identical(p$away_pts, c(0, 0, 7, 0))
   # both scores moved: the touchdown's own team keeps its seven (401757224)
   p <- .play_points(c(7, 7), c(20, 31), c(FALSE, TRUE), c("Rush", "Interception Return Touchdown"), c(NA, FALSE))
   expect_identical(p$away_pts, c(0, 7))
