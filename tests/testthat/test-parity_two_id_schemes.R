@@ -35,6 +35,8 @@ test_that("a second copy of a play is dropped and a play the final rows lack sta
   # overtime has one clock: a three-yard completion the final rows lack stays, a second copy goes
   expect_true("401752816763" %in% out$id_play)
   expect_false("401752816783" %in% out$id_play)
+  ot <- out$id_play[out$game_id == "401752816"][order(out$play_order[out$game_id == "401752816"])]
+  expect_lt(match("401752816763", ot), match("401752816105225215", ot)) # 1st and 10, then 2nd and 7
   expect_lte(nrow(out[out$game_id == "401752816", ]), sum(espn$game_id == "401752816"))
 })
 
@@ -90,5 +92,7 @@ test_that("games with one id scheme in period order are left as they are", {
   df$id_play[5:6] <- c("-101", "-102")
   expect_identical(.pbp_ensure_play_order(df)$play_order, 1:6)
   expect_identical(.place_wrong_quarter_rows(c(1, 1, 2, 2, 1), c(900, 500, 800, 700, 600), c(1, 2, 3, 3, 1)), c(1L, 5L, 2:4))
+  # a late fourth-quarter row among overtime's does not turn its possessions around
+  expect_identical(.place_wrong_quarter_rows(c(4, 5, 4, 5), c(10, 0, 5, 0), c(1, 2, 1, 3)), c(1L, 3L, 2L, 4L))
   expect_identical(.place_wrong_quarter_rows(c(1, NA, 1), c(9, 9, 9), 1:3), 1:3)
 })

@@ -61,6 +61,15 @@ test_that("points of missing plays belong to no row, and late points to the play
   )
   expect_identical(p$home_pts, c(0, 3, 0, 0))
   expect_identical(p$away_pts, c(0, 0, 7, 0))
+  # a try with its own row gets its point, and the touchdown its six, on time or late
+  type <- c("Passing Touchdown", "Extra Point Good", "Kickoff", "Rush")
+  for (home in list(c(6, 7, 7, 7), c(6, 6, 7, 7), c(0, 7, 7, 7), c(0, 0, 7, 7), c(7, 7, 7, 7))) {
+    p <- .play_points(home, rep(0, 4), c(TRUE, TRUE, FALSE, FALSE), type, c(TRUE, NA, NA, NA))
+    expect_identical(p$home_pts, c(6, 1, 0, 0), info = paste(home, collapse = " "))
+  }
+  type[2] <- "Two-Point Conversion Good"
+  p <- .play_points(c(0, 0, 8, 8), rep(0, 4), c(TRUE, TRUE, FALSE, FALSE), type, c(TRUE, NA, NA, NA))
+  expect_identical(p$home_pts, c(6, 2, 0, 0))
   # both scores moved: the touchdown's own team keeps its seven (401757224)
   p <- .play_points(c(7, 7), c(20, 31), c(FALSE, TRUE), c("Rush", "Interception Return Touchdown"), c(NA, FALSE))
   expect_identical(p$away_pts, c(0, 7))

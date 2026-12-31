@@ -76,7 +76,7 @@
 #'
 #' * **A score posted late.** A touchdown, field goal or safety whose row still has
 #'   the old score gets its points from the next play (past timeouts and period
-#'   ends), if its own team gained them there, and a touchdown its try (1 or 2), when the sum is what such a play is worth.
+#'   ends), if its own team gained them there, and a touchdown its try (1 or 2, on the try's own row when it has one), when the sum is what such a play is worth.
 #' * **A score from a missing play.** What a row cannot have scored was on the board
 #'   before it: every point of a row that is no scoring play, and of a scoring play
 #'   the points past its own (a field goal's 3, a safety's 2, a touchdown's 6 to 8,
@@ -114,6 +114,23 @@
 
   board <- list(home = home, away = away)
   plays <- which(!(play_type %in% c("Timeout", "End Period", "End of Half")))
+  # a try with its own row: six on the touchdown, one or two on the try, however late the feed posts them
+  tries <- c("Extra Point Good" = 1, "Two-Point Conversion Good" = 2)
+  for (k in which(play_type[plays] %in% names(tries))) {
+    if (k < 2L) next
+    i <- plays[k]
+    j <- plays[k - 1L]
+    if (!(worth[j] %in% 7)) next
+    base <- if (j > 1L) c(board$home[j - 1L], board$away[j - 1L]) else c(0, 0)
+    after <- if (k < length(plays) && !scored[plays[k + 1L]]) plays[k + 1L] else i
+    shown <- c(board$home[after], board$away[after]) - base
+    value <- 6 + tries[[play_type[i]]]
+    side <- which(shown %in% value)
+    if (length(side) != 1L || !(shown[3L - side] %in% 0)) next
+    if (!is.na(home_scores[j]) && side != (if (home_scores[j]) 1L else 2L)) next
+    board[[side]][j:(i - 1L)] <- base[side] + 6
+    board[[side]][i:max(i, after - 1L)] <- base[side] + value
+  }
   for (k in seq_along(plays)[-1]) {
     i <- plays[k]
     j <- plays[k - 1L]
@@ -147,7 +164,7 @@
       total[i, 3L - side] <- 0
     }
     # a scoring row of no such type ("Uncategorized") is at most a touchdown
-    own <- if (is.na(worth[i])) 7 else worth[i]
+    own <- if (play_type[i] %in% names(tries)) tries[[play_type[i]]] else if (is.na(worth[i])) 7 else worth[i]
     if (total[i, side] > (if (own == 7) 8 else own)) total[i, side] <- own
   }
   list(home = board$home, away = board$away, home_pts = total[, 1], away_pts = total[, 2])

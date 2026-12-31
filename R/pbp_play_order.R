@@ -445,7 +445,8 @@
 #' 4. a timeout or a period's end: the period (and a timeout's clock).
 #'
 #' A provisional row that is no copy goes after the last final row that comes before
-#' it by period and clock, or shares its clock and is of no later drive. ESPN's own list has none of the provisional ids, and holds
+#' it by period and clock, or shares its clock and is of no later drive; in overtime,
+#' before the snap that continues it, else after the provisional snap before it. ESPN's own list has none of the provisional ids, and holds
 #' the plays that stay (tests/testthat/test-parity_two_id_schemes.R).
 #'
 #' @param df One game's plays in id order, with the engine's column names.
@@ -470,6 +471,7 @@
   same <- function(x, i, js) (x[js] == x[i]) %in% TRUE
   open <- final
   copy <- df$play_type %in% "placeholder" & early
+  twin <- rep(NA_integer_, n) # the final row a copy repeats
   rules <- list(
     function(i, js) snap[i] & snap[js] & same(clock, i, js) & same(df$offense_play, i, js) &
       same(df$down, i, js) & same(df$distance, i, js) & same(df$yards_to_goal, i, js),
@@ -491,7 +493,9 @@
       js <- which(open & same(df$period, i, seq_len(n)))
       js <- js[rule(i, js) %in% TRUE]
       if (!length(js)) next
-      open[js[which.min(abs(clock[js] - clock[i]))]] <- FALSE
+      j <- js[which.min(abs(clock[js] - clock[i]))]
+      open[j] <- FALSE
+      twin[i] <- j
       copy[i] <- TRUE
     }
   }
@@ -499,6 +503,20 @@
   keep <- which(!early)
   keep <- keep[.place_wrong_quarter_rows(df$period[keep], clock[keep], df$drive_number[keep])]
   for (i in which(early & !copy)) {
+    # the clock stands still in overtime: go before the snap that continues this one, else
+    # after the final twin of the provisional snap before it
+    if (!(df$period[i] %in% 1:4)) {
+      spot <- df$yards_to_goal[i] - df$yards_gained[i]
+      goes_on <- snap[i] & snap[keep] & same(df$period, i, keep) & same(df$offense_play, i, keep) &
+        df$yards_to_goal[keep] == spot & (df$down[keep] == df$down[i] + 1 | df$down[keep] == 1)
+      mates <- which(early & snap & same(df$period, i, seq_len(n)) & seq_len(n) < i)
+      twins <- match(ifelse(copy, twin, seq_len(n))[mates], keep)
+      at <- if (any(goes_on %in% TRUE)) which(goes_on %in% TRUE)[1L] - 1L else utils::tail(twins[!is.na(twins)], 1L)
+      if (length(at)) {
+        keep <- append(keep, i, after = at)
+        next
+      }
+    }
     later_drive <- (df$drive_number[keep] > df$drive_number[i]) %in% TRUE
     before <- df$period[keep] < df$period[i] | (df$period[keep] == df$period[i] &
       (clock[keep] > clock[i] | (clock[keep] == clock[i] & !later_drive)))
@@ -545,8 +563,10 @@
   }
   ord <- which(stay)
   for (i in which(!stay)) {
-    own <- which(per[ord] == per[i] & (clock[ord] >= clock[i]) %in% TRUE)
-    mates <- own[(drive[ord[own]] == drive[i]) %in% TRUE]
+    # overtime has one clock, so there the order found decides
+    sooner <- if (per[i] >= 5) ord < i else (clock[ord] >= clock[i]) %in% TRUE
+    own <- which(per[ord] == per[i] & sooner)
+    mates <- if (per[i] >= 5) integer(0) else own[(drive[ord[own]] == drive[i]) %in% TRUE]
     at <- if (length(mates)) max(mates) else if (length(own)) max(own) else sum(per[ord] < per[i])
     ord <- append(ord, i, after = at)
   }
