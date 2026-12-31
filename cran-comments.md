@@ -56,6 +56,10 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   list, and eleven `load_cfb_usage_*()` loaders for the season usage
   leaderboards (players, position groups, tackles, teams, drive scripting and
   special teams).
+* Adds six more release loaders: `load_cfb_schedules_release()`,
+  `load_cfb_player_war()`, `load_espn_cfb_adv_player_usage()`,
+  `load_espn_cfb_adv_team_usage()`, `load_cfb_matchup_line()` and
+  `load_cfb_team_portal()`.
 * A release loader writing to a database (`dbConnection` and `tablename`) now
   stops before writing anything when a requested season's file cannot be read,
   instead of appending the seasons it did read. A default load skips the
