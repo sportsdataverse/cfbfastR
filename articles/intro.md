@@ -119,8 +119,8 @@ data.frame(
 
 | prefix              | functions |
 |:--------------------|----------:|
-| load_cfb\_\*()      |        34 |
-| load_espn_cfb\_\*() |        27 |
+| load_cfb\_\*()      |        38 |
+| load_espn_cfb\_\*() |        29 |
 | load_ncaa_mfb\_\*() |        10 |
 | cfbd\_\*()          |        97 |
 | espn\_\*()          |        75 |

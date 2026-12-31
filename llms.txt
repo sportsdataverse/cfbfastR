@@ -91,7 +91,7 @@ walks through a first analysis.
 
 ## **Full Season Data Loaders**
 
-`cfbfastR` ships five loader families that pull pre-built season
+`cfbfastR` ships seven loader families that pull pre-built season
 datasets from the [sportsdataverse-data
 releases](https://github.com/sportsdataverse/sportsdataverse-data/releases)
 — no API key, no scraping, one function call per dataset:
@@ -99,8 +99,10 @@ releases](https://github.com/sportsdataverse/sportsdataverse-data/releases)
 | Family | Functions | Source / contents | Coverage |
 |----|----|----|----|
 | Classic | [`load_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.md) | The original cfbfastR EPA/WPA play-by-play | pbp 2014+ |
-| ESPN | `load_espn_cfb_*()` (27) | ESPN-derived datasets: pbp, schedules, team/player box, drives, game rosters, linescores, betting, play participants, FPI power index, percentiles, passing/rushing/receiving EPA splits, team summaries, model pbp, and eleven `adv_*` advanced-stat datasets | mostly 2004+ |
+| ESPN | `load_espn_cfb_*()` (29) | ESPN-derived datasets: pbp, schedules, team/player box, drives, game rosters, linescores, betting, play participants, FPI power index, percentiles, passing/rushing/receiving EPA splits, team summaries, model pbp, and thirteen `adv_*` advanced-stat datasets | mostly 2004+ |
 | Ratings & recruiting | [`load_cfb_ratings()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_ratings.md), [`load_cfb_ratings_weekly()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_ratings_weekly.md), [`load_cfb_fpi_weekly()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_fpi_weekly.md), [`load_cfb_team_summaries_weekly()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_team_summaries.md), [`load_cfb_team_talent()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_team_talent.md), [`load_cfb_recruits()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_recruits.md), [`load_cfb_recruiting_proj()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_recruiting_proj.md), [`load_cfb_returning_production()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_returning_production.md), plus the `load_cfb_*_crosswalk()` id crosswalks | Season/weekly power ratings, talent composite, recruiting, ESPN↔︎Fox↔︎Yahoo id crosswalks | varies (2002+) |
+| Injuries & season usage | [`load_cfb_injuries()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_injuries.md), `load_cfb_usage_*()` (11) | ESPN’s daily injury list and season usage leaderboards: players, position groups, tackles, teams, drive scripting and special teams | mostly 2004+; injuries 2026+ |
+| Schedules, player WAR & matchups | [`load_cfb_schedules_release()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_schedules_release.md), [`load_cfb_player_war()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_player_war.md), [`load_cfb_matchup_line()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_matchup_line.md), [`load_cfb_team_portal()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_team_portal.md) | Season schedules with scores and playoff details, player wins above replacement, one row per FBS matchup with the line and both teams’ form, transfer portal counts by team | varies (2001+) |
 | NCAA (stats.ncaa.org) | `load_ncaa_mfb_*()` (10) | pbp (native + cfbfastR-shaped), drives, linescore, officials, player/team stats, rosters, schedule, teams — includes FCS and lower divisions ESPN misses | 2013+ |
 | Conference & division membership | [`load_cfb_groups()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_groups.md), [`load_cfb_group_seasons()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_group_seasons.md), [`load_cfb_group_aliases()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_group_aliases.md), [`load_cfb_team_group_seasons()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_team_group_seasons.md) | Subdivision, conference and division lineages, each group’s name, parent and member count by season, ESPN/CFBD id aliases, and every team’s groups per season | 1869+ |
 
@@ -141,6 +143,8 @@ and
 so they need a `CFBD_API_KEY` and take no `dbConnection` or `tablename`.
 [`load_cfb_teams()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_teams.md)
 takes `fbs_only` instead of `seasons`.
+[`load_cfb_schedules_release()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_schedules_release.md)
+reads schedules from the release instead, with no key.
 
 ## **CollegeFootballData API coverage**
 
@@ -652,6 +656,12 @@ Functions exported by cfbfastR which load full seasons of cfbfastR data
   **Load ESPN college football injury reports from the SportsDataverse
   data repo**
 
+- [`load_cfb_matchup_line()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_matchup_line.md)
+  :
+
+  **Load college football matchup lines from the SportsDataverse data
+  repo**
+
 - [`load_cfb_pbp()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_pbp.md)
   :
 
@@ -661,6 +671,12 @@ Functions exported by cfbfastR which load full seasons of cfbfastR data
   :
 
   **Load college football provider player id aliases from the
+  SportsDataverse data repo**
+
+- [`load_cfb_player_war()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_player_war.md)
+  :
+
+  **Load college football player wins above replacement (WAR) from the
   SportsDataverse data repo**
 
 - [`load_cfb_players_crosswalk()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_players_crosswalk.md)
@@ -717,6 +733,11 @@ Functions exported by cfbfastR which load full seasons of cfbfastR data
 - [`load_cfb_schedules()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_schedules.md)
   : Load CFB Game/Schedule Data from data repo
 
+- [`load_cfb_schedules_release()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_schedules_release.md)
+  :
+
+  **Load college football schedules from the SportsDataverse data repo**
+
 - [`load_cfb_team_aliases()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_team_aliases.md)
   :
 
@@ -728,6 +749,12 @@ Functions exported by cfbfastR which load full seasons of cfbfastR data
 
   **Load college football team conference membership by season from the
   SportsDataverse data repo**
+
+- [`load_cfb_team_portal()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_team_portal.md)
+  :
+
+  **Load college football team transfer counts from the SportsDataverse
+  data repo**
 
 - [`load_cfb_team_talent()`](https://cfbfastR.sportsdataverse.org/reference/load_cfb_team_talent.md)
   :
@@ -841,6 +868,12 @@ Functions exported by cfbfastR which load full seasons of cfbfastR data
   **Load college football advanced passing from the SportsDataverse data
   repo**
 
+- [`load_espn_cfb_adv_player_usage()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_adv_player_usage.md)
+  :
+
+  **Load ESPN college football player usage by game from the
+  SportsDataverse data repo**
+
 - [`load_espn_cfb_adv_receiving()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_adv_receiving.md)
   :
 
@@ -876,6 +909,12 @@ Functions exported by cfbfastR which load full seasons of cfbfastR data
 
   **Load college football advanced team gamelog from the SportsDataverse
   data repo**
+
+- [`load_espn_cfb_adv_team_usage()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_adv_team_usage.md)
+  :
+
+  **Load ESPN college football team usage by game from the
+  SportsDataverse data repo**
 
 - [`load_espn_cfb_adv_turnover()`](https://cfbfastR.sportsdataverse.org/reference/load_espn_cfb_adv_turnover.md)
   :

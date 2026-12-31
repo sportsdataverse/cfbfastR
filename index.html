@@ -318,13 +318,13 @@
 <h2 id="full-season-data-loaders">
 <strong>Full Season Data Loaders</strong><a class="anchor" aria-label="anchor" href="#full-season-data-loaders"></a>
 </h2>
-<p><code>cfbfastR</code> ships five loader families that pull pre-built season datasets from the <a href="https://github.com/sportsdataverse/sportsdataverse-data/releases" class="external-link">sportsdataverse-data releases</a> — no API key, no scraping, one function call per dataset:</p>
+<p><code>cfbfastR</code> ships seven loader families that pull pre-built season datasets from the <a href="https://github.com/sportsdataverse/sportsdataverse-data/releases" class="external-link">sportsdataverse-data releases</a> — no API key, no scraping, one function call per dataset:</p>
 <table class="table">
 <colgroup>
 <col width="5%">
-<col width="47%">
-<col width="44%">
-<col width="2%">
+<col width="46%">
+<col width="43%">
+<col width="4%">
 </colgroup>
 <thead><tr>
 <th>Family</th>
@@ -342,8 +342,8 @@
 <tr>
 <td>ESPN</td>
 <td>
-<code>load_espn_cfb_*()</code> (27)</td>
-<td>ESPN-derived datasets: pbp, schedules, team/player box, drives, game rosters, linescores, betting, play participants, FPI power index, percentiles, passing/rushing/receiving EPA splits, team summaries, model pbp, and eleven <code>adv_*</code> advanced-stat datasets</td>
+<code>load_espn_cfb_*()</code> (29)</td>
+<td>ESPN-derived datasets: pbp, schedules, team/player box, drives, game rosters, linescores, betting, play participants, FPI power index, percentiles, passing/rushing/receiving EPA splits, team summaries, model pbp, and thirteen <code>adv_*</code> advanced-stat datasets</td>
 <td>mostly 2004+</td>
 </tr>
 <tr>
@@ -352,6 +352,21 @@
 <code><a href="reference/load_cfb_ratings.html">load_cfb_ratings()</a></code>, <code><a href="reference/load_cfb_ratings_weekly.html">load_cfb_ratings_weekly()</a></code>, <code><a href="reference/load_cfb_fpi_weekly.html">load_cfb_fpi_weekly()</a></code>, <code><a href="reference/load_espn_cfb_team_summaries.html">load_cfb_team_summaries_weekly()</a></code>, <code><a href="reference/load_cfb_team_talent.html">load_cfb_team_talent()</a></code>, <code><a href="reference/load_cfb_recruits.html">load_cfb_recruits()</a></code>, <code><a href="reference/load_cfb_recruiting_proj.html">load_cfb_recruiting_proj()</a></code>, <code><a href="reference/load_cfb_returning_production.html">load_cfb_returning_production()</a></code>, plus the <code>load_cfb_*_crosswalk()</code> id crosswalks</td>
 <td>Season/weekly power ratings, talent composite, recruiting, ESPN↔︎Fox↔︎Yahoo id crosswalks</td>
 <td>varies (2002+)</td>
+</tr>
+<tr>
+<td>Injuries &amp; season usage</td>
+<td>
+<code><a href="reference/load_cfb_injuries.html">load_cfb_injuries()</a></code>, <code>load_cfb_usage_*()</code> (11)</td>
+<td>ESPN’s daily injury list and season usage leaderboards: players, position groups, tackles, teams, drive scripting and special teams</td>
+<td>mostly 2004+; injuries 2026+</td>
+</tr>
+<tr>
+<td>Schedules, player WAR &amp; matchups</td>
+<td>
+<code><a href="reference/load_cfb_schedules_release.html">load_cfb_schedules_release()</a></code>, <code><a href="reference/load_cfb_player_war.html">load_cfb_player_war()</a></code>, <code><a href="reference/load_cfb_matchup_line.html">load_cfb_matchup_line()</a></code>, <code><a href="reference/load_cfb_team_portal.html">load_cfb_team_portal()</a></code>
+</td>
+<td>Season schedules with scores and playoff details, player wins above replacement, one row per FBS matchup with the line and both teams’ form, transfer portal counts by team</td>
+<td>varies (2001+)</td>
 </tr>
 <tr>
 <td>NCAA (stats.ncaa.org)</td>
@@ -380,7 +395,7 @@
 <code><a href="reference/load_ncaa_mfb_pbp.html">load_ncaa_mfb_pbp()</a></code> — stats.ncaa.org pbp incl. FCS and lower divisions, 2013+; <code><a href="reference/load_ncaa_mfb_pbp_cfbfastr.html">load_ncaa_mfb_pbp_cfbfastr()</a></code> is the same data reshaped onto cfbfastR pbp column conventions for cross-source binds.</li>
 </ul>
 <p>These release loaders accept a vector of seasons (or <code>seasons = TRUE</code> for everything published) and an optional <code>dbConnection</code> + <code>tablename</code> to write straight into a database instead of returning a tibble.</p>
-<p><code><a href="reference/load_cfb_schedules.html">load_cfb_schedules()</a></code>, <code><a href="reference/load_cfb_rosters.html">load_cfb_rosters()</a></code> and <code><a href="reference/load_cfb_teams.html">load_cfb_teams()</a></code> are not release loaders: they call the CollegeFootballData API (through <code><a href="reference/cfbd_game_info.html">cfbd_game_info()</a></code>, <code><a href="reference/cfbd_team_roster.html">cfbd_team_roster()</a></code> and <code><a href="reference/cfbd_team_info.html">cfbd_team_info()</a></code>), so they need a <code>CFBD_API_KEY</code> and take no <code>dbConnection</code> or <code>tablename</code>. <code><a href="reference/load_cfb_teams.html">load_cfb_teams()</a></code> takes <code>fbs_only</code> instead of <code>seasons</code>.</p>
+<p><code><a href="reference/load_cfb_schedules.html">load_cfb_schedules()</a></code>, <code><a href="reference/load_cfb_rosters.html">load_cfb_rosters()</a></code> and <code><a href="reference/load_cfb_teams.html">load_cfb_teams()</a></code> are not release loaders: they call the CollegeFootballData API (through <code><a href="reference/cfbd_game_info.html">cfbd_game_info()</a></code>, <code><a href="reference/cfbd_team_roster.html">cfbd_team_roster()</a></code> and <code><a href="reference/cfbd_team_info.html">cfbd_team_info()</a></code>), so they need a <code>CFBD_API_KEY</code> and take no <code>dbConnection</code> or <code>tablename</code>. <code><a href="reference/load_cfb_teams.html">load_cfb_teams()</a></code> takes <code>fbs_only</code> instead of <code>seasons</code>. <code><a href="reference/load_cfb_schedules_release.html">load_cfb_schedules_release()</a></code> reads schedules from the release instead, with no key.</p>
 </div>
 <div class="section level2">
 <h2 id="collegefootballdata-api-coverage">

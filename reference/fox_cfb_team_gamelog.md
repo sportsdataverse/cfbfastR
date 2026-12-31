@@ -44,20 +44,20 @@ A `cfbfastR`-tagged tibble with one row per (game, stat):
 # \donttest{
   try(fox_cfb_team_gamelog(team_id = "11"))
 #> ── Team game log from Fox Sports (Bifrost) ─────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-30 21:26:32 UTC
+#> ℹ Data updated: 2026-12-31 06:53:39 UTC
 #> # A tibble: 340 × 8
 #>    team_id season_type category game_id game_date opponent stat     value
 #>    <chr>   <chr>       <chr>    <chr>   <chr>     <chr>    <chr>    <chr>
-#>  1 11      POSTSEASON  passing  44462   12/19     TTU      comp     41   
-#>  2 11      POSTSEASON  passing  44462   12/19     TTU      att      55   
-#>  3 11      POSTSEASON  passing  44462   12/19     TTU      pct      74.5 
-#>  4 11      POSTSEASON  passing  44462   12/19     TTU      yds      360  
-#>  5 11      POSTSEASON  passing  44462   12/19     TTU      pyds_att 7.1  
-#>  6 11      POSTSEASON  passing  44462   12/19     TTU      td       2    
-#>  7 11      POSTSEASON  passing  44462   12/19     TTU      int      0    
-#>  8 11      POSTSEASON  passing  44462   12/19     TTU      sck      5    
-#>  9 11      POSTSEASON  passing  44462   12/19     TTU      yds_2    35   
-#> 10 11      POSTSEASON  passing  44462   12/19     TTU      qbr      141.5
+#>  1 11      POSTSEASON  passing  44506   12/30     UTAH     comp     33   
+#>  2 11      POSTSEASON  passing  44506   12/30     UTAH     att      43   
+#>  3 11      POSTSEASON  passing  44506   12/30     UTAH     pct      76.7 
+#>  4 11      POSTSEASON  passing  44506   12/30     UTAH     yds      276  
+#>  5 11      POSTSEASON  passing  44506   12/30     UTAH     pyds_att 7.9  
+#>  6 11      POSTSEASON  passing  44506   12/30     UTAH     td       1    
+#>  7 11      POSTSEASON  passing  44506   12/30     UTAH     int      1    
+#>  8 11      POSTSEASON  passing  44506   12/30     UTAH     sck      3    
+#>  9 11      POSTSEASON  passing  44506   12/30     UTAH     yds_2    23   
+#> 10 11      POSTSEASON  passing  44506   12/30     UTAH     qbr      133.7
 #> # ℹ 330 more rows
 # }
 ```
