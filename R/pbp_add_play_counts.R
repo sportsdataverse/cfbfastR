@@ -159,9 +159,15 @@
     }
     side <- which(total[i, ] > 0)
     if (length(side) == 2L) {
-      if (is.na(home_scores[i])) next
-      side <- if (home_scores[i]) 1L else 2L
-      total[i, 3L - side] <- 0
+      # the team the type credits, else the one whose gain such a play is worth (401756953's safety
+      # row shows 21-0 going to 38-2); with neither, no point is sure to be this play's
+      if (!is.na(home_scores[i])) {
+        side <- if (home_scores[i]) 1L else 2L
+      } else {
+        side <- side[vapply(side, function(x) fits(total[i, x], i), logical(1))]
+      }
+      total[i, setdiff(1:2, if (length(side) == 1L) side)] <- 0
+      if (length(side) != 1L) next
     }
     # a scoring row of no such type ("Uncategorized") is at most a touchdown
     own <- if (play_type[i] %in% names(tries)) tries[[play_type[i]]] else if (is.na(worth[i])) 7 else worth[i]
