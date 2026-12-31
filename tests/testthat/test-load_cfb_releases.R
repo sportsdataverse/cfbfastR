@@ -43,12 +43,19 @@ stored_types <- function(path) {
 }
 
 # A loaded frame holds the file's rows: same columns, order, types and values.
-expect_matches_file <- function(out, path, documented, label) {
+# `new_columns = TRUE` accepts columns published after these docs were written
+# (kept after the documented ones), so a new column does not fail the live test.
+expect_matches_file <- function(out, path, documented, label, new_columns = FALSE) {
   file <- as.data.frame(arrow::read_parquet(path))
+  if (new_columns) {
+    expect_setequal(names(out), names(file))
+    out <- as.data.frame(out)[intersect(names(out), names(documented))]
+    file <- file[intersect(names(file), names(documented))]
+  }
   expect_equal(names(out), names(file), label = paste(label, "names"))
   expect_equal(nrow(out), nrow(file), label = paste(label, "rows"))
   expect_identical(r_types(out), documented, label = paste(label, "types"))
-  stored <- stored_types(path)
+  stored <- stored_types(path)[names(file)]
   typed <- names(stored)[!is.na(stored)]
   expect_identical(stored[typed], documented[typed], label = paste(label, "stored types"))
   same <- vapply(typed, function(col) identical(out[[col]], file[[col]]), logical(1))
@@ -209,7 +216,7 @@ test_that("the loaders match the published files read directly (live)", {
       utils::download.file(url, path, mode = "wb", quiet = TRUE)
       out <- get(fn)(season)
       expect_gt(nrow(out), 100L)
-      expect_matches_file(out, path, .cfb_release_cols[[fn]], paste(fn, season))
+      expect_matches_file(out, path, .cfb_release_cols[[fn]], paste(fn, season), new_columns = TRUE)
     }
   }
 
