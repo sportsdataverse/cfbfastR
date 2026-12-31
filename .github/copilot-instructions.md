@@ -27,7 +27,7 @@
 
 ## Project Context
 
-cfbfastR is an R package (version in `DESCRIPTION`) that provides clean, tidy college football play-by-play, schedule, roster, ratings, and box-score data. It wraps the CollegeFootballData API (CFBD), ESPN, Fox Sports and Yahoo Sports college football endpoints, exporting 260+ functions. The main prefixes are `cfbd_*()` (97), `espn_cfb_*()` (73, plus `espn_metrics_wp()` and `espn_ratings_fpi()`), `fox_cfb_*()` (8), `yahoo_cfb_*()` (6) and the `calculate_*()` model scorers (10). Full-season parquet/RDS releases load through `load_cfb_*()`, `load_espn_cfb_*()` and `load_ncaa_mfb_*()` (58 loaders). The package uses roxygen2 for documentation, testthat for testing, and pkgdown for the documentation site (https://cfbfastr.sportsdataverse.org/).
+cfbfastR is an R package (version in `DESCRIPTION`) that provides clean, tidy college football play-by-play, schedule, roster, ratings, and box-score data. It wraps the CollegeFootballData API (CFBD), ESPN, Fox Sports and Yahoo Sports college football endpoints, exporting 290+ functions. The main prefixes are `cfbd_*()` (97), `espn_cfb_*()` (73, plus `espn_metrics_wp()` and `espn_ratings_fpi()`), `fox_cfb_*()` (8), `yahoo_cfb_*()` (6) and the `calculate_*()` model scorers (10). Full-season parquet/RDS releases load through `load_cfb_*()`, `load_espn_cfb_*()` and `load_ncaa_mfb_*()` (77 loaders). The package uses roxygen2 for documentation, testthat for testing, and pkgdown for the documentation site (https://cfbfastr.sportsdataverse.org/).
 
 When this file conflicts with the repository's developer docs, follow `CLAUDE.md`, `CONTRIBUTING.md`, and the current test implementations under `tests/testthat/` as the source of truth.
 
@@ -76,8 +76,8 @@ Loader delineation: `load_cfb_pbp()` is the classic cfbfastR EPA/WPA pbp
 `load_ncaa_mfb_pbp()` is the native stats.ncaa.org parse (2013+, incl. FCS)
 and `load_ncaa_mfb_pbp_cfbfastr()` reshapes it onto cfbfastR pbp columns.
 One loader per sportsdataverse-data release tag; new loaders go in
-`R/load_espn_cfb.R`, `R/load_cfb_datasets.R`, or `R/load_ncaa_mfb.R`
-following the neighboring function's shape (parquet-only tags use
+`R/load_espn_cfb.R`, `R/load_cfb_datasets.R`, `R/load_cfb_releases.R`, or
+`R/load_ncaa_mfb.R` following the neighboring function's shape (parquet-only tags use
 `parquet_from_url()`).
 
 The CFBD API requires a bearer token. Set the `CFBD_API_KEY` environment variable; users can request one at <https://collegefootballdata.com/key> (the `?register_cfbd` help page shows how to save it with `Sys.setenv()` or `~/.Renviron`) and confirm with `cfbd_api_key_info()` / `has_cfbd_key()`.

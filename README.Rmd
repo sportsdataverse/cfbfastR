@@ -98,15 +98,17 @@ Every loader family is listed under [Full Season Data Loaders](#full-season-data
 
 ## **Full Season Data Loaders**
 
-`cfbfastR` ships five loader families that pull pre-built season datasets
+`cfbfastR` ships seven loader families that pull pre-built season datasets
 from the [sportsdataverse-data releases](https://github.com/sportsdataverse/sportsdataverse-data/releases)
 — no API key, no scraping, one function call per dataset:
 
 | Family | Functions | Source / contents | Coverage |
 |---|---|---|---|
 | Classic | `load_cfb_pbp()` | The original cfbfastR EPA/WPA play-by-play | pbp 2014+ |
-| ESPN | `load_espn_cfb_*()` (27) | ESPN-derived datasets: pbp, schedules, team/player box, drives, game rosters, linescores, betting, play participants, FPI power index, percentiles, passing/rushing/receiving EPA splits, team summaries, model pbp, and eleven `adv_*` advanced-stat datasets | mostly 2004+ |
+| ESPN | `load_espn_cfb_*()` (29) | ESPN-derived datasets: pbp, schedules, team/player box, drives, game rosters, linescores, betting, play participants, FPI power index, percentiles, passing/rushing/receiving EPA splits, team summaries, model pbp, and thirteen `adv_*` advanced-stat datasets | mostly 2004+ |
 | Ratings & recruiting | `load_cfb_ratings()`, `load_cfb_ratings_weekly()`, `load_cfb_fpi_weekly()`, `load_cfb_team_summaries_weekly()`, `load_cfb_team_talent()`, `load_cfb_recruits()`, `load_cfb_recruiting_proj()`, `load_cfb_returning_production()`, plus the `load_cfb_*_crosswalk()` id crosswalks | Season/weekly power ratings, talent composite, recruiting, ESPN↔Fox↔Yahoo id crosswalks | varies (2002+) |
+| Injuries & season usage | `load_cfb_injuries()`, `load_cfb_usage_*()` (11) | ESPN's daily injury list and season usage leaderboards: players, position groups, tackles, teams, drive scripting and special teams | mostly 2004+; injuries 2026+ |
+| Schedules, player WAR & matchups | `load_cfb_schedules_release()`, `load_cfb_player_war()`, `load_cfb_matchup_line()`, `load_cfb_team_portal()` | Season schedules with scores and playoff details, player wins above replacement, one row per FBS matchup with the line and both teams' form, transfer portal counts by team | varies (2001+) |
 | NCAA (stats.ncaa.org) | `load_ncaa_mfb_*()` (10) | pbp (native + cfbfastR-shaped), drives, linescore, officials, player/team stats, rosters, schedule, teams — includes FCS and lower divisions ESPN misses | 2013+ |
 | Conference & division membership | `load_cfb_groups()`, `load_cfb_group_seasons()`, `load_cfb_group_aliases()`, `load_cfb_team_group_seasons()` | Subdivision, conference and division lineages, each group's name, parent and member count by season, ESPN/CFBD id aliases, and every team's groups per season | 1869+ |
 
@@ -134,6 +136,8 @@ release loaders: they call the CollegeFootballData API (through
 `cfbd_game_info()`, `cfbd_team_roster()` and `cfbd_team_info()`), so they
 need a `CFBD_API_KEY` and take no `dbConnection` or `tablename`.
 `load_cfb_teams()` takes `fbs_only` instead of `seasons`.
+`load_cfb_schedules_release()` reads schedules from the release instead, with
+no key.
 
 ## **CollegeFootballData API coverage**
 

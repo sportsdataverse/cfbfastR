@@ -226,6 +226,26 @@ types differ (100 did).
   Seasons start where the files do: 2004, but 2014 for the position-group and
   tackle tables and 2008 for `st_blocks`.
 
+## New: schedule, player WAR, game usage, matchup line and transfer portal loaders
+
+* Six loaders read release tables that sportsdataverse-py already loaded, and
+  return the same columns:
+    - `load_cfb_schedules_release()`: a season's schedule with scores, venues
+      and playoff details, 2001 on. It needs no API key;
+      `load_cfb_schedules()` still asks CollegeFootballData, with its own
+      columns.
+    - `load_cfb_player_war()`: wins above replacement for quarterbacks, and
+      from 2014 for rushers and receivers, 2004 on.
+    - `load_espn_cfb_adv_player_usage()` and `load_espn_cfb_adv_team_usage()`:
+      usage game by game, 2004 on (the `load_cfb_usage_*()` loaders hold season
+      totals).
+    - `load_cfb_matchup_line()`: one row per game between FBS teams with the
+      betting line and both teams' form before kickoff, 2004 on.
+    - `load_cfb_team_portal()`: transfers in and out by team, 2015 on.
+* `adot` and `position_group` keep one type in every season of
+  `load_espn_cfb_adv_player_usage()`, though the files of many seasons store
+  them empty and without a type.
+
 ## Changed: a release loader writing to a database stops before writing a partial batch
 
 * Every release loader with `dbConnection` and `tablename` arguments

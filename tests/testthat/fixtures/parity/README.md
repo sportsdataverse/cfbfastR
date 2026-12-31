@@ -483,6 +483,15 @@ carries `rush_epa`, `target_epa`, `epa_per_rush` and `epa_per_target`; the 2026 
 published 2026-12-01, before that split, which has none of the four. The injuries file is the first 3
 rows of the published `espn_cfb_injuries` 2026 asset. Re-capture from sdv-py; do not hand-edit them.
 
+`cfb_schedules_{2001,2025}_slice.parquet`, `cfb_player_war_{2013,2026}_slice.parquet`,
+`adv_player_usage_{2012,2022,2026}_slice.parquet`, `adv_team_usage_{2004,2026}_slice.parquet`,
+`cfb_matchup_line_{2004,2025}_slice.parquet` and `cfb_team_portal_{2015,2026}_slice.parquet` — two to four
+rows each, cut 2026-12-31 from the release assets of the same names on sportsdataverse-data (tags `cfb_schedules`,
+`cfb_player_war`, `espn_cfb_adv_player_usage`, `espn_cfb_adv_team_usage`, `cfb_matchup_line`, `cfb_team_portal`);
+they drive `test-load_cfb_releases.R`. Every column keeps its published type: the 2012 player usage file stores `adot`
+and `position_group` with no type, the 2022 file `adot` only. Re-capture: `Rscript data-raw/release_loader_slices.R`,
+which says how each season's rows are picked; do not hand-edit them.
+
 `fumbles_kicks_feed.parquet`, `fumbles_kicks_box_teams.csv.gz` and `fumbles_kicks_oracle.parquet` — captured
 2026-12-26 offline from the banked ESPN summaries of 15 games of 2014 to 2026 in cfbfastR-cfb-raw
 (`cfb/json/raw/`; `data-raw/parity_fumbles_kicks_oracle.py` lists them and says why each); they drive

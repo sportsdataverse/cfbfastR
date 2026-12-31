@@ -15,6 +15,7 @@ A tibble of game information for past and/or future games.
 \description{
 This function returns game/schedule information for the specified season(s).
 This function wraps the \code{cfbd_game_info()} function sourced from the College Football Data API.
+To read published schedule files instead, with no API key, use \code{\link[=load_cfb_schedules_release]{load_cfb_schedules_release()}}.
 }
 \examples{
 \donttest{
@@ -23,7 +24,7 @@ This function wraps the \code{cfbd_game_info()} function sourced from the Colleg
 
 }
 \seealso{
-\code{\link[=cfbd_game_info]{cfbd_game_info()}}
+\code{\link[=cfbd_game_info]{cfbd_game_info()}}, \code{\link[=load_cfb_schedules_release]{load_cfb_schedules_release()}}
 
 Issues with this data should be filed here: \url{https://github.com/sportsdataverse/cfbfastR-data}
 

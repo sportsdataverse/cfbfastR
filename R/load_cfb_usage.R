@@ -4,10 +4,11 @@
 # usage_position_groups post hook). Each reads one parquet per season from
 # the espn_cfb_injuries / espn_cfb_usage_* tags on sportsdataverse-data.
 
-# One loader body for every tag here: the file is <tag>/<tag minus espn_cfb_>_<season>.parquet.
+# One loader body for every tag here and in load_cfb_releases.R: the file is
+# <tag>/<tag minus espn_cfb_>_<season>.parquet, and `source` names the data in messages.
 .load_cfb_espn_release <- function(tag, seasons, first_season, label, ...,
                                    dbConnection = NULL, tablename = NULL, post = identity,
-                                   default = FALSE) {
+                                   default = FALSE, source = "ESPN college football") {
   old <- options(list(stringsAsFactors = FALSE, scipen = 999))
   on.exit(options(old), add = TRUE)
 
@@ -28,7 +29,7 @@
 
   # A database load writes nothing unless every season's file was read.
   out <- .read_release_files(urls, parquet_from_url, seasons, in_db = in_db, default = default,
-                             tablename = tablename, release = paste("ESPN college football", label),
+                             tablename = tablename, release = paste(source, label),
                              call = rlang::caller_env())
   read_any <- ncol(out) > 0L
   out <- post(out)
@@ -39,7 +40,7 @@
   } else {
     class(out) <- c("cfbfastR_data", "tbl_df", "tbl", "data.frame")
     out <- out |>
-      make_cfbfastR_data(paste("ESPN college football", label, "from the SportsDataverse data repo"), Sys.time())
+      make_cfbfastR_data(paste(source, label, "from the SportsDataverse data repo"), Sys.time())
   }
   return(out)
 }

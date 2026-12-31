@@ -2,12 +2,13 @@
 #'
 #' @description This function returns game/schedule information for the specified season(s).
 #' This function wraps the `cfbd_game_info()` function sourced from the College Football Data API.
+#' To read published schedule files instead, with no API key, use [load_cfb_schedules_release()].
 #'
 #' @param seasons a numeric vector of seasons to return, default `TRUE` returns all available data.
 #'
 #' @return A tibble of game information for past and/or future games.
 #'
-#' @seealso [cfbd_game_info()]
+#' @seealso [cfbd_game_info()], [load_cfb_schedules_release()]
 #' @seealso Issues with this data should be filed here: <https://github.com/sportsdataverse/cfbfastR-data>
 #' @family loaders
 #' @examples
