@@ -68,6 +68,87 @@
   score
 }
 
+#' What each play scored, in a feed that lacks some of the plays that scored
+#'
+#' CFBD's plays skip stretches of some games (a series, sometimes a quarter), and
+#' the points scored there first show on the next row the feed has: a kickoff
+#' "worth" 34, a field goal "worth" 10. Two rules put them where they belong.
+#'
+#' * **A score posted late.** A touchdown, field goal or safety whose row still has
+#'   the old score gets its points from the next row that is no Timeout, and a
+#'   touchdown its try (1 or 2), when the sum is what such a play is worth.
+#' * **A score from a missing play.** What a row cannot have scored was on the board
+#'   before it: every point of a row that is no scoring play, and of a scoring play
+#'   the points past its own (a field goal's 3, a safety's 2, a touchdown's 6 to 8,
+#'   taken as 7 when the row shows more) and those of the other team.
+#'
+#' The running-best score is used, so a drop scores nothing, as in
+#' `.pos_score_pts()`. One game, in play order.
+#'
+#' @param home,away Each team's repaired score after the play.
+#' @param scored Is the row a scoring play? `NA` counts as one.
+#' @param play_type The play type.
+#' @param home_scores Is the home team the one a scoring play's type credits?
+#'   `NA` when it cannot be told.
+#' @return A list: `home` / `away`, the scores with late points moved up, and
+#'   `home_pts` / `away_pts`, what each team scored on the row itself.
+#' @keywords internal
+#' @noRd
+.play_points <- function(home, away, scored, play_type, home_scores) {
+  gain <- function(s) {
+    s <- suppressWarnings(as.numeric(s))
+    s[is.na(s)] <- -Inf
+    best <- pmax(cummax(s), 0) # a feed can open below 0 (401757173 starts at -38 to -19)
+    best - c(0, best[-length(best)])
+  }
+  scored <- !(scored %in% FALSE)
+  worth <- ifelse(play_type %in% "Field Goal Good", 3,
+    ifelse(grepl("Safety", play_type), 2,
+      ifelse(scored & grepl("Touchdown", play_type), 7, NA_real_)
+    )
+  )
+  fits <- function(points, i) {
+    if (worth[i] %in% 7) points %in% 6:8 else points %in% worth[i]
+  }
+
+  board <- list(home = home, away = away)
+  plays <- which(!(play_type %in% "Timeout"))
+  for (k in seq_along(plays)[-1]) {
+    i <- plays[k]
+    j <- plays[k - 1L]
+    if (scored[i] || is.na(worth[j])) next
+    now <- c(gain(board$home[c(max(1L, j - 1L), j, i)])[3], gain(board$away[c(max(1L, j - 1L), j, i)])[3])
+    was <- c(board$home[j], board$away[j]) -
+      (if (j > 1L) c(board$home[j - 1L], board$away[j - 1L]) else c(0, 0))
+    side <- which(now > 0)
+    if (length(side) != 1L || anyNA(was) || was[3L - side] != 0) next
+    late <- if (was[side] == 0) TRUE else worth[j] %in% 7 && was[side] == 6 && now[side] %in% 1:2
+    if (late && fits(was[side] + now[side], j)) {
+      rows <- j:(i - 1L)
+      board[[side]][rows] <- board[[side]][i]
+    }
+  }
+
+  pts <- lapply(board, gain)
+  total <- cbind(pts$home, pts$away)
+  for (i in which(rowSums(total) > 0)) {
+    if (!scored[i]) {
+      total[i, ] <- 0
+      next
+    }
+    side <- which(total[i, ] > 0)
+    if (length(side) == 2L) {
+      if (is.na(home_scores[i])) next
+      side <- if (home_scores[i]) 1L else 2L
+      total[i, 3L - side] <- 0
+    }
+    # a scoring row of no such type ("Uncategorized") is at most a touchdown
+    own <- if (is.na(worth[i])) 7 else worth[i]
+    if (total[i, side] > (if (own == 7) 8 else own)) total[i, side] <- own
+  }
+  list(home = board$home, away = board$away, home_pts = total[, 1], away_pts = total[, 2])
+}
+
 #' The next (or previous) play's value, past Timeout rows
 #'
 #' ESPN files a Timeout as a row of its own, under the team that called it and
@@ -188,9 +269,24 @@
         ifelse(.data$.home_offense, .data$offense_score, .data$defense_score), .data$.scored),
       .away_score = .repair_running_score(
         ifelse(.data$.home_offense, .data$defense_score, .data$offense_score), .data$.scored),
-      offense_score = ifelse(.data$.home_offense, .data$.home_score, .data$.away_score),
-      defense_score = ifelse(.data$.home_offense, .data$.away_score, .data$.home_score),
-      .home_offense = NULL, .scored = NULL, .home_score = NULL, .away_score = NULL,
+      # points posted late, or scored on plays the feed lacks, are not this row's
+      .points = as.data.frame(.play_points(
+        .data$.home_score, .data$.away_score, .data$.scored, .data$play_type,
+        dplyr::case_when(
+          .data$play_type %in% offense_score_vec ~ .data$pos_team == .data$home,
+          .data$play_type %in% defense_score_vec ~ .data$pos_team != .data$home,
+          TRUE ~ NA
+        )
+      )),
+      offense_score = ifelse(.data$.home_offense, .data$.points$home, .data$.points$away),
+      defense_score = ifelse(.data$.home_offense, .data$.points$away, .data$.points$home),
+      # what the row scored for the possessing team, and what else its score gained
+      .own_pts = ifelse(.data$pos_team %in% .data$home,
+                        .data$.points$home_pts - .data$.points$away_pts,
+                        .data$.points$away_pts - .data$.points$home_pts
+      ),
+      .gap_pts = .pos_score_pts(.data$.points$home, .data$.points$away, .data$pos_team == .data$home) != .data$.own_pts,
+      .home_offense = NULL, .scored = NULL, .home_score = NULL, .away_score = NULL, .points = NULL,
       feed_scoring = NULL,
       # Id-keyed twins, same kickoff flip. Kept alongside rather than replacing
       # the name columns: `pos_team` is a documented output column and callers
@@ -244,15 +340,23 @@
       pos_score_diff = .data$pos_team_score - .data$def_pos_team_score,
       lag_pos_score_diff = dplyr::lag(.data$pos_score_diff, 1),
       lag_pos_score_diff = ifelse(.data$game_play_number == 1, 0, .data$lag_pos_score_diff),
-      pos_score_pts = .pos_score_pts(
-        ifelse(.data$offense_play == .data$home, .data$offense_score, .data$defense_score),
-        ifelse(.data$offense_play == .data$home, .data$defense_score, .data$offense_score),
-        .data$pos_team == .data$home
-      ),
+      pos_score_pts = .data$.own_pts,
       pos_score_diff_start = ifelse(.data$lag_pos_team == .data$pos_team,
                                     .data$lag_pos_score_diff,
                                     -1 * .data$lag_pos_score_diff
-      )
+      ),
+      # a row after missing plays starts from the score those plays left
+      pos_score_diff_start = ifelse(.data$.gap_pts %in% TRUE,
+                                    .data$pos_score_diff - .data$.own_pts,
+                                    .data$pos_score_diff_start
+      ),
+      .own_pts = ifelse(.data$pos_team == .data$offense_play, .data$.own_pts, 0 - .data$.own_pts),
+      score_pts = ifelse(.data$.gap_pts %in% TRUE, .data$.own_pts, .data$score_pts),
+      score_diff_start = ifelse(.data$.gap_pts %in% TRUE,
+                                .data$score_diff - .data$.own_pts,
+                                .data$score_diff_start
+      ),
+      .own_pts = NULL, .gap_pts = NULL
       # TO-DO: define a fix for end of period plays on possession changing plays
     ) |>
     tidyr::fill("receives_2H_kickoff") |>
