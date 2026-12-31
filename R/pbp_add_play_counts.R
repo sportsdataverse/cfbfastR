@@ -83,7 +83,8 @@
 #'   taken as 7 when the row shows more) and those of the other team.
 #'
 #' The running-best score is used, so a drop scores nothing, as in
-#' `.pos_score_pts()`. One game, in play order.
+#' `.pos_score_pts()`. sportsdataverse-py has no such step: ESPN's own list, which it
+#' reads, lacks few plays. One game, in play order.
 #'
 #' @param home,away Each team's repaired score after the play.
 #' @param scored Is the row a scoring play? `NA` counts as one.
