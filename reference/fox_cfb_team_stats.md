@@ -36,17 +36,17 @@ A `cfbfastR`-tagged tibble with one row per (category, leader):
 # \donttest{
   try(fox_cfb_team_stats(team_id = "11"))
 #> ── Team stat leaders from Fox Sports (Bifrost) ─────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-31 06:53:41 UTC
+#> ℹ Data updated: 2026-12-31 17:35:08 UTC
 #> # A tibble: 23 × 6
 #>    team_id category     stat                    stat_abbreviation player   value
 #>    <chr>   <chr>        <chr>                   <chr>             <chr>    <chr>
-#>  1 11      PLAYER STATS Passing Yards           PYDS              Darian … 4,330
-#>  2 11      PLAYER STATS Passing Touchdowns      PTD               Darian … 38   
-#>  3 11      PLAYER STATS Rushing Yards           RYDS              Mark Fl… 744  
+#>  1 11      PLAYER STATS Passing Yards           PYDS              Darian … 4,585
+#>  2 11      PLAYER STATS Passing Touchdowns      PTD               Darian … 39   
+#>  3 11      PLAYER STATS Rushing Yards           RYDS              Mark Fl… 791  
 #>  4 11      PLAYER STATS Rushing Touchdowns      RTD               Mark Fl… 16   
-#>  5 11      PLAYER STATS Receiving Yards         RECYDS            Malachi… 1,269
+#>  5 11      PLAYER STATS Receiving Yards         RECYDS            Malachi… 1,327
 #>  6 11      PLAYER STATS Receiving Touchdowns    RECTD             Malachi… 13   
-#>  7 11      PLAYER STATS Kicking Points          PTS               Jake We… 114  
+#>  7 11      PLAYER STATS Kicking Points          PTS               Jake We… 118  
 #>  8 11      PLAYER STATS Kick Return Yards       KR YDS            Somouri… 212  
 #>  9 11      PLAYER STATS Punt Return Yards       PR YDS            Malachi… 70   
 #> 10 11      PLAYER STATS Defensive Interceptions DEF INT           JJ Dunn… 3    

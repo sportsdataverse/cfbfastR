@@ -167,7 +167,7 @@ Saiem Gilani
 # Downloads and parses a whole season of play-by-play.
 try(load_ncaa_mfb_pbp_cfbfastr(2013))
 #> ── NCAA men's football play-by-play, cfbfastR-shaped from the SportsDataverse da
-#> ℹ Data updated: 2026-12-31 06:55:27 UTC
+#> ℹ Data updated: 2026-12-31 17:36:55 UTC
 #> # A tibble: 303,880 × 158
 #>    game_id id_play  drive_id game_play_number half_play_number drive_play_number
 #>      <int> <chr>       <int>            <int>            <int>             <int>

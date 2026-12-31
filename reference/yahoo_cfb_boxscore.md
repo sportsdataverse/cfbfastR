@@ -15432,7 +15432,7 @@ Other Yahoo CFB Functions:
 #> [1] "ncaaf.t.60"
 #> 
 #> $data$games[[1]]$homeTeamLineup[[24]]$player$uniformNumber
-#> [1] "8"
+#> NULL
 #> 
 #> $data$games[[1]]$homeTeamLineup[[24]]$player$positionIds
 #> $data$games[[1]]$homeTeamLineup[[24]]$player$positionIds[[1]]

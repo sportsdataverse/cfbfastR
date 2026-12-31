@@ -46,7 +46,7 @@ lists every function in this family.
 # a while.
 try(espn_cfb_seasons())
 #> ── Seasons index from ESPN ─────────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-31 06:53:10 UTC
+#> ℹ Data updated: 2026-12-31 17:34:34 UTC
 #> # A tibble: 155 × 5
 #>    season display_name start_date        end_date          season_ref           
 #>     <int> <chr>        <chr>             <chr>             <chr>                

@@ -113,7 +113,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_schedules_release(2024))
 #> ── College football schedules from the SportsDataverse data repo ───────────────
-#> ℹ Data updated: 2026-12-31 06:54:17 UTC
+#> ℹ Data updated: 2026-12-31 17:35:45 UTC
 #> # A tibble: 3,801 × 43
 #>      game_id season  week season_type season_type_id start_date   start_time_tbd
 #>        <int>  <int> <int> <chr>                <int> <chr>        <lgl>         

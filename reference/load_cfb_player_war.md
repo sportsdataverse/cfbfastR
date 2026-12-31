@@ -95,7 +95,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_player_war(2024))
 #> ── College football player WAR from the SportsDataverse data repo ──────────────
-#> ℹ Data updated: 2026-12-31 06:54:02 UTC
+#> ℹ Data updated: 2026-12-31 17:35:29 UTC
 #> # A tibble: 2,665 × 28
 #>    season player_id player_name       position team    team_id model_set n_teams
 #>     <int>     <int> <chr>             <chr>    <chr>     <int> <chr>       <int>

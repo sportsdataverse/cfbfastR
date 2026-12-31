@@ -200,7 +200,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_matchup_line(2024))
 #> ── College football matchup lines from the SportsDataverse data repo ───────────
-#> ℹ Data updated: 2026-12-31 06:53:49 UTC
+#> ℹ Data updated: 2026-12-31 17:35:16 UTC
 #> # A tibble: 764 × 268
 #>      game_id season  week season_type start_date venue_id neutral_site
 #>        <int>  <int> <int> <chr>       <date>        <int> <lgl>       

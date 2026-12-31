@@ -45,11 +45,11 @@ leaderboard headers plus `entity_id`.
 # \donttest{
   try(fox_cfb_league_leaders(category = "passing"))
 #> ── Statistical leaders from Fox Sports (Bifrost) ───────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-31 06:53:36 UTC
+#> ℹ Data updated: 2026-12-31 17:35:04 UTC
 #> # A tibble: 75 × 7
 #>    players v2             comp  gp    entity_id patt  att_g
 #>    <chr>   <chr>          <chr> <chr> <chr>     <chr> <chr>
-#>  1 1       D. Mensah      365   14    210786    NA    NA   
+#>  1 1       D. Mensah      396   15    210786    NA    NA   
 #>  2 2       C. Veltkamp    350   13    195564    NA    NA   
 #>  3 3       N. Fifita      321   13    197318    NA    NA   
 #>  4 4       M. Johnson     304   14    179185    NA    NA   

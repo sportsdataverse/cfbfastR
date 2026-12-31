@@ -27,7 +27,18 @@ model notes below before mixing outputs from the two releases.
   score is wrong for a row or two in many games (a jump to a later
   score, points booked twice, a drop), and the margins, `pos_score_pts`,
   EPA and WPA followed it: 142 plays of 2025 were worth more than 8
-  points. 64 are left, where the feed lacks the plays that scored.
+  points.
+- A play is worth only what it scored. CFBD’s feed lacks some of the
+  plays that scored, and their points fell on the next row (a kickoff
+  “worth” 34). Those points are now on the board before the row, so its
+  starting margin and WPA are right too, and a score posted a row late
+  goes back to the play that scored it. No play of 2025 is worth more
+  than 8 points now.
+- CFBD lists some plays twice in 34 games of 2025, once under a
+  provisional ESPN id, and files some in the wrong quarter (199 games of
+  2025).
+  [`cfbd_pbp_data()`](https://cfbfastR.sportsdataverse.org/reference/cfbd_pbp_data.md)
+  drops the second copies and puts the others back in place.
 - The fourth-down and two-point decisions kick off to the season’s
   touchback spot: the 20 through 2011 and the 25 from 2012. They used
   the 25 in every season.

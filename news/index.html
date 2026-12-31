@@ -178,7 +178,9 @@
 </ul></div>
 <div class="section level3">
 <h3 id="running-scores-and-touchback-spots-3-1-0">Running scores and touchback spots<a class="anchor" aria-label="anchor" href="#running-scores-and-touchback-spots-3-1-0"></a></h3>
-<ul><li>The play-by-play engine takes the feed’s errors out of the running score before it reads a margin, as sportsdataverse-py does. ESPN’s score is wrong for a row or two in many games (a jump to a later score, points booked twice, a drop), and the margins, <code>pos_score_pts</code>, EPA and WPA followed it: 142 plays of 2025 were worth more than 8 points. 64 are left, where the feed lacks the plays that scored.</li>
+<ul><li>The play-by-play engine takes the feed’s errors out of the running score before it reads a margin, as sportsdataverse-py does. ESPN’s score is wrong for a row or two in many games (a jump to a later score, points booked twice, a drop), and the margins, <code>pos_score_pts</code>, EPA and WPA followed it: 142 plays of 2025 were worth more than 8 points.</li>
+<li>A play is worth only what it scored. CFBD’s feed lacks some of the plays that scored, and their points fell on the next row (a kickoff “worth” 34). Those points are now on the board before the row, so its starting margin and WPA are right too, and a score posted a row late goes back to the play that scored it. No play of 2025 is worth more than 8 points now.</li>
+<li>CFBD lists some plays twice in 34 games of 2025, once under a provisional ESPN id, and files some in the wrong quarter (199 games of 2025). <code><a href="../reference/cfbd_pbp_data.html">cfbd_pbp_data()</a></code> drops the second copies and puts the others back in place.</li>
 <li>The fourth-down and two-point decisions kick off to the season’s touchback spot: the 20 through 2011 and the 25 from 2012. They used the 25 in every season.</li>
 </ul></div>
 <div class="section level3">
