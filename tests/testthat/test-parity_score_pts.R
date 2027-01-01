@@ -73,6 +73,9 @@ test_that("points posted early go to the play that scored, as in sportsdataverse
     expect_identical(out$id_play, g$id_play)
     known <- !is.na(g$espn_pts)
     expect_equal(out$score_pts[known], g$espn_pts[known], info = as.character(g$game_id[1]))
+    for (score in c("pos_team_score", "def_pos_team_score", "pos_score_diff", "score_diff", "offense_score", "defense_score")) {
+      expect_type(out[[score]], "integer")
+    }
     # every point has its play, and the final score stands
     pts <- ifelse(out$pos_team == out$home, out$pos_score_pts, -out$pos_score_pts)
     final <- c(max(ifelse(out$pos_team == out$home, out$pos_team_score, out$def_pos_team_score)),
