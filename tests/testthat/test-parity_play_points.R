@@ -126,6 +126,16 @@ test_that("points posted early are moved only when they are what the play is wor
   # never past another scoring play: the first touchdown has its seven
   p <- .play_points(c(7, 7, 7), rep(0, 3), c(TRUE, FALSE, TRUE), c("Rushing Touchdown", "Kickoff", "Rushing Touchdown"), c(TRUE, NA, TRUE))
   expect_identical(p$home_pts, c(7, 0, 0))
+  # a try with its own row keeps its one or two
+  for (try in list(c("Extra Point Good", 1), c("Two-Point Conversion Good", 2))) {
+    value <- as.numeric(try[2])
+    for (early in c(6, 6 + value)) {
+      p <- .play_points(c(0, early, early, 6 + value, 6 + value), rep(0, 5), c(FALSE, FALSE, TRUE, TRUE, FALSE),
+                        c("Rush", "Rush", "Rushing Touchdown", try[1], "Kickoff"), c(NA, NA, TRUE, TRUE, NA))
+      expect_identical(p$home_pts, c(0, 0, 6, value, 0))
+      expect_identical(p$home, c(0, 0, 6, 6 + value, 6 + value))
+    }
+  }
   # no side to credit, no move
   expect_identical(.play_points(c(0, 7, 7, 7), rep(0, 4), scored, rush, rep(NA, 4))$home_pts, rep(0, 4))
 })

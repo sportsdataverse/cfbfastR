@@ -116,20 +116,23 @@
   plays <- which(!(play_type %in% c("Timeout", "End Period", "End of Half")))
   # a try with its own row: six on the touchdown, one or two on the try, however late the feed posts them
   tries <- c("Extra Point Good" = 1, "Two-Point Conversion Good" = 2)
-  for (k in which(play_type[plays] %in% names(tries))) {
-    if (k < 2L) next
-    i <- plays[k]
-    j <- plays[k - 1L]
-    if (!(worth[j] %in% 7)) next
-    base <- if (j > 1L) c(board$home[j - 1L], board$away[j - 1L]) else c(0, 0)
-    after <- if (k < length(plays) && !scored[plays[k + 1L]]) plays[k + 1L] else i
-    shown <- c(board$home[after], board$away[after]) - base
-    value <- 6 + tries[[play_type[i]]]
-    side <- which(shown %in% value)
-    if (length(side) != 1L || !(shown[3L - side] %in% 0)) next
-    if (!is.na(home_scores[j]) && side != (if (home_scores[j]) 1L else 2L)) next
-    board[[side]][j:(i - 1L)] <- base[side] + 6
-    board[[side]][i:max(i, after - 1L)] <- base[side] + value
+  split_tries <- function(board) {
+    for (k in which(play_type[plays] %in% names(tries))) {
+      if (k < 2L) next
+      i <- plays[k]
+      j <- plays[k - 1L]
+      if (!(worth[j] %in% 7)) next
+      base <- if (j > 1L) c(board$home[j - 1L], board$away[j - 1L]) else c(0, 0)
+      after <- if (k < length(plays) && !scored[plays[k + 1L]]) plays[k + 1L] else i
+      shown <- c(board$home[after], board$away[after]) - base
+      value <- 6 + tries[[play_type[i]]]
+      side <- which(shown %in% value)
+      if (length(side) != 1L || !(shown[3L - side] %in% 0)) next
+      if (!is.na(home_scores[j]) && side != (if (home_scores[j]) 1L else 2L)) next
+      board[[side]][j:(i - 1L)] <- base[side] + 6
+      board[[side]][i:max(i, after - 1L)] <- base[side] + value
+    }
+    board
   }
   # a score posted late: on the rows from the play that scored it
   move_late <- function(board) {
@@ -153,7 +156,7 @@
     }
     board
   }
-  board <- move_late(board)
+  board <- move_late(split_tries(board))
   # a score posted early: back off the rows before the play that scored it
   last_scored <- 0L
   for (i in which(scored)) {
@@ -176,7 +179,8 @@
       board[[side]][i] <- max(board[[side]][i], sum(mine), na.rm = TRUE)
     }
   }
-  board <- move_late(board) # the try of a touchdown that was early can itself be late
+  # the try of a touchdown that was early can have its own row, or itself be late
+  board <- move_late(split_tries(board))
 
   pts <- lapply(board, gain)
   total <- cbind(pts$home, pts$away)
