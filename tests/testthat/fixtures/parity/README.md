@@ -535,3 +535,8 @@ plays, CFBD's repaired scores and, as `margin_move`, the `score_pts` published t
 (`espn_pts`: `pos_score_pts` of the same play id, built by sportsdataverse-py from ESPN's list, with its sign
 turned to the team in `offense_play` by team id; empty where ESPN lacks the play). Every row of seven games
 with wrong scores: 400548048 (2014), 400869264 (2016), 401282218 and 401282249 (2021), 401404122 (2022), 401525494 (2023) and 401756901 (2025). `test-parity_score_pts.R`.
+
+`score_early.csv.gz` — captured 2027-01-01 from the same two releases and with the same columns
+(`margin_move` is the `score_pts` published on 2027-01-01, before points posted early were moved). Every row
+of six games whose scores CFBD posts before the play that scored: 401012862 (2018), 401403873 (2022),
+401520410 and 401525888 (2023), 401628500 (2024) and 401756933 (2025). `test-parity_score_pts.R`.

@@ -34,6 +34,11 @@ outputs from the two releases.
   rows the plays at both ends were "worth" up to 67 points. It is now what the play
   scored, signed for the offense. Of 1,140 changed plays of nine seasons that ESPN's
   list also has, 93% now agree with sportsdataverse-py, sign included, against 2% before.
+* A score CFBD posts before the play that scored it now goes to that play. Such a
+  touchdown or field goal had 0 points, and the plays in between started from a score
+  that was not on the board yet. 1,207 plays of 2014 to 2026 get their points, in 945
+  games, and in 752 of those games the plays now add up to the final score. The margins
+  of the plays in between change with it, and so do their EPA and win probability.
 * CFBD lists some plays twice in 34 games of 2025, once under a provisional ESPN id,
   and files some in the wrong quarter (199 games of 2025). `cfbd_pbp_data()` drops
   the second copies and puts the others back in place.

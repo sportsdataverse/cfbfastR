@@ -72,11 +72,15 @@
 #'
 #' CFBD's plays skip stretches of some games (a series, sometimes a quarter), and
 #' the points scored there first show on the next row the feed has: a kickoff
-#' "worth" 34, a field goal "worth" 10. Two rules put them where they belong.
+#' "worth" 34, a field goal "worth" 10. Three rules put them where they belong.
 #'
 #' * **A score posted late.** A touchdown, field goal or safety whose row still has
 #'   the old score gets its points from the next play (past timeouts and period
 #'   ends), if its own team gained them there, and a touchdown its try (1 or 2, on the try's own row when it has one), when the sum is what such a play is worth.
+#' * **A score posted early.** A touchdown, field goal or safety that gained its team
+#'   nothing gets the last points that team gained since the scoring play before it, if
+#'   they are what such a play is worth (a touchdown's six can be early and its try on
+#'   its own row). The rows in between go back to the score before.
 #' * **A score from a missing play.** What a row cannot have scored was on the board
 #'   before it: every point of a row that is no scoring play, and of a scoring play
 #'   the points past its own (a field goal's 3, a safety's 2, a touchdown's 6 to 8,
@@ -127,24 +131,52 @@
     board[[side]][j:(i - 1L)] <- base[side] + 6
     board[[side]][i:max(i, after - 1L)] <- base[side] + value
   }
-  for (k in seq_along(plays)[-1]) {
-    i <- plays[k]
-    j <- plays[k - 1L]
-    if (is.na(worth[j])) next
-    now <- c(gain(board$home[c(max(1L, j - 1L), j, i)])[3], gain(board$away[c(max(1L, j - 1L), j, i)])[3])
-    was <- c(board$home[j], board$away[j]) -
-      (if (j > 1L) c(board$home[j - 1L], board$away[j - 1L]) else c(0, 0))
-    side <- which(now > 0)
-    # a play that scored itself can only carry the other team's late points
-    if (scored[i]) side <- if (is.na(home_scores[i])) integer(0) else setdiff(side, if (home_scores[i]) 1L else 2L)
-    if (length(side) != 1L || anyNA(was) || was[3L - side] != 0) next
-    if (!is.na(home_scores[j]) && side != (if (home_scores[j]) 1L else 2L)) next
-    late <- if (was[side] == 0) TRUE else worth[j] %in% 7 && was[side] == 6 && now[side] %in% 1:2
-    if (late && fits(was[side] + now[side], j)) {
+  # a score posted late: on the rows from the play that scored it
+  move_late <- function(board) {
+    for (k in seq_along(plays)[-1]) {
+      i <- plays[k]
+      j <- plays[k - 1L]
+      if (is.na(worth[j])) next
+      now <- c(gain(board$home[c(max(1L, j - 1L), j, i)])[3], gain(board$away[c(max(1L, j - 1L), j, i)])[3])
+      was <- c(board$home[j], board$away[j]) -
+        (if (j > 1L) c(board$home[j - 1L], board$away[j - 1L]) else c(0, 0))
+      side <- which(now > 0)
+      # a play that scored itself can only carry the other team's late points
+      if (scored[i]) side <- if (is.na(home_scores[i])) integer(0) else setdiff(side, if (home_scores[i]) 1L else 2L)
+      if (length(side) != 1L || anyNA(was) || was[3L - side] != 0) next
+      if (!is.na(home_scores[j]) && side != (if (home_scores[j]) 1L else 2L)) next
+      late <- if (was[side] == 0) TRUE else worth[j] %in% 7 && was[side] == 6 && now[side] %in% 1:2
+      if (late && fits(was[side] + now[side], j)) {
+        rows <- j:(i - 1L)
+        board[[side]][rows] <- board[[side]][i]
+      }
+    }
+    board
+  }
+  board <- move_late(board)
+  # a score posted early: back off the rows before the play that scored it
+  last_scored <- 0L
+  for (i in which(scored)) {
+    from <- last_scored + 1L
+    last_scored <- i
+    if (is.na(worth[i]) || from >= i || is.na(home_scores[i])) next
+    side <- if (home_scores[i]) 1L else 2L
+    mine <- gain(board[[side]][seq_len(i)])
+    # a row that scored for the other team, whatever its type says, has its points
+    if (fits(mine[i], i) || gain(board[[3L - side]][seq_len(i)])[i] > 0) next
+    j <- from - 1L + which(mine[from:(i - 1L)] > 0)
+    if (length(j) == 0L) next
+    j <- j[length(j)]
+    if (gain(board[[3L - side]][seq_len(j)])[j] > 0) next
+    # all of it early, or a touchdown's six early and its try on the row itself
+    whole <- mine[i] == 0 || (worth[i] %in% 7 && mine[j] == 6 && mine[i] %in% 1:2)
+    if (whole && fits(mine[j] + mine[i], i)) {
       rows <- j:(i - 1L)
-      board[[side]][rows] <- board[[side]][i]
+      board[[side]][rows] <- pmin(board[[side]][rows], sum(mine[seq_len(j - 1L)]))
+      board[[side]][i] <- max(board[[side]][i], sum(mine), na.rm = TRUE)
     }
   }
+  board <- move_late(board) # the try of a touchdown that was early can itself be late
 
   pts <- lapply(board, gain)
   total <- cbind(pts$home, pts$away)
