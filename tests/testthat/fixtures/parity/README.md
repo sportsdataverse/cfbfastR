@@ -529,3 +529,9 @@ end at the recorded outcome on the last play, including the overtime missed kick
 401862783461 a missed field goal and timeout lead into halftime. On 401756948407 a punt ends the
 quarter. Rows retain feed order from the Dec 18 raw-summary replay even when IDs are out of order.
 In each case the new drive starts on the next live play.
+
+`score_pts.csv.gz` — captured 2026-12-31 from two sportsdataverse-data releases: `cfbfastR_cfb_pbp` (the
+plays, CFBD's repaired scores and, as `margin_move`, the `score_pts` published then) and `espn_cfb_pbp`
+(`espn_pts`: `pos_score_pts` of the same play id, built by sportsdataverse-py from ESPN's list, with its sign
+turned to the team in `offense_play` by team id; empty where ESPN lacks the play). Every row of seven games
+with wrong scores: 400548048 (2014), 400869264 (2016), 401282218 and 401282249 (2021), 401404122 (2022), 401525494 (2023) and 401756901 (2025). `test-parity_score_pts.R`.

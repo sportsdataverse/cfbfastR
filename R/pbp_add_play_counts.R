@@ -103,11 +103,7 @@
     best - c(0, best[-length(best)])
   }
   scored <- !(scored %in% FALSE)
-  worth <- ifelse(play_type %in% "Field Goal Good", 3,
-    ifelse(grepl("Safety", play_type), 2,
-      ifelse(scored & grepl("Touchdown", play_type), 7, NA_real_)
-    )
-  )
+  worth <- .play_worth(play_type, scored)
   fits <- function(points, i) {
     if (worth[i] %in% 7) points %in% 6:8 else points %in% worth[i]
   }
@@ -174,6 +170,48 @@
     if (total[i, side] > (if (own == 7) 8 else own)) total[i, side] <- own
   }
   list(home = board$home, away = board$away, home_pts = total[, 1], away_pts = total[, 2])
+}
+
+#' What a scoring play's type is worth
+#'
+#' @param play_type The play type.
+#' @param scored Is the row a scoring play?
+#' @return 3 for a field goal, 2 for a safety, 7 for a touchdown (which stands for
+#'   6 to 8, with its try), `NA` for anything else.
+#' @keywords internal
+#' @noRd
+.play_worth <- function(play_type, scored) {
+  ifelse(play_type %in% "Field Goal Good", 3,
+    ifelse(grepl("Safety", play_type), 2,
+      ifelse(scored & grepl("Touchdown", play_type), 7, NA_real_)
+    )
+  )
+}
+
+#' The points of a play, signed for the team on offense
+#'
+#' The move of the offense's margin is the play's points only while the feed's
+#' score is right. Where CFBD shows 0 to 0 for a stretch of rows, or a score of
+#' another point of the game, the margin jumps there and back: 70 plays of 2025 were
+#' "worth" more than 8 (up to 39), and a kickoff could be worth 34. So a play gets its
+#' own points (`.play_points()`). One thing those miss: they count from the best score
+#' so far, so after a stretch that shows a later score a real touchdown adds nothing,
+#' or only part of its points. Then the margin's move stands, if it is what
+#' the play's type is worth and goes to the team the type credits.
+#'
+#' @param own The play's own points, signed for the offense.
+#' @param move The move of the offense's margin on the row.
+#' @param play_type The play type.
+#' @param scored Is the row a scoring play?
+#' @param credited The sign of the points the type stands for: 1 when it credits the
+#'   offense, -1 when it credits the defense, `NA` when it cannot be told.
+#' @return The points, never more than 8 either way.
+#' @keywords internal
+#' @noRd
+.offense_points <- function(own, move, play_type, scored, credited = NA) {
+  worth <- .play_worth(play_type, scored)
+  fits <- function(points) ifelse(worth %in% 7, abs(points) %in% 6:8, (abs(points) == worth) %in% TRUE)
+  ifelse(fits(move) & !fits(own) & (is.na(credited) | sign(move) == credited), move, own)
 }
 
 #' The next (or previous) play's value, past Timeout rows
@@ -313,7 +351,7 @@
                         .data$.points$away_pts - .data$.points$home_pts
       ),
       .gap_pts = .pos_score_pts(.data$.points$home, .data$.points$away, .data$pos_team == .data$home) != .data$.own_pts,
-      .home_offense = NULL, .scored = NULL, .home_score = NULL, .away_score = NULL, .points = NULL,
+      .home_offense = NULL, .home_score = NULL, .away_score = NULL, .points = NULL,
       feed_scoring = NULL,
       # Id-keyed twins, same kickoff flip. Kept alongside rather than replacing
       # the name columns: `pos_team` is a documented output column and callers
@@ -378,12 +416,18 @@
                                     .data$pos_score_diff_start
       ),
       .own_pts = ifelse(.data$pos_team == .data$offense_play, .data$.own_pts, 0 - .data$.own_pts),
-      score_pts = ifelse(.data$.gap_pts %in% TRUE, .data$.own_pts, .data$score_pts),
+      score_pts = .offense_points(
+        .data$.own_pts, .data$score_pts, .data$play_type, .data$.scored,
+        dplyr::case_when(
+          .data$play_type %in% offense_score_vec ~ 1,
+          .data$play_type %in% defense_score_vec ~ -1
+        ) * ifelse(.data$pos_team == .data$offense_play, 1, -1)
+      ),
       score_diff_start = ifelse(.data$.gap_pts %in% TRUE,
                                 .data$score_diff - .data$.own_pts,
                                 .data$score_diff_start
       ),
-      .own_pts = NULL, .gap_pts = NULL
+      .own_pts = NULL, .gap_pts = NULL, .scored = NULL
       # TO-DO: define a fix for end of period plays on possession changing plays
     ) |>
     tidyr::fill("receives_2H_kickoff") |>

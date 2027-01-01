@@ -260,7 +260,7 @@ refetches them, and \code{options(cfbfastR.cache = "off")} set before loading th
    defense_play \tab character \tab Defensive team name as labeled by CFBD on the play. \cr
    offense_receives_2H_kickoff \tab double \tab Binary flag indicating offense receives the second-half kickoff. \cr
    change_of_poss \tab double \tab Binary flag for change of possession on the play (CFBD offense field). \cr
-   score_pts \tab double \tab Points scored on the play. \cr
+   score_pts \tab double \tab Net points on the play for the team in \code{offense_play} (the kicking team on a kickoff), such as 7, 3 or 0. Negative when the other team scores. \cr
    score_diff_start \tab double \tab Score differential at the start of the play. \cr
    score_diff \tab integer \tab Score differential (offense_score - defense_score) after the play; \code{score_diff_start} is the pre-play value. \cr
    offense_score \tab integer \tab Offense team score after the play (includes points scored on it). \cr

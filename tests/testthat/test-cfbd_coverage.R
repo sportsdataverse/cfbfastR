@@ -44,6 +44,29 @@ test_that("the division filter actually filters", {
   expect_false(nrow(fbs) == nrow(d3))
 })
 
+test_that("division = NULL lists the games without an FBS team, under their plays' weeks", {
+  skip_on_cran()
+  skip_if(!has_cfbd_key(), "no CFBD_API_KEY")
+
+  # cfbfastR-data joins its plays to this list by game, season and week. The default
+  # lists only games with an FBS team, which left every other game's details empty.
+  # Weeks are those of the plays in the published cfbfastR_cfb_pbp files.
+  games <- cfbd_game_info(2023, season_type = "both", division = NULL)
+  skip_if(!nrow(games), "CFBD returned no rows at test time")
+  want <- data.frame(
+    game_id = c(401614599, 401615879, 401555031, 401539485), # two FCS playoff rounds, its final, SWAC
+    week = c(13, 14, 1, 14)
+  )
+  got <- games[match(want$game_id, games$game_id), ]
+  expect_equal(got$week, want$week)
+  expect_true(all(got$season_type %in% c("regular", "postseason")))
+  expect_identical(got$season_type[3], "postseason")
+  expect_false(anyNA(got$home_team) || anyNA(got$start_date))
+  expect_false(any(c(got$home_division, got$away_division) %in% "fbs"))
+  expect_false(any(want$game_id %in% cfbd_game_info(2023, season_type = "both")$game_id))
+  expect_false(anyDuplicated(games$game_id) > 0)
+})
+
 test_that("validate_division rejects a value CFBD would silently ignore", {
   testthat::skip_on_cran()
   # CFBD ignores an unrecognised filter rather than erroring, so validating
