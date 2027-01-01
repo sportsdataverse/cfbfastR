@@ -195,20 +195,23 @@
 #' another point of the game, the margin jumps there and back: 70 plays of 2025 were
 #' "worth" more than 8 (up to 39), and a kickoff could be worth 34. So a play gets its
 #' own points (`.play_points()`). One thing those miss: they count from the best score
-#' so far, so after a stretch that shows a later score a real touchdown adds
-#' nothing. There the margin's move stands when it is exactly what the play's type is worth.
+#' so far, so after a stretch that shows a later score a real touchdown adds nothing,
+#' or only part of its points. Then the margin's move stands, if it is what
+#' the play's type is worth and goes to the team the type credits.
 #'
 #' @param own The play's own points, signed for the offense.
 #' @param move The move of the offense's margin on the row.
 #' @param play_type The play type.
 #' @param scored Is the row a scoring play?
+#' @param credited The sign of the points the type stands for: 1 when it credits the
+#'   offense, -1 when it credits the defense, `NA` when it cannot be told.
 #' @return The points, never more than 8 either way.
 #' @keywords internal
 #' @noRd
-.offense_points <- function(own, move, play_type, scored) {
+.offense_points <- function(own, move, play_type, scored, credited = NA) {
   worth <- .play_worth(play_type, scored)
-  fits <- ifelse(worth %in% 7, abs(move) %in% 6:8, abs(move) == worth)
-  ifelse(own %in% 0 & fits %in% TRUE, move, own)
+  fits <- function(points) ifelse(worth %in% 7, abs(points) %in% 6:8, (abs(points) == worth) %in% TRUE)
+  ifelse(fits(move) & !fits(own) & (is.na(credited) | sign(move) == credited), move, own)
 }
 
 #' The next (or previous) play's value, past Timeout rows
@@ -413,7 +416,13 @@
                                     .data$pos_score_diff_start
       ),
       .own_pts = ifelse(.data$pos_team == .data$offense_play, .data$.own_pts, 0 - .data$.own_pts),
-      score_pts = .offense_points(.data$.own_pts, .data$score_pts, .data$play_type, .data$.scored),
+      score_pts = .offense_points(
+        .data$.own_pts, .data$score_pts, .data$play_type, .data$.scored,
+        dplyr::case_when(
+          .data$play_type %in% offense_score_vec ~ 1,
+          .data$play_type %in% defense_score_vec ~ -1
+        ) * ifelse(.data$pos_team == .data$offense_play, 1, -1)
+      ),
       score_diff_start = ifelse(.data$.gap_pts %in% TRUE,
                                 .data$score_diff - .data$.own_pts,
                                 .data$score_diff_start
