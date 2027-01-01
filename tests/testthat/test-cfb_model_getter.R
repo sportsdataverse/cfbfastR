@@ -59,7 +59,7 @@ test_that("a download with a non-zero status is not cached, and the error says w
   )
   expect_null(.cfb_model_file("xpass_model.ubj"))
   expect_false(file.exists(file.path(dir, "xpass_model.ubj")))
-  expect_false(file.exists(file.path(dir, "xpass_model.ubj.part")))
+  expect_length(list.files(dir), 0)
   err <- expect_error(.cfb_booster_for("xpass_model"), "reported length 100")
   expect_match(conditionMessage(err), "returned status 1", fixed = TRUE)
   expect_match(conditionMessage(err), "check the connection", fixed = TRUE)
@@ -82,7 +82,49 @@ test_that("a download that warns with status 0 keeps the cached copy", {
   )
   expect_identical(.cfb_model_file("xpass_model.ubj"), cached)
   expect_identical(readLines(cached), "cached")
-  expect_false(file.exists(paste0(cached, ".part")))
+  expect_identical(list.files(dir), "xpass_model.ubj")
+})
+
+test_that("two sessions downloading one model at once do not touch each other's file", {
+  withr::defer(.cfb_model_env$fetch_error <- list())
+  dir <- withr::local_tempdir()
+  local_mocked_bindings(.cfb_model_dir = function() dir)
+  parts <- character()
+  local_mocked_bindings(
+    download.file = function(url, destfile, ...) {
+      parts <<- c(parts, destfile)
+      writeLines(paste("session", length(parts)), destfile)
+      # The second session starts and finishes while the first is still writing.
+      if (length(parts) == 1L) {
+        expect_identical(readLines(.cfb_model_file("xpass_model.ubj")), "session 2")
+        expect_identical(readLines(destfile), "session 1")
+      }
+      0L
+    },
+    .package = "utils"
+  )
+  f <- .cfb_model_file("xpass_model.ubj")
+  expect_identical(anyDuplicated(parts), 0L)
+  expect_null(.cfb_model_env$fetch_error[["xpass_model.ubj"]])
+  expect_identical(readLines(f), "session 1")
+  expect_identical(list.files(dir), "xpass_model.ubj")
+})
+
+test_that("a download removes temporary files a killed session left, not one in progress", {
+  dir <- withr::local_tempdir()
+  local_mocked_bindings(.cfb_model_dir = function() dir)
+  left <- file.path(dir, c("ep_model.ubj.part", "ep_model.ubj.1a2b.part", "ep_model.ubj"))
+  for (f in left) writeLines("x", f)
+  Sys.setFileTime(left[c(1, 3)], Sys.time() - 2 * 86400)
+  local_mocked_bindings(
+    download.file = function(url, destfile, ...) {
+      writeLines("new", destfile)
+      0L
+    },
+    .package = "utils"
+  )
+  .cfb_model_file("xpass_model.ubj")
+  expect_setequal(list.files(dir), c("ep_model.ubj", "ep_model.ubj.1a2b.part", "xpass_model.ubj"))
 })
 
 test_that("scoring with a model that failed to load stops with a clear message", {

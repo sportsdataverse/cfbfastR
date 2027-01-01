@@ -192,6 +192,10 @@ types differ (100 did).
   session. A restart does not clear the cache, so a new session reads the
   cached copy until it expires; `cfb_clear_model_cache()` picks up a new model
   at once.
+* R sessions that download the same model at the same moment (a `future` or
+  `furrr` run on a new machine, for example) no longer write into one temporary
+  file. One session could lose its download or read a damaged model, and then
+  scored its plays with the retired model after a warning.
 * A model download that fails no longer leaks R's own "cannot open URL"
   warnings, and one that reports a non-zero status is no longer cached. A
   `calculate_*()` call that cannot fetch its model or card says why (the
