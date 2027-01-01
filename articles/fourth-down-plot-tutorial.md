@@ -42,7 +42,7 @@ progressr::with_progress({
 tictoc::toc()
 ```
 
-    ## 40.359 sec elapsed
+    ## 39.085 sec elapsed
 
 Next, we’ll need to get the coaching information, so we’ll use the
 `cfbd_coaches` function:
@@ -76,7 +76,7 @@ pbp <- pbp |>
 ```
 
     ## Warning in dplyr::inner_join(pbp, coaches, by = c(offense_play = "school", : Detected an unexpected many-to-many relationship between `x` and `y`.
-    ## ℹ Row 160242 of `x` matches multiple rows in `y`.
+    ## ℹ Row 160240 of `x` matches multiple rows in `y`.
     ## ℹ Row 101 of `y` matches multiple rows in `x`.
     ## ℹ If a many-to-many relationship is expected, set `relationship =
     ##   "many-to-many"` to silence this warning.

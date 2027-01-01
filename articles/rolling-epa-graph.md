@@ -97,12 +97,12 @@ head(off_epa)
     ## # A tibble: 6 × 5
     ##   Team          offense_conference off_epa  Rank TeamRank        
     ##   <chr>         <chr>                <dbl> <int> <chr>           
-    ## 1 Alabama State SWAC                 0.359     1 Alabama State #1
-    ## 2 Vanderbilt    SEC                  0.289     2 Vanderbilt #2   
+    ## 1 Alabama State SWAC                 0.343     1 Alabama State #1
+    ## 2 Vanderbilt    SEC                  0.295     2 Vanderbilt #2   
     ## 3 Allen         SIAC                 0.271     3 Allen #3        
-    ## 4 Monmouth      Coastal Athletic     0.257     4 Monmouth #4     
+    ## 4 North Texas   American Athletic    0.251     4 North Texas #4  
     ## 5 USC           Big Ten              0.245     5 USC #5          
-    ## 6 Lincoln (PA)  CIAA                 0.244     6 Lincoln (PA) #6
+    ## 6 Monmouth      Coastal Athletic     0.241     6 Monmouth #6
 
 Ok, now let’s start to visualize the data beyond the top few schools.
 Let’s graph all the teams that have a positive EPA on the year.

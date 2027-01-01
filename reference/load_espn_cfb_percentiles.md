@@ -88,7 +88,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_percentiles(2004))
 #> ── college football team percentile profiles from the SportsDataverse data repo 
-#> ℹ Data updated: 2026-12-31 17:36:32 UTC
+#> ℹ Data updated: 2027-01-01 02:51:54 UTC
 #> # A tibble: 99 × 29
 #>    pctile   GEI EPAplay pass_success rush_success early_down_success
 #>     <dbl> <dbl>   <dbl>        <dbl>        <dbl>              <dbl>

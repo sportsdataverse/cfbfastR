@@ -263,14 +263,14 @@ Unique variables when there are completed games
 # \donttest{
   try(espn_cfb_scoreboard())
 #> ── Live Scoreboard Data from ESPN ──────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-31 17:34:23 UTC
+#> ℹ Data updated: 2027-01-01 02:49:45 UTC
 #> # A tibble: 47 × 60
 #>    matchup          matchup_short season type  slug  game_id game_uid game_date 
 #>    <chr>            <chr>          <int> <chr> <chr> <chr>   <chr>    <date>    
-#>  1 Florida Gators … FLA VS NEB      2026 post… post… 401874… s:20~l:… 2026-12-31
-#>  2 SMU Mustangs at… SMU VS UCLA     2026 post… post… 401874… s:20~l:… 2026-12-31
-#>  3 USC Trojans at … USC VS MISS     2026 post… post… 401874… s:20~l:… 2026-12-31
-#>  4 Baylor Bears at… BAY VS MIZ      2026 post… post… 401874… s:20~l:… 2026-12-31
+#>  1 Baylor Bears at… BAY VS MIZ      2026 post… post… 401874… s:20~l:… 2026-12-31
+#>  2 USC Trojans at … USC VS MISS     2026 post… post… 401874… s:20~l:… 2026-12-31
+#>  3 SMU Mustangs at… SMU VS UCLA     2026 post… post… 401874… s:20~l:… 2026-12-31
+#>  4 Florida Gators … FLA VS NEB      2026 post… post… 401874… s:20~l:… 2026-12-31
 #>  5 Kennesaw State … KENN VS TLSA    2026 post… post… 401874… s:20~l:… 2026-12-15
 #>  6 Buffalo Bulls a… BUFF VS UNT     2026 post… post… 401874… s:20~l:… 2026-12-15
 #>  7 South Alabama J… USA VS FRES     2026 post… post… 401932… s:20~l:… 2026-12-16
@@ -289,7 +289,7 @@ Unique variables when there are completed games
 # \donttest{
   try(espn_cfb_schedule(2021, week = 8))
 #> ── Schedule Data from ESPN ─────────────────────────────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2026-12-31 17:34:23 UTC
+#> ℹ Data updated: 2027-01-01 02:49:45 UTC
 #> # A tibble: 54 × 62
 #>    season_type week    matchup matchup_short season type  slug  game_id game_uid
 #>    <chr>       <chr>   <chr>   <chr>          <int> <chr> <chr> <chr>   <chr>   

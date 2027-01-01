@@ -76,7 +76,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_tackles(2024))
 #> ── ESPN college football player tackles from the SportsDataverse data repo ─────
-#> ℹ Data updated: 2026-12-31 17:36:03 UTC
+#> ℹ Data updated: 2027-01-01 02:51:26 UTC
 #> # A tibble: 8,253 × 14
 #>    season def_pos_team_id def_pos_team      player_id player_name position_group
 #>     <int>           <int> <chr>                 <int> <chr>       <chr>         

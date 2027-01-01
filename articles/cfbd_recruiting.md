@@ -32,12 +32,12 @@ pak::pak(c("dplyr", "tidyr", "gt"))
 
     ## Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
 
-    ## Hit:2 http://azure.archive.ubuntu.com/ubuntu jammy InRelease
-
     ## Hit:6 https://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease
+    ## Hit:2 http://azure.archive.ubuntu.com/ubuntu jammy InRelease
 
     ## Hit:3 http://azure.archive.ubuntu.com/ubuntu jammy-updates InRelease
     ## Hit:4 http://azure.archive.ubuntu.com/ubuntu jammy-backports InRelease
+
     ## Hit:5 http://azure.archive.ubuntu.com/ubuntu jammy-security InRelease
 
     ## Reading package lists...
@@ -61,7 +61,7 @@ pak::pak(c("dplyr", "tidyr", "gt"))
     ## libnode-dev is already the newest version (12.22.9~dfsg-1ubuntu3.6).
     ## 0 upgraded, 0 newly installed, 0 to remove and 148 not upgraded.
 
-    ## ✔ 3 pkgs + 62 deps: kept 65 [10.6s]
+    ## ✔ 3 pkgs + 62 deps: kept 65 [9.6s]
 
 ``` r
 
@@ -103,7 +103,7 @@ cfbd_recruiting_player(2018, team = "Texas")
 
     ## ── Player recruiting info from CollegeFootballData.com ─────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-31 17:43:41 UTC
+    ## ℹ Data updated: 2027-01-01 02:57:42 UTC
 
     ## # A tibble: 28 × 19
     ##    id     athlete_id recruit_type  year ranking name         school committed_to
@@ -130,7 +130,7 @@ cfbd_recruiting_player(2016, recruit_type = "JUCO")
 ```
 
     ## ── Player recruiting info from CollegeFootballData.com ─────── cfbfastR 3.1.0 ──
-    ## ℹ Data updated: 2026-12-31 17:43:41 UTC
+    ## ℹ Data updated: 2027-01-01 02:57:42 UTC
 
     ## # A tibble: 553 × 19
     ##    id     athlete_id recruit_type  year ranking name         school committed_to
@@ -158,7 +158,7 @@ cfbd_recruiting_player(2020, recruit_type = "HighSchool", position = "OT", state
 
     ## ── Player recruiting info from CollegeFootballData.com ─────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-31 17:43:45 UTC
+    ## ℹ Data updated: 2027-01-01 02:57:43 UTC
 
     ## # A tibble: 29 × 19
     ##    id     athlete_id recruit_type  year ranking name         school committed_to
@@ -188,27 +188,27 @@ cfbd_recruiting_position(2018, team = "Texas")
 
     ## ── Recruiting position group info from CollegeFootballData.com ─────────────────
 
-    ## ℹ Data updated: 2026-12-31 17:43:49 UTC
+    ## ℹ Data updated: 2027-01-01 02:57:43 UTC
 
     ## # A tibble: 16 × 7
     ##    team  conference position_group avg_rating total_rating commits avg_stars    
     ##    <chr> <chr>      <chr>               <dbl>        <dbl> <chr>   <chr>        
-    ##  1 Texas SEC        Defensive Back      0.937         37.5 40      4.0500000000…
-    ##  2 Texas SEC        Defensive Line      0.916         39.4 43      3.7906976744…
+    ##  1 Texas SEC        Defensive Back      0.934         42.0 45      4.0000000000…
+    ##  2 Texas SEC        Defensive Line      0.918         45.9 50      3.8000000000…
     ##  3 Texas SEC        Linebacker          0.898         20.7 23      3.6086956521…
-    ##  4 Texas SEC        Offensive Line      0.908         31.8 35      3.7714285714…
-    ##  5 Texas SEC        Quarterback         0.927         11.1 12      4.0000000000…
-    ##  6 Texas SEC        Receiver            0.919         33.1 36      3.7222222222…
-    ##  7 Texas SEC        Running Back        0.918         12.8 14      3.9285714285…
-    ##  8 Texas SEC        Special Teams       0.879         21.1 24      3.4166666666…
-    ##  9 Texas SEC        All Positions       0.937         37.5 41      4.0500000000…
-    ## 10 Texas SEC        All Positions       0.916         39.4 43      3.7906976744…
+    ##  4 Texas SEC        Offensive Line      0.909         36.3 40      3.7250000000…
+    ##  5 Texas SEC        Quarterback         0.923         12.0 13      3.9230769230…
+    ##  6 Texas SEC        Receiver            0.919         36.8 40      3.7000000000…
+    ##  7 Texas SEC        Running Back        0.922         14.7 16      4.0000000000…
+    ##  8 Texas SEC        Special Teams       0.878         22.0 25      3.4000000000…
+    ##  9 Texas SEC        All Positions       0.934         42.0 46      4.0000000000…
+    ## 10 Texas SEC        All Positions       0.918         45.9 50      3.8000000000…
     ## 11 Texas SEC        All Positions       0.898         20.7 23      3.6086956521…
-    ## 12 Texas SEC        All Positions       0.908         31.8 35      3.7714285714…
-    ## 13 Texas SEC        All Positions       0.927         11.1 12      4.0000000000…
-    ## 14 Texas SEC        All Positions       0.919         33.1 36      3.7222222222…
-    ## 15 Texas SEC        All Positions       0.918         12.8 14      3.9285714285…
-    ## 16 Texas SEC        All Positions       0.879         21.1 24      3.4166666666…
+    ## 12 Texas SEC        All Positions       0.909         36.3 40      3.7250000000…
+    ## 13 Texas SEC        All Positions       0.923         12.0 13      3.9230769230…
+    ## 14 Texas SEC        All Positions       0.919         36.8 40      3.7000000000…
+    ## 15 Texas SEC        All Positions       0.922         14.7 16      4.0000000000…
+    ## 16 Texas SEC        All Positions       0.878         22.0 25      3.4000000000…
 
 ``` r
 
@@ -216,8 +216,7 @@ cfbd_recruiting_position(2016, 2020, team = "Virginia")
 ```
 
     ## ── Recruiting position group info from CollegeFootballData.com ─────────────────
-
-    ## ℹ Data updated: 2026-12-31 17:43:53 UTC
+    ## ℹ Data updated: 2027-01-01 02:57:43 UTC
 
     ## # A tibble: 16 × 7
     ##    team     conference position_group avg_rating total_rating commits avg_stars 
@@ -245,8 +244,7 @@ cfbd_recruiting_position(2015, 2020, conference = "SEC")
 ```
 
     ## ── Recruiting position group info from CollegeFootballData.com ─────────────────
-
-    ## ℹ Data updated: 2026-12-31 17:43:57 UTC
+    ## ℹ Data updated: 2027-01-01 02:57:43 UTC
 
     ## # A tibble: 224 × 7
     ##    team     conference position_group avg_rating total_rating commits avg_stars 
@@ -272,7 +270,7 @@ cfbd_recruiting_team(2018, team = "Texas")
 
     ## ── Recruiting team rankings from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-31 17:43:59 UTC
+    ## ℹ Data updated: 2027-01-01 02:57:43 UTC
 
     ## # A tibble: 1 × 4
     ##    year team   rank points
@@ -286,7 +284,7 @@ cfbd_recruiting_team(2016, team = "Virginia")
 
     ## ── Recruiting team rankings from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2026-12-31 17:44:00 UTC
+    ## ℹ Data updated: 2027-01-01 02:57:44 UTC
 
     ## # A tibble: 1 × 4
     ##    year team      rank points
@@ -299,8 +297,7 @@ cfbd_recruiting_team(2016, team = "Texas A&M")
 ```
 
     ## ── Recruiting team rankings from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
-
-    ## ℹ Data updated: 2026-12-31 17:44:03 UTC
+    ## ℹ Data updated: 2027-01-01 02:57:44 UTC
 
     ## # A tibble: 1 × 4
     ##    year team       rank points
@@ -313,8 +310,7 @@ cfbd_recruiting_team(2011)
 ```
 
     ## ── Recruiting team rankings from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
-
-    ## ℹ Data updated: 2026-12-31 17:44:04 UTC
+    ## ℹ Data updated: 2027-01-01 02:57:44 UTC
 
     ## # A tibble: 137 × 4
     ##     year team           rank points

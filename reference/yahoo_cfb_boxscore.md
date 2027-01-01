@@ -5910,59 +5910,59 @@ Other Yahoo CFB Functions:
 #> $data$games[[1]]$homeTeam$lastGames
 #> $data$games[[1]]$homeTeam$lastGames[[1]]
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeScore
-#> [1] 31
+#> [1] 22
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayScore
-#> [1] 7
+#> [1] 18
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$alias
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$alias$url
-#> [1] "https://sports.yahoo.com/ncaaf/nebraska-cornhuskers-iowa-hawkeyes-202611270028/"
+#> [1] "https://sports.yahoo.com/ncaaf/florida-gators-nebraska-cornhuskers-202612310023/"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$displayName
-#> [1] "Nebraska @ Iowa"
+#> [1] "Florida @ Nebraska - ReliaQuest Bowl"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$gameId
-#> [1] "ncaaf.g.202611270028"
+#> [1] "ncaaf.g.202612310023"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$winningTeamId
-#> [1] "ncaaf.t.28"
+#> [1] "ncaaf.t.23"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$startTime
-#> [1] "2026-11-27T11:08:00-06:00"
+#> [1] "2026-12-31T11:00:00-06:00"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$status
 #> [1] "FINAL"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeTeam
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeTeam$abbreviation
-#> [1] "IOWA"
+#> [1] "NEB"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeTeam$displayName
-#> [1] "Iowa"
+#> [1] "Nebraska"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeTeam$teamId
-#> [1] "ncaaf.t.28"
+#> [1] "ncaaf.t.23"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeTeam$teamLogoWhite
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeTeam$teamLogoWhite$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/CWdJl07nsrMRXZbrRDgolQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181211/500x500/Iowa_wbg.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/PPbI2J0jXp5fBKRL5xEIag--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska_wbg.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeTeam$teamLogo
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeTeam$teamLogo$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/oLZtbQ_J4YU_fo0r0gD39A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181211/500x500/Iowa.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/HLUK4u56fBwyH7HbU0CgJA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeTeam$playoffSeeds
 #> list()
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeTeam$nickname
-#> [1] "Hawkeyes"
+#> [1] "Cornhuskers"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeTeam$primaryColor
-#> [1] "000000"
+#> [1] "e41c38"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$homeTeam$secondaryColor
 #> [1] "000000"
@@ -5970,35 +5970,35 @@ Other Yahoo CFB Functions:
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayTeam
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayTeam$abbreviation
-#> [1] "NEB"
+#> [1] "FLA"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayTeam$displayName
-#> [1] "Nebraska"
+#> [1] "Florida"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayTeam$teamId
-#> [1] "ncaaf.t.23"
+#> [1] "ncaaf.t.67"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayTeam$teamLogoWhite
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayTeam$teamLogoWhite$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/PPbI2J0jXp5fBKRL5xEIag--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska_wbg.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/FTaIEgQWAwr6LRDr57UWeg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181217/500x500/florida_wbg.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayTeam$teamLogo
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayTeam$teamLogo$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/HLUK4u56fBwyH7HbU0CgJA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/vLfISwZQCeVfES0fufiTCA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181217/500x500/florida.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayTeam$playoffSeeds
 #> list()
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayTeam$nickname
-#> [1] "Cornhuskers"
+#> [1] "Gators"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayTeam$primaryColor
-#> [1] "e41c38"
+#> [1] "0021a5"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$awayTeam$secondaryColor
-#> [1] "000000"
+#> [1] "fa4616"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[1]]$playoffSeries
@@ -6010,56 +6010,56 @@ Other Yahoo CFB Functions:
 #> [1] 31
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayScore
-#> [1] 28
+#> [1] 7
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$alias
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$alias$url
-#> [1] "https://sports.yahoo.com/ncaaf/ohio-state-buckeyes-nebraska-cornhuskers-202611210023/"
+#> [1] "https://sports.yahoo.com/ncaaf/nebraska-cornhuskers-iowa-hawkeyes-202611270028/"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$displayName
-#> [1] "Ohio State @ Nebraska"
+#> [1] "Nebraska @ Iowa"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$gameId
-#> [1] "ncaaf.g.202611210023"
+#> [1] "ncaaf.g.202611270028"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$winningTeamId
-#> [1] "ncaaf.t.23"
+#> [1] "ncaaf.t.28"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$startTime
-#> [1] "2026-11-21T11:00:00-06:00"
+#> [1] "2026-11-27T11:08:00-06:00"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$status
 #> [1] "FINAL"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$homeTeam
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$homeTeam$abbreviation
-#> [1] "NEB"
+#> [1] "IOWA"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$homeTeam$displayName
-#> [1] "Nebraska"
+#> [1] "Iowa"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$homeTeam$teamId
-#> [1] "ncaaf.t.23"
+#> [1] "ncaaf.t.28"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$homeTeam$teamLogoWhite
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$homeTeam$teamLogoWhite$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/PPbI2J0jXp5fBKRL5xEIag--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska_wbg.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/CWdJl07nsrMRXZbrRDgolQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181211/500x500/Iowa_wbg.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$homeTeam$teamLogo
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$homeTeam$teamLogo$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/HLUK4u56fBwyH7HbU0CgJA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/oLZtbQ_J4YU_fo0r0gD39A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181211/500x500/Iowa.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$homeTeam$playoffSeeds
 #> list()
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$homeTeam$nickname
-#> [1] "Cornhuskers"
+#> [1] "Hawkeyes"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$homeTeam$primaryColor
-#> [1] "e41c38"
+#> [1] "000000"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$homeTeam$secondaryColor
 #> [1] "000000"
@@ -6067,35 +6067,35 @@ Other Yahoo CFB Functions:
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayTeam
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayTeam$abbreviation
-#> [1] "OSU"
+#> [1] "NEB"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayTeam$displayName
-#> [1] "Ohio St."
+#> [1] "Nebraska"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayTeam$teamId
-#> [1] "ncaaf.t.33"
+#> [1] "ncaaf.t.23"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayTeam$teamLogoWhite
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayTeam$teamLogoWhite$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/vdaacSIJkiMcEHEP0698jA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181217/500x500/ohio_state_wbg.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/PPbI2J0jXp5fBKRL5xEIag--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska_wbg.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayTeam$teamLogo
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayTeam$teamLogo$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/iGTNysRcuQyQf5QlvirXRg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181217/500x500/ohio_state.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/HLUK4u56fBwyH7HbU0CgJA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayTeam$playoffSeeds
 #> list()
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayTeam$nickname
-#> [1] "Buckeyes"
+#> [1] "Cornhuskers"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayTeam$primaryColor
-#> [1] "bb0000"
+#> [1] "e41c38"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$awayTeam$secondaryColor
-#> [1] "666666"
+#> [1] "000000"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[2]]$playoffSeries
@@ -6104,95 +6104,95 @@ Other Yahoo CFB Functions:
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeScore
-#> [1] 0
+#> [1] 31
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayScore
-#> [1] 31
+#> [1] 28
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$alias
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$alias$url
-#> [1] "https://sports.yahoo.com/ncaaf/nebraska-cornhuskers-rutgers-scarlet-knights-202611140013/"
+#> [1] "https://sports.yahoo.com/ncaaf/ohio-state-buckeyes-nebraska-cornhuskers-202611210023/"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$displayName
-#> [1] "Nebraska @ Rutgers"
+#> [1] "Ohio State @ Nebraska"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$gameId
-#> [1] "ncaaf.g.202611140013"
+#> [1] "ncaaf.g.202611210023"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$winningTeamId
 #> [1] "ncaaf.t.23"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$startTime
-#> [1] "2026-11-14T11:30:00-06:00"
+#> [1] "2026-11-21T11:00:00-06:00"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$status
 #> [1] "FINAL"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeTeam
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeTeam$abbreviation
-#> [1] "RUTG"
+#> [1] "NEB"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeTeam$displayName
-#> [1] "Rutgers"
+#> [1] "Nebraska"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeTeam$teamId
-#> [1] "ncaaf.t.13"
+#> [1] "ncaaf.t.23"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeTeam$teamLogoWhite
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeTeam$teamLogoWhite$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/F3MLcqnuIBI.S.UVpMEfCw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181210/500x500/rutgers_wbg.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/PPbI2J0jXp5fBKRL5xEIag--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska_wbg.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeTeam$teamLogo
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeTeam$teamLogo$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/HTbc2oI6ngpg4kxOTcfMkA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181210/500x500/rutgers.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/HLUK4u56fBwyH7HbU0CgJA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeTeam$playoffSeeds
 #> list()
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeTeam$nickname
-#> [1] "Scarlet Knights"
+#> [1] "Cornhuskers"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeTeam$primaryColor
-#> [1] "cc0033"
+#> [1] "e41c38"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$homeTeam$secondaryColor
-#> [1] "5f6a72"
+#> [1] "000000"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayTeam
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayTeam$abbreviation
-#> [1] "NEB"
+#> [1] "OSU"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayTeam$displayName
-#> [1] "Nebraska"
+#> [1] "Ohio St."
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayTeam$teamId
-#> [1] "ncaaf.t.23"
+#> [1] "ncaaf.t.33"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayTeam$teamLogoWhite
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayTeam$teamLogoWhite$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/PPbI2J0jXp5fBKRL5xEIag--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska_wbg.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/vdaacSIJkiMcEHEP0698jA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181217/500x500/ohio_state_wbg.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayTeam$teamLogo
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayTeam$teamLogo$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/HLUK4u56fBwyH7HbU0CgJA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/iGTNysRcuQyQf5QlvirXRg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181217/500x500/ohio_state.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayTeam$playoffSeeds
 #> list()
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayTeam$nickname
-#> [1] "Cornhuskers"
+#> [1] "Buckeyes"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayTeam$primaryColor
-#> [1] "e41c38"
+#> [1] "bb0000"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$awayTeam$secondaryColor
-#> [1] "000000"
+#> [1] "666666"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[3]]$playoffSeries
@@ -6201,62 +6201,62 @@ Other Yahoo CFB Functions:
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeScore
-#> [1] 24
+#> [1] 0
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$awayScore
-#> [1] 13
+#> [1] 31
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$alias
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$alias$url
-#> [1] "https://sports.yahoo.com/ncaaf/nebraska-cornhuskers-illinois-fighting-illini-202611060026/"
+#> [1] "https://sports.yahoo.com/ncaaf/nebraska-cornhuskers-rutgers-scarlet-knights-202611140013/"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$displayName
-#> [1] "Nebraska @ Illinois"
+#> [1] "Nebraska @ Rutgers"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$gameId
-#> [1] "ncaaf.g.202611060026"
+#> [1] "ncaaf.g.202611140013"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$winningTeamId
-#> [1] "ncaaf.t.26"
+#> [1] "ncaaf.t.23"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$startTime
-#> [1] "2026-11-06T19:00:00-06:00"
+#> [1] "2026-11-14T11:30:00-06:00"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$status
 #> [1] "FINAL"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeTeam
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeTeam$abbreviation
-#> [1] "ILL"
+#> [1] "RUTG"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeTeam$displayName
-#> [1] "Illinois"
+#> [1] "Rutgers"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeTeam$teamId
-#> [1] "ncaaf.t.26"
+#> [1] "ncaaf.t.13"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeTeam$teamLogoWhite
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeTeam$teamLogoWhite$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/ttqXb_h3Yoz6fkWfkxx9tg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181206/500x500/illinois_wbg.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/F3MLcqnuIBI.S.UVpMEfCw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181210/500x500/rutgers_wbg.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeTeam$teamLogo
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeTeam$teamLogo$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/x2mj7gMsSRFMiLLGskkOXg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/20260702/Illinois_Fighting_Illini500.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/HTbc2oI6ngpg4kxOTcfMkA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181210/500x500/rutgers.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeTeam$playoffSeeds
 #> list()
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeTeam$nickname
-#> [1] "Fighting Illini"
+#> [1] "Scarlet Knights"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeTeam$primaryColor
-#> [1] "13294b"
+#> [1] "cc0033"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$homeTeam$secondaryColor
-#> [1] "e84a27"
+#> [1] "5f6a72"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[4]]$awayTeam
@@ -6298,95 +6298,95 @@ Other Yahoo CFB Functions:
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeScore
-#> [1] 10
+#> [1] 24
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayScore
-#> [1] 17
+#> [1] 13
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$alias
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$alias$url
-#> [1] "https://sports.yahoo.com/ncaaf/washington-huskies-nebraska-cornhuskers-202610310023/"
+#> [1] "https://sports.yahoo.com/ncaaf/nebraska-cornhuskers-illinois-fighting-illini-202611060026/"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$displayName
-#> [1] "Washington @ Nebraska"
+#> [1] "Nebraska @ Illinois"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$gameId
-#> [1] "ncaaf.g.202610310023"
+#> [1] "ncaaf.g.202611060026"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$winningTeamId
-#> [1] "ncaaf.t.65"
+#> [1] "ncaaf.t.26"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$startTime
-#> [1] "2026-10-31T19:00:00-05:00"
+#> [1] "2026-11-06T19:00:00-06:00"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$status
 #> [1] "FINAL"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeTeam
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeTeam$abbreviation
-#> [1] "NEB"
+#> [1] "ILL"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeTeam$displayName
-#> [1] "Nebraska"
+#> [1] "Illinois"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeTeam$teamId
-#> [1] "ncaaf.t.23"
+#> [1] "ncaaf.t.26"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeTeam$teamLogoWhite
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeTeam$teamLogoWhite$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/PPbI2J0jXp5fBKRL5xEIag--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska_wbg.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/ttqXb_h3Yoz6fkWfkxx9tg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181206/500x500/illinois_wbg.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeTeam$teamLogo
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeTeam$teamLogo$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/HLUK4u56fBwyH7HbU0CgJA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/x2mj7gMsSRFMiLLGskkOXg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/20260702/Illinois_Fighting_Illini500.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeTeam$playoffSeeds
 #> list()
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeTeam$nickname
-#> [1] "Cornhuskers"
+#> [1] "Fighting Illini"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeTeam$primaryColor
-#> [1] "e41c38"
+#> [1] "13294b"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$homeTeam$secondaryColor
-#> [1] "000000"
+#> [1] "e84a27"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayTeam
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayTeam$abbreviation
-#> [1] "UW"
+#> [1] "NEB"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayTeam$displayName
-#> [1] "Washington"
+#> [1] "Nebraska"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayTeam$teamId
-#> [1] "ncaaf.t.65"
+#> [1] "ncaaf.t.23"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayTeam$teamLogoWhite
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayTeam$teamLogoWhite$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/LBUcDawPKoYd8o6iuJ46hA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181217/500x500/washington_wbg.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/PPbI2J0jXp5fBKRL5xEIag--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska_wbg.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayTeam$teamLogo
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayTeam$teamLogo$url
-#> [1] "https://s.yimg.com/iu/api/res/1.2/rLR1gTkiAHPp9NlyU6WyxQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181217/500x500/washington.png"
+#> [1] "https://s.yimg.com/iu/api/res/1.2/HLUK4u56fBwyH7HbU0CgJA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska.png"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayTeam$playoffSeeds
 #> list()
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayTeam$nickname
-#> [1] "Huskies"
+#> [1] "Cornhuskers"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayTeam$primaryColor
-#> [1] "330066"
+#> [1] "e41c38"
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$awayTeam$secondaryColor
-#> [1] "cebf8f"
+#> [1] "000000"
 #> 
 #> 
 #> $data$games[[1]]$homeTeam$lastGames[[5]]$playoffSeries

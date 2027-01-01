@@ -158,7 +158,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_team_gamelog(2004))
 #> ── college football advanced team gamelog from the SportsDataverse data repo ───
-#> ℹ Data updated: 2026-12-31 17:36:17 UTC
+#> ℹ Data updated: 2027-01-01 02:51:40 UTC
 #> # A tibble: 926 × 98
 #>    season  week season_type   game_id start_date       team_id team  opponent_id
 #>     <int> <int>       <int>     <int> <chr>              <int> <chr>       <int>
