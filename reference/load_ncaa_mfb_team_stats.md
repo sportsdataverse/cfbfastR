@@ -69,7 +69,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_team_stats(2013))
 #> ── NCAA men's football team stats (stats.ncaa.org) from the SportsDataverse data
-#> ℹ Data updated: 2027-01-01 03:28:03 UTC
+#> ℹ Data updated: 2027-01-01 16:37:47 UTC
 #> # A tibble: 208,906 × 10
 #>    contest_id category stat     period away_team away_value home_team home_value
 #>    <chr>      <chr>    <chr>    <chr>  <chr>     <chr>      <chr>     <chr>     

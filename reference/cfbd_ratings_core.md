@@ -60,7 +60,7 @@ Other CFBD Ratings Functions:
 # \donttest{
   try(cfbd_ratings_core(year = 2024))
 #> ── Get core team ratings from CollegeFootballData.com ──────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2027-01-01 03:22:17 UTC
+#> ℹ Data updated: 2027-01-01 16:33:24 UTC
 #> # A tibble: 134 × 11
 #>     year through_season_type through_week team        conference overall offense
 #>    <int> <chr>                      <int> <chr>       <chr>        <dbl>   <dbl>

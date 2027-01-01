@@ -47,26 +47,26 @@ Other Yahoo CFB Functions:
 # \donttest{
   try(yahoo_cfb_team_season_stats(season = 2024, count = 10))
 #> ── Team season stats from Yahoo Sports (shangrila) ─────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2027-01-01 03:32:22 UTC
+#> ℹ Data updated: 2027-01-01 16:40:46 UTC
 #> # A tibble: 10 × 101
-#>    team         team_abbreviation third_down_conversions passing_yards_allowed
-#>    <chr>        <chr>             <chr>                  <chr>                
-#>  1 Clemson      CLEM              87                     2989                 
-#>  2 Duke         DUKE              52                     2775                 
-#>  3 Florida St.  FSU               46                     2415                 
-#>  4 Georgia Tech GT                69                     2869                 
-#>  5 Maryland     UMD               72                     2896                 
-#>  6 N. Carolina  UNC               66                     2942                 
-#>  7 NC State     NCST              58                     3040                 
-#>  8 Virginia     UVA               62                     3157                 
-#>  9 Wake Forest  WAKE              67                     3334                 
-#> 10 Boston Coll. BC                78                     3195                 
-#> # ℹ 97 more variables: receiving_first_downs <chr>,
-#> #   passing_attempts_allowed_per_game <chr>, rushing_attempts <chr>,
-#> #   passing_first_downs <chr>, receiving_yards_allowed_per_game <chr>,
-#> #   passing_attempts <chr>, passing_completions_allowed_per_game <chr>,
-#> #   receiving_yards <chr>, third_down_conversion_percentage <chr>,
-#> #   points_allowed_per_game_rank <chr>, games_defense <chr>, receptions <chr>,
-#> #   team_penalty_yards_lost <chr>, games_rushing <chr>, …
+#>    team         team_abbreviation rushing_touchdowns total_offensive_yards_per…¹
+#>    <chr>        <chr>             <chr>              <chr>                      
+#>  1 Clemson      CLEM              23                 17                         
+#>  2 Duke         DUKE              13                 191                        
+#>  3 Florida St.  FSU               8                  260                        
+#>  4 Georgia Tech GT                29                 52                         
+#>  5 Maryland     UMD               15                 111                        
+#>  6 N. Carolina  UNC               26                 76                         
+#>  7 NC State     NCST              21                 128                        
+#>  8 Virginia     UVA               14                 156                        
+#>  9 Wake Forest  WAKE              18                 141                        
+#> 10 Boston Coll. BC                24                 149                        
+#> # ℹ abbreviated name: ¹​total_offensive_yards_per_game_rank
+#> # ℹ 97 more variables: rushing_yards_allowed_per_attempt <chr>,
+#> #   receptions <chr>, sacks_yards_lost <chr>,
+#> #   rushing_yards_allowed_per_game <chr>, completion_percentage_allowed <chr>,
+#> #   offensive_penalties <chr>, receptions_per_game <chr>,
+#> #   rushing_yards_rank <chr>, longest_rush <chr>, first_downs_per_game <chr>,
+#> #   points_per_game_rank <chr>, total_yards_allowed_per_game_rank <chr>, …
 # }
 ```

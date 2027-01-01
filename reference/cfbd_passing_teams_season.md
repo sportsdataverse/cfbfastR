@@ -74,7 +74,7 @@ Other CFBD Passing:
 # \donttest{
   try(cfbd_passing_teams_season(year = 2025, team = "Texas"))
 #> ── Team season passing data from CollegeFootballData.com ───── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2027-01-01 03:21:27 UTC
+#> ℹ Data updated: 2027-01-01 16:32:53 UTC
 #> # A tibble: 1 × 381
 #>   season team  conference offense_ppa offense_cpoe offense_attempts
 #>    <int> <chr> <chr>            <dbl>        <dbl>            <int>
