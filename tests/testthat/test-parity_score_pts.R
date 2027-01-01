@@ -54,3 +54,37 @@ test_that(".offense_points keeps the margin's move only when the play can have s
   # no scoring play, no points, whatever the margin does
   expect_identical(.offense_points(c(0, 0), c(7, 34), c("Rush", "Kickoff"), c(FALSE, FALSE)), c(0, 0))
 })
+
+# Six real games whose scores CFBD posts on a row before the play that scored. `margin_move` is the
+# `score_pts` published before the rule below, `espn_pts` as above.
+
+test_that("points posted early go to the play that scored, as in sportsdataverse-py", {
+  path <- test_path("fixtures", "parity", "score_early.csv.gz")
+  skip_if_not(file.exists(path), "parity fixture not shipped")
+  plays <- utils::read.csv(path, colClasses = c(id_play = "character"))
+  plays$scoring <- plays$scoring == "true"
+  plays[c("play_text", "down", "distance", "yards_to_goal", "yards_gained")] <- list("", 1, 10, 75, 0)
+  plays$defense_play <- ifelse(plays$offense_play == plays$home, plays$away, plays$home)
+  plays$play_order <- seq_len(nrow(plays))
+
+  moved <- character()
+  for (g in split(plays, plays$game_id)) {
+    out <- .pbp_add_play_counts(g)
+    expect_identical(out$id_play, g$id_play)
+    known <- !is.na(g$espn_pts)
+    expect_equal(out$score_pts[known], g$espn_pts[known], info = as.character(g$game_id[1]))
+    # every point has its play, and the final score stands
+    pts <- ifelse(out$pos_team == out$home, out$pos_score_pts, -out$pos_score_pts)
+    final <- c(max(ifelse(out$pos_team == out$home, out$pos_team_score, out$def_pos_team_score)),
+               max(ifelse(out$pos_team == out$home, out$def_pos_team_score, out$pos_team_score)))
+    expect_equal(c(sum(pts[pts > 0]), -sum(pts[pts < 0])), final, info = as.character(g$game_id[1]))
+    # the row before a play whose points were early shows the score without them
+    at <- which(out$score_pts != g$margin_move)
+    expect_true(all(out$pos_score_diff[at] - out$pos_score_pts[at] == out$pos_score_diff_start[at]))
+    moved <- c(moved, out$play_type[at])
+  }
+  # touchdowns, field goals and a safety
+  expect_gte(length(moved), 15)
+  expect_true(all(c("Field Goal Good", "Passing Touchdown", "Rushing Touchdown") %in% moved))
+  expect_true(any(grepl("Safety", moved)))
+})
