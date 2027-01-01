@@ -105,6 +105,8 @@ test_that("two sessions downloading one model at once do not touch each other's 
   )
   f <- .cfb_model_file("xpass_model.ubj")
   expect_identical(anyDuplicated(parts), 0L)
+  # Another R process can't pick the same name: it has another process id.
+  expect_match(basename(parts), paste0("xpass_model.ubj.", Sys.getpid(), "-"), fixed = TRUE)
   expect_null(.cfb_model_env$fetch_error[["xpass_model.ubj"]])
   expect_identical(readLines(f), "session 1")
   expect_identical(list.files(dir), "xpass_model.ubj")

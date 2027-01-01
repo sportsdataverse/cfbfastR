@@ -174,11 +174,12 @@ cfb_clear_model_cache <- function() {
   # One temporary file per download. R sessions share this cache, and while they
   # shared one "<asset>.part" too, two sessions fetching at once wrote into each
   # other's copy: one lost its file, or read a damaged model and fell back to
-  # the retired one. A killed session can leave its file behind; those go after
-  # a day.
+  # the retired one. The process id is in the name because tempfile() promises
+  # names unique across sessions only in its default directory. A killed session
+  # can leave its file behind; those go after a day.
   parts <- list.files(dir, pattern = "[.]part$", full.names = TRUE)
   unlink(parts[which(difftime(Sys.time(), file.mtime(parts), units = "days") > 1)])
-  tmp <- tempfile(paste0(asset, "."), tmpdir = dir, fileext = ".part")
+  tmp <- tempfile(paste0(asset, ".", Sys.getpid(), "-"), tmpdir = dir, fileext = ".part")
   # download.file() warns ("cannot open URL ... 404") before it errors, and on
   # some methods returns a non-zero status instead of erroring. The warnings
   # are collected rather than printed: the caller's error shows them, under
