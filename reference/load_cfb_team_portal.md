@@ -74,7 +74,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_team_portal(2024))
 #> ── College football team transfer portal counts from the SportsDataverse data re
-#> ℹ Data updated: 2027-01-01 16:36:44 UTC
+#> ℹ Data updated: 2027-01-01 17:15:23 UTC
 #> # A tibble: 236 × 9
 #>    season team_id roster_n transfers_in_n transfers_out_n portal_share
 #>     <int>   <int>    <int>          <int>           <int>        <dbl>

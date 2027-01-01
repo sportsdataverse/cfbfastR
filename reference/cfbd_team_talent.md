@@ -41,7 +41,7 @@ Other CFBD Teams:
 # \donttest{
   try(cfbd_team_talent())
 #> ── 247sports team talent ratings from CollegeFootballData.com ──────────────────
-#> ℹ Data updated: 2027-01-01 16:34:04 UTC
+#> ℹ Data updated: 2027-01-01 17:12:30 UTC
 #> # A tibble: 138 × 3
 #>     year school     talent
 #>    <int> <chr>       <dbl>
@@ -59,7 +59,7 @@ Other CFBD Teams:
 
   try(cfbd_team_talent(year = 2018))
 #> ── 247sports team talent ratings from CollegeFootballData.com ──────────────────
-#> ℹ Data updated: 2027-01-01 16:34:04 UTC
+#> ℹ Data updated: 2027-01-01 17:12:31 UTC
 #> # A tibble: 236 × 3
 #>     year school        talent
 #>    <int> <chr>          <dbl>

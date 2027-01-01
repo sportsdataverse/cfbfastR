@@ -40,7 +40,7 @@ Other CFBD Metrics:
 # \donttest{
   try(cfbd_metrics_fg_ep())
 #> ── FG expected points data from CollegeFootballData.com ────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2027-01-01 16:32:37 UTC
+#> ℹ Data updated: 2027-01-01 17:10:57 UTC
 #> # A tibble: 100 × 3
 #>    yards_to_goal distance expected_points
 #>            <int>    <int>           <dbl>

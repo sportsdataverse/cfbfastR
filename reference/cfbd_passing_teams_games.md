@@ -82,7 +82,7 @@ Other CFBD Passing:
 # \donttest{
   try(cfbd_passing_teams_games(year = 2025, week = 5))
 #> ── Team game passing data from CollegeFootballData.com ─────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2027-01-01 16:32:53 UTC
+#> ℹ Data updated: 2027-01-01 17:11:12 UTC
 #> # A tibble: 104 × 385
 #>      game_id season  week season_type team  conference opponent offense_attempts
 #>        <int>  <int> <int> <chr>       <chr> <chr>      <chr>               <int>

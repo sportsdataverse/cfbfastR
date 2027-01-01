@@ -886,7 +886,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_team_summaries(2004))
 #> ── college football team season summaries from the SportsDataverse data repo ───
-#> ℹ Data updated: 2027-01-01 16:37:31 UTC
+#> ℹ Data updated: 2027-01-01 17:16:11 UTC
 #> # A tibble: 118 × 804
 #>    team_id pos_team     division conference season passrate_off_n rushrate_off_n
 #>      <int> <chr>        <chr>    <chr>       <int>          <int>          <int>
@@ -911,7 +911,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_team_summaries_weekly(2004))
 #> ── college football weekly team summaries from the SportsDataverse data repo ───
-#> ℹ Data updated: 2027-01-01 16:37:32 UTC
+#> ℹ Data updated: 2027-01-01 17:16:12 UTC
 #> # A tibble: 1,585 × 805
 #>    team_id pos_team     division conference season passrate_off_n rushrate_off_n
 #>      <int> <chr>        <chr>    <chr>       <int>          <int>          <int>

@@ -101,7 +101,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_st_team(2024))
 #> ── ESPN college football team special teams from the SportsDataverse data repo ─
-#> ℹ Data updated: 2027-01-01 16:36:56 UTC
+#> ℹ Data updated: 2027-01-01 17:15:35 UTC
 #> # A tibble: 235 × 41
 #>    season pos_team_id pos_team                       kickoffs kickoff_touchbacks
 #>     <int>       <int> <chr>                             <int>              <int>

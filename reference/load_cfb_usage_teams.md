@@ -108,7 +108,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_teams(2024))
 #> ── ESPN college football team usage from the SportsDataverse data repo ─────────
-#> ℹ Data updated: 2027-01-01 16:36:58 UTC
+#> ℹ Data updated: 2027-01-01 17:15:37 UTC
 #> # A tibble: 235 × 48
 #>    season pos_team_id pos_team      plays rushes targets completions first_downs
 #>     <int>       <int> <chr>         <int>  <int>   <int>       <int>       <int>

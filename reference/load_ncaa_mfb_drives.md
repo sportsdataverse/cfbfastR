@@ -76,7 +76,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_drives(2013))
 #> ── NCAA men's football drives (stats.ncaa.org) from the SportsDataverse data rep
-#> ℹ Data updated: 2027-01-01 16:37:33 UTC
+#> ℹ Data updated: 2027-01-01 17:16:13 UTC
 #> # A tibble: 42,221 × 17
 #>    contest_id drive_number quarter period team  start_period start_how
 #>    <chr>             <int>   <int>  <int> <chr>        <int> <chr>    

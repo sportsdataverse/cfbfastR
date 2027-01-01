@@ -74,7 +74,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_specialists(2004))
 #> ── college football advanced specialists from the SportsDataverse data repo ────
-#> ℹ Data updated: 2027-01-01 16:37:08 UTC
+#> ℹ Data updated: 2027-01-01 17:15:47 UTC
 #> # A tibble: 3,839 × 14
 #>    pos_team_id pos_team          player_name field_goals field_goals_yards punts
 #>          <int> <chr>             <chr>             <int>             <int> <int>

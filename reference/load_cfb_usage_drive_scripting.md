@@ -80,7 +80,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_usage_drive_scripting(2024))
 #> ── ESPN college football drive scripting from the SportsDataverse data repo ────
-#> ℹ Data updated: 2027-01-01 16:36:48 UTC
+#> ℹ Data updated: 2027-01-01 17:15:26 UTC
 #> # A tibble: 470 × 19
 #>    season pos_team_id pos_team       script drives plays     epa successes yards
 #>     <int>       <int> <chr>          <chr>   <int> <int>   <dbl>     <int> <dbl>

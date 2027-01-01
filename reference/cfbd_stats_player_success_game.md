@@ -97,7 +97,7 @@ Other CFBD Stats Functions:
 # \donttest{
   try(cfbd_stats_player_success_game(year = 2024, week = 5))
 #> ── Get player success rates by game from CollegeFootballData.com ───────────────
-#> ℹ Data updated: 2027-01-01 16:33:48 UTC
+#> ℹ Data updated: 2027-01-01 17:12:15 UTC
 #> # A tibble: 1,052 × 16
 #>    season season_type  week   game_id id      name     position team  conference
 #>     <int> <chr>       <int>     <int> <chr>   <chr>    <chr>    <chr> <chr>     

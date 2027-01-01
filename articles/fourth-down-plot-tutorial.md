@@ -42,7 +42,7 @@ progressr::with_progress({
 tictoc::toc()
 ```
 
-    ## 30.428 sec elapsed
+    ## 37.063 sec elapsed
 
 Next, we’ll need to get the coaching information, so we’ll use the
 `cfbd_coaches` function:

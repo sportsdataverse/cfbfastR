@@ -64,7 +64,7 @@ Saiem Gilani
 # \donttest{
   try(load_ncaa_mfb_officials(2013))
 #> ── NCAA men's football officials (stats.ncaa.org) from the SportsDataverse data 
-#> ℹ Data updated: 2027-01-01 16:37:36 UTC
+#> ℹ Data updated: 2027-01-01 17:16:15 UTC
 #> # A tibble: 11,427 × 5
 #>    contest_id role  official        espn_game_id season
 #>    <chr>      <chr> <chr>           <chr>         <int>

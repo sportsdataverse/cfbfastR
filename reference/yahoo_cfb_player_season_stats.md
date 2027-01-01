@@ -71,26 +71,26 @@ Other Yahoo CFB Functions:
 # \donttest{
   try(yahoo_cfb_player_season_stats(season = 2024, count = 10))
 #> ── Player season stats from Yahoo Sports (shangrila) ───────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2027-01-01 16:40:43 UTC
+#> ℹ Data updated: 2027-01-01 17:20:09 UTC
 #> # A tibble: 10 × 89
-#>    player_id      display_name    team  team_abbreviation rushing_yards_per_at…¹
+#>    player_id      display_name    team  team_abbreviation field_goals_made_30_39
 #>    <chr>          <chr>           <chr> <chr>             <chr>                 
-#>  1 ncaaf.p.64742  Trey Sanders    TCU   TCU               3.5                   
-#>  2 ncaaf.p.176026 Alexander Diggs Kenn… KENN              3.2                   
+#>  1 ncaaf.p.64742  Trey Sanders    TCU   TCU               NA                    
+#>  2 ncaaf.p.176026 Alexander Diggs Kenn… KENN              NA                    
 #>  3 ncaaf.p.177536 Carson Kent     Pitt… PITT              NA                    
-#>  4 ncaaf.p.218709 Eric Goins      Notr… ND                NA                    
+#>  4 ncaaf.p.218709 Eric Goins      Notr… ND                0                     
 #>  5 ncaaf.p.220824 Rico Watson III Sout… S FLA             NA                    
 #>  6 ncaaf.p.263248 Cam McCormick   Miam… MIA               NA                    
 #>  7 ncaaf.p.264043 Danarius Johns… Kenn… KENN              NA                    
 #>  8 ncaaf.p.270875 Keenan Pili     Tenn… TENN              NA                    
 #>  9 ncaaf.p.276361 Spencer Curtis  Hawa… HAW               NA                    
 #> 10 ncaaf.p.276368 Logan Lutui     BYU   BYU               NA                    
-#> # ℹ abbreviated name: ¹​rushing_yards_per_attempt
-#> # ℹ 84 more variables: games_receiving <chr>, passing_interceptions <chr>,
-#> #   rushing_attempts <chr>, interception_return_yards <chr>, qb_rating <chr>,
-#> #   longest_reception <chr>, interceptions_forced <chr>,
-#> #   passing_yards_per_game <chr>, rushing_yards <chr>,
-#> #   receiving_yards_per_reception <chr>, targets <chr>, games_kicking <chr>,
-#> #   games_rushing <chr>, kickoff_return_touchdowns <chr>, …
+#> # ℹ 84 more variables: completion_percentage <chr>, passing_touchdowns <chr>,
+#> #   qb_rating <chr>, punt_returns <chr>, games_defense <chr>,
+#> #   field_goal_attempts_30_39 <chr>, rushing_attempts_per_game <chr>,
+#> #   field_goal_attempts_50_plus <chr>, kickoff_return_touchdowns <chr>,
+#> #   passing_attempts <chr>, sacks_yards_lost <chr>, total_tackles <chr>,
+#> #   receptions <chr>, interception_return_yards <chr>,
+#> #   receiving_touchdowns <chr>, kickoff_return_yards <chr>, …
 # }
 ```

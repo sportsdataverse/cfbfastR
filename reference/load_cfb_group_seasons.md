@@ -57,7 +57,7 @@ Saiem Gilani
 # \donttest{
   try(load_cfb_group_seasons())
 #> ── college football conference and division names by season from the SportsDatav
-#> ℹ Data updated: 2027-01-01 16:36:14 UTC
+#> ℹ Data updated: 2027-01-01 17:14:49 UTC
 #> # A tibble: 5,544 × 9
 #>    league group_id season level    name  short_name abbreviation parent_group_id
 #>    <chr>  <chr>     <int> <chr>    <chr> <chr>      <chr>        <chr>          
