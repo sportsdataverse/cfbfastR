@@ -55,7 +55,7 @@ default load skips the current season until its file is published.\tabular{lll}{
    offense_score \tab integer \tab Game score of the team on offense (\code{offense_play}). \cr
    defense_score \tab integer \tab Game score of the team on defense (\code{defense_play}). \cr
    pos_score_diff \tab integer \tab Score margin for the team with possession, \code{pos_team_score} minus \code{def_pos_team_score}, negative when it trails. \cr
-   score_pts \tab integer \tab Net points on the play for the team in \code{pos_team}, its points minus the opponent's, such as 6, 3 or 1. Negative when the opponent scores, as on a defensive touchdown or a safety, and 0 when neither team scores. \cr
+   score_pts \tab integer \tab Net points on the play for the team in \code{offense_play} (the kicking team on a kickoff), its points minus the opponent's, such as 6, 3 or 1. Negative when the opponent scores, as on a defensive touchdown or a safety, and 0 when neither team scores. \cr
    scoring_play \tab logical \tab TRUE if the play resulted in a score. \cr
    scoring \tab logical \tab TRUE when the play results in a score (TD, FG, safety, two-point conversion). \cr
    down \tab integer \tab Down of the play, from 1 to 4. \cr
