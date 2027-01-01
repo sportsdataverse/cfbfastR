@@ -87,7 +87,7 @@ Other CFBD Punting:
 # \donttest{
   try(cfbd_punting_teams_games(year = 2025, week = 5))
 #> ── Team game punting data from CollegeFootballData.com ─────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2027-01-01 02:47:15 UTC
+#> ℹ Data updated: 2027-01-01 03:22:14 UTC
 #> # A tibble: 104 × 55
 #>      game_id season  week season_type team     conference opponent punting_punts
 #>        <int>  <int> <int> <chr>       <chr>    <chr>      <chr>            <int>

@@ -42,9 +42,7 @@ pak::pak(c("dplyr", "tidyr", "gt"))
     ## Hit:6 https://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease
 
     ## Hit:3 http://azure.archive.ubuntu.com/ubuntu jammy-updates InRelease
-
     ## Hit:4 http://azure.archive.ubuntu.com/ubuntu jammy-backports InRelease
-
     ## Hit:5 http://azure.archive.ubuntu.com/ubuntu jammy-security InRelease
 
     ## Reading package lists...
@@ -68,9 +66,9 @@ pak::pak(c("dplyr", "tidyr", "gt"))
     ## libnode-dev is already the newest version (12.22.9~dfsg-1ubuntu3.6).
     ## 0 upgraded, 0 newly installed, 0 to remove and 148 not upgraded.
 
-    ## ✔ Installed gt 1.4.0  (101ms)
+    ## ✔ Installed gt 1.4.0  (94ms)
 
-    ## ✔ 3 pkgs + 62 deps: kept 64, upd 1 [10s]
+    ## ✔ 3 pkgs + 62 deps: kept 64, upd 1 [11.9s]
 
 ``` r
 
@@ -109,7 +107,7 @@ cfbd_betting_lines(year = 2018, week = 12, team = "Florida State")
 
     ## ── Betting lines data from CollegeFootballData.com ─────────── cfbfastR 3.1.0 ──
 
-    ## ℹ Data updated: 2027-01-01 02:57:09 UTC
+    ## ℹ Data updated: 2027-01-01 03:33:31 UTC
 
     ## # A tibble: 4 × 23
     ##     game_id season season_type  week start_date           home_team_id home_team
@@ -132,7 +130,8 @@ cfbd_betting_lines(year = 2018, week = 13, team = "Texas A&M", conference = "SEC
 ```
 
     ## ── Betting lines data from CollegeFootballData.com ─────────── cfbfastR 3.1.0 ──
-    ## ℹ Data updated: 2027-01-01 02:57:09 UTC
+
+    ## ℹ Data updated: 2027-01-01 03:33:32 UTC
 
     ## # A tibble: 4 × 23
     ##     game_id season season_type  week start_date           home_team_id home_team

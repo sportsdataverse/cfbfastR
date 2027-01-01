@@ -128,7 +128,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_adv_player_usage(2024))
 #> ── ESPN college football player usage by game from the SportsDataverse data repo
-#> ℹ Data updated: 2027-01-01 02:51:33 UTC
+#> ℹ Data updated: 2027-01-01 03:27:10 UTC
 #> # A tibble: 19,827 × 57
 #>    pos_team_id pos_team          rushes targets receptions touches opportunities
 #>          <int> <chr>              <int>   <int>      <int>   <int>         <int>

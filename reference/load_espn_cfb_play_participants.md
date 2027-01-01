@@ -154,7 +154,7 @@ Saiem Gilani
 # \donttest{
   try(load_espn_cfb_play_participants(2014))
 #> ── ESPN college football play participants from the SportsDataverse data repo ──
-#> ℹ Data updated: 2027-01-01 02:51:55 UTC
+#> ℹ Data updated: 2027-01-01 03:27:35 UTC
 #> # A tibble: 148,402 × 68
 #>      game_id play_id  kicker_player_name returner_player_name passer_player_name
 #>        <int> <chr>    <chr>              <chr>                <chr>             

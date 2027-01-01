@@ -34,6 +34,12 @@ model notes below before mixing outputs from the two releases.
   starting margin and WPA are right too, and a score posted a row late
   goes back to the play that scored it. No play of 2025 is worth more
   than 8 points now.
+- `score_pts` no longer follows the feed’s wrong scores. It was the move
+  of the offense’s margin, so where CFBD shows 0 to 0, or a later score,
+  for a stretch of rows the plays at both ends were “worth” up to 67
+  points. It is now what the play scored, signed for the offense. Of
+  1,140 changed plays of nine seasons that ESPN’s list also has, 93% now
+  agree with sportsdataverse-py, sign included, against 2% before.
 - CFBD lists some plays twice in 34 games of 2025, once under a
   provisional ESPN id, and files some in the wrong quarter (199 games of
   2025).

@@ -78,7 +78,7 @@ current season until its file is published.
 | offense_score | integer | Game score of the team on offense (`offense_play`). |
 | defense_score | integer | Game score of the team on defense (`defense_play`). |
 | pos_score_diff | integer | Score margin for the team with possession, `pos_team_score` minus `def_pos_team_score`, negative when it trails. |
-| score_pts | integer | Net points on the play for the team in `pos_team`, its points minus the opponent's, such as 6, 3 or 1. Negative when the opponent scores, as on a defensive touchdown or a safety, and 0 when neither team scores. |
+| score_pts | integer | Net points on the play for the team in `offense_play` (the kicking team on a kickoff), its points minus the opponent's, such as 6, 3 or 1. Negative when the opponent scores, as on a defensive touchdown or a safety, and 0 when neither team scores. |
 | scoring_play | logical | TRUE if the play resulted in a score. |
 | scoring | logical | TRUE when the play results in a score (TD, FG, safety, two-point conversion). |
 | down | integer | Down of the play, from 1 to 4. |
@@ -167,7 +167,7 @@ Saiem Gilani
 # Downloads and parses a whole season of play-by-play.
 try(load_ncaa_mfb_pbp_cfbfastr(2013))
 #> ── NCAA men's football play-by-play, cfbfastR-shaped from the SportsDataverse da
-#> ℹ Data updated: 2027-01-01 02:52:16 UTC
+#> ℹ Data updated: 2027-01-01 03:27:58 UTC
 #> # A tibble: 303,880 × 158
 #>    game_id id_play  drive_id game_play_number half_play_number drive_play_number
 #>      <int> <chr>       <int>            <int>            <int>             <int>

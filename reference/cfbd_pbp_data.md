@@ -313,7 +313,7 @@ the package disables it.
 | defense_play | character | Defensive team name as labeled by CFBD on the play. |
 | offense_receives_2H_kickoff | double | Binary flag indicating offense receives the second-half kickoff. |
 | change_of_poss | double | Binary flag for change of possession on the play (CFBD offense field). |
-| score_pts | double | Points scored on the play. |
+| score_pts | double | Net points on the play for the team in `offense_play` (the kicking team on a kickoff), such as 7, 3 or 0. Negative when the other team scores. |
 | score_diff_start | double | Score differential at the start of the play. |
 | score_diff | integer | Score differential (offense_score - defense_score) after the play; `score_diff_start` is the pre-play value. |
 | offense_score | integer | Offense team score after the play (includes points scored on it). |
@@ -643,9 +643,9 @@ Other CFBD PBP:
 #>   player names, *_player_id columns and the `output` tier selector.
 #> • Drop `engine = "legacy"` (or `options(cfbfastR.pbp_engine = "legacy")`) to
 #>   get it back.
-#> • 02:46:38 | Start processing of 1 game...
+#> • 03:21:29 | Start processing of 1 game...
 #> ── Play-by-Play data from CollegeFootballData.com ──────────── cfbfastR 3.1.0 ──
-#> ℹ Data updated: 2027-01-01 02:46:39 UTC
+#> ℹ Data updated: 2027-01-01 03:21:31 UTC
 #> # A tibble: 162 × 364
 #>    season    wk id_play              game_id game_play_number half_play_number
 #>     <dbl> <dbl> <chr>                  <int>            <dbl>            <dbl>
