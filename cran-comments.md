@@ -77,6 +77,8 @@ This is a minor release (3.0.0 -> 3.1.0). It:
   with an older `xgboost` installed the package treats it as missing.
 * Adds `cfb_clear_model_cache()` and documents where the downloaded models are
   cached.
+* Gives each model download its own temporary file, so R sessions that download the
+  same model at the same time no longer damage each other's copy.
 * Adds `cfb_game_story()`, which explains how the winner won a game from the
   ESPN play-by-play: its edges in expected points, the play with the
   largest win-probability swing, the score by quarter, the longest runs and
