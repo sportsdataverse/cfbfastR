@@ -181,6 +181,9 @@
   }
   # the try of a touchdown that was early can have its own row, or itself be late
   board <- move_late(split_tries(board))
+  # whole-number scores stay whole-number columns (the published files hold Int32)
+  if (is.integer(home)) board$home <- as.integer(board$home)
+  if (is.integer(away)) board$away <- as.integer(board$away)
 
   pts <- lapply(board, gain)
   total <- cbind(pts$home, pts$away)

@@ -136,6 +136,12 @@ test_that("points posted early are moved only when they are what the play is wor
       expect_identical(p$home, c(0, 0, 6, 6 + value, 6 + value))
     }
   }
+  # integer scores stay integer, moved or not
+  for (home in list(c(0L, 7L, 7L, 7L), c(0L, 0L, 7L, 7L))) {
+    p <- .play_points(home, rep(0L, 4), scored, rush, credits)
+    expect_identical(p$home, c(0L, 0L, 7L, 7L))
+    expect_identical(p$away, rep(0L, 4))
+  }
   # no side to credit, no move
   expect_identical(.play_points(c(0, 7, 7, 7), rep(0, 4), scored, rush, rep(NA, 4))$home_pts, rep(0, 4))
 })
